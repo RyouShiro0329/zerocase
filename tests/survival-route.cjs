@@ -2,7 +2,7 @@
 // 冒煙和長路線都開測試用無敵；這支「不開無敵」，照一般難度真的會受傷、會餓、會死，用來抓無敵模式蓋掉的問題。
 // 兩段：
 //   一、短路線：一般難度走 N 個動作（預設 120）。每一步檢查沒有程式錯誤、節點和去處存在、紀錄沒有 undefined／NaN、
-//       生命／恐懼／感染／飢渴都是有限的數字且在範圍內、沒有卡死、逾時在上限內。死了不算失敗（這是正常玩法會發生的事），
+//       生命／壓力／感染／飢渴都是有限的數字且在範圍內、沒有卡死、逾時在上限內。死了不算失敗（這是正常玩法會發生的事），
 //       但死亡畫面要出得來。
 //   二、指定戰鬥：重新開一局，用遊戲自己的 startFight 依序打 感染者、割喉者、快槍手（後兩種會掉裝備），每一場檢查：
 //       - 重複結算：在攻擊（只有一隻敵人時直接出手）或選目標的按鈕上快速點兩下，同一回合同一個人只能出手一次；每場 endFight 只跑一次、foeLoot 最多一次
@@ -91,7 +91,7 @@ const STEP=dbl=>{const A=[],L=b=>(b.innerText||'').replace(/\s+/g,' ').trim().sl
  // 一、短路線
  for(;steps<STEPS;steps++){const r=await one(steps);if(r==='over')break;if(r==='stuck'){steps++;break}}
  const routeSteps=steps;let deathScreen=null;
- if(over){await p.waitForTimeout(800);deathScreen=await p.evaluate(()=>/GAME OVER|結局|你死了|全員倒下|你發瘋了|葬身火海/.test(document.body.innerText))}
+ if(over){await p.waitForTimeout(800);deathScreen=await p.evaluate(()=>/GAME OVER|結局|你死了|全員倒下|你失控了|葬身火海/.test(document.body.innerText))}
  const R1=await p.evaluate(()=>({bad:[...new Set(window.__badGo||[])].slice(0,5),log:LOG.map(x=>String(x[0])).filter(t=>/undefined|NaN|\[object /.test(t)).map(t=>t.replace(/<[^>]+>/g,'').slice(0,80)).slice(0,5),day:typeof dayN==='function'?dayN():0}));
  console.log(`短路線：${routeSteps} 個動作、走過 ${nodes.size} 個節點、到第 ${R1.day} 天、生命減少過 ${dmgSeen} 次${over?'；結束：'+over:''}`);
  Object.assign(detail,{route:{actions:routeSteps,nodes:nodes.size,day:R1.day,damageSteps:dmgSeen,over}});
@@ -127,7 +127,7 @@ const STEP=dbl=>{const A=[],L=b=>(b.innerText||'').replace(/\s+/g,' ').trim().sl
  say(rec.required.length===0,'沒有程式錯誤、必要檔案都載入成功',BE.brief(rec));
  say(R1.bad.length===0,'目前節點與選項去處都存在',R1.bad.join('；'));
  say(R1.log.length===0,'紀錄裡沒有 undefined／NaN／[object',R1.log.join('；'));
- say(statBad.length===0,'生命、恐懼、感染、飢渴每一步都是有限的數字且在範圍內',statBad.slice(0,3).join('；'));
+ say(statBad.length===0,'生命、壓力、感染、飢渴每一步都是有限的數字且在範圍內',statBad.slice(0,3).join('；'));
  say(!over||deathScreen,'一局結束時結束畫面出得來',over?`結束：${over}、畫面${deathScreen?'有':'沒有'}出來`:'短路線沒有走到結束');
  if(STEPS>0)say(nodes.size>=6||!!over,'短路線有往下走（走過 6 個節點以上）',`走過 ${nodes.size} 個節點`);else console.log('（短路線動作數 0：只打指定戰鬥）');
  const plannedOk=!FIGHTS.length||Q.fights.filter(f=>f.ends>0).length>=Math.min(FIGHTS.length,1);

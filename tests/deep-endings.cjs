@@ -9,7 +9,7 @@ async function run(browser,{out='test-results/deep/endings',fault=false,limit=In
   const catalog=await p.evaluate(()=>({endings:Object.entries(END).map(([key,e])=>({key,name:e.n,shards:e.shards,next:e.next||null,final:!!e.final})),fires:Object.keys(FIRE_END).map(key=>{const candidate=Object.entries(N).find(([id,n])=>{const l=LV[n.L];if(!l)return false;return(l.fire||(n.rest?'safe':l.ch===1?'hotel':'street'))===key});return {key,node:candidate&&candidate[0],lv:candidate&&candidate[1].L}})}));
   fs.writeFileSync(path.join(out,'catalog.json'),JSON.stringify(catalog,null,2));transitionPlanned=!fault&&transitions?catalog.endings.filter(e=>e.next).length:0;if(catalog.fires.some(f=>!f.node||!f.lv))throw Error('有燃燒彈結局缺少可用的測試前置狀態');
   const scenarios=[...catalog.endings.filter(e=>!e.next).map(e=>({kind:'ending',key:e.key,shards:e.shards,name:'結局・'+e.name})),{kind:'ending',key:'END_heli',shards:catalog.endings.find(e=>e.key==='END_heli').shards,warn:true,name:'結局・'+catalog.endings.find(e=>e.key==='END_heli').name},
-   {kind:'hp',name:'你死了'},{kind:'fight-death',name:'你死了'},{kind:'infection',name:'你死了'},{kind:'mad',name:'你發瘋了'},
+   {kind:'hp',name:'你死了'},{kind:'fight-death',name:'你死了'},{kind:'infection',name:'你死了'},{kind:'mad',name:'你失控了'},
    {kind:'mp-death',name:'全員倒下'},{kind:'mp-mad',name:'全員倒下'},...catalog.fires.map(f=>({kind:'fire',...f,name:'葬身火海'}))].slice(0,limit);planned=scenarios.length;
   for(const [i,spec] of scenarios.entries()){
    const c={spec,checks:[],status:'PASS'},before=checks.length;cases.push(c);

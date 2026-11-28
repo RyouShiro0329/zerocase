@@ -1,4 +1,4 @@
-// 恐懼紀錄顯示驗收：同一份情境，對照 main 與候選版本；傳輸只用本機替身。
+// 壓力紀錄顯示驗收：同一份情境，對照 main 與候選版本；傳輸只用本機替身。
 const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{execFileSync}=require('node:child_process');
 const BE=require('./helpers/browser-errors.cjs');
 const ROOT=path.resolve(__dirname,'..'),OUT=path.resolve(ROOT,process.env.QA_OUT||'test-results/fear-display'),ORIGIN='http://fear.invalid';
@@ -15,7 +15,7 @@ try{for(const [label,html] of [['before',old],['after',current]]){for(const [wid
  await p.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
  const observed=await p.evaluate(()=>({text:document.querySelector('#log').innerText,raw:LOG.map(x=>x[0]),fear:G.players[0].fe,version:ZC_VER,scrollWidth:document.querySelector('#log').scrollWidth,clientWidth:document.querySelector('#log').clientWidth}));
  if(label==='after'){
-  checks.push({name:`${width}x${height}：只顯示實際增減與階段`,ok:/恐懼 \+5。/.test(observed.text)&&/恐懼 −3。/.test(observed.text)&&/恐懼 \+2，陷入「發瘋」。/.test(observed.text)&&!/目前|[／/]\s*100/.test(observed.text),note:observed.text});
+  checks.push({name:`${width}x${height}：只顯示實際增減與階段`,ok:/壓力 \+5。/.test(observed.text)&&/壓力 −3。/.test(observed.text)&&/壓力 \+2，陷入「失控」。/.test(observed.text)&&!/目前|[／/]\s*100/.test(observed.text),note:observed.text});
   checks.push({name:`${width}x${height}：內部上限與版面維持正確`,ok:observed.fear===100&&observed.scrollWidth<=observed.clientWidth+1});
  }
  checks.push({name:`${label} ${width}x${height}：無頁面或必要資源錯誤`,ok:rec.required.length===0,note:BE.brief(rec)});
