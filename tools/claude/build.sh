@@ -1,9 +1,12 @@
 #!/bin/bash
-# 舊切檔工作區的相容入口。參數一：split_index.py 的輸出資料夾。
-# 多人測試請直接執行 tests/multiplayer/mpstage.cjs，不依賴重建檔或 fbfake.js。
+# 相容入口：無參數時直接執行新共用建置器 node tools/build.cjs；
+# 有傳入舊切檔資料夾參數時（供歷史 commit 還原驗證），維持原本串接與 cmp 比對行為。
 set -euo pipefail
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
-WORKDIR=${1:-$PWD}
+if [ $# -eq 0 ]; then
+  exec node "$REPO/tools/build.cjs"
+fi
+WORKDIR=$1
 cd "$WORKDIR"
 { cat head.html; echo '<script>'; grep -m1 '^const ZC_VER=' "$REPO/index.html"; cat items.js chars.js story.js story2.js story3.js story4.js engine_a.js engine_b.js engine_c.js engine_d.js qte.js net.js ui.js scr.js; echo '</script>'; } > zerocase.html
 mkdir -p web
