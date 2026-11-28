@@ -3,7 +3,7 @@
   "version": "0.71.3",
   "build": 150,
   "created_at": "2026-11-29T03:13:46+08:00",
-  "status": "候選，尚未部署",
+  "status": "主人已核准部署，完整 CI 通過後合併",
   "base_commit": "f08f1914fc52aa29cd62389ec8ea483d5b07febe",
   "code_commit": "41dc66a74568c06416e22d89b1b488712ceb9019",
   "scope": "本次候選新增及修改檔案；既有遊戲素材完整索引仍為 assets-manifest.json。MANIFEST.json 自身排除以避免循環雜湊。",
@@ -30,23 +30,23 @@
     },
     {
       "path": "audit_v0.71.3.json",
-      "bytes": 5237,
-      "sha256": "ca999b1f27ade65fedcbcfd4737a50eb4bc92cca970e45ee588689aa52c72e44"
+      "bytes": 6236,
+      "sha256": "e80d3f46a6e6f43a9faad3dcb987b2cd6cd6a884771db9ad6c95d582fec38fb9"
     },
     {
       "path": "docs/DESIGN.md",
-      "bytes": 47750,
-      "sha256": "49ba619d9d91c609bb048c8e867bd8afa0414a1c96b6bb3baabedb87f0dd2281"
+      "bytes": 47929,
+      "sha256": "a30ef78d1eef035da0116d97c039e600cfc96aee84bc33cf6963c8997ff4df83"
     },
     {
       "path": "docs/STRESS_v0.71.3.md",
-      "bytes": 5295,
-      "sha256": "0eeec53ea5c1e1ea7cce32a6cd00b6682b5cd14a9aaef5f9fc68b8587b415882"
+      "bytes": 6014,
+      "sha256": "efaad8bf50bb37f64bf5f819abf560622e4f4bf734235a2666635676aab44545"
     },
     {
       "path": "docs/VERSIONS.md",
-      "bytes": 19733,
-      "sha256": "dc67209d1bcba3fba41fae7449f4c5ab10ba6781d2844816cd59fbb34858eed7"
+      "bytes": 19792,
+      "sha256": "383c885a77a07602a43fd823bf2af5e6e33d464d46ad373dc29ae6fcc4d86bdd"
     },
     {
       "path": "docs/qa_v0.71.3/393x690-bag.png",
@@ -77,6 +77,26 @@
       "path": "docs/qa_v0.71.3/844x390-status.png",
       "bytes": 162501,
       "sha256": "daaff31d32c5650ee5c3a3c8e185b7daa48e3428b574ca253cdc9f99afba7120"
+    },
+    {
+      "path": "docs/qa_v0.71.3/approved-endings.json",
+      "bytes": 22248,
+      "sha256": "34af4abdcc8ca6216c1a0260259c865d13180332ac33898882b0f42786c8e948"
+    },
+    {
+      "path": "docs/qa_v0.71.3/approved-fast-report.json",
+      "bytes": 3491,
+      "sha256": "9c0ab571d1fc3b292b00a502cc6ee322be4a05ebb0cf09861a8e128e8a456b30"
+    },
+    {
+      "path": "docs/qa_v0.71.3/approved-fast-report.md",
+      "bytes": 1672,
+      "sha256": "310b6b997275ab3f9c01bcc34bf3323880be969b19ed7c8e4b430c7b85b5934c"
+    },
+    {
+      "path": "docs/qa_v0.71.3/approved-fear-display.json",
+      "bytes": 5002,
+      "sha256": "0dc3b46611ef94a6927eb8a16e7fc938afa52c4d0abe6e7265749e6bac16bb94"
     },
     {
       "path": "docs/qa_v0.71.3/browser.json",
@@ -129,9 +149,39 @@
       "sha256": "fbb1e40623863326f197395ec84069b67d85b1d947d667cc10c8e9b23fd4cdf9"
     },
     {
+      "path": "tests/deep-endings.cjs",
+      "bytes": 7273,
+      "sha256": "05d3010bea1db1d7796c9fe0307b6a6dccafd90df597be45ba43bab6bcef4672"
+    },
+    {
+      "path": "tests/events.test.cjs",
+      "bytes": 17223,
+      "sha256": "b5578bd401e4f725a9ad09224cbc60c29d9664d37d3a6d27e169aeb4b30b85f7"
+    },
+    {
+      "path": "tests/fear-display-browser.cjs",
+      "bytes": 3710,
+      "sha256": "949272900c3f9955b5875fceb8d36bb4acb1b6c7c11c31d733bb369090d40a3c"
+    },
+    {
+      "path": "tests/fear-display.test.cjs",
+      "bytes": 1827,
+      "sha256": "5ab25aa2ec09db3bf55ed3ab742e507dd7f82db0b495cdc80dbb4f070d82df2a"
+    },
+    {
+      "path": "tests/feedback.test.cjs",
+      "bytes": 4095,
+      "sha256": "09a33bae1cdee7b5ab0bbfd27f0fae008158c4baf5cd374766f328b7f0567dc3"
+    },
+    {
+      "path": "tests/survival-route.cjs",
+      "bytes": 19187,
+      "sha256": "cd93cdbc2309c20de71087954bedd439825e5083a2c6866b3fedd4aaf54ba07d"
+    },
+    {
       "path": "更新說明.txt",
-      "bytes": 151733,
-      "sha256": "9165f571c8bc5bdef621764e3a0d8e945b86b752238dd0035339abb101f5af5a"
+      "bytes": 151694,
+      "sha256": "47c6eda0978b9eb31092201296b8653d90c8fdda482366e91d80625ffe4fd8e7"
     }
   ]
 }

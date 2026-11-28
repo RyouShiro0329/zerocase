@@ -1,0 +1,890 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "seconds": 83.95,
+  "coverage": {
+    "terminalPlanned": 18,
+    "terminalCompleted": 18,
+    "terminalNotRun": 0,
+    "transitionPlanned": 6,
+    "transitionCompleted": 6
+  },
+  "checks": [
+    {
+      "ok": true,
+      "name": "E01 ending END_evac",
+      "note": "結局已建立"
+    },
+    {
+      "ok": true,
+      "name": "E02 結局畫面與結算文字",
+      "note": "擊倒 2　通過 1 個區域　等級 1\n\n麥琪倖存者\n活著　擊倒 2　受傷 0　治療 0　等級 1\n\n獲得碎片 46　（目前共 46）\n\n回到選單\n用碎片解鎖角色與背景\n再來一局\n重新建立角色"
+    },
+    {
+      "ok": true,
+      "name": "E03 碎片結算一次",
+      "note": "{\"expected\":46,\"old\":0,\"once\":46,\"twice\":46}"
+    },
+    {
+      "ok": true,
+      "name": "E04 遊玩與通關次數",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E05 結局刪除單人存檔",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E08 回主選單清除局內狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E09 新局沒有上一局狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E01 ending END_evac_split",
+      "note": "結局已建立"
+    },
+    {
+      "ok": true,
+      "name": "E02 結局畫面與結算文字",
+      "note": "擊倒 2　通過 1 個區域　等級 1\n\n麥琪倖存者\n活著　擊倒 2　受傷 0　治療 0　等級 1\n了白一路躲過來的人\n活著　擊倒 0　受傷 0　治療 0　等級 1\n\n獲得碎片 41　（目前共 87）\n\n回到選單\n用碎片解鎖角色與背景\n再來一局\n重新建立角色"
+    },
+    {
+      "ok": true,
+      "name": "E03 碎片結算一次",
+      "note": "{\"expected\":41,\"old\":46,\"once\":87,\"twice\":87}"
+    },
+    {
+      "ok": true,
+      "name": "E04 遊玩與通關次數",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E05 結局刪除單人存檔",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E08 回主選單清除局內狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E09 新局沒有上一局狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E01 ending END_heli",
+      "note": "結局已建立"
+    },
+    {
+      "ok": true,
+      "name": "E02 結局畫面與結算文字",
+      "note": "擊倒 2　通過 1 個區域　等級 1\n\n麥琪倖存者\n活著　擊倒 2　受傷 0　治療 0　等級 1\n\n獲得碎片 51　（目前共 138）\n\n回到選單\n用碎片解鎖角色與背景\n再來一局\n重新建立角色"
+    },
+    {
+      "ok": true,
+      "name": "E03 碎片結算一次",
+      "note": "{\"expected\":51,\"old\":87,\"once\":138,\"twice\":138}"
+    },
+    {
+      "ok": true,
+      "name": "E04 遊玩與通關次數",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E05 結局刪除單人存檔",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E08 回主選單清除局內狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E09 新局沒有上一局狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E01 ending END_heli",
+      "note": "結局已建立"
+    },
+    {
+      "ok": true,
+      "name": "E02 結局畫面與結算文字",
+      "note": "擊倒 2　通過 1 個區域　等級 1\n\n麥琪倖存者\n活著　擊倒 2　受傷 0　治療 0　等級 1\n\n獲得碎片 51　（目前共 189）\n\n回到選單\n用碎片解鎖角色與背景\n再來一局\n重新建立角色"
+    },
+    {
+      "ok": true,
+      "name": "E03 碎片結算一次",
+      "note": "{\"expected\":51,\"old\":138,\"once\":189,\"twice\":189}"
+    },
+    {
+      "ok": true,
+      "name": "E04 遊玩與通關次數",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E05 結局刪除單人存檔",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E07 直升機警報分支文字",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E08 回主選單清除局內狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E09 新局沒有上一局狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E01 hp ",
+      "note": "結局已建立"
+    },
+    {
+      "ok": true,
+      "name": "E02 結局畫面與結算文字",
+      "note": "擊倒 2　通過 1 個區域　等級 1\n\n麥琪沒能走出去的人\n死亡　擊倒 2　受傷 0　治療 0　等級 1\n\n獲得碎片 14　（目前共 203）\n\n回到選單\n用碎片解鎖角色與背景\n再來一局\n重新建立角色"
+    },
+    {
+      "ok": true,
+      "name": "E03 碎片結算一次",
+      "note": "{\"expected\":14,\"old\":189,\"once\":203,\"twice\":203}"
+    },
+    {
+      "ok": true,
+      "name": "E04 遊玩與通關次數",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E05 結局刪除單人存檔",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E08 回主選單清除局內狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E09 新局沒有上一局狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E01 fight-death ",
+      "note": "結局已建立"
+    },
+    {
+      "ok": true,
+      "name": "E02 結局畫面與結算文字",
+      "note": "擊倒 2　通過 1 個區域　等級 1\n\n麥琪沒能走出去的人\n死亡　擊倒 2　受傷 0　治療 0　等級 1\n\n獲得碎片 14　（目前共 217）\n\n回到選單\n用碎片解鎖角色與背景\n再來一局\n重新建立角色"
+    },
+    {
+      "ok": true,
+      "name": "E03 碎片結算一次",
+      "note": "{\"expected\":14,\"old\":203,\"once\":217,\"twice\":217}"
+    },
+    {
+      "ok": true,
+      "name": "E04 遊玩與通關次數",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E05 結局刪除單人存檔",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E08 回主選單清除局內狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E09 新局沒有上一局狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E01 infection ",
+      "note": "結局已建立"
+    },
+    {
+      "ok": true,
+      "name": "E02 結局畫面與結算文字",
+      "note": "擊倒 2　通過 1 個區域　等級 1\n\n麥琪沒能走出去的人\n死亡　擊倒 2　受傷 0　治療 0　等級 1\n\n獲得碎片 14　（目前共 231）\n\n回到選單\n用碎片解鎖角色與背景\n再來一局\n重新建立角色"
+    },
+    {
+      "ok": true,
+      "name": "E03 碎片結算一次",
+      "note": "{\"expected\":14,\"old\":217,\"once\":231,\"twice\":231}"
+    },
+    {
+      "ok": true,
+      "name": "E04 遊玩與通關次數",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E05 結局刪除單人存檔",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E08 回主選單清除局內狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E09 新局沒有上一局狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E01 mad ",
+      "note": "結局已建立"
+    },
+    {
+      "ok": true,
+      "name": "E02 結局畫面與結算文字",
+      "note": "擊倒 2　通過 1 個區域　等級 1\n\n麥琪失控的人\n失控　擊倒 2　受傷 0　治療 0　等級 1\n\n獲得碎片 14　（目前共 245）\n\n回到選單\n用碎片解鎖角色與背景\n再來一局\n重新建立角色"
+    },
+    {
+      "ok": true,
+      "name": "E03 碎片結算一次",
+      "note": "{\"expected\":14,\"old\":231,\"once\":245,\"twice\":245}"
+    },
+    {
+      "ok": true,
+      "name": "E04 遊玩與通關次數",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E05 結局刪除單人存檔",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E08 回主選單清除局內狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E09 新局沒有上一局狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E01 mp-death ",
+      "note": "結局已建立"
+    },
+    {
+      "ok": true,
+      "name": "E02 結局畫面與結算文字",
+      "note": "擊倒 2　通過 1 個區域　等級 1\n\n麥琪倖存者\n倒地　擊倒 2　受傷 0　治療 0　等級 1\n了白一路躲過來的人\n倒地　擊倒 0　受傷 0　治療 0　等級 1\n\n獲得碎片 14　（目前共 259）\n\n回到選單\n用碎片解鎖角色與背景\n再來一局\n重新建立角色"
+    },
+    {
+      "ok": true,
+      "name": "E03 碎片結算一次",
+      "note": "{\"expected\":14,\"old\":245,\"once\":259,\"twice\":259}"
+    },
+    {
+      "ok": true,
+      "name": "E04 遊玩與通關次數",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E05 結局刪除單人存檔",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E08 回主選單清除局內狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E09 新局沒有上一局狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E01 mp-mad ",
+      "note": "結局已建立"
+    },
+    {
+      "ok": true,
+      "name": "E02 結局畫面與結算文字",
+      "note": "擊倒 2　通過 1 個區域　等級 1\n\n麥琪失控的人\n失控　擊倒 2　受傷 0　治療 0　等級 1\n了白失控的人\n失控　擊倒 0　受傷 0　治療 0　等級 1\n\n獲得碎片 14　（目前共 273）\n\n回到選單\n用碎片解鎖角色與背景\n再來一局\n重新建立角色"
+    },
+    {
+      "ok": true,
+      "name": "E03 碎片結算一次",
+      "note": "{\"expected\":14,\"old\":259,\"once\":273,\"twice\":273}"
+    },
+    {
+      "ok": true,
+      "name": "E04 遊玩與通關次數",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E05 結局刪除單人存檔",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E08 回主選單清除局內狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E09 新局沒有上一局狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E01 fire lab",
+      "note": "結局已建立"
+    },
+    {
+      "ok": true,
+      "name": "E02 結局畫面與結算文字",
+      "note": "擊倒 2　通過 1 個區域　等級 1\n\n麥琪沒能走出去的人\n死亡　擊倒 2　受傷 0　治療 0　等級 1\n\n獲得碎片 14　（目前共 287）\n\n回到選單\n用碎片解鎖角色與背景\n再來一局\n重新建立角色"
+    },
+    {
+      "ok": true,
+      "name": "E03 碎片結算一次",
+      "note": "{\"expected\":14,\"old\":273,\"once\":287,\"twice\":287}"
+    },
+    {
+      "ok": true,
+      "name": "E04 遊玩與通關次數",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E05 結局刪除單人存檔",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E06 燃燒彈地點文字",
+      "note": "lab"
+    },
+    {
+      "ok": true,
+      "name": "E08 回主選單清除局內狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E09 新局沒有上一局狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E01 fire wp",
+      "note": "結局已建立"
+    },
+    {
+      "ok": true,
+      "name": "E02 結局畫面與結算文字",
+      "note": "擊倒 2　通過 1 個區域　等級 1\n\n麥琪沒能走出去的人\n死亡　擊倒 2　受傷 0　治療 0　等級 1\n\n獲得碎片 14　（目前共 301）\n\n回到選單\n用碎片解鎖角色與背景\n再來一局\n重新建立角色"
+    },
+    {
+      "ok": true,
+      "name": "E03 碎片結算一次",
+      "note": "{\"expected\":14,\"old\":287,\"once\":301,\"twice\":301}"
+    },
+    {
+      "ok": true,
+      "name": "E04 遊玩與通關次數",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E05 結局刪除單人存檔",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E06 燃燒彈地點文字",
+      "note": "wp"
+    },
+    {
+      "ok": true,
+      "name": "E08 回主選單清除局內狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E09 新局沒有上一局狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E01 fire pp",
+      "note": "結局已建立"
+    },
+    {
+      "ok": true,
+      "name": "E02 結局畫面與結算文字",
+      "note": "擊倒 2　通過 1 個區域　等級 1\n\n麥琪沒能走出去的人\n死亡　擊倒 2　受傷 0　治療 0　等級 1\n\n獲得碎片 14　（目前共 315）\n\n回到選單\n用碎片解鎖角色與背景\n再來一局\n重新建立角色"
+    },
+    {
+      "ok": true,
+      "name": "E03 碎片結算一次",
+      "note": "{\"expected\":14,\"old\":301,\"once\":315,\"twice\":315}"
+    },
+    {
+      "ok": true,
+      "name": "E04 遊玩與通關次數",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E05 結局刪除單人存檔",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E06 燃燒彈地點文字",
+      "note": "pp"
+    },
+    {
+      "ok": true,
+      "name": "E08 回主選單清除局內狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E09 新局沒有上一局狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E01 fire camp",
+      "note": "結局已建立"
+    },
+    {
+      "ok": true,
+      "name": "E02 結局畫面與結算文字",
+      "note": "擊倒 2　通過 1 個區域　等級 1\n\n麥琪沒能走出去的人\n死亡　擊倒 2　受傷 0　治療 0　等級 1\n\n獲得碎片 14　（目前共 329）\n\n回到選單\n用碎片解鎖角色與背景\n再來一局\n重新建立角色"
+    },
+    {
+      "ok": true,
+      "name": "E03 碎片結算一次",
+      "note": "{\"expected\":14,\"old\":315,\"once\":329,\"twice\":329}"
+    },
+    {
+      "ok": true,
+      "name": "E04 遊玩與通關次數",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E05 結局刪除單人存檔",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E06 燃燒彈地點文字",
+      "note": "camp"
+    },
+    {
+      "ok": true,
+      "name": "E08 回主選單清除局內狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E09 新局沒有上一局狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E01 fire base",
+      "note": "結局已建立"
+    },
+    {
+      "ok": true,
+      "name": "E02 結局畫面與結算文字",
+      "note": "擊倒 2　通過 1 個區域　等級 1\n\n麥琪沒能走出去的人\n死亡　擊倒 2　受傷 0　治療 0　等級 1\n\n獲得碎片 14　（目前共 343）\n\n回到選單\n用碎片解鎖角色與背景\n再來一局\n重新建立角色"
+    },
+    {
+      "ok": true,
+      "name": "E03 碎片結算一次",
+      "note": "{\"expected\":14,\"old\":329,\"once\":343,\"twice\":343}"
+    },
+    {
+      "ok": true,
+      "name": "E04 遊玩與通關次數",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E05 結局刪除單人存檔",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E06 燃燒彈地點文字",
+      "note": "base"
+    },
+    {
+      "ok": true,
+      "name": "E08 回主選單清除局內狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E09 新局沒有上一局狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E01 fire street",
+      "note": "結局已建立"
+    },
+    {
+      "ok": true,
+      "name": "E02 結局畫面與結算文字",
+      "note": "擊倒 2　通過 1 個區域　等級 1\n\n麥琪沒能走出去的人\n死亡　擊倒 2　受傷 0　治療 0　等級 1\n\n獲得碎片 14　（目前共 357）\n\n回到選單\n用碎片解鎖角色與背景\n再來一局\n重新建立角色"
+    },
+    {
+      "ok": true,
+      "name": "E03 碎片結算一次",
+      "note": "{\"expected\":14,\"old\":343,\"once\":357,\"twice\":357}"
+    },
+    {
+      "ok": true,
+      "name": "E04 遊玩與通關次數",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E05 結局刪除單人存檔",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E06 燃燒彈地點文字",
+      "note": "street"
+    },
+    {
+      "ok": true,
+      "name": "E08 回主選單清除局內狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E09 新局沒有上一局狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E01 fire hotel",
+      "note": "結局已建立"
+    },
+    {
+      "ok": true,
+      "name": "E02 結局畫面與結算文字",
+      "note": "擊倒 2　通過 1 個區域　等級 1\n\n麥琪沒能走出去的人\n死亡　擊倒 2　受傷 0　治療 0　等級 1\n\n獲得碎片 14　（目前共 371）\n\n回到選單\n用碎片解鎖角色與背景\n再來一局\n重新建立角色"
+    },
+    {
+      "ok": true,
+      "name": "E03 碎片結算一次",
+      "note": "{\"expected\":14,\"old\":357,\"once\":371,\"twice\":371}"
+    },
+    {
+      "ok": true,
+      "name": "E04 遊玩與通關次數",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E05 結局刪除單人存檔",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E06 燃燒彈地點文字",
+      "note": "hotel"
+    },
+    {
+      "ok": true,
+      "name": "E08 回主選單清除局內狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E09 新局沒有上一局狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E01 fire safe",
+      "note": "結局已建立"
+    },
+    {
+      "ok": true,
+      "name": "E02 結局畫面與結算文字",
+      "note": "擊倒 2　通過 1 個區域　等級 1\n\n麥琪沒能走出去的人\n死亡　擊倒 2　受傷 0　治療 0　等級 1\n\n獲得碎片 14　（目前共 385）\n\n回到選單\n用碎片解鎖角色與背景\n再來一局\n重新建立角色"
+    },
+    {
+      "ok": true,
+      "name": "E03 碎片結算一次",
+      "note": "{\"expected\":14,\"old\":371,\"once\":385,\"twice\":385}"
+    },
+    {
+      "ok": true,
+      "name": "E04 遊玩與通關次數",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E05 結局刪除單人存檔",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E06 燃燒彈地點文字",
+      "note": "safe"
+    },
+    {
+      "ok": true,
+      "name": "E08 回主選單清除局內狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E09 新局沒有上一局狀態",
+      "note": ""
+    },
+    {
+      "ok": true,
+      "name": "E10 地點轉場 END_main",
+      "note": "J1"
+    },
+    {
+      "ok": true,
+      "name": "E10 地點轉場 END_alley",
+      "note": "K1"
+    },
+    {
+      "ok": true,
+      "name": "E10 地點轉場 END_lab",
+      "note": "J1"
+    },
+    {
+      "ok": true,
+      "name": "E10 地點轉場 END_car",
+      "note": "J4"
+    },
+    {
+      "ok": true,
+      "name": "E10 地點轉場 END_ramp",
+      "note": "J1"
+    },
+    {
+      "ok": true,
+      "name": "E10 地點轉場 END_roof",
+      "note": "K2"
+    },
+    {
+      "ok": true,
+      "name": "E11 結局流程無必要資源／JS 錯誤",
+      "note": "[]"
+    }
+  ],
+  "errors": {
+    "required": [],
+    "optional": [],
+    "aborted": []
+  },
+  "cases": [
+    {
+      "spec": {
+        "kind": "ending",
+        "key": "END_evac",
+        "shards": 35,
+        "name": "結局・撤離"
+      },
+      "status": "PASS"
+    },
+    {
+      "spec": {
+        "kind": "ending",
+        "key": "END_evac_split",
+        "shards": 30,
+        "name": "結局・撤離・分開"
+      },
+      "status": "PASS"
+    },
+    {
+      "spec": {
+        "kind": "ending",
+        "key": "END_heli",
+        "shards": 40,
+        "name": "結局・搶直升機逃出城"
+      },
+      "status": "PASS"
+    },
+    {
+      "spec": {
+        "kind": "ending",
+        "key": "END_heli",
+        "shards": 40,
+        "warn": true,
+        "name": "結局・搶直升機逃出城"
+      },
+      "status": "PASS"
+    },
+    {
+      "spec": {
+        "kind": "hp",
+        "name": "你死了"
+      },
+      "status": "PASS"
+    },
+    {
+      "spec": {
+        "kind": "fight-death",
+        "name": "你死了"
+      },
+      "status": "PASS"
+    },
+    {
+      "spec": {
+        "kind": "infection",
+        "name": "你死了"
+      },
+      "status": "PASS"
+    },
+    {
+      "spec": {
+        "kind": "mad",
+        "name": "你失控了"
+      },
+      "status": "PASS"
+    },
+    {
+      "spec": {
+        "kind": "mp-death",
+        "name": "全員倒下"
+      },
+      "status": "PASS"
+    },
+    {
+      "spec": {
+        "kind": "mp-mad",
+        "name": "全員倒下"
+      },
+      "status": "PASS"
+    },
+    {
+      "spec": {
+        "kind": "fire",
+        "key": "lab",
+        "node": "SA0",
+        "lv": "SA",
+        "name": "葬身火海"
+      },
+      "status": "PASS"
+    },
+    {
+      "spec": {
+        "kind": "fire",
+        "key": "wp",
+        "node": "WP0",
+        "lv": "WP",
+        "name": "葬身火海"
+      },
+      "status": "PASS"
+    },
+    {
+      "spec": {
+        "kind": "fire",
+        "key": "pp",
+        "node": "PP0",
+        "lv": "PP",
+        "name": "葬身火海"
+      },
+      "status": "PASS"
+    },
+    {
+      "spec": {
+        "kind": "fire",
+        "key": "camp",
+        "node": "CA0",
+        "lv": "CA",
+        "name": "葬身火海"
+      },
+      "status": "PASS"
+    },
+    {
+      "spec": {
+        "kind": "fire",
+        "key": "base",
+        "node": "BA0",
+        "lv": "BA",
+        "name": "葬身火海"
+      },
+      "status": "PASS"
+    },
+    {
+      "spec": {
+        "kind": "fire",
+        "key": "street",
+        "node": "J1",
+        "lv": "J",
+        "name": "葬身火海"
+      },
+      "status": "PASS"
+    },
+    {
+      "spec": {
+        "kind": "fire",
+        "key": "hotel",
+        "node": "A1",
+        "lv": "A",
+        "name": "葬身火海"
+      },
+      "status": "PASS"
+    },
+    {
+      "spec": {
+        "kind": "fire",
+        "key": "safe",
+        "node": "H2",
+        "lv": "E",
+        "name": "葬身火海"
+      },
+      "status": "PASS"
+    }
+  ]
+}
