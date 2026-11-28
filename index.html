@@ -733,7 +733,7 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 <div id="gate"><div class="in"><div class="mark">ZC</div><span class="k">ZeroCase · Chapter One</span><h1>零號病例</h1><p class="note">2038 年。你在一間陌生的旅館房間裡醒來，床頭的手機顯示 20:00。</p><button class="btn go" id="gateGo"><b>進入遊戲</b></button><p class="note">會切換成橫向全螢幕並開啟音效。<br>若裝置不支援全螢幕，畫面仍會自動轉成橫向。</p><button class="ghost" id="gateNo">不要全螢幕，直接進入</button><div id="gacct" hidden></div></div></div>
 </div>
 <script>
-const ZC_VER={"v": "0.71.2", "b": 149, "t": "2026-11-28T01:24:14+08:00"};
+const ZC_VER={"v": "0.71.3", "b": 150, "t": "2026-11-29T02:53:36+08:00"};
 const ITEMS={
  // 醫療
  bandage:{n:'繃帶',t:'med',d:'止住流血，感染 −3，生命 +3。',stop:1,inf:3,hp:3,snd:'heal'},
@@ -744,24 +744,24 @@ const ITEMS={
  suture:{n:'簡易縫合包',t:'med',d:'自己縫合傷口（智力 11）。成功：止血、感染 −15、生命 +4；失敗：感染 −5、生命 −1。',suture:1,snd:'heal'},
  surgkit:{n:'手術包',t:'med',d:'外科包：縫線、持針器、無菌紗布與消毒液。止血、感染 −30、生命 +8。',stop:1,inf:30,hp:8,snd:'heal'},
  antibiotic:{n:'抗生素',t:'med',d:'一板密封抗生素。感染 −30。',inf:30,snd:'pill'},
- painkiller:{n:'止痛藥',t:'med',d:'生命 +2，稍微壓下恐懼，3 步內壓下骨折的影響。',hp:2,san:1,pk:3,snd:'pill'},
- sedative:{n:'鎮定劑',t:'med',d:'大幅降低恐懼。有隊友發瘋時，改成替他打一針：解除發瘋，但他仍在崩潰邊緣。',san:5,calm:1,snd:'pill'},
+ painkiller:{n:'止痛藥',t:'med',d:'生命 +2，稍微緩解壓力，3 步內壓下骨折的影響。',hp:2,san:1,pk:3,snd:'pill'},
+ sedative:{n:'鎮定劑',t:'med',d:'大幅降低壓力。有隊友失控時，改成替他打一針：解除失控，但他仍在崩潰邊緣。',san:5,calm:1,snd:'pill'},
  aed:{n:'AED 去顫器',t:'med',d:'只能用在倒地的隊友身上：把他救回來，生命回到 40%。',revive:.4,snd:'heal'},
  adrenaline:{n:'腎上腺素注射筆',t:'med',d:'只能用在倒地的隊友身上：把他扎醒，生命回到 4。',revive:4,snd:'pill'},
  splint:{n:'夾板',t:'med',d:'固定手臂或腿部傷勢，解除骨折的影響；固定後仍需要休養。',frac:1,snd:'heal'},
  // 食物與飲水
  water:{n:'礦泉水',t:'food',d:'口渴 +4。',thi:4},
  cola:{n:'可樂',t:'food',d:'口渴 +2，飢餓 +1，減輕一點疲勞。',thi:2,hun:1,fat:-1},
- coffee:{n:'罐裝咖啡',t:'food',d:'口渴 +2，稍微平復恐懼，減輕疲勞。',thi:2,san:2,fat:-2},
- whiskey:{n:'迷你瓶威士忌',t:'food',d:'壓下恐懼，口渴 −1，喝完留下空瓶。也能拿來消毒布條。',san:3,thi:-1,leaves:'bottle'},
- cigarette:{n:'香菸',t:'food',d:'需要打火機。壓下恐懼。',san:3,needs:'lighter',verb:'抽了一根'},
+ coffee:{n:'罐裝咖啡',t:'food',d:'口渴 +2，稍微緩解壓力，減輕疲勞。',thi:2,san:2,fat:-2},
+ whiskey:{n:'迷你瓶威士忌',t:'food',d:'緩解壓力，口渴 −1，喝完留下空瓶。也能拿來消毒布條。',san:3,thi:-1,leaves:'bottle'},
+ cigarette:{n:'香菸',t:'food',d:'需要打火機。緩解壓力。',san:3,needs:'lighter',verb:'抽了一根'},
  bar:{n:'能量棒',t:'food',d:'飢餓 +3。',hun:3},
  mre:{n:'軍糧',t:'food',d:'飢餓 +5。鋁箔袋裝的一餐，有主菜、餅乾和一包即溶飲料粉。',hun:5},
  chips:{n:'洋芋片',t:'food',d:'飢餓 +2，口渴 −1。',hun:2,thi:-1},
  nuts:{n:'綜合堅果',t:'food',d:'飢餓 +2。',hun:2},
  cookie:{n:'蘇打餅乾',t:'food',d:'飢餓 +2，口渴 −1。',hun:2,thi:-1},
  noodle:{n:'泡麵',t:'food',d:'直接乾吃。飢餓 +3，口渴 −1。',hun:3,thi:-1},
- photo:{n:'家人的照片',t:'misc',d:'看一眼就能想起自己為什麼要活下去。稍微平復恐懼；不會用掉，但每個區域只有第一次有效。',san:2,keep:1,verb:'看著'},
+ photo:{n:'家人的照片',t:'misc',d:'看一眼就能想起自己為什麼要活下去。稍微緩解壓力；不會用掉，但每個區域只有第一次有效。',san:2,keep:1,verb:'看著'},
  // 戰鬥用
  molotov:{n:'燃燒瓶',t:'throw',d:'需要打火機。對所有敵人造成 2d6 火焰傷害，並燃燒 2 回合。'},
  extinguisher:{n:'滅火器',t:'throw',d:'裝在特殊欄位時，每場戰鬥可以噴一次：乾粉噴成一大片，所有敵人下一次攻擊命中 −2。每噴一次用掉一個。'},
@@ -879,7 +879,7 @@ const START_KNOWN=['bandage'];
 /* ============ 能力 ============ */
 const STN={STR:'力量',AGI:'敏捷',CON:'體質',PER:'感知',INT:'智力',CHA:'統帥'};
 const STS={STR:'力',AGI:'敏',CON:'體',PER:'感',INT:'智',CHA:'統'};
-const STD={STR:'看武器（鈍器、斧頭等）的命中與傷害；近戰被打中時格擋（每 3 點減傷 1）；重武器與後座力的門檻；撬開東西；每點背包 +1 格',AGI:'看武器（刀、匕首等）的命中與傷害；防禦（10＋敏捷÷2）、先攻、潛行、逃跑',CON:'每點生命 +3（基礎 10）；憋氣、忍痛、抵抗毒素',PER:'弓、弩、彈弓與槍的命中；察覺、搜索',INT:'醫療、機關、看懂文件；噴火器的命中與傷害',CHA:'跟人交涉、說服、周旋；驚嚇檢定；隊上統帥最高的人讓全隊恐懼累積變慢（每點 4%，單人加倍）；重傷的人類敵人更容易逃走'};
+const STD={STR:'看武器（鈍器、斧頭等）的命中與傷害；近戰被打中時格擋（每 3 點減傷 1）；重武器與後座力的門檻；撬開東西；每點背包 +1 格',AGI:'看武器（刀、匕首等）的命中與傷害；防禦（10＋敏捷÷2）、先攻、潛行、逃跑',CON:'每點生命 +3（基礎 10）；憋氣、忍痛、抵抗毒素',PER:'弓、弩、彈弓與槍的命中；察覺、搜索',INT:'醫療、機關、看懂文件；噴火器的命中與傷害',CHA:'跟人交涉、說服、周旋；驚嚇檢定；隊上統帥最高的人讓全隊壓力累積變慢（每點 4%，單人加倍）；重傷的人類敵人更容易逃走'};
 /* ============ 傷害類型 ============ */
 const DT={blunt:'鈍擊',slash:'斬擊',pierce:'穿刺',ballistic:'槍擊',fire:'火焰',shock:'電擊'};
 /* ============ 武器 ============
@@ -1013,8 +1013,8 @@ const TALENT={
  scav:{n:'拾荒者',st:{PER:1},d:'背包 +2 格；找到東西時，有三成機率多撿到一份材料。'},
  handy:{n:'巧手',st:{INT:1},d:'修理武器時多回 50% 耐久。'},
  talker:{n:'好口才',st:{CHA:1},d:'統帥檢定 +1；商店買東西便宜 20%。'},
- calm:{n:'冷靜',st:{CHA:1},d:'恐懼累積再慢 20%；驚嚇檢定 +3。'},
- immune:{n:'抗體',st:{CON:1},d:'感染累積 −30%。代價：恐懼累積快 10%。'}
+ calm:{n:'冷靜',st:{CHA:1},d:'壓力累積再慢 20%；驚嚇檢定 +3。'},
+ immune:{n:'抗體',st:{CON:1},d:'感染累積 −30%。代價：壓力累積快 10%。'}
 };
 const TRAITS=TALENT;
 /* ============ 角色技能（自訂角色選一個）============
@@ -1036,7 +1036,7 @@ const CSKILL={
  sense:{n:'先察覺',per:'area',auto:1,d:'比別人更容易察覺周圍的徵兆：聲音、氣味、被翻動過的東西。'},
  search:{n:'仔細搜',per:'area',auto:1,d:'每到一個區域：第一次找到東西時，多一樣隨機材料或 $1～3。'},
  brew:{n:'臨時調配',per:'area',d:'每區域一次：把一份外用酒精、威士忌或燃料做成一個燃燒瓶（在背包使用）。'},
- soothe:{n:'冷靜下來',per:'area',d:'每區域一次：讓一名隊友明顯平靜下來；發瘋的人直接恢復，但仍在崩潰邊緣（戰鬥中會用掉回合）。'}
+ soothe:{n:'冷靜下來',per:'area',d:'每區域一次：讓一名隊友明顯平靜下來；失控的人直接恢復，但仍在崩潰邊緣（戰鬥中會用掉回合）。'}
 };
 // 舊存檔：舊背景與舊能力換成新天賦
 const OLD_TAL={keen:'keen',firstaid:'firstaid',legs:'legs',nightvision:'nightowl',bigstomach:'tough',handy:'handy',tough:'tough',quiet:'nightowl',packrat:'scav',ambi:'blade',brave:'calm',scavenger:'scav',boxer:'boxer',hunter:'archer',immune:'immune',
@@ -1082,7 +1082,7 @@ const GUESTS={
  // v0.33.0 第一位訪客（主人朋友設計，主人 2026-11-18 定案；方案 zerocase/PROPOSAL_GUEST_DAR.md）。bon＝專屬能力給的加成（另外記，升級花費照自己配的點數算）
  dar:{n:'妲爾',role:'靈媒',img:'g_dar',rc:'786312aac5c8a191d62a7e8d74f7f5fc8798a0cbe00235c9314b6a1ab095ee60',st:{STR:0,AGI:0,CON:0,PER:5,INT:2,CHA:1},bon:{PER:1},usd:5,
   p:'不祥的守護',pd:'手上拿著古怪的手提箱時：每場戰鬥開始，「箱中靈」給妲爾感知×2 的護盾，敵人的傷害先扣護盾、扣不完才扣生命。護盾還在的時候，敵人的攻擊不會讓她流血、暈眩、被抓住、倒地、燃燒或沾上腐殖物；被護盾整個擋下的攻擊也不會感染。',
-  actn:'靈界的橋樑',actd:'不在戰鬥中時，在背包的角色頁使用（感知 +1）。擲感知，成功時「祂」會指出這個地點裡去過的休息點，跟著走比較快，路上不會遇到隨機遭遇；真的走到才算用掉，之後要等兩天才能再用。失敗不算用掉，到下一步才能再試；首領所在的地方不能用。妲爾的恐懼累積只有一般人的一半。',
+  actn:'靈界的橋樑',actd:'不在戰鬥中時，在背包的角色頁使用（感知 +1）。擲感知，成功時「祂」會指出這個地點裡去過的休息點，跟著走比較快，路上不會遇到隨機遭遇；真的走到才算用掉，之後要等兩天才能再用。失敗不算用掉，到下一步才能再試；首領所在的地方不能用。妲爾的壓力累積只有一般人的一半。',
   xd:'代價：身體能力差，力量、敏捷、體質自己配的點數最多 3。',
   gear:[['darcase','R']],items:{},
   d:'神秘的靈媒。平常不太說話，看不出在想什麼，卻好像察覺得到周圍的一切。她除靈的方式，是讓手提箱裡的「箱中靈」把惡靈吞掉。受邀進城除靈，還沒見到雇主，就遇上了這場災難。'}
@@ -6316,8 +6316,8 @@ function statEffects(p){const a=[],L=G&&LV[G.lv]||{},fx=L.fx||{},dark=!toolOn(p,
    if(Object.keys(hu).length)add('hunger','飢餓','餓壞了',hu)}
   {const f=p.fat||0;if(f>=4){const v=f>=6?-2:-1;add('fatigue','疲勞',fatStg(p),Object.fromEntries(Object.keys(STN).map(k=>[k,v])),true)}}
   if(G&&G.flags&&G.flags.blackout&&L.indoor&&!(G.flags.citypower||(G.flags.streetpower&&(L.ch||1)===2))&&dark)add('blackout','停電','室內停電，沒有裝手電筒且沒有夜貓子天賦',{PER:-1});
-  if(fstg(p)>=2)add('fear-per','恐懼','恐懼達到驚恐以上',{PER:-2});
-  if(fstg(p)>=3)add('fear-cha','恐懼','恐懼達到崩潰邊緣以上',{CHA:-2});
+  if(fstg(p)>=2)add('fear-per','壓力','壓力達到焦躁以上',{PER:-2});
+  if(fstg(p)>=3)add('fear-cha','壓力','壓力達到崩潰邊緣以上',{CHA:-2});
   if(fx.cha)add('env-cha',L.n,L.n+'：附近還有人可以交涉',{CHA:fx.cha},true);
   return a}
 function effectText(e){const mods=Object.entries(e.mods),all=mods.length===Object.keys(STN).length;
@@ -6775,7 +6775,7 @@ const bgTag=(p,st,kind,j)=>`【${MP()?esc(p.name)+'・':''}${STN[st]}${kind}・<
 async function check(p,st,dc,label,extra,o){
   // 緊繃以上，開鎖、修理、縫合這類精細的事 −1
   const fine=fstg(p)>=1&&/鎖|撬|修|縫|拆|接線|機關|包紮/.test(label||'')?1:0;
-  if(fine)out(`${nm(p)}因恐懼緊繃，這次精細操作檢定 −1（${esc(label||STN[st])}）。`,'rule',true);
+  if(fine)out(`${nm(p)}因壓力而緊繃，這次精細操作檢定 −1（${esc(label||STN[st])}）。`,'rule',true);
   const R=r2(),m=statMod(p,st)+checkBonus(p,st)+(extra||0)-fine+woundPenalty(p,woundPartsFor(st,label),st),tot=R.s+m;
   const j=judge(R,tot,dc);const ok=j==='crit'||j==='ok';
   const who=MP()?esc(p.name)+'・':'';
@@ -6865,12 +6865,12 @@ async function levelCard(L){
   sfx('level');await Promise.race([wait((FAST?900:2400)*Math.max(.5,UI.spd)),new Promise(r=>{c.onclick=r})]);c.hidden=true;
 }
 /* ================= 生存值 ================= */
-/* 恐懼值 0～100：到 100 發瘋。畫面上只顯示階段名稱，不顯示數字 */
-const FSTG=['平靜','緊繃','驚恐','崩潰邊緣','發瘋'];
+/* 壓力值 0～100：到 100 失控。階段與原效果不變，畫面上只顯示階段名稱，不顯示總值 */
+const FSTG=['平靜','緊繃','焦躁','崩潰邊緣','失控'];
 const fstg=p=>p.mad||(p.fe||0)>=100?4:(p.fe||0)>=75?3:(p.fe||0)>=50?2:(p.fe||0)>=25?1:0;
 const fstgN=p=>FSTG[fstg(p)];
 // 恐懼上漲倍率：v0.31.0 起隊上最高統帥每點少漲 4%（單人加倍），冷靜再少漲 20%，抗體多漲 10%，夜晚多漲 25%
-function fearRate(p){let m=1-.04*leadSt()*leadK();if(tr(p,'calm'))m*=.8;if(tr(p,'immune'))m*=1.1;if(isNight())m*=1.25;return Math.max(.4,m)*(p.kind==='dar'?.5:1)}/* v0.33.0 妲爾：保底之後再減半 */
+function fearRate(p){let m=1-.04*leadSt()*leadK();if(tr(p,'calm'))m*=.8;if(tr(p,'immune'))m*=1.1;if(isNight())m*=1.25;return Math.max(.4,m)*.5*(p.kind==='dar'?.5:1)}/* v0.71.3 一般壓力累積減半，妲爾在保底與整體減半後再減半；疲勞直接增加不變 */
 // 舊的「理智點數」換算成恐懼值：1 點約 8，2 點約 15
 const S2F=n=>n<=0?0:n===1?8:Math.round(n*7.5);
 function fearMsg(p,s0,up){const s1=fstg(p),w=MP()?nm(p)+'：':'';
@@ -6878,7 +6878,7 @@ function fearMsg(p,s0,up){const s1=fstg(p),w=MP()?nm(p)+'：':'';
   out(`${w}${up?pick(['心跳越來越快。','手心全是冷汗。','背脊一陣發涼。']):pick(['呼吸慢慢穩了下來。','稍微鎮定了一些。'])}`,up?'dmg':'good',true)}
 // 每次實際變化都留下紀錄；quiet 僅保留為舊呼叫相容參數，不再漏記數值。
 function setFear(p,value){const before=p.fe||0,s0=fstg(p);p.fe=clamp(value,0,100);const delta=p.fe-before;if(!delta)return;
-  const stage=fstg(p);out(`${nm(p)}：恐懼 ${delta>0?'+':'−'}${Math.abs(delta)}${stage!==s0?`，${delta>0?'陷入':'回到'}「${FSTG[stage]}」`:''}。`,delta>0?'dmg':'good',true)}
+  const stage=fstg(p);out(`${nm(p)}：壓力 ${delta>0?'+':'−'}${Math.abs(delta)}${stage!==s0?`，${delta>0?'陷入':'回到'}「${FSTG[stage]}」`:''}。`,delta>0?'dmg':'good',true)}
 function scare(p,n,quiet){if(!n||n<=0||p.dead||p.mad)return;n=Math.max(1,Math.round(n*fearRate(p)));setFear(p,(p.fe||0)+n)}
 // floor：恐懼在 50 以上時最多只能降到 50（休息用）。紀錄採實際差額。
 function relax(p,n,quiet,floor){if(!n||n<=0||p.dead||p.mad)return;const f0=p.fe||0;let v=Math.max(0,f0-n);if(floor&&f0>=50)v=Math.max(50,v);setFear(p,v)}
@@ -6886,7 +6886,7 @@ function relax(p,n,quiet,floor){if(!n||n<=0||p.dead||p.mad)return;const f0=p.fe|
 function loseSan(p,n,quiet){if(n>0)scare(p,S2F(n),quiet);else if(n<0)relax(p,S2F(-n),quiet)}
 // 劇情裡的 fear：正數直接加恐懼，負數降低恐懼
 // 升級：生命上限 +1、每 2 級命中 +1（傷害不隨等級），恐懼 −10，另給 1 點能力點
-function gainXP(p,n){if(!n||p.dead)return;p.xp+=n;while(p.lv-1<XPT.length&&p.xp>=XPT[p.lv-1]){p.lv++;p.pts++;p.max=maxHp(p);p.hp=Math.min(p.max,p.hp+1);out(`${MP()?nm(p)+'：':''}<b>升到 ${p.lv} 級</b>。生命上限 +1${p.lv%2?'':'、命中 +1'}，恐懼稍微退去，另外獲得 1 點能力點，可以在背包裡分配。`,'good',true);relax(p,10,true);snd('level')}}
+function gainXP(p,n){if(!n||p.dead)return;p.xp+=n;while(p.lv-1<XPT.length&&p.xp>=XPT[p.lv-1]){p.lv++;p.pts++;p.max=maxHp(p);p.hp=Math.min(p.max,p.hp+1);out(`${MP()?nm(p)+'：':''}<b>升到 ${p.lv} 級</b>。生命上限 +1${p.lv%2?'':'、命中 +1'}，壓力稍微減輕，另外獲得 1 點能力點，可以在背包裡分配。`,'good',true);relax(p,10,true);snd('level')}}
 // 全隊經驗：在場、沒倒下、沒發瘋的人各拿一樣多
 function teamXP(n){for(const p of able())if(!p.mad)gainXP(p,n)}
 function addInf(p,n){if(n>0){n=Math.round(n*DF().inf);if(tr(p,'immune'))n=Math.round(n*.7);if(tr(p,'sickly'))n=Math.round(n*1.3)}p.inf=clamp(p.inf+n,0,100)}
@@ -6913,8 +6913,8 @@ async function deathCheck(){
     if(p.dead||!teamHere(p))continue;
     if(p.inf>=100){p.dead=1;p.down=0;p.hp=0;out(`${MP()?nm(p)+'的':''}感染值到了盡頭。高燒吞沒了${MP()?'他':'你'}的意識。${MP()?'他':'你'}倒在冰冷的地板上，最後看見的，是天花板上那盞一閃一閃的緊急照明。`,'dmg');continue}
     if((p.fe||0)>=100&&!p.mad&&!p.down){
-      if(MP()&&G.players.length>1){p.mad=1;p.held=0;out(`${nm(p)}的腦袋裡有什麼東西斷掉了。他開始笑，笑到停不下來，眼神再也對不上焦。<b>${nm(p)}發瘋了</b>：沒辦法控制自己，戰鬥中會亂打身邊的人——敵人或隊友都有可能。用鎮定劑、安撫，或把他打倒再救起來，才能讓他恢復。`,'dmg');for(const q of able())if(q!==p)loseSan(q,1);continue}
-      p.dead=1;p.mad=1;p.down=0;p.hp=0;out('你的腦袋裡有什麼東西斷掉了。你開始笑，笑到停不下來，再也分不清眼前的是什麼。你發瘋了。','dmg');continue}
+      if(MP()&&G.players.length>1){p.mad=1;p.held=0;out(`${nm(p)}的腦袋裡有什麼東西斷掉了。他開始笑，笑到停不下來，眼神再也對不上焦。<b>${nm(p)}失控了</b>：沒辦法控制自己，戰鬥中會亂打身邊的人——敵人或隊友都有可能。用鎮定劑、安撫，或把他打倒再救起來，才能讓他恢復。`,'dmg');for(const q of able())if(q!==p)loseSan(q,1);continue}
+      p.dead=1;p.mad=1;p.down=0;p.hp=0;out('你的腦袋裡有什麼東西斷掉了。你開始笑，笑到停不下來，再也分不清眼前的是什麼。你失控了。','dmg');continue}
     if(p.hp<=0&&!p.down){
       if(MP()&&G.players.length>1){p.down=1;p.evacCarry=0;p.hp=0;downed+=1;out(`${nm(p)}倒下了。還有呼吸，但已經站不起來。用 AED 或腎上腺素可以把人救回來；撐到下一個區域，也會慢慢醒過來。`,'dmg');for(const q of able())if(q!==p)loseSan(q,1)}
       else{p.dead=1;p.hp=0}
@@ -6931,7 +6931,7 @@ async function deathCheck(){
 async function gameOver(){
   if(G.over)return;
   const solo=!MP();
-  G.over={dead:1,mad:G.players.every(p=>p.mad||p.dead),text:solo&&G.players[0].mad?'你發瘋了。旅館的走廊從此多了一個不停在笑的房客。':!solo&&able().length?'還站著的人都已經不是自己了。笑聲在走廊裡迴盪了很久。':solo?(G.fight?'你被拖倒在地。牠們壓在你身上，你最後聽見的，是自己的呼吸聲越來越遠。':'你的腿再也撐不住了。你倒在地上，視線慢慢變暗。'):'最後一個人也倒下了。走廊恢復了安靜，只剩下咀嚼的聲音。'};
+  G.over={dead:1,mad:G.players.every(p=>p.mad||p.dead),text:solo&&G.players[0].mad?'你失控了。旅館的走廊從此多了一個不停在笑的房客。':!solo&&able().length?'還站著的人都已經不是自己了。笑聲在走廊裡迴盪了很久。':solo?(G.fight?'你被拖倒在地。牠們壓在你身上，你最後聽見的，是自己的呼吸聲越來越遠。':'你的腿再也撐不住了。你倒在地上，視線慢慢變暗。'):'最後一個人也倒下了。走廊恢復了安靜，只剩下咀嚼的聲音。'};
   G.fight=null;G.phase='over';dropSave();{const d=shardCalc(null);for(const k of Object.keys(d))d[k]+=(G.bank[k]||0);G.over.sh=d}
   await flush();stopBgm();await sndW('death',1,3000,.9);
   out(G.over.text,'dmg');
@@ -10003,7 +10003,7 @@ const vbd=(x,t)=>x?`<em class="bad">${t}</em>`:t;
 const shdStg=p=>!holdsCase(p)?'離手':p.shd<=0?'已破':p.shd>=p.shdMax?'完整':p.shd>=p.shdMax*.5?'受損':'將破';
 const shdBar=(p,sp)=>p.kind==='dar'&&G&&G.fight&&p.shdMax>0?bar('shd','箱中靈',Math.max(0,p.shd||0),p.shdMax,(sp||'')+vbd(!shdOn(p),shdStg(p))):'';
 function vitBars(p){const bd=vbd;
-  return `<div class="vit">${bar('hp','生命',Math.max(0,p.hp),p.max,bd(p.hp<p.max*.4,hpStg(p)),'p'+p.pid)}${shdBar(p)}${bar('fe fs'+fstg(p),'恐懼',fstg(p),4,fstgN(p))}${bar('in','感染',p.inf,100,bd(p.inf>=40,infStg(p)))}${bar('hu','飢餓',p.hun,10,bd(p.hun<=3,hunStg(p)))}${bar('th','口渴',p.thi,10,bd(p.thi<=3,thiStg(p)))}${bar('fg','疲勞',p.fat||0,8,bd((p.fat||0)>=4,fatStg(p)))}</div>`}
+  return `<div class="vit">${bar('hp','生命',Math.max(0,p.hp),p.max,bd(p.hp<p.max*.4,hpStg(p)),'p'+p.pid)}${shdBar(p)}${bar('fe fs'+fstg(p),'壓力',fstg(p),4,fstgN(p))}${bar('in','感染',p.inf,100,bd(p.inf>=40,infStg(p)))}${bar('hu','飢餓',p.hun,10,bd(p.hun<=3,hunStg(p)))}${bar('th','口渴',p.thi,10,bd(p.thi<=3,thiStg(p)))}${bar('fg','疲勞',p.fat||0,8,bd((p.fat||0)>=4,fatStg(p)))}</div>`}
 // v0.24.9（主人）：標籤和說明一律放在第二行（.cm），不再有時跟在標題後面、有時掉到下一行
 const chBtn=(attr,l,s,tag,tc,dis,extra,cls)=>`<button class="ch ${cls||''}" ${attr} ${dis?'disabled':''}><span class="cl">${l}</span>${extra||''}${tag||s?`<span class="cm">${tag?`<span class="tag ${tc}">${tag}</span>`:''}${s?`<span class="cs">${s}</span>`:''}</span>`:''}</button>`;
 // 屬性需求統一放在標籤；真實模式保留標籤，只隱藏判定數字。
@@ -10056,7 +10056,7 @@ function locationDetailMarkup(Lv){
 function battlePlayerCards(){
   return G.players.map(p=>{
     const pr=PRESETS[p.kind]||GUESTS[p.kind],hp=p.dead?0:Math.max(0,p.hp),shield=Math.max(0,p.shd||0),maxShield=Math.max(shield,p.shdMax||0);
-    const status=[p.dead?'死亡':p.leftBehind?'脫隊':evacWaiting(p)?'已撤離':p.down?'瀕死':p.mad?'發瘋':'',p.away?'離線':''];
+    const status=[p.dead?'死亡':p.leftBehind?'脫隊':evacWaiting(p)?'已撤離':p.down?'瀕死':p.mad?'失控':'',p.away?'離線':''];
     for(const [k,t] of [['bleed','流血'],['frac','骨折'],['held','被抓住'],['unbal','失衡'],['burn','燃燒'],['humus','腐殖'],['dazed','暈眩'],['skip','無法行動']])if(p[k])status.push(t);
     {const es=woundEntries(p);if(es.length)status.push(es.length===1?woundName(es[0][0],es[0][1]):'多處受傷')}
     if(p.stance)status.push(({block:'格擋',cover:'掩蔽'})[p.stance]||'');
@@ -10094,8 +10094,8 @@ function draw(){
   let h='',T='要做什麼？',Pl='行動';const cl=cdLeft();
   if(G.over){
     creditShards();const s=G.over.sh&&G.over.sh[MYPID]||0;
-    T=G.over.dead?(G.over.fire?'葬身火海':MP()?'全員倒下':(G.players[0].mad?'你發瘋了':'你死了')):'結局・'+G.over.n;Pl=G.over.dead?'GAME OVER':'結局';
-    h=`<p class="note">擊倒 ${G.kills}　通過 ${G.levels} 個區域　${m?`等級 ${m.lv}`:''}</p>${G.players.map(q=>`<div class="sumc" style="${MP()?`border-color:${q.col}`:''}"><b>${esc(q.name)}</b><em>${runTitle(q)}</em><small>${q.dead?(q.mad?'發瘋':'死亡'):q.down?'倒地':q.mad?'發瘋':'活著'}　擊倒 ${q.kills||0}　受傷 ${q.taken||0}　治療 ${q.heal||0}${q.revives?`　救起隊友 ${q.revives}`:''}　等級 ${q.lv}</small></div>`).join('')}<p class="note" style="color:#d9c38f">獲得碎片 ${s}　（目前共 ${META.shards}）</p>`+chBtn('data-menu','回到選單','用碎片解鎖角色與背景','','')+(ROLE==='solo'?chBtn('data-again','再來一局','重新建立角色','',''):'');
+    T=G.over.dead?(G.over.fire?'葬身火海':MP()?'全員倒下':(G.players[0].mad?'你失控了':'你死了')):'結局・'+G.over.n;Pl=G.over.dead?'GAME OVER':'結局';
+    h=`<p class="note">擊倒 ${G.kills}　通過 ${G.levels} 個區域　${m?`等級 ${m.lv}`:''}</p>${G.players.map(q=>`<div class="sumc" style="${MP()?`border-color:${q.col}`:''}"><b>${esc(q.name)}</b><em>${runTitle(q)}</em><small>${q.dead?(q.mad?'失控':'死亡'):q.down?'倒地':q.mad?'失控':'活著'}　擊倒 ${q.kills||0}　受傷 ${q.taken||0}　治療 ${q.heal||0}${q.revives?`　救起隊友 ${q.revives}`:''}　等級 ${q.lv}</small></div>`).join('')}<p class="note" style="color:#d9c38f">獲得碎片 ${s}　（目前共 ${META.shards}）</p>`+chBtn('data-menu','回到選單','用碎片解鎖角色與背景','','')+(ROLE==='solo'?chBtn('data-again','再來一局','重新建立角色','',''):'');
   }else if(!m||m.dead){T=m&&m.dead?'你已經死了':'觀戰中';Pl='觀戰';h=`<p class="note">你可以繼續看隊友行動。</p>`}
   else if(m.leftBehind){T='等待歸隊';Pl='脫隊';h='<p class="note">你還留在原區域。隊友正在引開敵人，等他們離開這個區域，你才有機會逃出來會合。傷勢與負面狀態不會因此恢復。</p>'}
   else if(F&&evacWaiting(m)){T='安全區等待';Pl='已撤離';h='<p class="note">你已脫離戰鬥，不會再被敵人攻擊，也無法支援戰場。等待隊友結束戰鬥或撤離後會合；傷勢不會自動恢復。</p>'}
@@ -10103,13 +10103,13 @@ function draw(){
     const mine=myTurn()&&!m.down;const mp=F.pend&&F.pend[MYPID];
     const waitN=F.group?F.group.filter(x=>!F.pend[x]).map(x=>esc(P(x).name)):[];
     T=mine?(mp?'已決定，等待其他人':'你的回合'):F.group&&!F.resolving?`等待 ${waitN.join('、')} 決定`:F.resolving?'結算中':'敵人行動中';Pl=cl?`${Math.ceil(cl/1000)} 秒`:'戰鬥';
-    if(m.mad&&!m.down){T='你發瘋了';Pl='失控'}
-    if(m.mad&&!m.down)h='<p class="note">你發瘋了，身體不聽使喚，只聽得到自己的笑聲。等隊友用鎮定劑、安撫，或把你制伏再救起來。</p>';
+    if(m.mad&&!m.down){T='你失控了';Pl='失控'}
+    if(m.mad&&!m.down)h='<p class="note">你失控了，身體不聽使喚，只聽得到自己的笑聲。等隊友用鎮定劑、安撫，或把你制伏再救起來。</p>';
     else if(m.down)h='<p class="note">你倒在地上，動不了。等隊友用 AED 或腎上腺素救你，或撐到下一個區域。</p>';
     else if(!mine)h=`<p class="note">${F.group&&!F.resolving&&!F.group.includes(MYPID)?'你在這一段沒有行動。':''}輪到別人時，可以先打開背包看看。</p>`;
     else if(PEND){T='選擇目標';Pl=PEND.lab;h=targetBtns(m)}
     else h=(G.fight.sneak?'<p class="note">搶先行動：第 1 回合之前多做一次，什麼行動都可以。</p>':'')/* v0.66.0 */+(mp?`<p class="note">你選了：${actLabel(m,mp)}。${MP()&&waitN.length?`還在等 ${waitN.join('、')}。`:''}想改的話直接重選。</p>`:'')+fightMenu(m);
-  }else if((G.phase==='roller'||G.phase==='node')&&m&&m.mad&&!m.dead){T='你發瘋了';Pl='失控';h='<p class="note">你發瘋了，身體不聽使喚，只聽得到自己的笑聲。等隊友用鎮定劑、安撫，或把你制伏再救起來。</p>'
+  }else if((G.phase==='roller'||G.phase==='node')&&m&&m.mad&&!m.dead){T='你失控了';Pl='失控';h='<p class="note">你失控了，身體不聽使喚，只聽得到自己的笑聲。等隊友用鎮定劑、安撫，或把你制伏再救起來。</p>'
   }else if(G.phase==='roller'){
     const c=choices()[G.pc];T=`由誰來？　${c.l}`;Pl=cl?`${Math.ceil(cl/1000)} 秒`:c.k?checkTag(c.k,c.d):'用誰身上的道具';
     const el=rollEl(c);const assist=el.length>1?2:0;const bf=c.bonusFlag&&G.flags[c.bonusFlag]?3:0;
@@ -10192,7 +10192,7 @@ function fightMenu(m){
     return h+backBtn()}
   const nt=Object.keys(TACT).filter(id=>tactAvail(id,m)).length;
   const hasOther=m.held||G.fight.foes.some(f=>f.hid&&f.hp>0&&!f.dead)||handsOf(m).some(x=>x.g&&((x.w.kind==='gun'&&(x.g.jam||(x.g.mag<x.w.mag&&m.items[x.w.ammo])))||(x.w.cock&&!x.g.cocked)))||m.gear.some(g=>g.drop==='feet');
-  return `<div class="fmenu">${chBtn('data-ftab="atk"','普通攻擊',hs.map(x=>`${x.lab} ${x.w.n}`).join('／'),'','')}${chBtn('data-ftab="skill"','技能','武器、角色、道具技能','','')}${chBtn('data-ftab="tact"','對策',nt?`這裡有 ${nt} 種可以利用`:'看看環境和道具','','',false)}${chBtn('data-open="bag"','物品','用藥、換武器、穿裝備','','')}${chBtn('data-ftab="other"','行動',m.burn>0?'身上著火：拍熄、防守…':m.held?'被抓住了：掙脫、防守…':G.fight.foes.some(f=>f.hid&&f.hp>0&&!f.dead)?'搜尋、防守、協助隊友…':able().some(q=>q.mad)?'有隊友發瘋了：安撫、制伏…':hasOther?'裝填、撿武器、防守、逃跑…':'格擋、掩蔽、逃跑','','',false,'',m.held||able().some(q=>q.mad)?'mine':'')}</div>`}
+  return `<div class="fmenu">${chBtn('data-ftab="atk"','普通攻擊',hs.map(x=>`${x.lab} ${x.w.n}`).join('／'),'','')}${chBtn('data-ftab="skill"','技能','武器、角色、道具技能','','')}${chBtn('data-ftab="tact"','對策',nt?`這裡有 ${nt} 種可以利用`:'看看環境和道具','','',false)}${chBtn('data-open="bag"','物品','用藥、換武器、穿裝備','','')}${chBtn('data-ftab="other"','行動',m.burn>0?'身上著火：拍熄、防守…':m.held?'被抓住了：掙脫、防守…':G.fight.foes.some(f=>f.hid&&f.hp>0&&!f.dead)?'搜尋、防守、協助隊友…':able().some(q=>q.mad)?'有隊友失控了：安撫、制伏…':hasOther?'裝填、撿武器、防守、逃跑…':'格擋、掩蔽、逃跑','','',false,'',m.held||able().some(q=>q.mad)?'mine':'')}</div>`}
 function actLabel(m,a){if(a.a==='csk')return CSKILL[a.id].n+(a.to&&P(a.to)?' → '+esc(P(a.to).name):'');if(a.a==='flee'&&a.csk)return CSKILL[a.csk]?CSKILL[a.csk].n:'逃跑';if(a.a==='atk'){const x=handsOf(m).find(y=>y.h===(a.h||'R'));return (x?x.lab+'・':'')+(a.csk?CSKILL[a.csk].n:a.sk?SKILL[a.sk].n:'普通攻擊')+(a.t!=null&&G.fight.foes[a.t]?' → '+G.fight.foes[a.t].n:'')}if(a.a==='tact')return TACT[a.id].n;return {reload:'裝填',unjam:'排除卡彈',cock:'上弦',pickup:'撿起武器',kick:'踢回武器',molotov:'丟燃燒瓶',ext:'噴滅火器',flash:'強光照射',flee:'逃跑',free:'掙脫',use:'使用物品',revive:'救隊友',equip:'換武器',guard:'格擋',block:'格擋',cover:'掩蔽',dual:'雙持攻擊',calm:'安撫隊友',subdue:'制伏隊友'}[a.a]||a.a}
 const backBtn=()=>chBtn('data-ftab=""','返回','回到上一層','','');
 function targetBtns(m){const a=PEND.a;let w=null,sk=a.sk;if(a.a==='atk'){const x=atkHands(m).find(y=>y.h===(a.h||'R'));w=x.w}
@@ -10213,8 +10213,8 @@ function teamExtra(p){const effects=statEffects(p);const at=Object.keys(STN).map
   const tl=Object.values(G.told||{}).filter(x=>x.pid===p.pid).map(x=>x.t);
   return `<div class="chips"><span>現金 $${p.usd||0}</span></div><div class="chips tat">${at}${p.pts?`<span style="color:var(--gold)">可加點 ${p.pts}</span>`:''}</div>${ch?`<div class="chips"><span>選了：${esc(ch)}</span></div>`:''}${tl.length?`<div class="chips"><span>告知：「${esc(tl[tl.length-1])}」</span></div>`:''}${woundPanel(p)}`}
 function drawDD(){const d=$('#tdd');if(!G){d.hidden=true;return}
-  d.innerHTML=[...G.players].sort((a,b)=>(b.pid===MYPID)-(a.pid===MYPID)).map(p=>`<div class="tcard ${p.down?'dn':''} ${p.dead?'dd':''}">${av(p,1)}<div><div class="nm2"><b>${esc(p.name)}</b>${tallyMk(p,'sm')}<small>Lv${p.lv}　${roleN(p)}${MP()&&p.pid===MYPID?'（你）':''}　${p.dead?'死亡':p.leftBehind?'脫隊・等待離開區域':evacWaiting(p)?'已撤離・安全區等待':p.down?'瀕死':p.mad?'<span class="bad">發瘋</span>':''}</small></div>
-   <div class="b2">${bar('hp','生命',Math.max(0,p.hp),p.max,' '+vbd(p.hp<p.max*.4,hpStg(p)),'p'+p.pid)}${shdBar(p,' ')}${bar('fe fs'+fstg(p),'恐懼',fstg(p),4,` ${fstgN(p)}`)}${bar('in','感染',p.inf,100,' '+vbd(p.inf>=40,infStg(p)))}${bar('hu','飢餓',p.hun,10,' '+vbd(p.hun<=3,hunStg(p)))}${bar('th','口渴',p.thi,10,' '+vbd(p.thi<=3,thiStg(p)))}${bar('fg','疲勞',p.fat||0,8,' '+vbd((p.fat||0)>=4,fatStg(p)))}</div>
+  d.innerHTML=[...G.players].sort((a,b)=>(b.pid===MYPID)-(a.pid===MYPID)).map(p=>`<div class="tcard ${p.down?'dn':''} ${p.dead?'dd':''}">${av(p,1)}<div><div class="nm2"><b>${esc(p.name)}</b>${tallyMk(p,'sm')}<small>Lv${p.lv}　${roleN(p)}${MP()&&p.pid===MYPID?'（你）':''}　${p.dead?'死亡':p.leftBehind?'脫隊・等待離開區域':evacWaiting(p)?'已撤離・安全區等待':p.down?'瀕死':p.mad?'<span class="bad">失控</span>':''}</small></div>
+   <div class="b2">${bar('hp','生命',Math.max(0,p.hp),p.max,' '+vbd(p.hp<p.max*.4,hpStg(p)),'p'+p.pid)}${shdBar(p,' ')}${bar('fe fs'+fstg(p),'壓力',fstg(p),4,` ${fstgN(p)}`)}${bar('in','感染',p.inf,100,' '+vbd(p.inf>=40,infStg(p)))}${bar('hu','飢餓',p.hun,10,' '+vbd(p.hun<=3,hunStg(p)))}${bar('th','口渴',p.thi,10,' '+vbd(p.thi<=3,thiStg(p)))}${bar('fg','疲勞',p.fat||0,8,' '+vbd((p.fat||0)>=4,fatStg(p)))}</div>
    <div class="chips"><span>${handTxt(p)}</span>${p.bleed?`<span class="bad">${p.bleed>1?'重度流血':'流血'}</span>`:''}${p.unbal?'<span class="bad">失衡</span>':''}${p.frac?'<span class="bad">骨折</span>':''}${p.humus?`<span class="bad">腐殖 ${p.humus}</span>`:''}${p.burn?`<span class="bad">燃燒 ${p.burn}</span>`:''}${p.held?'<span class="bad">被抓住</span>':''}${G.alarm&&p.pid===MYPID?`<span>警戒 ${G.alarm}／10</span>`:''}${p.pts&&p.pid===MYPID?`<span style="color:var(--gold)">可加點 ${p.pts}</span>`:''}</div>${teamExtra(p)}</div></div>`).join('');d.hidden=false;hpRun(d)}
 /* ---- 面板 ---- */
 function renderLog(){const l=$('#log');if(!l)return;l.innerHTML=LOG.filter(([h,c])=>c!=='hd'||h&&!/^[\s—─–-]+$/.test(h)).map(([h,c])=>`<p class="${c}">${h}</p>`).join('');scrollLog()}
@@ -10431,7 +10431,7 @@ async function quitGame(){stopAmbience();stopSfx();stopCd();if(ROLE!=='solo')awa
 function hostGone(){if(!G||G.over)return;stopAmbience();stopSfx();toast('與房主的連線中斷。');openOv(`<div class="boxhead"><b>連線中斷</b></div><p class="note">與房主的連線中斷，且未能完成房主交接，目前無法繼續同步本局進度。請回到選單重新建立或加入房間。</p><div class="seg"><button class="btn" data-quit>回到選單</button></div>`)}
 
 function runTitle(q){const ps=G.players;const top=(k)=>ps.length>1&&ps.every(x=>(x[k]||0)<=(q[k]||0))&&(q[k]||0)>0;
-  if(q.mad)return '發瘋的人';if(q.dead)return '沒能走出去的人';
+  if(q.mad)return '失控的人';if(q.dead)return '沒能走出去的人';
   if((q.karma||0)<=-2)return '只顧自己的人';if(q.revives)return '把人拉回來的人';
   if((q.kills||0)>=8||top('kills')&&(q.kills||0)>=4)return '清道夫';if(top('taken')&&(q.taken||0)>=10)return '擋在前面的人';
   if((q.heal||0)>=15)return '隨身急救箱';if((q.karma||0)>=2)return '還記得怎麼當人';if((q.kills||0)===0)return '一路躲過來的人';return '倖存者'}
@@ -10524,7 +10524,7 @@ function showCreate(){
     else body=`<p class="note">名字</p><input class="inp" id="cname" maxlength="10" placeholder="輸入角色名字" value="${esc(CB.name)}"><p class="note">接下來依序分配屬性、選一個天賦、選一個技能、挑選帶進旅館的物品。</p>`;
   }else if(CTAB==='st'){
     const bg=TALENT[CB.tal]||{st:{}};
-    body=`<p class="note">分配 ${STAT_PTS} 點，每項 0～${STAT_MAX}（天賦加成另計）。生命＝10＋體質×3，防禦＝10＋敏捷÷2，背包＝8＋力量格；力量每 3 點讓近戰被打中時減傷 1；隊上統帥最高的人讓全隊恐懼累積變慢（單人加倍）。每把武器的命中、傷害各看一種能力，寫在武器說明裡。每升一級生命 +1、恐懼稍退，每 2 級命中 +1，另給 1 點能力點：自己配的點數 0～4 每 +1 花 1 點、5～9 花 2 點、10～14 花 3 點，依此類推，沒有上限。</p>`+(()=>{const R=rulerR(Object.keys(STN).map(s=>CB.st[s]+(bg.st[s]||0)));return Object.keys(STN).map(s=>{const b=bg.st[s]||0;return `<div class="cstat"><b>${STN[s]}</b><span class="rlw">${ruler(CB.st[s],b,R)}<em>${CB.st[s]}${b?` +${b}＝${CB.st[s]+b}`:''}</em></span><div class="pm"><button class="btn" data-st="${s}" data-d="-1" ${CB.st[s]<=0?'disabled':''}>−</button><button class="btn" data-st="${s}" data-d="1" ${CB.st[s]>=STAT_MAX||statUsed()>=STAT_PTS?'disabled':''}>＋</button></div><small>${STD[s]}</small></div>`}).join('')})();
+    body=`<p class="note">分配 ${STAT_PTS} 點，每項 0～${STAT_MAX}（天賦加成另計）。生命＝10＋體質×3，防禦＝10＋敏捷÷2，背包＝8＋力量格；力量每 3 點讓近戰被打中時減傷 1；隊上統帥最高的人讓全隊壓力累積變慢（單人加倍）。每把武器的命中、傷害各看一種能力，寫在武器說明裡。每升一級生命 +1、壓力稍減，每 2 級命中 +1，另給 1 點能力點：自己配的點數 0～4 每 +1 花 1 點、5～9 花 2 點、10～14 花 3 點，依此類推，沒有上限。</p>`+(()=>{const R=rulerR(Object.keys(STN).map(s=>CB.st[s]+(bg.st[s]||0)));return Object.keys(STN).map(s=>{const b=bg.st[s]||0;return `<div class="cstat"><b>${STN[s]}</b><span class="rlw">${ruler(CB.st[s],b,R)}<em>${CB.st[s]}${b?` +${b}＝${CB.st[s]+b}`:''}</em></span><div class="pm"><button class="btn" data-st="${s}" data-d="-1" ${CB.st[s]<=0?'disabled':''}>−</button><button class="btn" data-st="${s}" data-d="1" ${CB.st[s]>=STAT_MAX||statUsed()>=STAT_PTS?'disabled':''}>＋</button></div><small>${STD[s]}</small></div>`}).join('')})();
   }else if(CTAB==='tal'){
     body=`<p class="note">天賦：選一個，能力 +1，並帶一個被動效果。</p><div class="cards">${Object.entries(TALENT).map(([k,a])=>`<button class="card ${CB.tal===k?'on':''}" data-tal="${k}"><b>${a.n}</b><em>${Object.entries(a.st).map(([s,v])=>STN[s]+' +'+v).join('　')}</em><small>${a.d}</small></button>`).join('')}</div>`;
   }else if(CTAB==='sk'){

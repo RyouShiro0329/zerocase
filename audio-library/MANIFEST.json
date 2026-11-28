@@ -3,11 +3,11 @@
   "catalog_version": "1.0.0",
   "created_at": "2026-11-28T02:24:37+08:00",
   "game_version": {
-    "v": "0.71.2",
-    "b": 149,
-    "t": "2026-11-28T01:24:14+08:00"
+    "v": "0.71.3",
+    "b": 150,
+    "t": "2026-11-29T02:53:36+08:00"
   },
-  "index_sha256": "7482e3df341996d6b66cbc5f19ab3b0aeebebfd01a2f8cdbe0315b94d3b5617d",
+  "index_sha256": "ec3219edd101a8a2e8605b9905e2a6d9448318af413bae5e63413a31e0ab20ba",
   "counts": {
     "total": 583,
     "existing": 113,
