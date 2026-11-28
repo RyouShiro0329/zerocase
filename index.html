@@ -733,7 +733,7 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 <div id="gate"><div class="in"><div class="mark">ZC</div><span class="k">ZeroCase · Chapter One</span><h1>零號病例</h1><p class="note">2038 年。你在一間陌生的旅館房間裡醒來，床頭的手機顯示 20:00。</p><button class="btn go" id="gateGo"><b>進入遊戲</b></button><p class="note">會切換成橫向全螢幕並開啟音效。<br>若裝置不支援全螢幕，畫面仍會自動轉成橫向。</p><button class="ghost" id="gateNo">不要全螢幕，直接進入</button><div id="gacct" hidden></div></div></div>
 </div>
 <script>
-const ZC_VER={"v": "0.71.3", "b": 150, "t": "2026-11-29T02:53:36+08:00"};
+const ZC_VER={"v": "0.71.4", "b": 151, "t": "2026-11-29T05:08:28+08:00"};
 const ITEMS={
  // 醫療
  bandage:{n:'繃帶',t:'med',d:'止住流血，感染 −3，生命 +3。',stop:1,inf:3,hp:3,snd:'heal'},
@@ -7373,12 +7373,16 @@ function sleepFx(nap){const full=(nap?4:8)*60,m=SLPM==null?full:SLPM,k=Math.min(
     const hp=Math.min(q.max-q.hp,Math.ceil(q.max*(nap?.2:.5)*k));if(hp>0){q.hp+=hp;out(`${MP()?nm(q)+'：':''}生命 +${hp}。`,'good',true)}relax(q,Math.round((nap?15:35)*k));
     const f=q.fat||0;q.fat=Math.max(q.thi<=1?Math.min(2,f):0,f-h);q.tF=0}}
 /* v0.71.2 劇情選項動作音：依選項文字配既有音效。規則從嚴，避免門口／門票／門禁等誤中。
-   優先序：敲 → 撬 → 關門 → 開門 → 攀爬 → 翻找（drawer）。doPlain 無匹配時退回 rummage；doCheck 無匹配不另外播（避免蓋過或搶在骰子前面）。 */
+   優先序：敲 → 撬 → 關門 → 開門 → 攀爬 → 翻找（drawer）。doPlain 無匹配時退回 rummage；doCheck 無匹配不另外播（避免蓋過或搶在骰子前面）。
+   v0.71.4（主人 2026-11-29）：門本來就關著、只是頂住／抵住／扣門閂，或文字寫明沒有聲音（輕輕帶上），回傳 ''：不播門聲，也不退回翻找聲。
+   doCheck 的開門／關門聲只在成功時播（失敗＝門沒開、沒關上）；敲、撬是嘗試本身的聲音，成敗都播。 */
 function optionFoley(l,fallback){
   l=String(l||'');
+  if(/頂住門|抵住門|扣上門閂|輕輕帶上/.test(l))return '';
+  if(/在下舖睡|凱文的房門鎖上/.test(l))return '';/* 凱文宿舍：扣門鏈、椅子頂門把，門本來就關著（主人 2026-11-29 定案不播） */
   if(/敲/.test(l)&&!/有人在敲|在敲窗/.test(l)&&/敲([^，。：]{0,8})?(門|窗|牆|鐵捲門)/.test(l))return 'woodknock';
   if(/撬開|撬起|把.{0,8}撬|用.{0,8}撬/.test(l)&&!/^翻|^搜|翻被撬|從撬開的/.test(l))return 'woodknock';
-  if(!/^叫/.test(l)&&/關([^門櫃箱冰]{0,6}門)|把([^，。]{0,8})門([^，。]{0,4})?(關|鎖|帶上|頂|拉上)|帶上門|鎖上門|頂住門|抵住門|把門頂回|把房門鎖上|扣上門閂/.test(l))return 'doorclose';
+  if(!/^叫/.test(l)&&/關([^門櫃箱冰]{0,6}門)|把([^，。]{0,8})門([^，。]{0,4})?(關|鎖|帶上|頂|拉上)|帶上門|鎖上門|把門頂回|把房門鎖上/.test(l))return 'doorclose';
   if(!/(^|，)(不|別|不要)開門/.test(l)&&!/^叫/.test(l)&&!/門禁|門票|門診|門鈴/.test(l)&&!/櫃/.test(l)&&/開門|推門|推開[^，。]{0,8}門|拉門|拉開[^，。]{0,6}(門|鐵捲門)|把[^，。]{0,8}門打開|打開[^，。]{0,8}門|踹門|破門|撞開[^，。]{0,6}門|扳開[^，。]{0,8}門|撐開[^，。]{0,10}門|把鐵捲門拉高|推推看[^，。]{0,6}門|鑰匙開[^，。]{0,4}門|開(邊門|側門)/.test(l))return 'dooropen';
   if(/(^|，)(進(廚房)?後門|從[^，。]{0,12}(後門|側門|大門|鐵門|維修門|連通門|員工專用門|鐵捲門)|鑽進鐵捲門|從鐵捲門)/.test(l)||/推開(維修門|大門)/.test(l)||/進\s*\d{3}：門/.test(l)||/^(員工專用門|雙開門|後門[，,])/.test(l)||/從撬開的.{0,6}門進去/.test(l)||(/門禁卡(打開|進)/.test(l)&&!/櫃/.test(l))||/刷門禁卡進/.test(l))return 'dooropen';
   if(/攀|爬/.test(l)&&!/爬起來/.test(l))return 'step';
@@ -7402,10 +7406,10 @@ async function doCheck(i,roller){
   if(MP())out(`由${nm(roller)}來。${notes.length?notes.join('，')+'。':''}`,'sys',true);else if(notes.length)out(notes.join('，')+'。','sys',true);
   if(await spendTime(c))return;
   const r=await check(roller,c.k,c.d,c.l,extra);
-  const foley=optionFoley(c.l);if(foley)snd(foley,optionFoleyVol(foley),1800);
   let res=r.ok?c.ok:c.ng,bad=!r.ok;
   // v0.59.0 結果表：大成功只出最好的、大失敗只出最壞的，成功從好＋普通、失敗從普通＋壞裡照權重抽
   if(c.tb){res=pickRes(c,r.crit?'crit':r.fumble?'fumble':r.ok?'ok':'fail',i);bad=res.g==='bad'}
+  const foley=optionFoley(c.l);if(foley&&!(bad&&/^door/.test(foley)))snd(foley,optionFoleyVol(foley),1800);
   await applyRes(c,res,roller,bad);
   await dozeCheck();
 }
