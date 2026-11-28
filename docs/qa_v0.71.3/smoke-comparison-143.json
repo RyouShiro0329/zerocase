@@ -1,0 +1,509 @@
+{
+  "seed": 723908750,
+  "localBrowser": "Chromium 143.0.7499.0",
+  "note": "同種子為盡量重現，動畫與計時仍可能影響後段路線，未宣稱與雲端路線完全一致。",
+  "candidate": {
+    "steps": 40,
+    "seed": 723908750,
+    "views": [
+      {
+        "name": "手機窄橫向（Claude App 轉向）",
+        "diff": "normal",
+        "viewport": [
+          393,
+          690
+        ],
+        "seed": 723908750,
+        "errors": {
+          "required": [],
+          "optional": [
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-database.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "TypeError: Failed to fetch dynamically imported module: https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-database.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "TypeError: Failed to fetch dynamically imported module: https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            }
+          ],
+          "aborted": []
+        },
+        "steps": 40,
+        "nodes": 16,
+        "fights": 24,
+        "over": null,
+        "run": {
+          "seed": 723908750,
+          "gameSeed": 2993502835,
+          "actions": 40,
+          "valid": 40,
+          "invalid": 0,
+          "idle": 0,
+          "timeouts": 0,
+          "maxSame": 0,
+          "stuck": null,
+          "avgWaitMs": 1010
+        },
+        "trace": "../../../../tmp/zc-stress-smoke-repro/trace-smoke-393x690.json"
+      },
+      {
+        "name": "手機橫拿",
+        "diff": "hard",
+        "viewport": [
+          844,
+          390
+        ],
+        "seed": 723908751,
+        "errors": {
+          "required": [],
+          "optional": [
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-database.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "TypeError: Failed to fetch dynamically imported module: https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-database.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "TypeError: Failed to fetch dynamically imported module: https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            }
+          ],
+          "aborted": []
+        },
+        "steps": 40,
+        "nodes": 18,
+        "fights": 22,
+        "over": null,
+        "run": {
+          "seed": 723908751,
+          "gameSeed": 974981068,
+          "actions": 40,
+          "valid": 40,
+          "invalid": 0,
+          "idle": 0,
+          "timeouts": 0,
+          "maxSame": 0,
+          "stuck": null,
+          "avgWaitMs": 1399
+        },
+        "trace": "../../../../tmp/zc-stress-smoke-repro/trace-smoke-844x390.json"
+      },
+      {
+        "name": "電腦",
+        "diff": "real",
+        "viewport": [
+          1280,
+          720
+        ],
+        "seed": 723908752,
+        "errors": {
+          "required": [],
+          "optional": [
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-database.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "TypeError: Failed to fetch dynamically imported module: https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-database.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "TypeError: Failed to fetch dynamically imported module: https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            }
+          ],
+          "aborted": []
+        },
+        "steps": 40,
+        "nodes": 21,
+        "fights": 19,
+        "over": null,
+        "run": {
+          "seed": 723908752,
+          "gameSeed": 1897054329,
+          "actions": 40,
+          "valid": 40,
+          "invalid": 0,
+          "idle": 0,
+          "timeouts": 0,
+          "maxSame": 0,
+          "stuck": null,
+          "avgWaitMs": 1256
+        },
+        "trace": "../../../../tmp/zc-stress-smoke-repro/trace-smoke-1280x720.json"
+      }
+    ],
+    "checks": [
+      {
+        "ok": true,
+        "name": "手機窄橫向（Claude App 轉向）（normal）：40 步沒有程式錯誤、必要檔案都載入成功",
+        "note": ""
+      },
+      {
+        "ok": true,
+        "name": "手機窄橫向（Claude App 轉向）：遊戲有往下走（走過 8 個節點以上）",
+        "note": "紀錄多了 171 行、走過 16 個節點、戰鬥中 24 步"
+      },
+      {
+        "ok": true,
+        "name": "手機窄橫向（Claude App 轉向）：選項按鈕在畫面內",
+        "note": ""
+      },
+      {
+        "ok": true,
+        "name": "手機窄橫向（Claude App 轉向）：沒有卡死（連續 20 步畫面沒變）",
+        "note": "最多連續 0 步沒變"
+      },
+      {
+        "ok": true,
+        "name": "手機窄橫向（Claude App 轉向）：等待逾時 0 次（上限 2）",
+        "note": "有效動作 40、無效 0、沒東西可點 0、平均等待 1010ms"
+      },
+      {
+        "ok": true,
+        "name": "手機橫拿（hard）：40 步沒有程式錯誤、必要檔案都載入成功",
+        "note": ""
+      },
+      {
+        "ok": true,
+        "name": "手機橫拿：遊戲有往下走（走過 8 個節點以上）",
+        "note": "紀錄多了 177 行、走過 18 個節點、戰鬥中 22 步"
+      },
+      {
+        "ok": true,
+        "name": "手機橫拿：選項按鈕在畫面內",
+        "note": ""
+      },
+      {
+        "ok": true,
+        "name": "手機橫拿：沒有卡死（連續 20 步畫面沒變）",
+        "note": "最多連續 0 步沒變"
+      },
+      {
+        "ok": true,
+        "name": "手機橫拿：等待逾時 0 次（上限 2）",
+        "note": "有效動作 40、無效 0、沒東西可點 0、平均等待 1399ms"
+      },
+      {
+        "ok": true,
+        "name": "電腦（real）：40 步沒有程式錯誤、必要檔案都載入成功",
+        "note": ""
+      },
+      {
+        "ok": true,
+        "name": "電腦：遊戲有往下走（走過 8 個節點以上）",
+        "note": "紀錄多了 177 行、走過 21 個節點、戰鬥中 19 步"
+      },
+      {
+        "ok": true,
+        "name": "電腦：選項按鈕在畫面內",
+        "note": ""
+      },
+      {
+        "ok": true,
+        "name": "電腦：沒有卡死（連續 20 步畫面沒變）",
+        "note": "最多連續 0 步沒變"
+      },
+      {
+        "ok": true,
+        "name": "電腦：等待逾時 0 次（上限 2）",
+        "note": "有效動作 40、無效 0、沒東西可點 0、平均等待 1256ms"
+      }
+    ],
+    "failed": []
+  },
+  "main": {
+    "steps": 40,
+    "seed": 723908750,
+    "views": [
+      {
+        "name": "手機窄橫向（Claude App 轉向）",
+        "diff": "normal",
+        "viewport": [
+          393,
+          690
+        ],
+        "seed": 723908750,
+        "errors": {
+          "required": [],
+          "optional": [
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-database.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "TypeError: Failed to fetch dynamically imported module: https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-database.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "TypeError: Failed to fetch dynamically imported module: https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            }
+          ],
+          "aborted": []
+        },
+        "steps": 40,
+        "nodes": 16,
+        "fights": 24,
+        "over": null,
+        "run": {
+          "seed": 723908750,
+          "gameSeed": 2993502835,
+          "actions": 40,
+          "valid": 40,
+          "invalid": 0,
+          "idle": 0,
+          "timeouts": 0,
+          "maxSame": 0,
+          "stuck": null,
+          "avgWaitMs": 1003
+        },
+        "trace": "../zc-main-smoke-repro/trace-smoke-393x690.json"
+      },
+      {
+        "name": "手機橫拿",
+        "diff": "hard",
+        "viewport": [
+          844,
+          390
+        ],
+        "seed": 723908751,
+        "errors": {
+          "required": [],
+          "optional": [
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-database.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "TypeError: Failed to fetch dynamically imported module: https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-database.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "TypeError: Failed to fetch dynamically imported module: https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            }
+          ],
+          "aborted": []
+        },
+        "steps": 40,
+        "nodes": 18,
+        "fights": 22,
+        "over": null,
+        "run": {
+          "seed": 723908751,
+          "gameSeed": 974981068,
+          "actions": 40,
+          "valid": 40,
+          "invalid": 0,
+          "idle": 0,
+          "timeouts": 0,
+          "maxSame": 0,
+          "stuck": null,
+          "avgWaitMs": 1398
+        },
+        "trace": "../zc-main-smoke-repro/trace-smoke-844x390.json"
+      },
+      {
+        "name": "電腦",
+        "diff": "real",
+        "viewport": [
+          1280,
+          720
+        ],
+        "seed": 723908752,
+        "errors": {
+          "required": [],
+          "optional": [
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-database.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "TypeError: Failed to fetch dynamically imported module: https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "net::ERR_EMPTY_RESPONSE www.gstatic.com/firebasejs/10.12.2/firebase-database.js"
+            },
+            {
+              "kind": "外部連線",
+              "msg": "TypeError: Failed to fetch dynamically imported module: https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
+            }
+          ],
+          "aborted": []
+        },
+        "steps": 40,
+        "nodes": 21,
+        "fights": 19,
+        "over": null,
+        "run": {
+          "seed": 723908752,
+          "gameSeed": 1897054329,
+          "actions": 40,
+          "valid": 40,
+          "invalid": 0,
+          "idle": 0,
+          "timeouts": 0,
+          "maxSame": 0,
+          "stuck": null,
+          "avgWaitMs": 1241
+        },
+        "trace": "../zc-main-smoke-repro/trace-smoke-1280x720.json"
+      }
+    ],
+    "checks": [
+      {
+        "ok": true,
+        "name": "手機窄橫向（Claude App 轉向）（normal）：40 步沒有程式錯誤、必要檔案都載入成功",
+        "note": ""
+      },
+      {
+        "ok": true,
+        "name": "手機窄橫向（Claude App 轉向）：遊戲有往下走（走過 8 個節點以上）",
+        "note": "紀錄多了 171 行、走過 16 個節點、戰鬥中 24 步"
+      },
+      {
+        "ok": true,
+        "name": "手機窄橫向（Claude App 轉向）：選項按鈕在畫面內",
+        "note": ""
+      },
+      {
+        "ok": true,
+        "name": "手機窄橫向（Claude App 轉向）：沒有卡死（連續 20 步畫面沒變）",
+        "note": "最多連續 0 步沒變"
+      },
+      {
+        "ok": true,
+        "name": "手機窄橫向（Claude App 轉向）：等待逾時 0 次（上限 2）",
+        "note": "有效動作 40、無效 0、沒東西可點 0、平均等待 1003ms"
+      },
+      {
+        "ok": true,
+        "name": "手機橫拿（hard）：40 步沒有程式錯誤、必要檔案都載入成功",
+        "note": ""
+      },
+      {
+        "ok": true,
+        "name": "手機橫拿：遊戲有往下走（走過 8 個節點以上）",
+        "note": "紀錄多了 177 行、走過 18 個節點、戰鬥中 22 步"
+      },
+      {
+        "ok": true,
+        "name": "手機橫拿：選項按鈕在畫面內",
+        "note": ""
+      },
+      {
+        "ok": true,
+        "name": "手機橫拿：沒有卡死（連續 20 步畫面沒變）",
+        "note": "最多連續 0 步沒變"
+      },
+      {
+        "ok": true,
+        "name": "手機橫拿：等待逾時 0 次（上限 2）",
+        "note": "有效動作 40、無效 0、沒東西可點 0、平均等待 1398ms"
+      },
+      {
+        "ok": true,
+        "name": "電腦（real）：40 步沒有程式錯誤、必要檔案都載入成功",
+        "note": ""
+      },
+      {
+        "ok": true,
+        "name": "電腦：遊戲有往下走（走過 8 個節點以上）",
+        "note": "紀錄多了 177 行、走過 21 個節點、戰鬥中 19 步"
+      },
+      {
+        "ok": true,
+        "name": "電腦：選項按鈕在畫面內",
+        "note": ""
+      },
+      {
+        "ok": true,
+        "name": "電腦：沒有卡死（連續 20 步畫面沒變）",
+        "note": "最多連續 0 步沒變"
+      },
+      {
+        "ok": true,
+        "name": "電腦：等待逾時 0 次（上限 2）",
+        "note": "有效動作 40、無效 0、沒東西可點 0、平均等待 1241ms"
+      }
+    ],
+    "failed": []
+  }
+}

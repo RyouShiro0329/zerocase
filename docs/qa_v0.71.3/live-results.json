@@ -1,0 +1,92 @@
+{
+  "url": "https://ryoushiro0329.github.io/zerocase/",
+  "expectedVersion": {
+    "v": "0.71.3",
+    "b": 150,
+    "t": "2026-11-29T02:53:36+08:00"
+  },
+  "expectedSha256": "ec3219edd101a8a2e8605b9905e2a6d9448318af413bae5e63413a31e0ab20ba",
+  "checks": [
+    "正式站 HTML SHA-256 與已測程式一致",
+    "主選單顯示 v0.71.3／Build150",
+    "透過實際按鈕建立單人普通新局",
+    "新局已完成 3 個探索操作",
+    "正式站背包使用壓力與新階段名稱",
+    "橫向與直拿轉橫向版面通過",
+    "操作期間無 JavaScript 或主控台錯誤"
+  ],
+  "actions": [
+    {
+      "text": "【事件】掀開窗簾往外看",
+      "before": {
+        "node": "A1",
+        "fight": false,
+        "over": false
+      },
+      "after": {
+        "node": "AO4",
+        "fight": false,
+        "over": false
+      }
+    },
+    {
+      "text": "【事件】退到離門最遠的地方",
+      "before": {
+        "node": "AO4",
+        "fight": false,
+        "over": false
+      },
+      "after": {
+        "node": "A1w",
+        "fight": false,
+        "over": false
+      }
+    },
+    {
+      "text": "【移動】趁那陣聲音還沒過來，摸到門邊",
+      "before": {
+        "node": "A1w",
+        "fight": false,
+        "over": false
+      },
+      "after": {
+        "node": "A1d",
+        "fight": false,
+        "over": false
+      }
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "failedRequests": [
+    {
+      "path": "/zerocase/sfx/bgm_hitman_intense.ogg",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "path": "/zerocase/sfx/bgm_hitman_battle.ogg",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "path": "/zerocase/sfx/bgm.ogg",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "path": "/zerocase/sfx/bgm_hitman_intense.ogg",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "started": "2026-11-29T04:18:56.010+08:00",
+  "phone": "待主人實機驗收",
+  "browser": "145.0.7632.6",
+  "environment": "透過執行環境網路代理，允許代理憑證；未修改正式站回應、未注入假資料或無敵模式。",
+  "observedSha256": "ec3219edd101a8a2e8605b9905e2a6d9448318af413bae5e63413a31e0ab20ba",
+  "observedVersion": {
+    "v": "0.71.3",
+    "b": 150,
+    "t": "2026-11-29T02:53:36+08:00"
+  },
+  "menuVersion": "v0.71.3・Build 150",
+  "result": "通過",
+  "finished": "2026-11-29T04:19:14.989+08:00"
+}

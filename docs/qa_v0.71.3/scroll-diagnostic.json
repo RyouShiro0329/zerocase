@@ -1,0 +1,281 @@
+{
+  "browser": "145.0.7632.6",
+  "before": {
+    "legacyFirstThreeCheck": true,
+    "choices": {
+      "scrollHeight": 214,
+      "clientHeight": 152,
+      "scrollTop": 0
+    },
+    "panel": {
+      "scrollHeight": 185,
+      "clientHeight": 185,
+      "scrollTop": 0
+    },
+    "firstThree": [
+      {
+        "text": "普通攻擊\n右手 冠軍指虎／左手 拳頭",
+        "left": 55.71875,
+        "right": 104.265625
+      },
+      {
+        "text": "技能\n武器、角色、道具技能",
+        "left": 55.71875,
+        "right": 104.265625
+      },
+      {
+        "text": "對策\n看看環境和道具",
+        "left": 3.171875,
+        "right": 51.71875
+      }
+    ]
+  },
+  "contract": {
+    "issues": [],
+    "panels": [
+      {
+        "selector": ".topbar",
+        "rect": {
+          "left": 347.0625,
+          "right": 389,
+          "top": 12,
+          "bottom": 678,
+          "width": 41.9375,
+          "height": 666
+        }
+      },
+      {
+        "selector": "#cbar",
+        "rect": {
+          "left": 199.40625,
+          "right": 341.0625,
+          "top": 12,
+          "bottom": 678,
+          "width": 141.65625,
+          "height": 666
+        }
+      },
+      {
+        "selector": "#logp",
+        "rect": {
+          "left": 6,
+          "right": 193.40625,
+          "top": 12,
+          "bottom": 377.546875,
+          "width": 187.40625,
+          "height": 365.546875
+        }
+      },
+      {
+        "selector": "#chp",
+        "rect": {
+          "left": 6,
+          "right": 193.40625,
+          "top": 385.546875,
+          "bottom": 678,
+          "width": 187.40625,
+          "height": 292.453125
+        }
+      }
+    ],
+    "buttons": [
+      {
+        "text": "地圖",
+        "rect": {
+          "left": 355.03125,
+          "right": 385.03125,
+          "top": 411,
+          "bottom": 439,
+          "width": 30,
+          "height": 28
+        },
+        "scrollable": false
+      },
+      {
+        "text": "任務",
+        "rect": {
+          "left": 355.03125,
+          "right": 385.03125,
+          "top": 442,
+          "bottom": 470,
+          "width": 30,
+          "height": 28
+        },
+        "scrollable": false
+      },
+      {
+        "text": "備忘錄",
+        "rect": {
+          "left": 355.03125,
+          "right": 385.03125,
+          "top": 473,
+          "bottom": 511,
+          "width": 30,
+          "height": 38
+        },
+        "scrollable": false
+      },
+      {
+        "text": "狀態 ▾",
+        "rect": {
+          "left": 355.03125,
+          "right": 385.03125,
+          "top": 514,
+          "bottom": 554,
+          "width": 30,
+          "height": 40
+        },
+        "scrollable": false
+      },
+      {
+        "text": "背包",
+        "rect": {
+          "left": 355.03125,
+          "right": 385.03125,
+          "top": 557,
+          "bottom": 585,
+          "width": 30,
+          "height": 28
+        },
+        "scrollable": false
+      },
+      {
+        "text": "裝備",
+        "rect": {
+          "left": 355.03125,
+          "right": 385.03125,
+          "top": 588,
+          "bottom": 616,
+          "width": 30,
+          "height": 28
+        },
+        "scrollable": false
+      },
+      {
+        "text": "合成",
+        "rect": {
+          "left": 355.03125,
+          "right": 385.03125,
+          "top": 619,
+          "bottom": 647,
+          "width": 30,
+          "height": 28
+        },
+        "scrollable": false
+      },
+      {
+        "text": "設定",
+        "rect": {
+          "left": 355.03125,
+          "right": 385.03125,
+          "top": 650,
+          "bottom": 678,
+          "width": 30,
+          "height": 28
+        },
+        "scrollable": false
+      },
+      {
+        "text": "普通攻擊右手 冠軍指虎／左手 拳頭",
+        "rect": {
+          "left": 55.71875,
+          "right": 104.265625,
+          "top": 394.546875,
+          "bottom": 529.765625,
+          "width": 48.546875,
+          "height": 135.21875
+        },
+        "scrollable": true
+      },
+      {
+        "text": "技能武器、角色、道具技能",
+        "rect": {
+          "left": 55.71875,
+          "right": 104.265625,
+          "top": 533.765625,
+          "bottom": 669,
+          "width": 48.546875,
+          "height": 135.234375
+        },
+        "scrollable": true
+      },
+      {
+        "text": "對策看看環境和道具",
+        "rect": {
+          "left": 3.171875,
+          "right": 51.71875,
+          "top": 394.546875,
+          "bottom": 529.765625,
+          "width": 48.546875,
+          "height": 135.21875
+        },
+        "scrollable": true
+      },
+      {
+        "text": "物品用藥、換武器、穿裝備",
+        "rect": {
+          "left": 3.171875,
+          "right": 51.71875,
+          "top": 533.765625,
+          "bottom": 669,
+          "width": 48.546875,
+          "height": 135.234375
+        },
+        "scrollable": true
+      },
+      {
+        "text": "行動格擋、掩蔽、逃跑",
+        "rect": {
+          "left": -49.375,
+          "right": -0.828125,
+          "top": 394.546875,
+          "bottom": 529.765625,
+          "width": 48.546875,
+          "height": 135.21875
+        },
+        "scrollable": true
+      }
+    ],
+    "stage": {
+      "left": 0,
+      "right": 393,
+      "top": 0,
+      "bottom": 690,
+      "width": 393,
+      "height": 690
+    }
+  },
+  "afterScroll": {
+    "legacyFirstThreeCheck": true,
+    "choices": {
+      "scrollHeight": 214,
+      "clientHeight": 152,
+      "scrollTop": 4
+    },
+    "panel": {
+      "scrollHeight": 185,
+      "clientHeight": 185,
+      "scrollTop": 0
+    },
+    "firstThree": [
+      {
+        "text": "普通攻擊\n右手 冠軍指虎／左手 拳頭",
+        "left": 59.71875,
+        "right": 108.265625
+      },
+      {
+        "text": "技能\n武器、角色、道具技能",
+        "left": 59.71875,
+        "right": 108.265625
+      },
+      {
+        "text": "對策\n看看環境和道具",
+        "left": 7.171875,
+        "right": 55.71875
+      }
+    ]
+  },
+  "tacticsOpened": true,
+  "note": "重建失敗截圖的二樓、兩名感染者、我方先制情境；未修改遊戲或既有測試。",
+  "limitation": "僅重建同類先制戰鬥；角色裝備與實際雲端路線不同，未重現原失敗，不作為該失敗已排除的證明。"
+}

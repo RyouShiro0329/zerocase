@@ -7,7 +7,7 @@
     "version": "0.71.2",
     "build": 149
   },
-  "authorization": "主人核准 B（改名、階段與相關文案）＋方案①（一般累積減半，妲爾保留額外減半）；tests/ 不修改。 主人本輪明確回覆「1允許 開始部署」，允許只同步改名相關測試的文字預期，完整測試通過後部署。",
+  "authorization": "主人核准 B（改名、階段與相關文案）＋方案①（一般累積減半，妲爾保留額外減半）。 主人本輪明確回覆「1允許 開始部署」，允許只同步改名相關測試的文字預期，完整測試通過後部署。",
   "code_commit": "41dc66a74568c06416e22d89b1b488712ceb9019",
   "index_sha256": "ec3219edd101a8a2e8605b9905e2a6d9448318af413bae5e63413a31e0ab20ba",
   "design_changes": [
@@ -27,30 +27,40 @@
     "fear_display": "通過（三尺寸、內部上限與必要資源）",
     "endings": "通過（18 個結局情境與轉場）",
     "integrity": "通過（guard、截圖基準、數值、測試數量與門檻不變）",
-    "cloud": "未測試（最新雲端完整回歸執行中，通過後才合併）",
-    "phone": "待主人實機驗收"
+    "cloud": "通過（run 46180979638，第2次執行；完整回歸與測試工具自我驗收）",
+    "phone": "待主人實機驗收",
+    "cloud_attempt1": "失敗（393×690 隨機先制戰鬥的選項按鈕位置檢查；未變更程式或測試門檻，第2次執行通過；尚未完整重現該隨機路線）"
   },
   "test_environment": {
     "node": "v24.22.3",
     "playwright": "1.58.2",
     "chromium": "143.0.7499.0",
-    "note": "標準 Playwright Chromium 下載 403；系統 Chromium 僅有失效啟動檔。本機改以 npm 的 @sparticuz/chromium 143.0.4；不冒稱 CI 同版瀏覽器。"
+    "note": "標準 Playwright Chromium 下載 403；系統 Chromium 僅有失效啟動檔。本機改以 npm 的 @sparticuz/chromium 143.0.4；不冒稱 CI 同版瀏覽器。",
+    "later_browser": "另取得官方 Chromium headless shell 145.0.7632.6；原版與新版同種子冒煙三尺寸均通過。正式 CI 的固定截圖基準亦通過。"
   },
   "deployment": {
-    "result": "未測試",
-    "reason": "主人已核准部署；等待最新完整 CI 通過後合併，發布與正式站驗證完成後補結果。",
+    "result": "通過",
     "url": "https://ryoushiro0329.github.io/zerocase/",
-    "main_commit": "f08f1914fc52aa29cd62389ec8ea483d5b07febe",
-    "version": "0.71.2",
-    "build": 149,
-    "post_deploy": "未測試（候選未部署）",
-    "existing_site_check": {
-      "result": "通過",
-      "version": "0.71.2",
-      "build": 149,
-      "checked_at": "2026-11-29T03:06:58+08:00",
-      "scope": "只讀取正式站 HTML 的 ZC_VER；未宣稱新版部署或部署後遊玩驗證。"
-    }
+    "main_commit": "7b03bb20b84670d75f6e85f8098ca52ed26c4e03",
+    "merged_at": "2026-11-29T04:16:30+08:00",
+    "version": "0.71.3",
+    "build": 150,
+    "post_deploy": "通過",
+    "verified_at": "2026-11-29T04:19:14.989+08:00",
+    "checks": [
+      "正式站 HTML SHA-256 與已測程式一致",
+      "主選單顯示 v0.71.3／Build150",
+      "透過實際按鈕建立單人普通新局",
+      "新局已完成 3 個探索操作",
+      "正式站背包使用壓力與新階段名稱",
+      "橫向與直拿轉橫向版面通過",
+      "操作期間無 JavaScript 或主控台錯誤"
+    ],
+    "page_errors": [],
+    "console_errors": [],
+    "pages_run": 46185532079,
+    "post_deploy_smoke_run": 46185532913,
+    "phone": "待主人實機驗收"
   },
   "evidence": [
     "docs/STRESS_v0.71.3.md",
@@ -63,7 +73,20 @@
     "docs/qa_v0.71.3/ui-comparison.json",
     "docs/qa_v0.71.3/approved-fast-report.json",
     "docs/qa_v0.71.3/approved-fear-display.json",
-    "docs/qa_v0.71.3/approved-endings.json"
+    "docs/qa_v0.71.3/approved-endings.json",
+    "docs/qa_v0.71.3/live-bag-844x390.png",
+    "docs/qa_v0.71.3/scroll-diagnostic.json",
+    "docs/qa_v0.71.3/live-bag-393x690.png",
+    "docs/qa_v0.71.3/cloud-selfcheck.json",
+    "docs/qa_v0.71.3/cloud-attempt1-smoke-393x690.png",
+    "docs/qa_v0.71.3/live-results.json",
+    "docs/qa_v0.71.3/live-menu-844x390.png",
+    "docs/qa_v0.71.3/cloud-attempt1-report.json",
+    "docs/qa_v0.71.3/smoke-comparison-143.json",
+    "docs/qa_v0.71.3/cloud-report.md",
+    "docs/qa_v0.71.3/cloud-report.json",
+    "docs/qa_v0.71.3/live-run-844x390.png",
+    "docs/qa_v0.71.3/cloud-attempt1-trace-393x690.json"
   ],
   "pending_decisions": [],
   "execution": {
@@ -144,5 +167,16 @@
     "tests/deep-endings.cjs",
     "tests/survival-route.cjs"
   ],
-  "pr": "https://github.com/RyouShiro0329/zerocase/pull/86"
+  "pr": "https://github.com/RyouShiro0329/zerocase/pull/86",
+  "cloud_verification": {
+    "run_id": 46180979638,
+    "attempt": 2,
+    "tested_head": "4f7579158406664c2fcafaffaf175f270a61438f",
+    "ci_merge_commit": "5ad7612a5ca68158b9897b4abbaa511d8a9942da",
+    "artifact_id": 15279700909,
+    "result": "通過",
+    "node": "518 通過、0 失敗；3 項既有暫緩未測試",
+    "stages": "防弱化、三尺寸40步冒煙、480動作長路線、生存、QTE、音訊、固定版面與基準截圖、多人模擬、工具自我驗收均通過"
+  },
+  "record_updated_at": "2026-11-29T04:20:08+08:00"
 }
