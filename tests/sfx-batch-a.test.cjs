@@ -15,7 +15,7 @@ test('選項動作音：門／撬／敲／爬關鍵字與假陽性',()=>{
   const g=setup();
   const ok={
     woodknock:['敲門','輕輕敲門','敲 305 的門','敲一下門試試','敲車窗','敲那戶人家的窗','敲牆回應','敲窗，叫他一起走','敲藥局的鐵捲門，把它們引過去','撬開員工側門','把門撬開','用工具撬開鐵門','用撬棍慢慢把鐵捲門撐起來','撬開販賣機','把鐵捲門撬起來'],
-    doorclose:['把門關上','關上門，在裡面躲一陣子','關上推門，在裡面等一陣子','鎖上門，在下舖睡到天亮','把凱文的房門鎖上，躺一下','用身體抵住門','把書桌拖過去頂住門','把門拉上','把門輕輕帶上，繼續走','扣上門閂，安靜躲一陣子'],
+    doorclose:['把門關上','關上門，在裡面躲一陣子','關上推門，在裡面等一陣子','用身體把門頂回去','把門拉上','把推車推回去，順手把門關上'],
     dooropen:['開門出去','推開大門','推開維修門','打開廁所的門','把鐵捲門打開','拆開拖把柄，把門打開','拉開鐵捲門','撞開邊門','進 203：門上有彈孔的那間','員工專用門','後門，從後巷離開','從後門的倉庫進去','從車道連通門到停車場','跳下去，進廚房後門','從撬開的鐵門進去','徒手扳開電梯門','用破拆工具撐開軍械庫的門','把鐵捲門拉高','用赫克特的鑰匙開邊門','推推看那扇門','雙開門，去大廳','從地下停車場的鐵捲門進去'],
     step:['往上爬到頂樓','從破掉的窗戶爬進去','爬上月台邊的長椅','從 301 的窗戶爬到消防梯','抓著旁邊的排水管爬過去'],
     drawer:['翻迷你吧和抽屜','翻被撬開的置物櫃','翻門邊的回收紙箱','用隊長的門禁卡打開保險櫃','搜倉庫的紙箱','找閥門把它關掉']
@@ -41,6 +41,31 @@ test('doPlain 依規則播門／翻找，doCheck 在擲骰之後播、說服不�
   assert.equal(g.run('CHK'),1);assert.deepEqual(e.map(x=>x[0]),['woodknock']);assert.equal(e[0][1],.6);
   e=await play('doCheck','往上爬到頂樓');assert.deepEqual(e.map(x=>x[0]),['step']);assert.equal(e[0][1],.55);
   e=await play('doCheck','說服她跟你走');assert.deepEqual(e,[]);
+});
+
+// v0.71.4（主人 2026-11-29）：門本來就關著，只是頂住／抵住／扣門閂，不該多一聲門響
+test('頂住門、抵住門、扣門閂、輕輕帶上：不播門聲，doPlain 也不退回翻找聲',async()=>{
+  const g=setup();
+  const silent=['用身體抵住門','把書桌拖過去頂住門','扣上門閂，安靜躲一陣子','把門輕輕帶上，繼續走','鎖上門，在下舖睡到天亮','鎖上門，在下舖睡一覺','把凱文的房門鎖上，躺一下'];
+  for(const l of silent){assert.equal(g.run(`optionFoley(${JSON.stringify(l)})`),'',l);assert.equal(g.run(`optionFoley(${JSON.stringify(l)},'rummage')`),'',l)}
+  g.run("N.__sfxB={L:'A',n:'測',t:'',c:[]};G.node='__sfxB';G.lv='A';G.ev=null;G.xp=null;spendTime=async()=>false;applyRes=async()=>{};dozeCheck=async()=>{};check=async()=>({ok:true,crit:false,fumble:false})");
+  for(const [fn,l] of [['doPlain','把書桌拖過去頂住門'],['doCheck','用身體抵住門'],['doPlain','扣上門閂，安靜躲一陣子']]){
+    g.events.length=0;g.run(`N.__sfxB.c=[{l:${JSON.stringify(l)},k:'STR',d:10,ok:{},ng:{}}];SEARCH_CACHE.delete(N.__sfxB.c)`);await g.run(`${fn}(0,G.players[0])`);
+    assert.deepEqual(ev(g).map(x=>x[0]),[],l);
+  }
+});
+
+test('檢定失敗（門沒開、沒關上）不播開門／關門聲；敲、撬成敗都播',async()=>{
+  const g=setup();
+  g.run("N.__sfxC={L:'A',n:'測',t:'',c:[]};G.node='__sfxC';G.lv='A';G.ev=null;G.xp=null;spendTime=async()=>false;applyRes=async()=>{};dozeCheck=async()=>{};globalThis.OK=true;check=async()=>({ok:OK,crit:false,fumble:false})");
+  const play=async(l,ok,tb)=>{g.events.length=0;g.run(`OK=${ok};N.__sfxC.c=[{l:${JSON.stringify(l)},k:'STR',d:10,ok:{},ng:{}${tb?",tb:[{g:'good',w:1,t:'a'},{g:'bad',w:1,t:'b'}]":''}}];SEARCH_CACHE.delete(N.__sfxC.c)`);await g.run('doCheck(0,G.players[0])');return ev(g).map(x=>x[0])};
+  assert.deepEqual(await play('用身體把門頂回去',true),['doorclose']);
+  assert.deepEqual(await play('用身體把門頂回去',false),[]);
+  assert.deepEqual(await play('徒手扳開電梯門',true),['dooropen']);
+  assert.deepEqual(await play('徒手扳開電梯門',false),[]);
+  assert.deepEqual(await play('把門拉上',false,true),[],'結果表抽到 bad 也不播');
+  assert.deepEqual(await play('輕輕敲門',false),['woodknock']);
+  assert.deepEqual(await play('把門撬開',false),['woodknock']);
 });
 
 test('woodknock／glassbreak 播放跳過開頭靜音；緩衝太短則不跳',()=>{

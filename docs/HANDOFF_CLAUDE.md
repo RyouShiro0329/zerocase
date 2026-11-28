@@ -1,3 +1,9 @@
+# 現況（2026-11-29，Asia/Taipei）
+
+遊戲 v0.71.4／Build151，分支 fix/door-foley（底 main 4d2f07d）。選項動作音 optionFoley（engine_c）：頂住門／抵住門／扣上門閂／輕輕帶上回傳 ''（不播、也不退回 rummage）；doCheck 的 door* 聲只在非 bad 結果播。凱文宿舍兩個「鎖上門」選項（扣門鏈、椅子頂門把）主人定案也不播。PR 待主人核准合併。
+
+---
+
 # 現況（2026-11-28，Asia/Taipei）
 
 遊戲 v0.71.2／Build149。分支 fix/sfx-batch-a-wiring-v0.71.2，以 main 989eacb（音效素材庫 PR #84）為底。主人 23:45 核准部署本批探索／狀態既有音效接線（窗戶 19b、同層腳步、選項動作聲、意外聲、腐殖跳傷害 splat 0.55、QTE 閃避 whoosh 只播一次；孵化者維持原本 spit 再 splat）。沒有新增外部音檔。待合併後確認正式站 ZC_VER 為 0.71.2／Build149，手機實機待主人驗收。
