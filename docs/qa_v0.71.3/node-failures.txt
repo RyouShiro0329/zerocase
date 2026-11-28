@@ -1,0 +1,228 @@
+not ok 130 - 飢渴只扣一次，骨折及恐懼來源可同時辨認
+  ---
+  duration_ms: 27.497511
+  type: 'test'
+  location: '/workspace/scratch/786d7092c530/zerocase/tests/events.test.cjs:25:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(g.log().includes(x))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/786d7092c530/zerocase/tests/events.test.cjs:25:236)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+
+not ok 204 - 恐懼增加只記實際增量，上限裁切後不會把請求量寫成結果
+  ---
+  duration_ms: 62.119195
+  type: 'test'
+  location: '/workspace/scratch/786d7092c530/zerocase/tests/fear-display.test.cjs:7:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /恐懼 \+5。/. Input:
+    
+    '你：壓力 +5。'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: '你：壓力 +5。'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/786d7092c530/zerocase/tests/fear-display.test.cjs:7:94)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+
+not ok 205 - 恐懼減少只記實際減量，保留階段文字；沒有變化就不記錄
+  ---
+  duration_ms: 30.42905
+  type: 'test'
+  location: '/workspace/scratch/786d7092c530/zerocase/tests/fear-display.test.cjs:8:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /恐懼 −26，回到「平靜」。/. Input:
+    
+    '你：壓力 −26，回到「平靜」。'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: '你：壓力 −26，回到「平靜」。'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/786d7092c530/zerocase/tests/fear-display.test.cjs:8:94)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+
+not ok 206 - 多人紀錄傳輸保留玩家名稱與正負差額，不傳出目前值或上限文字
+  ---
+  duration_ms: 28.962314
+  type: 'test'
+  location: '/workspace/scratch/786d7092c530/zerocase/tests/fear-display.test.cjs:9:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /恐懼 \+5。/. Input:
+    
+    '<span class="nm" style="color:#c8ad70">甲</span>：壓力 +5。'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: '<span class="nm" style="color:#c8ad70">甲</span>：壓力 +5。'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/786d7092c530/zerocase/tests/fear-display.test.cjs:9:235)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+
+not ok 207 - 恐懼靜默呼叫仍記錄實際倍率與上限後的增加，無變化不造紀錄
+  ---
+  duration_ms: 178.231522
+  type: 'test'
+  location: '/workspace/scratch/786d7092c530/zerocase/tests/feedback.test.cjs:4:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /恐懼 \+2/. Input:
+    
+    '你：壓力 +2，陷入「失控」。'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: '你：壓力 +2，陷入「失控」。'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/786d7092c530/zerocase/tests/feedback.test.cjs:4:131)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+
+not ok 208 - 恐懼減少記錄受休息下限限制的實際差額
+  ---
+  duration_ms: 27.511938
+  type: 'test'
+  location: '/workspace/scratch/786d7092c530/zerocase/tests/feedback.test.cjs:5:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /恐懼 −5/. Input:
+    
+    '你：壓力 −5。'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: '你：壓力 −5。'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/786d7092c530/zerocase/tests/feedback.test.cjs:5:122)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+
+not ok 213 - 鎮定劑讓發瘋者回復時也記錄實際恐懼差額
+  ---
+  duration_ms: 35.151734
+  type: 'test'
+  location: '/workspace/scratch/786d7092c530/zerocase/tests/feedback.test.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /恐懼 −30/. Input:
+    
+    '你：壓力 −30，回到「焦躁」。 你按住你，把鎮定劑扎進他的手臂。過了一會兒，笑聲停了。你恢復了意識，但還在「焦躁」。'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: '你：壓力 −30，回到「焦躁」。 你按住你，把鎮定劑扎進他的手臂。過了一會兒，笑聲停了。你恢復了意識，但還在「焦躁」。'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/786d7092c530/zerocase/tests/feedback.test.cjs:10:289)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+
+not ok 214 - 救醒發瘋者時也記錄恐懼回到90的實際差額
+  ---
+  duration_ms: 26.847497
+  type: 'test'
+  location: '/workspace/scratch/786d7092c530/zerocase/tests/feedback.test.cjs:11:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /恐懼 −10/. Input:
+    
+    '你：壓力 −10，回到「崩潰邊緣」。 你醒過來的時候不再笑了，只是一直發抖。還在「崩潰邊緣」。 你把注射筆用力扎進你的大腿。幾秒之後，你瞪大眼睛坐了起來。生命回到 4。'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: '你：壓力 −10，回到「崩潰邊緣」。 你醒過來的時候不再笑了，只是一直發抖。還在「崩潰邊緣」。 你把注射筆用力扎進你的大腿。幾秒之後，你瞪大眼睛坐了起來。生命回到 4。'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/786d7092c530/zerocase/tests/feedback.test.cjs:11:302)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+
+not ok 216 - 戰鬥安撫成功也記錄恐懼由100降至75
+  ---
+  duration_ms: 24.25482
+  type: 'test'
+  location: '/workspace/scratch/786d7092c530/zerocase/tests/feedback.test.cjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /恐懼 −25/. Input:
+    
+    '你：壓力 −25，回到「崩潰邊緣」。 你抓住你的肩膀，一直叫他的名字。笑聲慢慢停了下來。你恢復了意識，但還在「崩潰邊緣」。'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: '你：壓力 −25，回到「崩潰邊緣」。 你抓住你的肩膀，一直叫他的名字。笑聲慢慢停了下來。你恢復了意識，但還在「崩潰邊緣」。'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/786d7092c530/zerocase/tests/feedback.test.cjs:13:326)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+
+  ...
+1..521
+# tests 521
+# suites 0
+# pass 509
+# fail 9
+# cancelled 0
+# skipped 0
+# todo 3
+# duration_ms 57297.247022

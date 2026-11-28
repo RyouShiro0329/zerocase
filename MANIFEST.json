@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "version": "0.71.3",
+  "build": 150,
+  "created_at": "2026-11-29T03:13:46+08:00",
+  "status": "候選，尚未部署",
+  "base_commit": "f08f1914fc52aa29cd62389ec8ea483d5b07febe",
+  "code_commit": "41dc66a74568c06416e22d89b1b488712ceb9019",
+  "scope": "本次候選新增及修改檔案；既有遊戲素材完整索引仍為 assets-manifest.json。MANIFEST.json 自身排除以避免循環雜湊。",
+  "protected_files": [
+    {
+      "path": "tests/guard.test.cjs",
+      "sha256": "f74d8dbba300875c5250da7904b9b331b1b04c2fed8647bda69a3b09ba8633fe"
+    },
+    {
+      "path": "tools/split_index.py",
+      "sha256": "bbb0ee8ae1b40173ad8f6f0fb48b412c9a9a9592487012a06d351ba6cebd8271"
+    }
+  ],
+  "files": [
+    {
+      "path": "audio-library/MANIFEST.json",
+      "bytes": 53106,
+      "sha256": "9634527393ccb1b281b79bf0322bb5a95ccf0422d6ad93ebdbaa335fd0d83031"
+    },
+    {
+      "path": "audio-library/catalog.json",
+      "bytes": 675995,
+      "sha256": "b7f78f117ba827757f902cca998ff4342959b7605c2dad9d541d5dffe754a086"
+    },
+    {
+      "path": "audit_v0.71.3.json",
+      "bytes": 5237,
+      "sha256": "ca999b1f27ade65fedcbcfd4737a50eb4bc92cca970e45ee588689aa52c72e44"
+    },
+    {
+      "path": "docs/DESIGN.md",
+      "bytes": 47750,
+      "sha256": "49ba619d9d91c609bb048c8e867bd8afa0414a1c96b6bb3baabedb87f0dd2281"
+    },
+    {
+      "path": "docs/STRESS_v0.71.3.md",
+      "bytes": 5295,
+      "sha256": "0eeec53ea5c1e1ea7cce32a6cd00b6682b5cd14a9aaef5f9fc68b8587b415882"
+    },
+    {
+      "path": "docs/VERSIONS.md",
+      "bytes": 19733,
+      "sha256": "dc67209d1bcba3fba41fae7449f4c5ab10ba6781d2844816cd59fbb34858eed7"
+    },
+    {
+      "path": "docs/qa_v0.71.3/393x690-bag.png",
+      "bytes": 142044,
+      "sha256": "61233f7c3c32f2ef935ac3fb89a57080abb85177a0b9244260d182719fe07fb2"
+    },
+    {
+      "path": "docs/qa_v0.71.3/393x690-ending.png",
+      "bytes": 180756,
+      "sha256": "4dcf0ef10e10343ba4429ab98ec883d85344e23d77a96d44884fec5de8a40f26"
+    },
+    {
+      "path": "docs/qa_v0.71.3/393x690-status.png",
+      "bytes": 166933,
+      "sha256": "22c9a6d25e12e934e920efbc47055013d899792d50b7db987e55b9b57ebb45b8"
+    },
+    {
+      "path": "docs/qa_v0.71.3/844x390-bag.png",
+      "bytes": 139583,
+      "sha256": "655611e57f137d96ee7756773d3bb639c745a21635ff4277ecd6d25757fc606a"
+    },
+    {
+      "path": "docs/qa_v0.71.3/844x390-ending.png",
+      "bytes": 165225,
+      "sha256": "07663774054f5471b8066ee22038bf7dad4ade2e508a3dd568d84b27fa00c583"
+    },
+    {
+      "path": "docs/qa_v0.71.3/844x390-status.png",
+      "bytes": 162501,
+      "sha256": "daaff31d32c5650ee5c3a3c8e185b7daa48e3428b574ca253cdc9f99afba7120"
+    },
+    {
+      "path": "docs/qa_v0.71.3/browser.json",
+      "bytes": 7065,
+      "sha256": "2da913c4cee6a9a0ea4e8700fac79be97d4db7bd4acc4cc69e8939e03f6907d9"
+    },
+    {
+      "path": "docs/qa_v0.71.3/focused.txt",
+      "bytes": 517,
+      "sha256": "f2ea6af7e2892ca3a657050bbf02bb649b7abe4bcd1ca95a5b3bb49c09849fe7"
+    },
+    {
+      "path": "docs/qa_v0.71.3/full-report.json",
+      "bytes": 110440,
+      "sha256": "3649b8c9ba2b31a89b4b55e0286a7ad1f46f999f7ea49f1d2ee0e1c3346b76d1"
+    },
+    {
+      "path": "docs/qa_v0.71.3/full-report.md",
+      "bytes": 3292,
+      "sha256": "f576ac5b71b92374f32563c37bc92e79bce15d181445826ac667a6bf218b8449"
+    },
+    {
+      "path": "docs/qa_v0.71.3/main-ui-report.json",
+      "bytes": 57382,
+      "sha256": "ffe13707ded6bbe553b2d95d3648d02afd39444826ad29d6c8a90fd0e0ba0242"
+    },
+    {
+      "path": "docs/qa_v0.71.3/node-failures.txt",
+      "bytes": 9085,
+      "sha256": "ee3936608ce62c61660b4f1c8d23939978f013060a9bd5f93c8389f665846e48"
+    },
+    {
+      "path": "docs/qa_v0.71.3/ui-comparison.json",
+      "bytes": 5147,
+      "sha256": "d30c919b1bcd34d1be8656900be8f5fa3feeb5436a982215c812c5b7429bad37"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1337601,
+      "sha256": "ec3219edd101a8a2e8605b9905e2a6d9448318af413bae5e63413a31e0ab20ba"
+    },
+    {
+      "path": "qa/stress/browser.cjs",
+      "bytes": 3338,
+      "sha256": "ce73dd57d8e59d13722510094700aec7a9a6c43728a4a69178192ad9db2da3ec"
+    },
+    {
+      "path": "qa/stress/verify.cjs",
+      "bytes": 4785,
+      "sha256": "fbb1e40623863326f197395ec84069b67d85b1d947d667cc10c8e9b23fd4cdf9"
+    },
+    {
+      "path": "更新說明.txt",
+      "bytes": 151733,
+      "sha256": "9165f571c8bc5bdef621764e3a0d8e945b86b752238dd0035339abb101f5af5a"
+    }
+  ]
+}

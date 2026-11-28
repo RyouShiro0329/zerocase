@@ -1,0 +1,134 @@
+{
+  "baselineChromium": "145.0.7632.6",
+  "localChromium": "143.0.7499.0",
+  "originalMain": "f08f1914fc52aa29cd62389ec8ea483d5b07febe",
+  "mainBaselineFailures": 15,
+  "candidateBaselineFailures": 15,
+  "layoutIssues": {
+    "main": 0,
+    "candidate": 0
+  },
+  "note": "原版與候選在相同本機環境皆無法符合既有 Chromium 145 基準；入口畫面逐位元相同。此對照不取代失敗的正式基準檢查，不能將完整測試改報通過。",
+  "pairs": [
+    {
+      "id": "844x390-gate",
+      "pixels": 0,
+      "changed": 0,
+      "withinOriginalThreshold": true,
+      "mainSha256": "0e4ff9d4d8ba09f3fd2db8b774de28bb45a81ea3e625d8d584a0d51a3338bfb8",
+      "candidateSha256": "0e4ff9d4d8ba09f3fd2db8b774de28bb45a81ea3e625d8d584a0d51a3338bfb8"
+    },
+    {
+      "id": "844x390-character",
+      "pixels": 74,
+      "changed": 0.0002248146797909831,
+      "withinOriginalThreshold": true,
+      "mainSha256": "c1b05789eef9ec2ed88a784ed0f383b3f65267c0f1f6d8cd6335cb8e72aede40",
+      "candidateSha256": "1a1d29b3dcad98808ee7cde524366976387bd8e389703a94e594c0eda439ba37"
+    },
+    {
+      "id": "844x390-exploration",
+      "pixels": 0,
+      "changed": 0,
+      "withinOriginalThreshold": true,
+      "mainSha256": "9d43eb6a746ee03520c79bcdadde85e75fec30665955d449f0d35cc26d2a1adc",
+      "candidateSha256": "9d43eb6a746ee03520c79bcdadde85e75fec30665955d449f0d35cc26d2a1adc"
+    },
+    {
+      "id": "844x390-combat",
+      "pixels": 0,
+      "changed": 0,
+      "withinOriginalThreshold": true,
+      "mainSha256": "f0e25f5f9b549827e93b5b52dd4330c7599874bd52819a132c32d1b353bfc50f",
+      "candidateSha256": "f0e25f5f9b549827e93b5b52dd4330c7599874bd52819a132c32d1b353bfc50f"
+    },
+    {
+      "id": "844x390-bag",
+      "pixels": 56,
+      "changed": 0.00017013002794993317,
+      "withinOriginalThreshold": true,
+      "mainSha256": "ded46b4895aa027c43b41b494ea3010547a7635c18e3ddd8b402530ce1d5fb61",
+      "candidateSha256": "68e7129f3d1432d9e673ff25039150540cf340d171449900c2528cac3da75ac2"
+    },
+    {
+      "id": "1280x720-gate",
+      "pixels": 0,
+      "changed": 0,
+      "withinOriginalThreshold": true,
+      "mainSha256": "3e10a155e8f6864bd7ad17c46c3266b707b4db635aa41f718f784960642603fa",
+      "candidateSha256": "3e10a155e8f6864bd7ad17c46c3266b707b4db635aa41f718f784960642603fa"
+    },
+    {
+      "id": "1280x720-character",
+      "pixels": 74,
+      "changed": 0.00008029513888888889,
+      "withinOriginalThreshold": true,
+      "mainSha256": "33ec64be301aeb54e2f7dfb545c9de661ad32a38174c2bf05d51c852a3b7e6c9",
+      "candidateSha256": "c654bae12be6b9c2fae49d356238fc4feb3a2491d00e81da3261be184de9b981"
+    },
+    {
+      "id": "1280x720-exploration",
+      "pixels": 0,
+      "changed": 0,
+      "withinOriginalThreshold": true,
+      "mainSha256": "ce3f17817e6af58193f014c6719904be4bf2042a047ac288dad51803e5270d12",
+      "candidateSha256": "ce3f17817e6af58193f014c6719904be4bf2042a047ac288dad51803e5270d12"
+    },
+    {
+      "id": "1280x720-combat",
+      "pixels": 0,
+      "changed": 0,
+      "withinOriginalThreshold": true,
+      "mainSha256": "39b73fdb903e947cbf3dd92d21fd1d847721b0d51257a302fb2de5fb8e84bf71",
+      "candidateSha256": "39b73fdb903e947cbf3dd92d21fd1d847721b0d51257a302fb2de5fb8e84bf71"
+    },
+    {
+      "id": "1280x720-bag",
+      "pixels": 98,
+      "changed": 0.00010633680555555555,
+      "withinOriginalThreshold": true,
+      "mainSha256": "09b623f61946d72cd5150b6bc9690675f51bcba9f2d3e0151d7b52114ec32aa5",
+      "candidateSha256": "d3316aec8a9052280a32c48249573f8c64cb5205e3161c90d21c4480210d7edb"
+    },
+    {
+      "id": "393x690-gate",
+      "pixels": 0,
+      "changed": 0,
+      "withinOriginalThreshold": true,
+      "mainSha256": "f882948cbbf1ceb884759d8f9d34a8cedcbc7fb5ce6ee292adf7fbc8f0b31b81",
+      "candidateSha256": "f882948cbbf1ceb884759d8f9d34a8cedcbc7fb5ce6ee292adf7fbc8f0b31b81"
+    },
+    {
+      "id": "393x690-character",
+      "pixels": 74,
+      "changed": 0.00027289154404985805,
+      "withinOriginalThreshold": true,
+      "mainSha256": "8fd96b63b2b98fe85205c3d76ae59c2281c502e953717701459b6fa42ed0fbbb",
+      "candidateSha256": "40fd0fecae7198152e3601e6c241ad8275034c5cf301b6a79ff4d09c1e94d155"
+    },
+    {
+      "id": "393x690-exploration",
+      "pixels": 0,
+      "changed": 0,
+      "withinOriginalThreshold": true,
+      "mainSha256": "690cdafb65f6ca81bad2f58d424baed9a6fb76dd505afcd01f01c58822395a96",
+      "candidateSha256": "690cdafb65f6ca81bad2f58d424baed9a6fb76dd505afcd01f01c58822395a96"
+    },
+    {
+      "id": "393x690-combat",
+      "pixels": 0,
+      "changed": 0,
+      "withinOriginalThreshold": true,
+      "mainSha256": "72235261b8e305017a39b12830f8ec8c47af274115fdf58e7642bdeee5f75041",
+      "candidateSha256": "72235261b8e305017a39b12830f8ec8c47af274115fdf58e7642bdeee5f75041"
+    },
+    {
+      "id": "393x690-bag",
+      "pixels": 56,
+      "changed": 0.00020651251982151418,
+      "withinOriginalThreshold": true,
+      "mainSha256": "7e128ef7b41c08b76d6cdf40b1b8d1d597f37e520a3d5a9554fd83324d93d258",
+      "candidateSha256": "e6cba6a3171736c4e33d67c6dd5588e6bd29a73a1d38771395ea72c27a0735b0"
+    }
+  ]
+}
