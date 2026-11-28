@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "shell_prefix": "<!doctype html><html lang=\"zh-Hant\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\"><meta name=\"theme-color\" content=\"#060605\"><meta name=\"mobile-web-app-capable\" content=\"yes\"></head><body>\n",
+  "shell_suffix": "</body></html>\n",
+  "head": "head.html",
+  "scripts": [
+    "items.js",
+    "chars.js",
+    "story.js",
+    "story2.js",
+    "story3.js",
+    "story4.js",
+    "engine_a.js",
+    "engine_b.js",
+    "engine_c.js",
+    "engine_d.js",
+    "qte.js",
+    "net.js",
+    "ui.js",
+    "scr.js"
+  ]
+}

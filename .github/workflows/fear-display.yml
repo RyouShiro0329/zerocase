@@ -2,7 +2,7 @@ name: 恐懼紀錄顯示驗收
 on:
   pull_request:
     branches: [main]
-    paths: [index.html, tests/fear-display.test.cjs, tests/fear-display-browser.cjs, .github/workflows/fear-display.yml]
+    paths: ['src/**', index.html, tests/fear-display.test.cjs, tests/fear-display-browser.cjs, .github/workflows/fear-display.yml]
   workflow_dispatch:
 permissions:
   contents: read

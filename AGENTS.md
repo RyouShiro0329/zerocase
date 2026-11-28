@@ -1,9 +1,12 @@
-# 零號病例：給 AI 的入口
+# 零號病例：給所有 AI 的入口
 
-網頁遊戲《零號病例》。正本是根目錄的 `index.html`，GitHub Pages 從 main 發布。主人（了白）輪流用 Claude 和 GPT／Codex 更新，**以 Claude 為主**。
+網頁遊戲《零號病例》（https://ryoushiro0329.github.io/zerocase/）。
+唯一可編輯原始碼正本在 `src/`（版本來源 `src/version.json`）；根目錄 `index.html` 是由 `node tools/build.cjs` 產生的發布成品，**禁止手動直接編輯 `index.html`**。
 
-依你的模型，從頭讀完**一份**規則就可以開工：
-- Claude 系列：`docs/RULES_CLAUDE.md`，再讀 `docs/HANDOFF_CLAUDE.md`
-- GPT 系列（GPT、Codex）：`docs/RULES_GPT.md`
+開工前依序讀（精簡省額度，**不要把大型歷史紀錄或生成品整份讀進上下文**）：
+1. `docs/RULES.md`：唯一共用開發規則（Claude、GPT／Codex、Antigravity 一體適用）
+2. `docs/HANDOFF.md`：目前版本現況與待辦
+3. `docs/MODULE_MAP.md`：查這次要改的功能在哪個 `src/` 檔案與行號
+4. `docs/DESIGN.md`：主人的設計決定——**只用關鍵字搜尋這次要改的那一塊，不要整份讀**
 
-主人的設計決定在 `docs/DESIGN.md`，只讀這次要改的那一塊。
+規則有衝突時，以主人（了白）在對話裡最新的明確指示為準，並在回報裡寫出衝突。
