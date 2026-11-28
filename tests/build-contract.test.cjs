@@ -84,3 +84,13 @@ test('向後相容：保留未修改的 split_index.py 仍可切開建置後的 
     fs.rmSync(tmp,{recursive:true,force:true});
   }
 });
+
+test('模組完整性：src/manifest.json 中每個 JS 模組各自皆為語法合法的完整 JavaScript 檔案（禁止跨檔切斷陳述式）',()=>{
+  const vm=require('node:vm');
+  const mf=JSON.parse(fs.readFileSync(path.join(ROOT,'src/manifest.json'),'utf8'));
+  assert.ok(mf.scripts.length>=14);
+  for(const rel of mf.scripts){
+    const code=fs.readFileSync(path.join(ROOT,'src',rel),'utf8');
+    assert.doesNotThrow(()=>new vm.Script(code,{filename:'src/'+rel}),rel);
+  }
+});
