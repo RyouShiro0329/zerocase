@@ -1,0 +1,148 @@
+{
+  "version": "0.71.3",
+  "build": 150,
+  "created_at": "2026-11-29T03:06:32+08:00",
+  "base": {
+    "commit": "f08f1914fc52aa29cd62389ec8ea483d5b07febe",
+    "version": "0.71.2",
+    "build": 149
+  },
+  "authorization": "主人核准 B（改名、階段與相關文案）＋方案①（一般累積減半，妲爾保留額外減半）；tests/ 不修改。 主人本輪明確回覆「1允許 開始部署」，允許只同步改名相關測試的文字預期，完整測試通過後部署。",
+  "code_commit": "41dc66a74568c06416e22d89b1b488712ceb9019",
+  "index_sha256": "ec3219edd101a8a2e8605b9905e2a6d9448318af413bae5e63413a31e0ab20ba",
+  "design_changes": [
+    "恐懼改稱壓力；驚恐改稱焦躁；發瘋改稱失控",
+    "一般累積在原倍率保底後乘 0.5，妲爾繼續額外乘 0.5"
+  ],
+  "preserved": [
+    "門檻 25／50／75／100 與全部階段懲罰",
+    "疲勞直接增加 +4",
+    "緩解量、休息下限、四捨五入與最少增加 1",
+    "單人滿值敗北、多人失控攻擊敵我及救援方式",
+    "內部欄位、存檔、模組第一行標題、QTE、戰鬥傷害、素材"
+  ],
+  "tests": {
+    "node": "通過（518 通過、0 失敗；3 項既有暫緩未測試）",
+    "focused": "通過（三項，含960組）",
+    "fear_display": "通過（三尺寸、內部上限與必要資源）",
+    "endings": "通過（18 個結局情境與轉場）",
+    "integrity": "通過（guard、截圖基準、數值、測試數量與門檻不變）",
+    "cloud": "未測試（最新雲端完整回歸執行中，通過後才合併）",
+    "phone": "待主人實機驗收"
+  },
+  "test_environment": {
+    "node": "v24.22.3",
+    "playwright": "1.58.2",
+    "chromium": "143.0.7499.0",
+    "note": "標準 Playwright Chromium 下載 403；系統 Chromium 僅有失效啟動檔。本機改以 npm 的 @sparticuz/chromium 143.0.4；不冒稱 CI 同版瀏覽器。"
+  },
+  "deployment": {
+    "result": "未測試",
+    "reason": "主人已核准部署；等待最新完整 CI 通過後合併，發布與正式站驗證完成後補結果。",
+    "url": "https://ryoushiro0329.github.io/zerocase/",
+    "main_commit": "f08f1914fc52aa29cd62389ec8ea483d5b07febe",
+    "version": "0.71.2",
+    "build": 149,
+    "post_deploy": "未測試（候選未部署）",
+    "existing_site_check": {
+      "result": "通過",
+      "version": "0.71.2",
+      "build": 149,
+      "checked_at": "2026-11-29T03:06:58+08:00",
+      "scope": "只讀取正式站 HTML 的 ZC_VER；未宣稱新版部署或部署後遊玩驗證。"
+    }
+  },
+  "evidence": [
+    "docs/STRESS_v0.71.3.md",
+    "docs/qa_v0.71.3/browser.json",
+    "docs/qa_v0.71.3/focused.txt",
+    "docs/qa_v0.71.3/node-failures.txt",
+    "docs/qa_v0.71.3/full-report.json",
+    "docs/qa_v0.71.3/full-report.md",
+    "docs/qa_v0.71.3/main-ui-report.json",
+    "docs/qa_v0.71.3/ui-comparison.json",
+    "docs/qa_v0.71.3/approved-fast-report.json",
+    "docs/qa_v0.71.3/approved-fear-display.json",
+    "docs/qa_v0.71.3/approved-endings.json"
+  ],
+  "pending_decisions": [],
+  "execution": {
+    "command": "NODE_OPTIONS=--require=/tmp/zc-browser-preload.cjs QA_SERVE=route QA_SEED=2026112901 QA_OUT=test-results-stress-full bash tests/run_all.sh",
+    "seed": 2026112901,
+    "seconds": 810.4,
+    "launch_adapter_source": "const pw=require('/workspace/scratch/786d7092c530/zerocase/tests/node_modules/playwright');\nconst c=require('/tmp/zc-browser/node_modules/@sparticuz/chromium');\nconst launch=pw.chromium.launch.bind(pw.chromium);\npw.chromium.launch=async(o={})=>launch({...o,executablePath:await c.executablePath(),args:[...c.args.filter(x=>x!=='--single-process'),...(o.args||[])]});\n"
+  },
+  "previous_candidate_tests": {
+    "node": "失敗（521 項：509 通過、9 項舊名稱斷言失敗、3 項既有暫緩未測試）",
+    "focused": "通過（三項，含 960 組原始量與倍率組合）",
+    "screenshots": "通過（844×390 與 393×690，六張已人工檢視）",
+    "integrity": "通過（tests/、guard、tools/split_index.py 未修改）",
+    "full": "失敗（Node 九項舊名稱斷言；固定截圖十五張與既有基準不符）",
+    "phone": "待主人實機驗收",
+    "stages": [
+      {
+        "name": "防弱化檢查",
+        "result": "通過",
+        "note": "guard 沒改"
+      },
+      {
+        "name": "Node 邏輯測試",
+        "result": "失敗",
+        "note": "失敗 9 項"
+      },
+      {
+        "name": "瀏覽器冒煙",
+        "result": "通過",
+        "note": "40 步×3 種尺寸，種子 2026112901"
+      },
+      {
+        "name": "長路線",
+        "result": "通過",
+        "note": "220 動作，種子 2026112901"
+      },
+      {
+        "name": "生存路線與戰鬥完整性",
+        "result": "通過",
+        "note": "120 動作＋指定戰鬥，種子 2026112901"
+      },
+      {
+        "name": "QTE 固定情境",
+        "result": "通過",
+        "note": "固定情境，種子 2026112901"
+      },
+      {
+        "name": "真實瀏覽器音訊",
+        "result": "通過",
+        "note": "解碼、每個音效出聲、配樂切換、背景暫停"
+      },
+      {
+        "name": "固定版面與基準截圖",
+        "result": "失敗",
+        "note": "見細節"
+      },
+      {
+        "name": "多人演出與房主交接模擬",
+        "result": "通過",
+        "note": "見細節"
+      }
+    ],
+    "baseline_diagnostic": {
+      "result": "通過",
+      "note": "原版與候選在相同本機環境皆無法符合既有 Chromium 145 基準；入口畫面逐位元相同。此對照不取代失敗的正式基準檢查，不能將完整測試改報通過。",
+      "main_failures": 15,
+      "candidate_failures": 15,
+      "same_environment_comparison_within_original_threshold": true
+    },
+    "cloud": "未測試（候選 PR 的雲端完整流程尚未完成）"
+  },
+  "authorization_recorded_at": "2026-11-29T03:23:13+08:00",
+  "approved_test_files": [
+    "tests/events.test.cjs",
+    "tests/fear-display.test.cjs",
+    "tests/feedback.test.cjs",
+    "tests/fear-display-browser.cjs",
+    "tests/deep-endings.cjs",
+    "tests/survival-route.cjs"
+  ],
+  "pr": "https://github.com/RyouShiro0329/zerocase/pull/86"
+}

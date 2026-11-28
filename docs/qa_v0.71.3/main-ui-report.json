@@ -1,0 +1,2408 @@
+{
+  "meta": {
+    "playwright": "1.58.2",
+    "chromium": "143.0.7499.0",
+    "platform": "linux",
+    "indexSha256": "7482e3df341996d6b66cbc5f19ab3b0aeebebfd01a2f8cdbe0315b94d3b5617d"
+  },
+  "checks": [
+    {
+      "name": "844x390-gate 版面",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "844x390-gate 基準截圖",
+      "ok": false,
+      "note": "差異 4161 像素（1.2641%）"
+    },
+    {
+      "name": "844x390-gate 載入與程式錯誤",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "844x390-character 版面",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "844x390-character 基準截圖",
+      "ok": false,
+      "note": "差異 9261 像素（2.8135%）"
+    },
+    {
+      "name": "844x390-character 載入與程式錯誤",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "844x390-exploration 版面",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "844x390-exploration 基準截圖",
+      "ok": false,
+      "note": "差異 8554 像素（2.5987%）"
+    },
+    {
+      "name": "844x390-exploration 載入與程式錯誤",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "844x390-combat 版面",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "844x390-combat 基準截圖",
+      "ok": false,
+      "note": "差異 9183 像素（2.7898%）"
+    },
+    {
+      "name": "844x390-combat 載入與程式錯誤",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "844x390-bag 版面",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "844x390-bag 基準截圖",
+      "ok": false,
+      "note": "差異 6561 像素（1.9933%）"
+    },
+    {
+      "name": "844x390-bag 載入與程式錯誤",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "1280x720-gate 版面",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "1280x720-gate 基準截圖",
+      "ok": false,
+      "note": "差異 4808 像素（0.5217%）"
+    },
+    {
+      "name": "1280x720-gate 載入與程式錯誤",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "1280x720-character 版面",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "1280x720-character 基準截圖",
+      "ok": false,
+      "note": "差異 8687 像素（0.9426%）"
+    },
+    {
+      "name": "1280x720-character 載入與程式錯誤",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "1280x720-exploration 版面",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "1280x720-exploration 基準截圖",
+      "ok": false,
+      "note": "差異 10440 像素（1.1328%）"
+    },
+    {
+      "name": "1280x720-exploration 載入與程式錯誤",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "1280x720-combat 版面",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "1280x720-combat 基準截圖",
+      "ok": false,
+      "note": "差異 10881 像素（1.1807%）"
+    },
+    {
+      "name": "1280x720-combat 載入與程式錯誤",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "1280x720-bag 版面",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "1280x720-bag 基準截圖",
+      "ok": false,
+      "note": "差異 10170 像素（1.1035%）"
+    },
+    {
+      "name": "1280x720-bag 載入與程式錯誤",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "393x690-gate 版面",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "393x690-gate 基準截圖",
+      "ok": false,
+      "note": "差異 4176 像素（1.5400%）"
+    },
+    {
+      "name": "393x690-gate 載入與程式錯誤",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "393x690-character 版面",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "393x690-character 基準截圖",
+      "ok": false,
+      "note": "差異 6900 像素（2.5445%）"
+    },
+    {
+      "name": "393x690-character 載入與程式錯誤",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "393x690-exploration 版面",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "393x690-exploration 基準截圖",
+      "ok": false,
+      "note": "差異 8165 像素（3.0110%）"
+    },
+    {
+      "name": "393x690-exploration 載入與程式錯誤",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "393x690-combat 版面",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "393x690-combat 基準截圖",
+      "ok": false,
+      "note": "差異 14318 像素（5.2801%）"
+    },
+    {
+      "name": "393x690-combat 載入與程式錯誤",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "393x690-bag 版面",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "393x690-bag 基準截圖",
+      "ok": false,
+      "note": "差異 6376 像素（2.3513%）"
+    },
+    {
+      "name": "393x690-bag 載入與程式錯誤",
+      "ok": true,
+      "note": ""
+    }
+  ],
+  "layouts": [
+    {
+      "id": "844x390-gate",
+      "issues": [],
+      "panels": [
+        {
+          "selector": "#gate",
+          "rect": {
+            "left": 0,
+            "right": 844,
+            "top": 0,
+            "bottom": 390,
+            "width": 844,
+            "height": 390
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "進入遊戲",
+          "rect": {
+            "left": 361.421875,
+            "right": 482.546875,
+            "top": 181.328125,
+            "bottom": 227.03125,
+            "width": 121.125,
+            "height": 45.703125
+          },
+          "scrollable": true
+        },
+        {
+          "text": "不要全螢幕，直接進入",
+          "rect": {
+            "left": 352.796875,
+            "right": 491.171875,
+            "top": 275.71875,
+            "bottom": 301.890625,
+            "width": 138.375,
+            "height": 26.171875
+          },
+          "scrollable": true
+        }
+      ],
+      "stage": {
+        "left": 0,
+        "right": 844,
+        "top": 0,
+        "bottom": 390,
+        "width": 844,
+        "height": 390
+      }
+    },
+    {
+      "id": "844x390-character",
+      "issues": [],
+      "panels": [
+        {
+          "selector": "#scr",
+          "rect": {
+            "left": 0,
+            "right": 844,
+            "top": 0,
+            "bottom": 390,
+            "width": 844,
+            "height": 390
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "倖存者自己決定名字、屬性、天賦、技能和帶什麼東西。",
+          "rect": {
+            "left": 14,
+            "right": 279.328125,
+            "top": 69.6875,
+            "bottom": 328,
+            "width": 265.328125,
+            "height": 258.3125
+          },
+          "scrollable": false
+        },
+        {
+          "text": "劇情角色固定的職業與人物。在某些地方，會有只屬於他們的劇情和選項。",
+          "rect": {
+            "left": 289.328125,
+            "right": 554.65625,
+            "top": 69.6875,
+            "bottom": 328,
+            "width": 265.328125,
+            "height": 258.3125
+          },
+          "scrollable": false
+        },
+        {
+          "text": "訪客故事外的獨立角色，有專屬的天賦與技能。",
+          "rect": {
+            "left": 564.65625,
+            "right": 830,
+            "top": 69.6875,
+            "bottom": 328,
+            "width": 265.34375,
+            "height": 258.3125
+          },
+          "scrollable": false
+        },
+        {
+          "text": "頭像",
+          "rect": {
+            "left": 62,
+            "right": 126,
+            "top": 348,
+            "bottom": 372,
+            "width": 64,
+            "height": 24
+          },
+          "scrollable": false
+        },
+        {
+          "text": "開房間用上次的角色，大廳裡可以改",
+          "rect": {
+            "left": 136,
+            "right": 303.5,
+            "top": 338,
+            "bottom": 382,
+            "width": 167.5,
+            "height": 44
+          },
+          "scrollable": false
+        },
+        {
+          "text": "加入房間輸入房號",
+          "rect": {
+            "left": 311.5,
+            "right": 479,
+            "top": 338,
+            "bottom": 382,
+            "width": 167.5,
+            "height": 44
+          },
+          "scrollable": false
+        },
+        {
+          "text": "收藏與解鎖",
+          "rect": {
+            "left": 487,
+            "right": 654.5,
+            "top": 338,
+            "bottom": 382,
+            "width": 167.5,
+            "height": 44
+          },
+          "scrollable": false
+        },
+        {
+          "text": "設定",
+          "rect": {
+            "left": 662.5,
+            "right": 830,
+            "top": 338,
+            "bottom": 382,
+            "width": 167.5,
+            "height": 44
+          },
+          "scrollable": false
+        }
+      ],
+      "stage": {
+        "left": 0,
+        "right": 844,
+        "top": 0,
+        "bottom": 390,
+        "width": 844,
+        "height": 390
+      }
+    },
+    {
+      "id": "844x390-exploration",
+      "issues": [],
+      "panels": [
+        {
+          "selector": ".topbar",
+          "rect": {
+            "left": 12,
+            "right": 832,
+            "top": 4,
+            "bottom": 45.9375,
+            "width": 820,
+            "height": 41.9375
+          }
+        },
+        {
+          "selector": "#logp",
+          "rect": {
+            "left": 12,
+            "right": 463.109375,
+            "top": 51.9375,
+            "bottom": 384,
+            "width": 451.109375,
+            "height": 332.0625
+          }
+        },
+        {
+          "selector": "#chp",
+          "rect": {
+            "left": 471.109375,
+            "right": 832,
+            "top": 51.9375,
+            "bottom": 384,
+            "width": 360.890625,
+            "height": 332.0625
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "地圖",
+          "rect": {
+            "left": 470.28125,
+            "right": 508.59375,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 38.3125,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "任務",
+          "rect": {
+            "left": 512.59375,
+            "right": 550.90625,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 38.3125,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "備忘錄",
+          "rect": {
+            "left": 554.90625,
+            "right": 605.375,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 50.46875,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "狀態 ▾",
+          "rect": {
+            "left": 609.375,
+            "right": 662.75,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 53.375,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "背包",
+          "rect": {
+            "left": 666.75,
+            "right": 705.0625,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 38.3125,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "裝備",
+          "rect": {
+            "left": 709.0625,
+            "right": 747.375,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 38.3125,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "合成",
+          "rect": {
+            "left": 751.375,
+            "right": 789.6875,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 38.3125,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "設定",
+          "rect": {
+            "left": 793.6875,
+            "right": 832,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 38.3125,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "【事件】用身體抵住門需要力量 12",
+          "rect": {
+            "left": 480.109375,
+            "right": 823,
+            "top": 88.421875,
+            "bottom": 145.515625,
+            "width": 342.890625,
+            "height": 57.09375
+          },
+          "scrollable": true
+        },
+        {
+          "text": "【事件】把書桌拖過去頂住門",
+          "rect": {
+            "left": 480.109375,
+            "right": 823,
+            "top": 150.515625,
+            "bottom": 187.609375,
+            "width": 342.890625,
+            "height": 37.09375
+          },
+          "scrollable": true
+        },
+        {
+          "text": "【事件】從貓眼看清楚外面需要感知 12",
+          "rect": {
+            "left": 480.109375,
+            "right": 823,
+            "top": 192.609375,
+            "bottom": 249.703125,
+            "width": 342.890625,
+            "height": 57.09375
+          },
+          "scrollable": true
+        },
+        {
+          "text": "【事件】躲進浴室，鎖上門需要體質 11",
+          "rect": {
+            "left": 480.109375,
+            "right": 823,
+            "top": 254.703125,
+            "bottom": 311.796875,
+            "width": 342.890625,
+            "height": 57.09375
+          },
+          "scrollable": true
+        }
+      ],
+      "stage": {
+        "left": 0,
+        "right": 844,
+        "top": 0,
+        "bottom": 390,
+        "width": 844,
+        "height": 390
+      }
+    },
+    {
+      "id": "844x390-combat",
+      "issues": [],
+      "panels": [
+        {
+          "selector": ".topbar",
+          "rect": {
+            "left": 12,
+            "right": 832,
+            "top": 4,
+            "bottom": 45.9375,
+            "width": 820,
+            "height": 41.9375
+          }
+        },
+        {
+          "selector": "#cbar",
+          "rect": {
+            "left": 12,
+            "right": 832,
+            "top": 51.9375,
+            "bottom": 193.59375,
+            "width": 820,
+            "height": 141.65625
+          }
+        },
+        {
+          "selector": "#logp",
+          "rect": {
+            "left": 12,
+            "right": 463.109375,
+            "top": 199.59375,
+            "bottom": 384,
+            "width": 451.109375,
+            "height": 184.40625
+          }
+        },
+        {
+          "selector": "#chp",
+          "rect": {
+            "left": 471.109375,
+            "right": 832,
+            "top": 199.59375,
+            "bottom": 384,
+            "width": 360.890625,
+            "height": 184.40625
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "地圖",
+          "rect": {
+            "left": 470.28125,
+            "right": 508.59375,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 38.3125,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "任務",
+          "rect": {
+            "left": 512.59375,
+            "right": 550.90625,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 38.3125,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "備忘錄",
+          "rect": {
+            "left": 554.90625,
+            "right": 605.375,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 50.46875,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "狀態 ▾",
+          "rect": {
+            "left": 609.375,
+            "right": 662.75,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 53.375,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "背包",
+          "rect": {
+            "left": 666.75,
+            "right": 705.0625,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 38.3125,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "裝備",
+          "rect": {
+            "left": 709.0625,
+            "right": 747.375,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 38.3125,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "合成",
+          "rect": {
+            "left": 751.375,
+            "right": 789.6875,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 38.3125,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "設定",
+          "rect": {
+            "left": 793.6875,
+            "right": 832,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 38.3125,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "普通攻擊右手 折疊小刀／左手 拳頭",
+          "rect": {
+            "left": 480.109375,
+            "right": 649.546875,
+            "top": 236.078125,
+            "bottom": 284.625,
+            "width": 169.4375,
+            "height": 48.546875
+          },
+          "scrollable": true
+        },
+        {
+          "text": "技能武器、角色、道具技能",
+          "rect": {
+            "left": 653.546875,
+            "right": 823,
+            "top": 236.078125,
+            "bottom": 284.625,
+            "width": 169.453125,
+            "height": 48.546875
+          },
+          "scrollable": true
+        },
+        {
+          "text": "對策看看環境和道具",
+          "rect": {
+            "left": 480.109375,
+            "right": 649.546875,
+            "top": 288.625,
+            "bottom": 337.171875,
+            "width": 169.4375,
+            "height": 48.546875
+          },
+          "scrollable": true
+        },
+        {
+          "text": "物品用藥、換武器、穿裝備",
+          "rect": {
+            "left": 653.546875,
+            "right": 823,
+            "top": 288.625,
+            "bottom": 337.171875,
+            "width": 169.453125,
+            "height": 48.546875
+          },
+          "scrollable": true
+        },
+        {
+          "text": "行動格擋、掩蔽、逃跑",
+          "rect": {
+            "left": 480.109375,
+            "right": 649.546875,
+            "top": 341.171875,
+            "bottom": 389.71875,
+            "width": 169.4375,
+            "height": 48.546875
+          },
+          "scrollable": true
+        }
+      ],
+      "stage": {
+        "left": 0,
+        "right": 844,
+        "top": 0,
+        "bottom": 390,
+        "width": 844,
+        "height": 390
+      }
+    },
+    {
+      "id": "844x390-bag",
+      "issues": [],
+      "panels": [
+        {
+          "selector": "#ov .box",
+          "rect": {
+            "left": 12,
+            "right": 832,
+            "top": 8,
+            "bottom": 382,
+            "width": 820,
+            "height": 374
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "裝備",
+          "rect": {
+            "left": 631.4375,
+            "right": 688.625,
+            "top": 21,
+            "bottom": 55.421875,
+            "width": 57.1875,
+            "height": 34.421875
+          },
+          "scrollable": true
+        },
+        {
+          "text": "合成",
+          "rect": {
+            "left": 694.625,
+            "right": 751.8125,
+            "top": 21,
+            "bottom": 55.421875,
+            "width": 57.1875,
+            "height": 34.421875
+          },
+          "scrollable": true
+        },
+        {
+          "text": "關閉",
+          "rect": {
+            "left": 757.8125,
+            "right": 815,
+            "top": 21,
+            "bottom": 55.421875,
+            "width": 57.1875,
+            "height": 34.421875
+          },
+          "scrollable": true
+        },
+        {
+          "text": "使用",
+          "rect": {
+            "left": 664.9375,
+            "right": 708.9375,
+            "top": 162.328125,
+            "bottom": 194.328125,
+            "width": 44,
+            "height": 32
+          },
+          "scrollable": true
+        },
+        {
+          "text": "放到地上",
+          "rect": {
+            "left": 737.9375,
+            "right": 804,
+            "top": 162.328125,
+            "bottom": 194.328125,
+            "width": 66.0625,
+            "height": 32
+          },
+          "scrollable": true
+        },
+        {
+          "text": "吃／喝",
+          "rect": {
+            "left": 654.390625,
+            "right": 708.9375,
+            "top": 230.8125,
+            "bottom": 262.8125,
+            "width": 54.546875,
+            "height": 32
+          },
+          "scrollable": true
+        },
+        {
+          "text": "放到地上",
+          "rect": {
+            "left": 737.9375,
+            "right": 804,
+            "top": 230.8125,
+            "bottom": 262.8125,
+            "width": 66.0625,
+            "height": 32
+          },
+          "scrollable": true
+        },
+        {
+          "text": "吃／喝",
+          "rect": {
+            "left": 654.390625,
+            "right": 708.9375,
+            "top": 282.296875,
+            "bottom": 314.296875,
+            "width": 54.546875,
+            "height": 32
+          },
+          "scrollable": true
+        },
+        {
+          "text": "放到地上",
+          "rect": {
+            "left": 737.9375,
+            "right": 804,
+            "top": 282.296875,
+            "bottom": 314.296875,
+            "width": 66.0625,
+            "height": 32
+          },
+          "scrollable": true
+        }
+      ],
+      "stage": {
+        "left": 0,
+        "right": 844,
+        "top": 0,
+        "bottom": 390,
+        "width": 844,
+        "height": 390
+      }
+    },
+    {
+      "id": "1280x720-gate",
+      "issues": [],
+      "panels": [
+        {
+          "selector": "#gate",
+          "rect": {
+            "left": 0,
+            "right": 1280,
+            "top": 0,
+            "bottom": 720,
+            "width": 1280,
+            "height": 720
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "進入遊戲",
+          "rect": {
+            "left": 575.4375,
+            "right": 704.5625,
+            "top": 380.1875,
+            "bottom": 433.890625,
+            "width": 129.125,
+            "height": 53.703125
+          },
+          "scrollable": false
+        },
+        {
+          "text": "不要全螢幕，直接進入",
+          "rect": {
+            "left": 566.8125,
+            "right": 713.1875,
+            "top": 505.546875,
+            "bottom": 539.71875,
+            "width": 146.375,
+            "height": 34.171875
+          },
+          "scrollable": false
+        }
+      ],
+      "stage": {
+        "left": 0,
+        "right": 1280,
+        "top": 0,
+        "bottom": 720,
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "id": "1280x720-character",
+      "issues": [],
+      "panels": [
+        {
+          "selector": "#scr",
+          "rect": {
+            "left": 0,
+            "right": 1280,
+            "top": 0,
+            "bottom": 720,
+            "width": 1280,
+            "height": 720
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "倖存者自己決定名字、屬性、天賦、技能和帶什麼東西。",
+          "rect": {
+            "left": 14,
+            "right": 424.65625,
+            "top": 161.0625,
+            "bottom": 571.71875,
+            "width": 410.65625,
+            "height": 410.65625
+          },
+          "scrollable": false
+        },
+        {
+          "text": "劇情角色固定的職業與人物。在某些地方，會有只屬於他們的劇情和選項。",
+          "rect": {
+            "left": 434.65625,
+            "right": 845.328125,
+            "top": 161.0625,
+            "bottom": 571.71875,
+            "width": 410.671875,
+            "height": 410.65625
+          },
+          "scrollable": false
+        },
+        {
+          "text": "訪客故事外的獨立角色，有專屬的天賦與技能。",
+          "rect": {
+            "left": 855.328125,
+            "right": 1265.984375,
+            "top": 161.0625,
+            "bottom": 571.71875,
+            "width": 410.65625,
+            "height": 410.65625
+          },
+          "scrollable": false
+        },
+        {
+          "text": "頭像",
+          "rect": {
+            "left": 68,
+            "right": 132,
+            "top": 674,
+            "bottom": 698,
+            "width": 64,
+            "height": 24
+          },
+          "scrollable": false
+        },
+        {
+          "text": "開房間用上次的角色，大廳裡可以改",
+          "rect": {
+            "left": 142,
+            "right": 417,
+            "top": 660,
+            "bottom": 712,
+            "width": 275,
+            "height": 52
+          },
+          "scrollable": false
+        },
+        {
+          "text": "加入房間輸入房號",
+          "rect": {
+            "left": 425,
+            "right": 700,
+            "top": 660,
+            "bottom": 712,
+            "width": 275,
+            "height": 52
+          },
+          "scrollable": false
+        },
+        {
+          "text": "收藏與解鎖",
+          "rect": {
+            "left": 708,
+            "right": 983,
+            "top": 660,
+            "bottom": 712,
+            "width": 275,
+            "height": 52
+          },
+          "scrollable": false
+        },
+        {
+          "text": "設定",
+          "rect": {
+            "left": 991,
+            "right": 1266,
+            "top": 660,
+            "bottom": 712,
+            "width": 275,
+            "height": 52
+          },
+          "scrollable": false
+        }
+      ],
+      "stage": {
+        "left": 0,
+        "right": 1280,
+        "top": 0,
+        "bottom": 720,
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "id": "1280x720-exploration",
+      "issues": [],
+      "panels": [
+        {
+          "selector": ".topbar",
+          "rect": {
+            "left": 12,
+            "right": 1268,
+            "top": 4,
+            "bottom": 53,
+            "width": 1256,
+            "height": 49
+          }
+        },
+        {
+          "selector": "#logp",
+          "rect": {
+            "left": 12,
+            "right": 705.328125,
+            "top": 59,
+            "bottom": 714,
+            "width": 693.328125,
+            "height": 655
+          }
+        },
+        {
+          "selector": "#chp",
+          "rect": {
+            "left": 713.328125,
+            "right": 1268,
+            "top": 59,
+            "bottom": 714,
+            "width": 554.671875,
+            "height": 655
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "地圖",
+          "rect": {
+            "left": 836.9375,
+            "right": 881.8125,
+            "top": 8,
+            "bottom": 44,
+            "width": 44.875,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "任務",
+          "rect": {
+            "left": 887.8125,
+            "right": 932.6875,
+            "top": 8,
+            "bottom": 44,
+            "width": 44.875,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "備忘錄",
+          "rect": {
+            "left": 938.6875,
+            "right": 997,
+            "top": 8,
+            "bottom": 44,
+            "width": 58.3125,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "狀態 ▾",
+          "rect": {
+            "left": 1003,
+            "right": 1064.5,
+            "top": 8,
+            "bottom": 44,
+            "width": 61.5,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "背包",
+          "rect": {
+            "left": 1070.5,
+            "right": 1115.375,
+            "top": 8,
+            "bottom": 44,
+            "width": 44.875,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "裝備",
+          "rect": {
+            "left": 1121.375,
+            "right": 1166.25,
+            "top": 8,
+            "bottom": 44,
+            "width": 44.875,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "合成",
+          "rect": {
+            "left": 1172.25,
+            "right": 1217.125,
+            "top": 8,
+            "bottom": 44,
+            "width": 44.875,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "設定",
+          "rect": {
+            "left": 1223.125,
+            "right": 1268,
+            "top": 8,
+            "bottom": 44,
+            "width": 44.875,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "【事件】用身體抵住門需要力量 12",
+          "rect": {
+            "left": 724.328125,
+            "right": 1257,
+            "top": 100.484375,
+            "bottom": 164.875,
+            "width": 532.671875,
+            "height": 64.390625
+          },
+          "scrollable": true
+        },
+        {
+          "text": "【事件】把書桌拖過去頂住門",
+          "rect": {
+            "left": 724.328125,
+            "right": 1257,
+            "top": 170.875,
+            "bottom": 215.265625,
+            "width": 532.671875,
+            "height": 44.390625
+          },
+          "scrollable": true
+        },
+        {
+          "text": "【事件】從貓眼看清楚外面需要感知 12",
+          "rect": {
+            "left": 724.328125,
+            "right": 1257,
+            "top": 221.265625,
+            "bottom": 285.65625,
+            "width": 532.671875,
+            "height": 64.390625
+          },
+          "scrollable": true
+        },
+        {
+          "text": "【事件】躲進浴室，鎖上門需要體質 11",
+          "rect": {
+            "left": 724.328125,
+            "right": 1257,
+            "top": 291.65625,
+            "bottom": 356.046875,
+            "width": 532.671875,
+            "height": 64.390625
+          },
+          "scrollable": true
+        }
+      ],
+      "stage": {
+        "left": 0,
+        "right": 1280,
+        "top": 0,
+        "bottom": 720,
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "id": "1280x720-combat",
+      "issues": [],
+      "panels": [
+        {
+          "selector": ".topbar",
+          "rect": {
+            "left": 12,
+            "right": 1268,
+            "top": 4,
+            "bottom": 53,
+            "width": 1256,
+            "height": 49
+          }
+        },
+        {
+          "selector": "#cbar",
+          "rect": {
+            "left": 12,
+            "right": 1268,
+            "top": 59,
+            "bottom": 224.78125,
+            "width": 1256,
+            "height": 165.78125
+          }
+        },
+        {
+          "selector": "#logp",
+          "rect": {
+            "left": 12,
+            "right": 705.328125,
+            "top": 230.78125,
+            "bottom": 714,
+            "width": 693.328125,
+            "height": 483.21875
+          }
+        },
+        {
+          "selector": "#chp",
+          "rect": {
+            "left": 713.328125,
+            "right": 1268,
+            "top": 230.78125,
+            "bottom": 714,
+            "width": 554.671875,
+            "height": 483.21875
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "地圖",
+          "rect": {
+            "left": 836.9375,
+            "right": 881.8125,
+            "top": 8,
+            "bottom": 44,
+            "width": 44.875,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "任務",
+          "rect": {
+            "left": 887.8125,
+            "right": 932.6875,
+            "top": 8,
+            "bottom": 44,
+            "width": 44.875,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "備忘錄",
+          "rect": {
+            "left": 938.6875,
+            "right": 997,
+            "top": 8,
+            "bottom": 44,
+            "width": 58.3125,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "狀態 ▾",
+          "rect": {
+            "left": 1003,
+            "right": 1064.5,
+            "top": 8,
+            "bottom": 44,
+            "width": 61.5,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "背包",
+          "rect": {
+            "left": 1070.5,
+            "right": 1115.375,
+            "top": 8,
+            "bottom": 44,
+            "width": 44.875,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "裝備",
+          "rect": {
+            "left": 1121.375,
+            "right": 1166.25,
+            "top": 8,
+            "bottom": 44,
+            "width": 44.875,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "合成",
+          "rect": {
+            "left": 1172.25,
+            "right": 1217.125,
+            "top": 8,
+            "bottom": 44,
+            "width": 44.875,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "設定",
+          "rect": {
+            "left": 1223.125,
+            "right": 1268,
+            "top": 8,
+            "bottom": 44,
+            "width": 44.875,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "普通攻擊右手 折疊小刀／左手 拳頭",
+          "rect": {
+            "left": 724.328125,
+            "right": 987.65625,
+            "top": 272.265625,
+            "bottom": 337.6875,
+            "width": 263.328125,
+            "height": 65.421875
+          },
+          "scrollable": true
+        },
+        {
+          "text": "技能武器、角色、道具技能",
+          "rect": {
+            "left": 993.65625,
+            "right": 1257,
+            "top": 272.265625,
+            "bottom": 337.6875,
+            "width": 263.34375,
+            "height": 65.421875
+          },
+          "scrollable": true
+        },
+        {
+          "text": "對策看看環境和道具",
+          "rect": {
+            "left": 724.328125,
+            "right": 987.65625,
+            "top": 343.6875,
+            "bottom": 409.109375,
+            "width": 263.328125,
+            "height": 65.421875
+          },
+          "scrollable": true
+        },
+        {
+          "text": "物品用藥、換武器、穿裝備",
+          "rect": {
+            "left": 993.65625,
+            "right": 1257,
+            "top": 343.6875,
+            "bottom": 409.109375,
+            "width": 263.34375,
+            "height": 65.421875
+          },
+          "scrollable": true
+        },
+        {
+          "text": "行動格擋、掩蔽、逃跑",
+          "rect": {
+            "left": 724.328125,
+            "right": 987.65625,
+            "top": 415.109375,
+            "bottom": 480.53125,
+            "width": 263.328125,
+            "height": 65.421875
+          },
+          "scrollable": true
+        }
+      ],
+      "stage": {
+        "left": 0,
+        "right": 1280,
+        "top": 0,
+        "bottom": 720,
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "id": "1280x720-bag",
+      "issues": [],
+      "panels": [
+        {
+          "selector": "#ov .box",
+          "rect": {
+            "left": 150,
+            "right": 1130,
+            "top": 8,
+            "bottom": 712,
+            "width": 980,
+            "height": 704
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "裝備",
+          "rect": {
+            "left": 929.4375,
+            "right": 986.625,
+            "top": 21,
+            "bottom": 55.421875,
+            "width": 57.1875,
+            "height": 34.421875
+          },
+          "scrollable": true
+        },
+        {
+          "text": "合成",
+          "rect": {
+            "left": 992.625,
+            "right": 1049.8125,
+            "top": 21,
+            "bottom": 55.421875,
+            "width": 57.1875,
+            "height": 34.421875
+          },
+          "scrollable": true
+        },
+        {
+          "text": "關閉",
+          "rect": {
+            "left": 1055.8125,
+            "right": 1113,
+            "top": 21,
+            "bottom": 55.421875,
+            "width": 57.1875,
+            "height": 34.421875
+          },
+          "scrollable": true
+        },
+        {
+          "text": "使用",
+          "rect": {
+            "left": 956.1875,
+            "right": 1001.125,
+            "top": 174.09375,
+            "bottom": 206.09375,
+            "width": 44.9375,
+            "height": 32
+          },
+          "scrollable": true
+        },
+        {
+          "text": "放到地上",
+          "rect": {
+            "left": 1030.125,
+            "right": 1100,
+            "top": 174.09375,
+            "bottom": 206.09375,
+            "width": 69.875,
+            "height": 32
+          },
+          "scrollable": true
+        },
+        {
+          "text": "吃／喝",
+          "rect": {
+            "left": 943.71875,
+            "right": 1001.125,
+            "top": 248.25,
+            "bottom": 280.25,
+            "width": 57.40625,
+            "height": 32
+          },
+          "scrollable": true
+        },
+        {
+          "text": "放到地上",
+          "rect": {
+            "left": 1030.125,
+            "right": 1100,
+            "top": 248.25,
+            "bottom": 280.25,
+            "width": 69.875,
+            "height": 32
+          },
+          "scrollable": true
+        },
+        {
+          "text": "吃／喝",
+          "rect": {
+            "left": 943.71875,
+            "right": 1001.125,
+            "top": 305.40625,
+            "bottom": 337.40625,
+            "width": 57.40625,
+            "height": 32
+          },
+          "scrollable": true
+        },
+        {
+          "text": "放到地上",
+          "rect": {
+            "left": 1030.125,
+            "right": 1100,
+            "top": 305.40625,
+            "bottom": 337.40625,
+            "width": 69.875,
+            "height": 32
+          },
+          "scrollable": true
+        }
+      ],
+      "stage": {
+        "left": 0,
+        "right": 1280,
+        "top": 0,
+        "bottom": 720,
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "id": "393x690-gate",
+      "issues": [],
+      "panels": [
+        {
+          "selector": "#gate",
+          "rect": {
+            "left": 0,
+            "right": 393,
+            "top": 0,
+            "bottom": 690,
+            "width": 393,
+            "height": 690
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "進入遊戲",
+          "rect": {
+            "left": 164.46875,
+            "right": 210.171875,
+            "top": 284.421875,
+            "bottom": 405.546875,
+            "width": 45.703125,
+            "height": 121.125
+          },
+          "scrollable": true
+        },
+        {
+          "text": "不要全螢幕，直接進入",
+          "rect": {
+            "left": 89.609375,
+            "right": 115.78125,
+            "top": 275.796875,
+            "bottom": 414.171875,
+            "width": 26.171875,
+            "height": 138.375
+          },
+          "scrollable": true
+        }
+      ],
+      "stage": {
+        "left": 0,
+        "right": 393,
+        "top": 0,
+        "bottom": 690,
+        "width": 393,
+        "height": 690
+      }
+    },
+    {
+      "id": "393x690-character",
+      "issues": [],
+      "panels": [
+        {
+          "selector": "#scr",
+          "rect": {
+            "left": 0,
+            "right": 393,
+            "top": 0,
+            "bottom": 690,
+            "width": 393,
+            "height": 690
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "倖存者自己決定名字、屬性、天賦、技能和帶什麼東西。",
+          "rect": {
+            "left": 85.65625,
+            "right": 299.65625,
+            "top": 14,
+            "bottom": 228,
+            "width": 214,
+            "height": 214
+          },
+          "scrollable": false
+        },
+        {
+          "text": "劇情角色固定的職業與人物。在某些地方，會有只屬於他們的劇情和選項。",
+          "rect": {
+            "left": 85.65625,
+            "right": 299.65625,
+            "top": 238,
+            "bottom": 452,
+            "width": 214,
+            "height": 214
+          },
+          "scrollable": false
+        },
+        {
+          "text": "訪客故事外的獨立角色，有專屬的天賦與技能。",
+          "rect": {
+            "left": 85.65625,
+            "right": 299.65625,
+            "top": 462,
+            "bottom": 676,
+            "width": 214,
+            "height": 214
+          },
+          "scrollable": false
+        },
+        {
+          "text": "頭像",
+          "rect": {
+            "left": 18,
+            "right": 42,
+            "top": 62,
+            "bottom": 126,
+            "width": 24,
+            "height": 64
+          },
+          "scrollable": false
+        },
+        {
+          "text": "開房間用上次的角色，大廳裡可以改",
+          "rect": {
+            "left": 8,
+            "right": 52,
+            "top": 136,
+            "bottom": 265,
+            "width": 44,
+            "height": 129
+          },
+          "scrollable": false
+        },
+        {
+          "text": "加入房間輸入房號",
+          "rect": {
+            "left": 8,
+            "right": 52,
+            "top": 273,
+            "bottom": 402,
+            "width": 44,
+            "height": 129
+          },
+          "scrollable": false
+        },
+        {
+          "text": "收藏與解鎖",
+          "rect": {
+            "left": 8,
+            "right": 52,
+            "top": 410,
+            "bottom": 539,
+            "width": 44,
+            "height": 129
+          },
+          "scrollable": false
+        },
+        {
+          "text": "設定",
+          "rect": {
+            "left": 8,
+            "right": 52,
+            "top": 547,
+            "bottom": 676,
+            "width": 44,
+            "height": 129
+          },
+          "scrollable": false
+        }
+      ],
+      "stage": {
+        "left": 0,
+        "right": 393,
+        "top": 0,
+        "bottom": 690,
+        "width": 393,
+        "height": 690
+      }
+    },
+    {
+      "id": "393x690-exploration",
+      "issues": [],
+      "panels": [
+        {
+          "selector": ".topbar",
+          "rect": {
+            "left": 347.0625,
+            "right": 389,
+            "top": 12,
+            "bottom": 678,
+            "width": 41.9375,
+            "height": 666
+          }
+        },
+        {
+          "selector": "#logp",
+          "rect": {
+            "left": 6,
+            "right": 341.0625,
+            "top": 12,
+            "bottom": 377.546875,
+            "width": 335.0625,
+            "height": 365.546875
+          }
+        },
+        {
+          "selector": "#chp",
+          "rect": {
+            "left": 6,
+            "right": 341.0625,
+            "top": 385.546875,
+            "bottom": 678,
+            "width": 335.0625,
+            "height": 292.453125
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "地圖",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 403.484375,
+            "bottom": 432.265625,
+            "width": 30,
+            "height": 28.78125
+          },
+          "scrollable": false
+        },
+        {
+          "text": "任務",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 435.265625,
+            "bottom": 464.046875,
+            "width": 30,
+            "height": 28.78125
+          },
+          "scrollable": false
+        },
+        {
+          "text": "備忘錄",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 467.046875,
+            "bottom": 506.21875,
+            "width": 30,
+            "height": 39.171875
+          },
+          "scrollable": false
+        },
+        {
+          "text": "狀態 ▾",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 509.21875,
+            "bottom": 550.875,
+            "width": 30,
+            "height": 41.65625
+          },
+          "scrollable": false
+        },
+        {
+          "text": "背包",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 553.875,
+            "bottom": 582.65625,
+            "width": 30,
+            "height": 28.78125
+          },
+          "scrollable": false
+        },
+        {
+          "text": "裝備",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 585.65625,
+            "bottom": 614.4375,
+            "width": 30,
+            "height": 28.78125
+          },
+          "scrollable": false
+        },
+        {
+          "text": "合成",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 617.4375,
+            "bottom": 646.21875,
+            "width": 30,
+            "height": 28.78125
+          },
+          "scrollable": false
+        },
+        {
+          "text": "設定",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 649.21875,
+            "bottom": 678,
+            "width": 30,
+            "height": 28.78125
+          },
+          "scrollable": false
+        },
+        {
+          "text": "【事件】用身體抵住門需要力量 12",
+          "rect": {
+            "left": 247.484375,
+            "right": 304.578125,
+            "top": 394.546875,
+            "bottom": 669,
+            "width": 57.09375,
+            "height": 274.453125
+          },
+          "scrollable": true
+        },
+        {
+          "text": "【事件】把書桌拖過去頂住門",
+          "rect": {
+            "left": 205.390625,
+            "right": 242.484375,
+            "top": 394.546875,
+            "bottom": 669,
+            "width": 37.09375,
+            "height": 274.453125
+          },
+          "scrollable": true
+        },
+        {
+          "text": "【事件】從貓眼看清楚外面需要感知 12",
+          "rect": {
+            "left": 143.296875,
+            "right": 200.390625,
+            "top": 394.546875,
+            "bottom": 669,
+            "width": 57.09375,
+            "height": 274.453125
+          },
+          "scrollable": true
+        },
+        {
+          "text": "【事件】躲進浴室，鎖上門需要體質 11",
+          "rect": {
+            "left": 81.203125,
+            "right": 138.296875,
+            "top": 394.546875,
+            "bottom": 669,
+            "width": 57.09375,
+            "height": 274.453125
+          },
+          "scrollable": true
+        }
+      ],
+      "stage": {
+        "left": 0,
+        "right": 393,
+        "top": 0,
+        "bottom": 690,
+        "width": 393,
+        "height": 690
+      }
+    },
+    {
+      "id": "393x690-combat",
+      "issues": [],
+      "panels": [
+        {
+          "selector": ".topbar",
+          "rect": {
+            "left": 347.0625,
+            "right": 389,
+            "top": 12,
+            "bottom": 678,
+            "width": 41.9375,
+            "height": 666
+          }
+        },
+        {
+          "selector": "#cbar",
+          "rect": {
+            "left": 199.40625,
+            "right": 341.0625,
+            "top": 12,
+            "bottom": 678,
+            "width": 141.65625,
+            "height": 666
+          }
+        },
+        {
+          "selector": "#logp",
+          "rect": {
+            "left": 6,
+            "right": 193.40625,
+            "top": 12,
+            "bottom": 377.546875,
+            "width": 187.40625,
+            "height": 365.546875
+          }
+        },
+        {
+          "selector": "#chp",
+          "rect": {
+            "left": 6,
+            "right": 193.40625,
+            "top": 385.546875,
+            "bottom": 678,
+            "width": 187.40625,
+            "height": 292.453125
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "地圖",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 403.484375,
+            "bottom": 432.265625,
+            "width": 30,
+            "height": 28.78125
+          },
+          "scrollable": false
+        },
+        {
+          "text": "任務",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 435.265625,
+            "bottom": 464.046875,
+            "width": 30,
+            "height": 28.78125
+          },
+          "scrollable": false
+        },
+        {
+          "text": "備忘錄",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 467.046875,
+            "bottom": 506.21875,
+            "width": 30,
+            "height": 39.171875
+          },
+          "scrollable": false
+        },
+        {
+          "text": "狀態 ▾",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 509.21875,
+            "bottom": 550.875,
+            "width": 30,
+            "height": 41.65625
+          },
+          "scrollable": false
+        },
+        {
+          "text": "背包",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 553.875,
+            "bottom": 582.65625,
+            "width": 30,
+            "height": 28.78125
+          },
+          "scrollable": false
+        },
+        {
+          "text": "裝備",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 585.65625,
+            "bottom": 614.4375,
+            "width": 30,
+            "height": 28.78125
+          },
+          "scrollable": false
+        },
+        {
+          "text": "合成",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 617.4375,
+            "bottom": 646.21875,
+            "width": 30,
+            "height": 28.78125
+          },
+          "scrollable": false
+        },
+        {
+          "text": "設定",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 649.21875,
+            "bottom": 678,
+            "width": 30,
+            "height": 28.78125
+          },
+          "scrollable": false
+        },
+        {
+          "text": "普通攻擊右手 折疊小刀／左手 拳頭",
+          "rect": {
+            "left": 94.921875,
+            "right": 156.921875,
+            "top": 394.546875,
+            "bottom": 529.765625,
+            "width": 62,
+            "height": 135.21875
+          },
+          "scrollable": true
+        },
+        {
+          "text": "技能武器、角色、道具技能",
+          "rect": {
+            "left": 94.921875,
+            "right": 156.921875,
+            "top": 533.765625,
+            "bottom": 669,
+            "width": 62,
+            "height": 135.234375
+          },
+          "scrollable": true
+        },
+        {
+          "text": "對策看看環境和道具",
+          "rect": {
+            "left": 42.375,
+            "right": 90.921875,
+            "top": 394.546875,
+            "bottom": 529.765625,
+            "width": 48.546875,
+            "height": 135.21875
+          },
+          "scrollable": true
+        },
+        {
+          "text": "物品用藥、換武器、穿裝備",
+          "rect": {
+            "left": 42.375,
+            "right": 90.921875,
+            "top": 533.765625,
+            "bottom": 669,
+            "width": 48.546875,
+            "height": 135.234375
+          },
+          "scrollable": true
+        },
+        {
+          "text": "行動格擋、掩蔽、逃跑",
+          "rect": {
+            "left": -10.171875,
+            "right": 38.375,
+            "top": 394.546875,
+            "bottom": 529.765625,
+            "width": 48.546875,
+            "height": 135.21875
+          },
+          "scrollable": true
+        }
+      ],
+      "stage": {
+        "left": 0,
+        "right": 393,
+        "top": 0,
+        "bottom": 690,
+        "width": 393,
+        "height": 690
+      }
+    },
+    {
+      "id": "393x690-bag",
+      "issues": [],
+      "panels": [
+        {
+          "selector": "#ov .box",
+          "rect": {
+            "left": 8,
+            "right": 385,
+            "top": 12,
+            "bottom": 678,
+            "width": 377,
+            "height": 666
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "裝備",
+          "rect": {
+            "left": 337.578125,
+            "right": 372,
+            "top": 477.4375,
+            "bottom": 534.625,
+            "width": 34.421875,
+            "height": 57.1875
+          },
+          "scrollable": true
+        },
+        {
+          "text": "合成",
+          "rect": {
+            "left": 337.578125,
+            "right": 372,
+            "top": 540.625,
+            "bottom": 597.8125,
+            "width": 34.421875,
+            "height": 57.1875
+          },
+          "scrollable": true
+        },
+        {
+          "text": "關閉",
+          "rect": {
+            "left": 337.578125,
+            "right": 372,
+            "top": 603.8125,
+            "bottom": 661,
+            "width": 34.421875,
+            "height": 57.1875
+          },
+          "scrollable": true
+        },
+        {
+          "text": "使用",
+          "rect": {
+            "left": 198.671875,
+            "right": 230.671875,
+            "top": 510.9375,
+            "bottom": 554.9375,
+            "width": 32,
+            "height": 44
+          },
+          "scrollable": true
+        },
+        {
+          "text": "放到地上",
+          "rect": {
+            "left": 198.671875,
+            "right": 230.671875,
+            "top": 583.9375,
+            "bottom": 650,
+            "width": 32,
+            "height": 66.0625
+          },
+          "scrollable": true
+        },
+        {
+          "text": "吃／喝",
+          "rect": {
+            "left": 130.1875,
+            "right": 162.1875,
+            "top": 500.390625,
+            "bottom": 554.9375,
+            "width": 32,
+            "height": 54.546875
+          },
+          "scrollable": true
+        },
+        {
+          "text": "放到地上",
+          "rect": {
+            "left": 130.1875,
+            "right": 162.1875,
+            "top": 583.9375,
+            "bottom": 650,
+            "width": 32,
+            "height": 66.0625
+          },
+          "scrollable": true
+        },
+        {
+          "text": "吃／喝",
+          "rect": {
+            "left": 78.703125,
+            "right": 110.703125,
+            "top": 500.390625,
+            "bottom": 554.9375,
+            "width": 32,
+            "height": 54.546875
+          },
+          "scrollable": true
+        },
+        {
+          "text": "放到地上",
+          "rect": {
+            "left": 78.703125,
+            "right": 110.703125,
+            "top": 583.9375,
+            "bottom": 650,
+            "width": 32,
+            "height": 66.0625
+          },
+          "scrollable": true
+        }
+      ],
+      "stage": {
+        "left": 0,
+        "right": 393,
+        "top": 0,
+        "bottom": 690,
+        "width": 393,
+        "height": 690
+      }
+    }
+  ],
+  "failed": [
+    "844x390-gate 基準截圖：差異 4161 像素（1.2641%）",
+    "844x390-character 基準截圖：差異 9261 像素（2.8135%）",
+    "844x390-exploration 基準截圖：差異 8554 像素（2.5987%）",
+    "844x390-combat 基準截圖：差異 9183 像素（2.7898%）",
+    "844x390-bag 基準截圖：差異 6561 像素（1.9933%）",
+    "1280x720-gate 基準截圖：差異 4808 像素（0.5217%）",
+    "1280x720-character 基準截圖：差異 8687 像素（0.9426%）",
+    "1280x720-exploration 基準截圖：差異 10440 像素（1.1328%）",
+    "1280x720-combat 基準截圖：差異 10881 像素（1.1807%）",
+    "1280x720-bag 基準截圖：差異 10170 像素（1.1035%）",
+    "393x690-gate 基準截圖：差異 4176 像素（1.5400%）",
+    "393x690-character 基準截圖：差異 6900 像素（2.5445%）",
+    "393x690-exploration 基準截圖：差異 8165 像素（3.0110%）",
+    "393x690-combat 基準截圖：差異 14318 像素（5.2801%）",
+    "393x690-bag 基準截圖：差異 6376 像素（2.3513%）"
+  ]
+}

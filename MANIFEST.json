@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "version": "0.71.3",
+  "build": 150,
+  "created_at": "2026-11-29T03:13:46+08:00",
+  "status": "主人已核准部署，完整 CI 通過後合併",
+  "base_commit": "f08f1914fc52aa29cd62389ec8ea483d5b07febe",
+  "code_commit": "41dc66a74568c06416e22d89b1b488712ceb9019",
+  "scope": "本次候選新增及修改檔案；既有遊戲素材完整索引仍為 assets-manifest.json。MANIFEST.json 自身排除以避免循環雜湊。",
+  "protected_files": [
+    {
+      "path": "tests/guard.test.cjs",
+      "sha256": "f74d8dbba300875c5250da7904b9b331b1b04c2fed8647bda69a3b09ba8633fe"
+    },
+    {
+      "path": "tools/split_index.py",
+      "sha256": "bbb0ee8ae1b40173ad8f6f0fb48b412c9a9a9592487012a06d351ba6cebd8271"
+    }
+  ],
+  "files": [
+    {
+      "path": "audio-library/MANIFEST.json",
+      "bytes": 53106,
+      "sha256": "9634527393ccb1b281b79bf0322bb5a95ccf0422d6ad93ebdbaa335fd0d83031"
+    },
+    {
+      "path": "audio-library/catalog.json",
+      "bytes": 675995,
+      "sha256": "b7f78f117ba827757f902cca998ff4342959b7605c2dad9d541d5dffe754a086"
+    },
+    {
+      "path": "audit_v0.71.3.json",
+      "bytes": 6236,
+      "sha256": "e80d3f46a6e6f43a9faad3dcb987b2cd6cd6a884771db9ad6c95d582fec38fb9"
+    },
+    {
+      "path": "docs/DESIGN.md",
+      "bytes": 47929,
+      "sha256": "a30ef78d1eef035da0116d97c039e600cfc96aee84bc33cf6963c8997ff4df83"
+    },
+    {
+      "path": "docs/STRESS_v0.71.3.md",
+      "bytes": 6014,
+      "sha256": "efaad8bf50bb37f64bf5f819abf560622e4f4bf734235a2666635676aab44545"
+    },
+    {
+      "path": "docs/VERSIONS.md",
+      "bytes": 19792,
+      "sha256": "383c885a77a07602a43fd823bf2af5e6e33d464d46ad373dc29ae6fcc4d86bdd"
+    },
+    {
+      "path": "docs/qa_v0.71.3/393x690-bag.png",
+      "bytes": 142044,
+      "sha256": "61233f7c3c32f2ef935ac3fb89a57080abb85177a0b9244260d182719fe07fb2"
+    },
+    {
+      "path": "docs/qa_v0.71.3/393x690-ending.png",
+      "bytes": 180756,
+      "sha256": "4dcf0ef10e10343ba4429ab98ec883d85344e23d77a96d44884fec5de8a40f26"
+    },
+    {
+      "path": "docs/qa_v0.71.3/393x690-status.png",
+      "bytes": 166933,
+      "sha256": "22c9a6d25e12e934e920efbc47055013d899792d50b7db987e55b9b57ebb45b8"
+    },
+    {
+      "path": "docs/qa_v0.71.3/844x390-bag.png",
+      "bytes": 139583,
+      "sha256": "655611e57f137d96ee7756773d3bb639c745a21635ff4277ecd6d25757fc606a"
+    },
+    {
+      "path": "docs/qa_v0.71.3/844x390-ending.png",
+      "bytes": 165225,
+      "sha256": "07663774054f5471b8066ee22038bf7dad4ade2e508a3dd568d84b27fa00c583"
+    },
+    {
+      "path": "docs/qa_v0.71.3/844x390-status.png",
+      "bytes": 162501,
+      "sha256": "daaff31d32c5650ee5c3a3c8e185b7daa48e3428b574ca253cdc9f99afba7120"
+    },
+    {
+      "path": "docs/qa_v0.71.3/approved-endings.json",
+      "bytes": 22248,
+      "sha256": "34af4abdcc8ca6216c1a0260259c865d13180332ac33898882b0f42786c8e948"
+    },
+    {
+      "path": "docs/qa_v0.71.3/approved-fast-report.json",
+      "bytes": 3491,
+      "sha256": "9c0ab571d1fc3b292b00a502cc6ee322be4a05ebb0cf09861a8e128e8a456b30"
+    },
+    {
+      "path": "docs/qa_v0.71.3/approved-fast-report.md",
+      "bytes": 1672,
+      "sha256": "310b6b997275ab3f9c01bcc34bf3323880be969b19ed7c8e4b430c7b85b5934c"
+    },
+    {
+      "path": "docs/qa_v0.71.3/approved-fear-display.json",
+      "bytes": 5002,
+      "sha256": "0dc3b46611ef94a6927eb8a16e7fc938afa52c4d0abe6e7265749e6bac16bb94"
+    },
+    {
+      "path": "docs/qa_v0.71.3/browser.json",
+      "bytes": 7065,
+      "sha256": "2da913c4cee6a9a0ea4e8700fac79be97d4db7bd4acc4cc69e8939e03f6907d9"
+    },
+    {
+      "path": "docs/qa_v0.71.3/focused.txt",
+      "bytes": 517,
+      "sha256": "f2ea6af7e2892ca3a657050bbf02bb649b7abe4bcd1ca95a5b3bb49c09849fe7"
+    },
+    {
+      "path": "docs/qa_v0.71.3/full-report.json",
+      "bytes": 110440,
+      "sha256": "3649b8c9ba2b31a89b4b55e0286a7ad1f46f999f7ea49f1d2ee0e1c3346b76d1"
+    },
+    {
+      "path": "docs/qa_v0.71.3/full-report.md",
+      "bytes": 3292,
+      "sha256": "f576ac5b71b92374f32563c37bc92e79bce15d181445826ac667a6bf218b8449"
+    },
+    {
+      "path": "docs/qa_v0.71.3/main-ui-report.json",
+      "bytes": 57382,
+      "sha256": "ffe13707ded6bbe553b2d95d3648d02afd39444826ad29d6c8a90fd0e0ba0242"
+    },
+    {
+      "path": "docs/qa_v0.71.3/node-failures.txt",
+      "bytes": 9085,
+      "sha256": "ee3936608ce62c61660b4f1c8d23939978f013060a9bd5f93c8389f665846e48"
+    },
+    {
+      "path": "docs/qa_v0.71.3/ui-comparison.json",
+      "bytes": 5147,
+      "sha256": "d30c919b1bcd34d1be8656900be8f5fa3feeb5436a982215c812c5b7429bad37"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1337601,
+      "sha256": "ec3219edd101a8a2e8605b9905e2a6d9448318af413bae5e63413a31e0ab20ba"
+    },
+    {
+      "path": "qa/stress/browser.cjs",
+      "bytes": 3338,
+      "sha256": "ce73dd57d8e59d13722510094700aec7a9a6c43728a4a69178192ad9db2da3ec"
+    },
+    {
+      "path": "qa/stress/verify.cjs",
+      "bytes": 4785,
+      "sha256": "fbb1e40623863326f197395ec84069b67d85b1d947d667cc10c8e9b23fd4cdf9"
+    },
+    {
+      "path": "tests/deep-endings.cjs",
+      "bytes": 7273,
+      "sha256": "05d3010bea1db1d7796c9fe0307b6a6dccafd90df597be45ba43bab6bcef4672"
+    },
+    {
+      "path": "tests/events.test.cjs",
+      "bytes": 17223,
+      "sha256": "b5578bd401e4f725a9ad09224cbc60c29d9664d37d3a6d27e169aeb4b30b85f7"
+    },
+    {
+      "path": "tests/fear-display-browser.cjs",
+      "bytes": 3710,
+      "sha256": "949272900c3f9955b5875fceb8d36bb4acb1b6c7c11c31d733bb369090d40a3c"
+    },
+    {
+      "path": "tests/fear-display.test.cjs",
+      "bytes": 1827,
+      "sha256": "5ab25aa2ec09db3bf55ed3ab742e507dd7f82db0b495cdc80dbb4f070d82df2a"
+    },
+    {
+      "path": "tests/feedback.test.cjs",
+      "bytes": 4095,
+      "sha256": "09a33bae1cdee7b5ab0bbfd27f0fae008158c4baf5cd374766f328b7f0567dc3"
+    },
+    {
+      "path": "tests/survival-route.cjs",
+      "bytes": 19187,
+      "sha256": "cd93cdbc2309c20de71087954bedd439825e5083a2c6866b3fedd4aaf54ba07d"
+    },
+    {
+      "path": "更新說明.txt",
+      "bytes": 151694,
+      "sha256": "47c6eda0978b9eb31092201296b8653d90c8fdda482366e91d80625ffe4fd8e7"
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+ "base": "origin/main",
+ "checks": [
+  {
+   "name": "before 844x390：無頁面或必要資源錯誤",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "before 1280x720：無頁面或必要資源錯誤",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "before 393x690：無頁面或必要資源錯誤",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "844x390：只顯示實際增減與階段",
+   "ok": true,
+   "note": "你：壓力 +5。\n\n你：壓力 −3。\n\n你：壓力 +2，陷入「失控」。"
+  },
+  {
+   "name": "844x390：內部上限與版面維持正確",
+   "ok": true
+  },
+  {
+   "name": "after 844x390：無頁面或必要資源錯誤",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "1280x720：只顯示實際增減與階段",
+   "ok": true,
+   "note": "你：壓力 +5。\n\n你：壓力 −3。\n\n你：壓力 +2，陷入「失控」。"
+  },
+  {
+   "name": "1280x720：內部上限與版面維持正確",
+   "ok": true
+  },
+  {
+   "name": "after 1280x720：無頁面或必要資源錯誤",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "393x690：只顯示實際增減與階段",
+   "ok": true,
+   "note": "你：壓力 +5。\n\n你：壓力 −3。\n\n你：壓力 +2，陷入「失控」。"
+  },
+  {
+   "name": "393x690：內部上限與版面維持正確",
+   "ok": true
+  },
+  {
+   "name": "after 393x690：無頁面或必要資源錯誤",
+   "ok": true,
+   "note": ""
+  }
+ ],
+ "screens": [
+  {
+   "label": "before",
+   "viewport": [
+    844,
+    390
+   ],
+   "file": "before-844x390.png",
+   "sha256": "7482e3df341996d6b66cbc5f19ab3b0aeebebfd01a2f8cdbe0315b94d3b5617d",
+   "observed": {
+    "text": "你：恐懼 +5。\n\n你：恐懼 −3。\n\n你：恐懼 +2，陷入「發瘋」。",
+    "raw": [
+     "你：恐懼 +5。",
+     "你：恐懼 −3。",
+     "你：恐懼 +2，陷入「發瘋」。"
+    ],
+    "fear": 100,
+    "version": {
+     "v": "0.71.2",
+     "b": 149,
+     "t": "2026-11-28T01:24:14+08:00"
+    },
+    "scrollWidth": 449,
+    "clientWidth": 449
+   }
+  },
+  {
+   "label": "before",
+   "viewport": [
+    1280,
+    720
+   ],
+   "file": "before-1280x720.png",
+   "sha256": "7482e3df341996d6b66cbc5f19ab3b0aeebebfd01a2f8cdbe0315b94d3b5617d",
+   "observed": {
+    "text": "你：恐懼 +5。\n\n你：恐懼 −3。\n\n你：恐懼 +2，陷入「發瘋」。",
+    "raw": [
+     "你：恐懼 +5。",
+     "你：恐懼 −3。",
+     "你：恐懼 +2，陷入「發瘋」。"
+    ],
+    "fear": 100,
+    "version": {
+     "v": "0.71.2",
+     "b": 149,
+     "t": "2026-11-28T01:24:14+08:00"
+    },
+    "scrollWidth": 691,
+    "clientWidth": 691
+   }
+  },
+  {
+   "label": "before",
+   "viewport": [
+    393,
+    690
+   ],
+   "file": "before-393x690.png",
+   "sha256": "7482e3df341996d6b66cbc5f19ab3b0aeebebfd01a2f8cdbe0315b94d3b5617d",
+   "observed": {
+    "text": "你：恐懼 +5。\n\n你：恐懼 −3。\n\n你：恐懼 +2，陷入「發瘋」。",
+    "raw": [
+     "你：恐懼 +5。",
+     "你：恐懼 −3。",
+     "你：恐懼 +2，陷入「發瘋」。"
+    ],
+    "fear": 100,
+    "version": {
+     "v": "0.71.2",
+     "b": 149,
+     "t": "2026-11-28T01:24:14+08:00"
+    },
+    "scrollWidth": 364,
+    "clientWidth": 364
+   }
+  },
+  {
+   "label": "after",
+   "viewport": [
+    844,
+    390
+   ],
+   "file": "after-844x390.png",
+   "sha256": "ec3219edd101a8a2e8605b9905e2a6d9448318af413bae5e63413a31e0ab20ba",
+   "observed": {
+    "text": "你：壓力 +5。\n\n你：壓力 −3。\n\n你：壓力 +2，陷入「失控」。",
+    "raw": [
+     "你：壓力 +5。",
+     "你：壓力 −3。",
+     "你：壓力 +2，陷入「失控」。"
+    ],
+    "fear": 100,
+    "version": {
+     "v": "0.71.3",
+     "b": 150,
+     "t": "2026-11-29T02:53:36+08:00"
+    },
+    "scrollWidth": 449,
+    "clientWidth": 449
+   }
+  },
+  {
+   "label": "after",
+   "viewport": [
+    1280,
+    720
+   ],
+   "file": "after-1280x720.png",
+   "sha256": "ec3219edd101a8a2e8605b9905e2a6d9448318af413bae5e63413a31e0ab20ba",
+   "observed": {
+    "text": "你：壓力 +5。\n\n你：壓力 −3。\n\n你：壓力 +2，陷入「失控」。",
+    "raw": [
+     "你：壓力 +5。",
+     "你：壓力 −3。",
+     "你：壓力 +2，陷入「失控」。"
+    ],
+    "fear": 100,
+    "version": {
+     "v": "0.71.3",
+     "b": 150,
+     "t": "2026-11-29T02:53:36+08:00"
+    },
+    "scrollWidth": 691,
+    "clientWidth": 691
+   }
+  },
+  {
+   "label": "after",
+   "viewport": [
+    393,
+    690
+   ],
+   "file": "after-393x690.png",
+   "sha256": "ec3219edd101a8a2e8605b9905e2a6d9448318af413bae5e63413a31e0ab20ba",
+   "observed": {
+    "text": "你：壓力 +5。\n\n你：壓力 −3。\n\n你：壓力 +2，陷入「失控」。",
+    "raw": [
+     "你：壓力 +5。",
+     "你：壓力 −3。",
+     "你：壓力 +2，陷入「失控」。"
+    ],
+    "fear": 100,
+    "version": {
+     "v": "0.71.3",
+     "b": 150,
+     "t": "2026-11-29T02:53:36+08:00"
+    },
+    "scrollWidth": 364,
+    "clientWidth": 364
+   }
+  }
+ ],
+ "failed": []
+}

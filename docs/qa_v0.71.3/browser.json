@@ -1,0 +1,285 @@
+{
+  "checks": [
+    {
+      "viewport": "844x390",
+      "status": "通過",
+      "browser": "143.0.7499.0",
+      "bagLayout": {
+        "issues": [],
+        "panels": [
+          {
+            "selector": "#ov .box",
+            "rect": {
+              "left": 12,
+              "right": 832,
+              "top": 8,
+              "bottom": 382,
+              "width": 820,
+              "height": 374
+            }
+          }
+        ],
+        "buttons": [
+          {
+            "text": "裝備",
+            "rect": {
+              "left": 631.4375,
+              "right": 688.625,
+              "top": 21,
+              "bottom": 55.421875,
+              "width": 57.1875,
+              "height": 34.421875
+            },
+            "scrollable": true
+          },
+          {
+            "text": "合成",
+            "rect": {
+              "left": 694.625,
+              "right": 751.8125,
+              "top": 21,
+              "bottom": 55.421875,
+              "width": 57.1875,
+              "height": 34.421875
+            },
+            "scrollable": true
+          },
+          {
+            "text": "關閉",
+            "rect": {
+              "left": 757.8125,
+              "right": 815,
+              "top": 21,
+              "bottom": 55.421875,
+              "width": 57.1875,
+              "height": 34.421875
+            },
+            "scrollable": true
+          },
+          {
+            "text": "使用",
+            "rect": {
+              "left": 664.9375,
+              "right": 708.9375,
+              "top": 162.328125,
+              "bottom": 194.328125,
+              "width": 44,
+              "height": 32
+            },
+            "scrollable": true
+          },
+          {
+            "text": "放到地上",
+            "rect": {
+              "left": 737.9375,
+              "right": 804,
+              "top": 162.328125,
+              "bottom": 194.328125,
+              "width": 66.0625,
+              "height": 32
+            },
+            "scrollable": true
+          },
+          {
+            "text": "吃／喝",
+            "rect": {
+              "left": 654.390625,
+              "right": 708.9375,
+              "top": 230.8125,
+              "bottom": 262.8125,
+              "width": 54.546875,
+              "height": 32
+            },
+            "scrollable": true
+          },
+          {
+            "text": "放到地上",
+            "rect": {
+              "left": 737.9375,
+              "right": 804,
+              "top": 230.8125,
+              "bottom": 262.8125,
+              "width": 66.0625,
+              "height": 32
+            },
+            "scrollable": true
+          },
+          {
+            "text": "吃／喝",
+            "rect": {
+              "left": 654.390625,
+              "right": 708.9375,
+              "top": 282.296875,
+              "bottom": 314.296875,
+              "width": 54.546875,
+              "height": 32
+            },
+            "scrollable": true
+          },
+          {
+            "text": "放到地上",
+            "rect": {
+              "left": 737.9375,
+              "right": 804,
+              "top": 282.296875,
+              "bottom": 314.296875,
+              "width": 66.0625,
+              "height": 32
+            },
+            "scrollable": true
+          }
+        ],
+        "stage": {
+          "left": 0,
+          "right": 844,
+          "top": 0,
+          "bottom": 390,
+          "width": 844,
+          "height": 390
+        }
+      },
+      "consoleErrors": []
+    },
+    {
+      "viewport": "393x690",
+      "status": "通過",
+      "browser": "143.0.7499.0",
+      "bagLayout": {
+        "issues": [],
+        "panels": [
+          {
+            "selector": "#ov .box",
+            "rect": {
+              "left": 8,
+              "right": 385,
+              "top": 12,
+              "bottom": 678,
+              "width": 377,
+              "height": 666
+            }
+          }
+        ],
+        "buttons": [
+          {
+            "text": "裝備",
+            "rect": {
+              "left": 337.578125,
+              "right": 372,
+              "top": 477.4375,
+              "bottom": 534.625,
+              "width": 34.421875,
+              "height": 57.1875
+            },
+            "scrollable": true
+          },
+          {
+            "text": "合成",
+            "rect": {
+              "left": 337.578125,
+              "right": 372,
+              "top": 540.625,
+              "bottom": 597.8125,
+              "width": 34.421875,
+              "height": 57.1875
+            },
+            "scrollable": true
+          },
+          {
+            "text": "關閉",
+            "rect": {
+              "left": 337.578125,
+              "right": 372,
+              "top": 603.8125,
+              "bottom": 661,
+              "width": 34.421875,
+              "height": 57.1875
+            },
+            "scrollable": true
+          },
+          {
+            "text": "使用",
+            "rect": {
+              "left": 198.671875,
+              "right": 230.671875,
+              "top": 510.9375,
+              "bottom": 554.9375,
+              "width": 32,
+              "height": 44
+            },
+            "scrollable": true
+          },
+          {
+            "text": "放到地上",
+            "rect": {
+              "left": 198.671875,
+              "right": 230.671875,
+              "top": 583.9375,
+              "bottom": 650,
+              "width": 32,
+              "height": 66.0625
+            },
+            "scrollable": true
+          },
+          {
+            "text": "吃／喝",
+            "rect": {
+              "left": 130.1875,
+              "right": 162.1875,
+              "top": 500.390625,
+              "bottom": 554.9375,
+              "width": 32,
+              "height": 54.546875
+            },
+            "scrollable": true
+          },
+          {
+            "text": "放到地上",
+            "rect": {
+              "left": 130.1875,
+              "right": 162.1875,
+              "top": 583.9375,
+              "bottom": 650,
+              "width": 32,
+              "height": 66.0625
+            },
+            "scrollable": true
+          },
+          {
+            "text": "吃／喝",
+            "rect": {
+              "left": 78.703125,
+              "right": 110.703125,
+              "top": 500.390625,
+              "bottom": 554.9375,
+              "width": 32,
+              "height": 54.546875
+            },
+            "scrollable": true
+          },
+          {
+            "text": "放到地上",
+            "rect": {
+              "left": 78.703125,
+              "right": 110.703125,
+              "top": 583.9375,
+              "bottom": 650,
+              "width": 32,
+              "height": 66.0625
+            },
+            "scrollable": true
+          }
+        ],
+        "stage": {
+          "left": 0,
+          "right": 393,
+          "top": 0,
+          "bottom": 690,
+          "width": 393,
+          "height": 690
+        }
+      },
+      "consoleErrors": []
+    }
+  ],
+  "phone": "待主人實機驗收"
+}
