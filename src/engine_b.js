@@ -292,47 +292,6 @@ async function check(p,st,dc,label,extra,o){
   LASTJ=j;
   return {ok,r:R.s,tot,crit:j==='crit',fumble:j==='fumble'};
 }
-// v0.51.0 四部位共用生命值：只記傷勢與處理進度，不建立部位血量。
-const WOUND_PARTS={head:'頭部',torso:'軀幹',arm:'手臂',leg:'腿部'};
-const WOUND_MOVES={'撲倒':'torso','飛撲':'leg','震盪重擊':'torso','割喉':'head','收割':'torso'};
-function woundState(p){if(!p.wounds||typeof p.wounds!=='object'||Array.isArray(p.wounds))p.wounds={};if(p.frac&&!p.wounds.leg)p.wounds.leg={sev:2,open:false,stable:false,age:0,load:0,next:120,rest:0,quiet:0,restLoad:0,fracture:true,fixed:false,dressed:false};if(p.frac&&p.wounds.leg){p.wounds.leg.sev=2;p.wounds.leg.fracture=true;p.wounds.leg.fixed=false;p.wounds.leg.stable=false}return p.wounds}
-function woundMigrate(p){const ws=woundState(p);for(const k of Object.keys(ws)){const w=ws[k];if(!WOUND_PARTS[k]||!w||typeof w!=='object'||![1,2].includes(w.sev)){delete ws[k];continue}for(const n of ['age','load','rest','quiet','restLoad'])w[n]=Math.max(0,Number(w[n])||0);w.next=Math.max(120,Number(w.next)||120);for(const n of ['open','stable','fracture','fixed','dressed'])w[n]=!!w[n]}return ws}
-function woundName(k,w){return WOUND_PARTS[k]+(w.sev===2?'重傷':'輕傷')+(w.fracture?'・'+(w.fixed?'已固定':'骨折'):w.stable?'・已穩定':'・未處理')}
-function woundEntries(p){return Object.entries(woundState(p)).filter(([k,w])=>WOUND_PARTS[k]&&w&&w.sev)}
-function woundPartsFor(st,label){if(/^抵抗|驚嚇/.test(label||''))return [];if(st==='AGI'&&/逃|撤|爬|攀|跳|平衡|站穩|跨|翻滾|落地|纜繩|滑/.test(label||''))return ['leg'];if(st==='PER')return ['head'];if(/鎖|撬|修|縫|拆|接線|機關|包紮|裝填|開門面板/.test(label||''))return ['head','arm'];return []}
-function woundPenalty(p,parts,st){const ws=woundState(p),n=Math.max(0,...parts.map(k=>ws[k]?Math.max(0,ws[k].sev-(p.pk>0?1:0)):0)),old=p.frac&&!p.pk&&st==='AGI'?3:0;return n>old?old-n:0}
-function woundAttackPenalty(p,w){return woundPenalty(p,w.kind==='melee'?['arm']:['head','arm'],bestSt(p,w.st||['STR']))}
-function woundFatInterval(p,fi){const w=woundState(p).torso;return w?Math.min(fi,w.sev===2?120:150):fi}
-function woundUse(p,parts,n=1){if(!p||p.dead||p.down||p.leftBehind||!teamHere(p))return;for(const k of new Set(parts)){const w=woundState(p)[k];if(w&&!w.stable&&w.sev===1)w.load=Math.min(100,w.load+n)}}
-function woundAdd(p,k,sev,open){if(!WOUND_PARTS[k]||p.dead||p.down||p.hp<=0)return;const ws=woundState(p),old=ws[k];ws[k]={sev:Math.min(2,old?Math.max(sev,old.sev===1?2:old.sev):sev),open:!!open||!!(old&&old.open),stable:false,age:0,load:0,next:120,rest:0,quiet:0,restLoad:0,fracture:!!p.frac&&k==='leg',fixed:false,dressed:false};out(`${nm(p)}的${woundName(k,ws[k])}。`,'dmg',true)}
-function woundTick(p,min,resting){for(const [k,w] of woundEntries(p)){w.age+=min;if(!resting){w.quiet=0;continue}w.restLoad=(w.restLoad||0)+min;w.load=Math.max(0,w.load-Math.floor(w.restLoad/60));w.restLoad%=60;let heal=min;
-  if(!w.stable){heal=0;if(!w.open&&!w.fracture){const before=w.quiet||0;w.quiet=before+min;if(w.quiet>=120){w.stable=true;heal=Math.max(0,min-Math.max(0,120-before));out(`${nm(p)}的${WOUND_PARTS[k]}傷勢穩定下來了。`,'good',true)}}}
-  if(!w.stable)continue;w.rest+=heal;
-  if(w.sev===2&&w.rest>=480){w.rest-=480;w.sev=1;w.fracture=false;out(`${nm(p)}的${WOUND_PARTS[k]}重傷減輕了，仍需要休養。`,'good',true)}
-  if(w.sev===1&&w.rest>=240){delete p.wounds[k];out(`${nm(p)}的${WOUND_PARTS[k]}傷勢恢復了。`,'good',true)}}}
-async function woundDeteriorate(p){if(!p||p.dead||p.down||p.leftBehind||!teamHere(p)||SLPING||(G.fight&&evacWaiting(p)))return;const pending=woundEntries(p).filter(([k,w])=>w.sev===1&&!w.stable&&w.age>=w.next&&w.load>=6);if(!pending.length)return;
-  out(`${nm(p)}的傷處開始加劇，需要停下來處理。`,'bad',true);const c=await resistCheck(p,{st:'CON',dc:12,mode:'delay',label:'抵抗傷勢惡化'});for(const [k,w] of pending){w.load=0;w.next=w.age+120;if(c.ok)out(`${nm(p)}暫時撐住了${WOUND_PARTS[k]}的傷勢。`,'good',true);else{w.sev=2;w.rest=0;w.quiet=0;out(`${nm(p)}的${WOUND_PARTS[k]}傷勢惡化了。`,'dmg',true)}}}
-function woundRisk(p,mv,x){if(!x||x.shield||p.dead||p.down||p.hp<=0||!['blunt','slash','pierce','ballistic'].includes(mv.dt))return 0;const frac=x.damage/Math.max(1,p.max);return frac>=.4?2:frac>=.25&&(WOUND_MOVES[mv.n]||x.crit)?1:0}
-function woundLocation(mv){if(WOUND_MOVES[mv.n])return WOUND_MOVES[mv.n];const r=RNG();return r<.5?'torso':r<.7?'arm':r<.9?'leg':'head'}
-async function woundJointSave(f,mv,p,dc){const R=r2(),S=mv.save,b=S.st==='STR'&&p.stance==='block'&&stanceOf(p,f,mv).half?2:0,cm=statMod(p,S.st)+checkBonus(p,S.st)+b,wm=statMod(p,'CON')+checkBonus(p,'CON'),cj=judge(R,R.s+cm,S.dc),wj=judge(R,R.s+wm,dc),ok=j=>j==='ok'||j==='crit';
-  /* v0.66.0 背景：同一顆骰各自判定控制與傷勢，不跳骰子畫面 */reportEffects();out(bgTag(p,S.st,'抵抗',cj)+bgTag(p,'CON','抵抗',wj),'roll',true);return {control:ok(cj),injury:ok(wj)}}
-async function woundImpact(f,mv,p,x){if(x.block)woundUse(p,['arm','torso']);const sev=woundRisk(p,mv,x),dc=sev===2?14:12;let control=null,ok=false;
-  if(sev&&x.control&&mv.save){const c=await woundJointSave(f,mv,p,dc);control=c.control;ok=c.injury}else if(sev){const c=await resistCheck(p,{st:'CON',dc,mode:'avoid',label:'抵抗傷勢'});ok=c.ok}
-  if(x.control)await foeApplyControl(f,mv,p,control);
-  if(sev){const n=ok?sev-1:sev;if(n)woundAdd(p,woundLocation(mv),n,['slash','pierce','ballistic'].includes(mv.dt));else out(`${nm(p)}承受住了這次衝擊，沒有留下部位傷勢。`,'good',true)}}
-function woundTreatParts(p,k){const it=ITEMS[k];return woundEntries(p).filter(([part,w])=>!w.stable&&((it.stop||it.suture)&&w.open&&!w.dressed||it.frac&&['arm','leg'].includes(part)&&!w.fixed)).map(([part])=>part)}
-function woundTreat(p,k,part){if(!part)return;const w=woundState(p)[part],it=ITEMS[k];if(!w||!it)return;if(it.stop||it.suture)w.dressed=true;if(it.frac){w.fixed=true;if(part==='leg')p.frac=0}w.stable=(!w.open||w.dressed)&&(!w.fracture||w.fixed);w.rest=0;w.quiet=0;out(`${nm(p)}的${WOUND_PARTS[part]}${w.stable?'傷勢已穩定，仍需要休養':'已完成這次處理，仍有傷勢需要照顧'}。`,'good',true)}
-function woundPanel(p){const es=woundEntries(p);if(!es.length)return '';const text={head:'觀察、瞄準與精細操作較吃力',torso:'持續行動更容易疲勞',arm:'攻擊、格擋與手部操作較吃力',leg:'逃跑、攀爬與維持平衡較吃力'};return `<details><summary>部位傷勢</summary>${es.map(([k,w])=>`<p class="note"><b>${woundName(k,w)}</b><br>${text[k]}。${w.stable?'已穩定，休息可逐步恢復':w.fracture&&!w.fixed?'需要夾板固定':w.open&&!w.dressed?'需要處理傷口':'安靜休息可以穩定傷勢'}。</p>`).join('')}</details>`}
-function woundPick(k,to){const p=me(),t=to?P(to):p;if(!t)return false;const parts=woundTreatParts(t,k);if(!parts.length)return false;OVK='wound';openOv(`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h2>處理部位傷勢</h2><button class="btn" data-close>關閉</button></div><p class="note">${esc(t.name)}：${ITEMS[k].n}。一次處理一個部位，原本效果保留。</p><div class="acts">${parts.map(part=>`<button class="btn" style="min-height:40px" data-wounduse="${k}" data-to="${t.pid}" data-part="${part}">${woundName(part,woundState(t)[part])}</button>`).join('')}<button class="btn" style="min-height:40px" data-wounduse="${k}" data-to="${t.pid}" data-part="none">只使用原本效果</button></div>`);return true}
-
-// v0.50.0 抵抗：指定效果各自決定避免、減輕或延後；不更動QTE或已承受傷害。
-const RESIST_EFFECTS={
- control:{mode:'avoid'},fright:{st:'CHA',mode:'reduce'},storyFear:{st:'CHA',dc:12,mode:'reduce',label:'抵抗驚嚇'},
- chlorine:{st:'CON',dc:12,mode:'reduce',label:'抵抗刺激氣體'},chlorineLong:{st:'CON',dc:12,mode:'delay',unit:3,label:'抵抗持續暴露'}
-};
-function resistValue(rule,ok,amount){const n=Math.max(0,Number(amount)||0);if(!ok)return n;if(rule.mode==='avoid')return 0;if(rule.mode==='reduce')return Math.ceil(n/2);if(rule.mode==='delay')return Math.max(0,n-(rule.unit||n));return n}
-async function resistCheck(p,rule,o={}){const prior=LASTJ;try{const c=await check(p,o.st||rule.st,o.dc??rule.dc,o.label||rule.label,o.bonus||0,{bg:'抵抗'});return {...c,amount:resistValue(rule,c.ok,o.amount||0)}}finally{LASTJ=prior}}
-async function resistFear(p,n,rule=RESIST_EFFECTS.storyFear){if(!(n>0)||p.dead||p.mad)return;const c=await resistCheck(p,rule,{amount:n,bonus:tr(p,'calm')?3:0});if(c.ok)out(`${nm(p)}穩住呼吸，這次的驚嚇減輕了。`,'good',true);scare(p,c.amount);return c}
 /* v0.31.2 cm：爆擊倍率，只顯示在算式裡（回傳值不含倍率，由呼叫的地方乘） */
 async function dmgRoll(groups,plus,label,foe,cm){/* v0.32.0 傷害骰在背景擲（主人 2026-11-18：只顯示命中骰，傷害寫在事件紀錄） */
   const ds=[];for(const [n,s] of groups)for(let i=0;i<n;i++)ds.push(rnd(1,s));

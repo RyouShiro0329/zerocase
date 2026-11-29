@@ -182,7 +182,6 @@ async function chlorineExposure(min){if(G.node!=='WP3'||G.flags.wpcl)return;
 /* v0.56.0 醫院地下室「空氣」（PROPOSAL_HOSPITAL 第三層）：備用發電機開著、排風機沒修好，廢氣越積越重。
    廢氣主要是一氧化碳，防毒面具的濾毒罐擋不住（主人 2026-11-23 14:54 選 B：地下室另外是污染區，面具擋的是那個）。
    每 30 分鐘一階段：每個人擲體質抵抗，成功減半；生命最低留 1，同加氯室。發電機每響一小時，警戒 +1。 */
-RESIST_EFFECTS.exhaust={st:'CON',dc:12,mode:'reduce',label:'抵抗廢氣'};
 const HSP_AIR=['頭開始痛了，太陽穴一跳一跳的。','胃裡一陣一陣地噁心，手指尖有點麻。','眼前的東西開始晃，腳步踩不太穩。','嘴唇發麻，一直想睡。'];
 const hspGen=()=>!!(G&&G.flags.hgen&&!G.flags.hgenoff&&!pwNow()&&!G.flags.acru);
 const hspLit=()=>!!(G&&(pwNow()||G.flags.acru||hspGen()));

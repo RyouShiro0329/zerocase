@@ -125,7 +125,6 @@ async function craft(p,slots){
   msgTo(p,m,1);
 }
 function msgTo(p,t,ok){if(p.pid===MYPID)craftMsg(t,ok);else E('m',{to:p.pid,t,ok:ok?1:0})}
-function msgTo(p,t,ok){if(p.pid===MYPID)craftMsg(t,ok);else E('m',{to:p.pid,t,ok:ok?1:0})}
 function recipeOut(r){return Object.entries(r.out).map(([k,q])=>k==='gear'?WEAP[q].n:ITEMS[k].n+(q>1?' ×'+q:'')).join('、')}
 function recipeText(r){return r.in.map(nameOf).join('＋')+(r.tools?'＋'+r.tools.map(t=>nameOf(t)+'（工具）').join('＋'):'')+' → '+recipeOut(r)}
 /* ================= 房主處理所有人的指令 ================= */
