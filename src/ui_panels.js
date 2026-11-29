@@ -23,9 +23,13 @@ function craftMsg(t,ok){CMSG=t;if(ok)SLOTS=[];if(OVK==='craft')panel('craft');el
 // 左欄：角色資料
 function sheet(m){
   const pr=PRESETS[m.kind]||GUESTS[m.kind];const nx=XPT[m.lv-1];
-  const ab=[];if(pr){ab.push(`<b>${pr.p}</b>　${pr.pd}`,`<b>${pr.actn}</b>　${pr.actd}`)}for(const t of m.traits)if(TALENT[t])ab.push(`<b>天賦・${TALENT[t].n}</b>　${TALENT[t].d}`);
-  if(m.skill&&CSKILL[m.skill]){const C=CSKILL[m.skill];const left=skLeft(m,m.skill);ab.push(`<b>技能・${C.n}</b>　${C.d}${C.per!=='free'?`　<small>${{fight:'每場一次',area:'每區域一次'}[C.per]}${left?'':'（已使用）'}</small>`:''}`);
-    const can=teamHere(m)&&G.phase!=='fight'&&!G.busy&&!m.down&&!m.dead;if(!G.fight&&m.skill==='brew')ab.push(ibt('data-brew','臨時調配：做一個燃燒瓶',!left,can));if(!G.fight&&m.skill==='soothe')ab.push(able().filter(q=>q!==m).map(q=>ibt(`data-soothe="${q.pid}"`,'讓'+esc(q.name)+'冷靜下來',!left,can)).join(''))}
+  const ab=[];if(pr){ab.push(`<b>${pr.p}</b>　${pr.pd}`,`<b>${pr.actn}</b>　${pr.actd}`)}for(const t of m.traits){const td=talDef(t);if(td)ab.push(`<b>天賦・${td.n}</b>　${td.d}`)}
+  if(m.skill&&cskDef(m.skill)){const C=cskDef(m.skill);const left=skLeft(m,m.skill);ab.push(`<b>技能・${C.n}</b>　${C.d}${C.per!=='free'?`　<small>${{fight:'每場一次',area:'每區域一次'}[C.per]}${left?'':'（已使用）'}</small>`:''}`);
+    const can=teamHere(m)&&G.phase!=='fight'&&!G.busy&&!m.down&&!m.dead&&!m.mad,canEx=can&&G.phase==='node'&&G.ev==null;
+    if(!G.fight&&(m.skill==='brew'||m.skill==='j_synth'))ab.push(ibt('data-brew="molotov"',`${C.n}：做一個燃燒瓶`,!left,can)+ibt('data-brew="sbandage"',`${C.n}：做消毒繃帶 ×2`,!left,can)+(m.skill==='j_synth'?ibt('data-brew="med"',`${C.n}：做急救敷料包`,!left,can):''));
+    if(!G.fight&&(m.skill==='soothe'||m.skill==='j_triage'))ab.push(able().map(q=>ibt(`data-soothe="${q.pid}"`,q===m?`${C.n}（自己）`:`${C.n}：${esc(q.name)}`,!left,can)).join(''));
+    if(!G.fight&&m.skill==='sense')ab.push(ibt('data-esense','凝神察看：降警戒並摸清周圍動靜',!left||G.senseLv===G.levels,canEx));
+    if(!G.fight&&m.skill==='search')ab.push(ibt('data-esearch','翻箱倒櫃：花一點時間搜刮角落',!left,canEx))}
   if(m.kind==='dar'&&!G.fight){const can=G.phase==='node'&&!G.busy&&!m.down&&!m.dead&&G.ev==null;const cd=(m.darCd||0)>(G.clock||0);ab.push(ibt('data-bridge',cd?'靈界的橋樑：「祂」還沒有回應':'靈界的橋樑：請「祂」指路',cd||(G.dar&&G.dar.node===G.node),can))}
   if(pr&&pr.xd)ab.push(`<small>${pr.xd}</small>`);
   return `<div class="sheet"><div class="hd">${av(m,1)}<div><b>${esc(m.name)}</b><div class="ab">${roleN(m)}</div></div></div>
@@ -185,7 +189,9 @@ document.addEventListener('click',e=>{
   else if(b.hasAttribute('data-clear')){SLOTS=[];CMSG='';panel('craft')}
   else if(b.hasAttribute('data-craft')){CMSG='……';act({a:'craft',slots:SLOTS.slice()});panel('craft')}
   else if(d.lvl){act({a:'lvl',st:d.lvl});later()}
-  else if(b.hasAttribute('data-brew')){act({a:'brew'});later()}
+  else if(b.hasAttribute('data-brew')){act({a:'brew',mode:d.brew||'molotov'});later()}
+  else if(b.hasAttribute('data-esense')){act({a:'esense'});later()}
+  else if(b.hasAttribute('data-esearch')){closeOv();act({a:'esearch'})}
   else if(b.hasAttribute('data-redeem')){const i=$('#rcode');redeem(i&&i.value).then(ok=>{if(ok&&i)i.value='';if(ok&&SCR==='roster'&&!G)showRoster(RCAT)})}
   else if(b.hasAttribute('data-bridge')){act({a:'bridge'});closeOv()}
   else if(d.soothe){act({a:'soothe',to:d.soothe});later()}

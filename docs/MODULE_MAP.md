@@ -17,7 +17,7 @@
 | 檔案 | 行數 | 大小 | 主要段落與關鍵符號 |
 |---|---:|---:|---|
 | `src/items.js` | 142 | 16 KB | L1 `ITEMS`（道具、防具）、合成配方 `RECIPES`、L114 商店貨物表 `SHOPS` |
-| `src/chars.js` | 321 | 50 KB | L1 能力與傷害類型、L7 `WEAP`（武器）、L53 技能 `SKILL`、L86 `FOES`（敵人）、L123 天賦 `TALENT` 與自訂技能 `CSKILL`、L166 初始配裝 `LOADOUT`、L180 預設與職業 `PRESETS`／`JOBS`、L201 `GUESTS`（訪客與兌換碼雜湊 `rc`）、L264 `MOVES`（敵人招式） |
+| `src/chars.js` | 344 | 54 KB | L1 能力與傷害類型、L7 `WEAP`（武器）、L53 技能 `SKILL`、L86 `FOES`（敵人）、L123 第一層通用天賦 `TALENT` 與主動技能 `CSKILL`、L171 第二層職業專屬 `JTAL`／`JSKILL`、L192 初始配裝 `LOADOUT`、L204 七位劇情角色 `PRESETS`／`JOBS`、L226 第三層訪客 `GUESTS`（含兌換碼雜湊 `rc`）、L288 `MOVES`（敵人招式） |
 
 ## 三、劇情與地圖模組（`N` 節點、`EVPOOL` 事件、`XPL` 情境探索）
 
@@ -41,15 +41,15 @@
 
 | 檔案 | 行數 | 大小 | 主要職責與關鍵函式 |
 |---|---:|---:|---|
-| `src/engine_a.js` | 359 | 48 KB | L1 亂數種子（`RNG`、`reseed`）、工具函式、L37 事件音效標記、L94 遊戲狀態 `G` 與 `newRun`、L171 屬性影響 `statEffects`／`statMod`、L204 建角 `makePlayer`、L239 難度 `DIFF`、L259 素材載入器 `ZC_ASSET_LOADER`（`ZC_ASSET_INDEX` 由 `build.cjs` 注入） |
-| `src/engine_b.js` | 332 | 35 KB | L1 音效表（`SFILES`、`SFX_OFFSET`、`SYN` 合成音、`SCUE` 組合槍聲）、L122 戰鬥配樂 `beginEncounterBgm`／`BGM_MIX`、L158 `sfx`／`snd`、L220 擲骰動畫 `dice`／`check`、L305 敘事輸出 `out`／`outMe` |
-| `src/engine_c_surv.js` | 717 | 70 KB | L1 生存值與壓力（`loseSan`、`setFear`、`relax`）、L28 `addAlarm`／`alarmRaid`、L74 時間 `passTime`、L156 污染區與廢氣 `toxTime`／`chlorineExposure`／`hspAir`、L207 12 天階段 `STAGES`、L286 搜索 `canSearch`／`deepSearchRes`、L350 節點進入 `enterNode`、L415 察覺徵兆、L481 執行選項 `doChoice`／`doPlain`／`doCheck`／`applyRes`、L512 選項動作音 `optionFoley`、L676 商店 |
-| `src/engine_c_explore.js` | 362 | 39 KB | L1 舊區域與單向路線檢視（`buildRoute`／`rtView`）、L116 區域警戒狀態與波次組態（`ALV`／`smallWave`／`bigWave`）、L139 妲爾靈界橋樑 `darBridge`、L181 選擇卡引擎 `dkDraw`、L297 **情境探索引擎（`xpDraw`／`xpNext`）與 L345 多人分頭行動 `xpSplitResolve`** |
-| `src/engine_d_combat.js` | 661 | 79 KB | L9 舊存檔轉換 **`migrateG`**、L112 開戰與先制 `startFight`／`rollInit`、L235 警戒亂入 `alarmJoin`、L251 回合結束 `roundEnd`、L270 敵人承傷 `applyDmg`、L290 **四部位傷勢 `wound*` 與抵抗 `resistCheck`**、L370 **玩家攻擊 `attack`／對策 `tactic`／技能 `charSkill`**、L523 指令佇列 `fightAct`／`execAct`、L611 撤離與結束 `evacuatePlayer`／`finishEvacuation`／`endFight` |
-| `src/engine_d_foes.js` | 309 | 35 KB | L1 **三陣營全部敵人 AI 與招式結算**：選招與軍方名額、L32 `foeDmg`／`hitFx`／`hurt`、L64 **戰鬥 QTE 與危險檢定（`qteHit`／`hzHit`／`foeHit`）**、L138 隊長指令／索命客／軍方與主回合 `foeAct`、L222 v0.25 五種新敵人（`predAct`／`harvAct`／`qdAct`／`arsAct`／`ohAct`）、L274 陣營互打 `foeVsFoe`／擊殺掉落 `kill`／`foeLoot` |
-| `src/engine_d_items.js` | 262 | 30 KB | L1 背包物品使用 `useItem`、防具穿脫與武器修理 `repair`、L61 失控亂打 `madAct`／復活 `revive`、L98 合成 `craft`、L131 房主多人指令分派 `handle`、L173 **v0.65.0 戰鬥重拍演出（`stgOpen`／`stgWait`）**、L254 妲爾箱中靈護盾 `darStart` |
+| `src/engine_a.js` | 363 | 48 KB | L1 亂數種子（`RNG`、`reseed`）、工具函式、L37 事件音效標記、L94 遊戲狀態 `G` 與 `newRun`、L175 屬性影響 `statEffects`／`statMod`、L209 建角 `makePlayer`、L247 難度 `DIFF`、L264 素材載入器 `ZC_ASSET_LOADER`（`ZC_ASSET_INDEX` 由 `build.cjs` 注入） |
+| `src/engine_b.js` | 333 | 35 KB | L1 音效表（`SFILES`、`SFX_OFFSET`、`SYN` 合成音、`SCUE` 組合槍聲）、L122 戰鬥配樂 `beginEncounterBgm`／`BGM_MIX`、L158 `sfx`／`snd`、L220 擲骰動畫 `dice`／`check`、L306 敘事輸出 `out`／`outMe` |
+| `src/engine_c_surv.js` | 716 | 70 KB | L1 生存值與壓力（`loseSan`、`setFear`、`relax`）、L28 `addAlarm`／`alarmRaid`、L74 時間 `passTime`、L156 污染區與廢氣 `toxTime`／`chlorineExposure`／`hspAir`、L207 12 天階段 `STAGES`、L286 搜索 `canSearch`／`deepSearchRes`、L350 節點進入 `enterNode`、L415 察覺徵兆、L481 執行選項 `doChoice`／`doPlain`／`doCheck`／`applyRes`、L512 選項動作音 `optionFoley`、L675 商店 |
+| `src/engine_c_explore.js` | 376 | 40 KB | L1 舊區域與單向路線檢視（`buildRoute`／`rtView`）、L116 區域警戒狀態與波次組態（`ALV`／`smallWave`／`bigWave`）、L139 妲爾靈界橋樑 `darBridge`、L181 選擇卡引擎 `dkDraw`、L226 探索主動技能 `exploreSense`／`exploreSearch`、L311 **情境探索引擎（`xpDraw`／`xpNext`）與 L359 多人分頭行動 `xpSplitResolve`** |
+| `src/engine_d_combat.js` | 738 | 87 KB | L9 舊存檔轉換 **`migrateG`**、L132 開戰與先制 `startFight`／`rollInit`、L263 警戒亂入 `alarmJoin`、L279 回合結束 `roundEnd`、L298 敵人承傷 `applyDmg`、L318 **四部位傷勢 `wound*` 與抵抗 `resistCheck`**、L408 **玩家攻擊 `attack`／對策 `tactic`／技能 `charSkill`**、L597 指令佇列 `fightAct`／`execAct`、L689 撤離與結束 `evacuatePlayer`／`finishEvacuation`／`endFight` |
+| `src/engine_d_foes.js` | 312 | 35 KB | L1 **三陣營全部敵人 AI 與招式結算**：選招與軍方名額、L32 `foeDmg`／`hitFx`／`hurt`、L64 **戰鬥 QTE 與危險檢定（`qteHit`／`hzHit`／`foeHit`）**、L140 隊長指令／索命客／軍方與主回合 `foeAct`、L224 v0.25 五種新敵人（`predAct`／`harvAct`／`qdAct`／`arsAct`／`ohAct`）、L276 陣營互打 `foeVsFoe`／擊殺掉落 `kill`／`foeLoot` |
+| `src/engine_d_items.js` | 266 | 31 KB | L1 背包物品使用 `useItem`、防具穿脫與武器修理 `repair`、L61 失控亂打 `madAct`／復活 `revive`、L98 合成 `craft`、L132 房主多人指令分派 `handle`、L176 **v0.65.0 戰鬥重拍演出（`stgOpen`／`stgWait`）**、L257 妲爾箱中靈護盾 `darStart` |
 | `src/qte.js` | 178 | 20 KB | L1 QTE 產生序列 `qteSeq`、本機互動 `qteLocal`、多人同步 `qte`、L70 **隨機意外 `HAZ`／`hazard`**、L142 劇情 QTE／危險檢定／密碼輸入 `storyQte`／`storyHz`／`askCode` |
 | `src/net.js` | 392 | 46 KB | L1 Firebase 幽靈／Google 帳號、雲端存檔、多人房間同步 `push`／`pump`、L201 探索紀錄與任務掛載 `acceptCodexQuest` |
-| `src/ui.js` | 501 | 63 KB | L1 **五類武器攻擊特效動畫**（`slashAttack`／`bluntAttack`／`pierceAttack`／`arrowAttack`／`gunAttack`）、L365 舞台繪製 `draw`、頂列、敵人卡與傷害飄字、L442 戰鬥選單 `fightMenu` |
-| `src/ui_panels.js` | 247 | 35 KB | L1 小隊狀態下拉 `drawDD`、L15 背包／裝備修理／商店／合成／探索紀錄面板 `panel`、L144 **自動存檔 `autoSave`／`dropSave`**、L235 鍵盤快捷鍵 |
-| `src/scr.js` | 257 | 37 KB | 主選單、建立角色畫面、多人房間大廳、Credits、L207 強制橫向 `layout` 與啟動入口 |
+| `src/ui.js` | 502 | 63 KB | L1 **五類武器攻擊特效動畫**（`slashAttack`／`bluntAttack`／`pierceAttack`／`arrowAttack`／`gunAttack`）、L365 舞台繪製 `draw`、頂列、敵人卡與傷害飄字、L443 戰鬥選單 `fightMenu` |
+| `src/ui_panels.js` | 253 | 35 KB | L1 小隊狀態下拉 `drawDD`、L24 背包／裝備修理／商店／合成／探索紀錄面板 `panel`、L148 **自動存檔 `autoSave`／`dropSave`**、L241 鍵盤快捷鍵 |
+| `src/scr.js` | 257 | 37 KB | 主選單、建立角色畫面、多人房間大廳、Credits、L208 強制橫向 `layout` 與啟動入口 |

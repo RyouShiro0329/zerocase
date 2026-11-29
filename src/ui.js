@@ -437,21 +437,22 @@ function draw(){
   $('#chp').classList.toggle('typing',!!G.busy);
 }
 function hostCdBtn(){return ROLE==='host'&&G.opts.cd==='host'&&!G.cd?chBtn('data-cdgo','開始倒數',`${G.opts.sec} 秒後以目前的票數決定`,'','t-x'):''}
-function relItems(p,c){const a=[];if(c.k==='PER'&&toolOn(p,'flashlight'))a.push('手電筒');if(c.k==='PER'&&tr(p,'nightowl'))a.push('夜貓子');for(const k of reqList(c))if(hasI(p,k))a.push(nameOf(k));
+function relItems(p,c){const a=[];if(c.k==='PER'&&toolOn(p,'flashlight'))a.push('手電筒');if(c.k==='PER'&&hasNightowl(p))a.push(tr(p,'j_guard')?'夜巡老手':'夜貓子');for(const k of reqList(c))if(hasI(p,k))a.push(nameOf(k));
   if(c.k==='STR'&&(hasI(p,'g:crowbar')||hasI(p,'g:fireaxe')))a.push(hasI(p,'g:crowbar')?'鐵撬':'消防斧');if(p.frac&&c.k==='AGI')a.push('骨折');return a.join('、')}
 /* ---- 戰鬥選單 ---- */
 function atkHands(m){return handsOf(m).map(x=>({...x,...handAtk(m,x.h),h:x.h,lab:x.lab}))}
 function avgDef(){const fs=aliveF();return fs.length?fs.map(fDef):[12]}
 function hitTag(m,w,h,sk){return ''}
-const talN=p=>{const t=(p.traits||[]).find(x=>TALENT[x]);return t?TALENT[t].n:'倖存者'};
+const talN=p=>{const t=(p.traits||[]).find(x=>talDef(x));return t?talDef(t).n:'倖存者'};
 // 角色技能按鈕（戰鬥中）
-function cskBtns(m,hs){const k=m.skill,C=CSKILL[k],left=skLeft(m,k);const tag=C.per==='fight'?(left?'每場一次':'已使用'):C.per==='area'?(left?'每區域一次':'已使用'):'不限次數';
-  if(C.auto||k==='brew')return `<p class="note">${C.n}：${C.d}</p>`;
+function cskBtns(m,hs){const k=m.skill,C=cskDef(k),left=skLeft(m,k);const tag=C.per==='fight'?(left?'每場一次':'已使用'):C.per==='area'?(left?'每區域一次':'已使用'):'不限次數';
+  if(['brew','j_synth','search'].includes(k))return `<p class="note">${C.n}：${C.d}</p>`;
   if(C.atk){const ok=hs.filter(x=>cskOk(C,x));if(!ok.length)return `<p class="note">${C.n}：${C.d}（手上的武器不能用）</p>`;return ok.map(x=>chBtn(`data-fa="atk" data-h="${x.h}" data-csk="${k}"`,`${x.lab}・${C.n}`,`${x.w.n}：${C.d}`,tag,'t-x',!left||(x.base.kind==='gun'&&(x.g.jam||(C.shots||1)>x.g.mag))||(x.base.kind==='ranged'&&(C.shots||1)>(m.items[x.base.ammo]||0))||(x.base.cock&&x.g&&!x.g.cocked))).join('')}
-  if(k==='retreat'||k==='evacroute')return G.fight.noflee?`<p class="note">${C.n}：懸在外牆上，無處可逃。</p>`:chBtn(`data-fa="flee" data-csk="${k}"`,C.n,C.d,tag+(left?'・'+checkTag(k==='evacroute'?'CHA':'AGI',12):''),'t-dg',!left||(k==='evacroute'?G.players.some(q=>!q.dead&&!q.away&&teamHere(q)&&q.held):!!m.held));
+  if(k==='retreat'||k==='evacroute')return G.fight.noflee?`<p class="note">${C.n}：懸在外牆上，無處可逃。</p>`:chBtn(`data-fa="flee" data-csk="${k}"`,C.n,C.d,tag+(left?'・'+checkTag(k==='evacroute'?'CHA':'AGI',12):''),'t-dg',!left||(k==='evacroute'?G.players.some(q=>!q.dead&&!q.away&&teamHere(q)&&q.held):false));
   if(k==='aid')return able().map(t=>chBtn(`data-fa="csk" data-id="aid" data-to="${t.pid}"`,t===m?`${C.n}（自己）`:`${C.n}：${esc(t.name)}`,`生命 ${Math.max(0,t.hp)}／${t.max}${t.bleed?'，流血中':''}`,tag,'t-x',!left)).join('');
-  if(k==='guardian'){const ts=able().filter(t=>t!==m);return ts.length?ts.map(t=>chBtn(`data-fa="csk" data-id="guardian" data-to="${t.pid}"`,`${C.n}：${esc(t.name)}`,C.d,tag,'t-x')).join(''):`<p class="note">${C.n}：身邊沒有可以掩護的隊友。</p>`}
-  if(k==='soothe'){const ts=able().filter(t=>t!==m);return ts.length?ts.map(t=>chBtn(`data-fa="csk" data-id="soothe" data-to="${t.pid}"`,`${C.n}：${esc(t.name)}`,`${fstgN(t)}`,tag,'t-x',!left)).join(''):`<p class="note">${C.n}：身邊沒有隊友。</p>`}
+  if(k==='guardian'||k==='j_patrol'){const selfBtn=chBtn(`data-fa="csk" data-id="${k}"`,`${C.n}（自己・戒備）`,C.d,tag,'t-x');const ts=able().filter(t=>t!==m);return selfBtn+ts.map(t=>chBtn(`data-fa="csk" data-id="${k}" data-to="${t.pid}"`,`${C.n}：${esc(t.name)}`,C.d,tag,'t-x')).join('')}
+  if(k==='soothe'||k==='j_triage'){const ts=able().filter(t=>t!==m||!m.mad);return ts.length?ts.map(t=>chBtn(`data-fa="csk" data-id="${k}" data-to="${t.pid}"`,t===m?`${C.n}（自己）`:`${C.n}：${esc(t.name)}`,`${fstgN(t)}${k==='j_triage'&&t.bleed?'・流血中':''}`,tag,'t-x',!left)).join(''):`<p class="note">${C.n}：目前沒有對象可用。</p>`}
+  if(k==='grit')return chBtn('data-fa="csk" data-id="grit"',C.n,C.d,tag,'t-x',!left||(m.hp>=m.max&&!woundEntries(m).length));
   return chBtn(`data-fa="csk" data-id="${k}"`,C.n,C.d,tag,'t-x',!left)}
 function fightMenu(m){
   const hs=atkHands(m);
@@ -461,7 +462,7 @@ function fightMenu(m){
     for(const x of hs){if(x.bash)continue;for(const sk of x.w.sk){any=true;const S=SKILL[sk];const un=S.uses||1,uc=(m.skUsed&&m.skUsed[sk])||0;const usd=S.per&&uc>=un;h+=chBtn(`data-fa="atk" data-h="${x.h}" data-sk="${sk}"`,`${x.lab}・${S.n}`,`${x.w.n}：${S.d}`,S.per?(usd?'已用完':un>1?`剩 ${un-uc} 次`:'每場一次'):S.prep?'':hitTag(m,x.w,x.h,sk),S.per?'t-x':'t-ck',usd||(x.base.kind==='gun'&&(x.g.jam||(S.shots||1)>x.g.mag))||(x.base.kind==='ranged'&&(S.shots||1)>(m.items[x.base.ammo]||0)))}}
     if(!any)h+='<p class="note">手上的武器沒有技能。</p>';
     const pr=PRESETS[m.kind];if(pr&&pr.act){h+='<p class="note">角色技能</p>'+chBtn(`data-fa="${pr.act}"`,pr.actn,pr.actd,m.actUsed?'已使用':'每場一次','t-x',m.actUsed)}
-    else if(m.skill&&CSKILL[m.skill])h+='<p class="note">角色技能</p>'+cskBtns(m,hs);
+    else if(m.skill&&cskDef(m.skill))h+='<p class="note">角色技能</p>'+cskBtns(m,hs);
     let it='';
     if(hasI(m,'molotov'))it+=chBtn('data-fa="molotov"','丟燃燒瓶',hasI(m,'lighter')?`所有敵人 2d6 火焰，燃燒 2 回合　剩 ${m.items.molotov}`:'丟的人身上要有打火機（可以先跟隊友拿）','','t-dg',!hasI(m,'lighter'));
     const tu=m.tlUsed||{};
@@ -490,7 +491,7 @@ function fightMenu(m){
   const nt=Object.keys(TACT).filter(id=>tactAvail(id,m)).length;
   const hasOther=m.held||G.fight.foes.some(f=>f.hid&&f.hp>0&&!f.dead)||handsOf(m).some(x=>x.g&&((x.w.kind==='gun'&&(x.g.jam||(x.g.mag<x.w.mag&&m.items[x.w.ammo])))||(x.w.cock&&!x.g.cocked)))||m.gear.some(g=>g.drop==='feet');
   return `<div class="fmenu">${chBtn('data-ftab="atk"','普通攻擊',hs.map(x=>`${x.lab} ${x.w.n}`).join('／'),'','')}${chBtn('data-ftab="skill"','技能','武器、角色、道具技能','','')}${chBtn('data-ftab="tact"','對策',nt?`這裡有 ${nt} 種可以利用`:'看看環境和道具','','',false)}${chBtn('data-open="bag"','物品','用藥、換武器、穿裝備','','')}${chBtn('data-ftab="other"','行動',m.burn>0?'身上著火：拍熄、防守…':m.held?'被抓住了：掙脫、防守…':G.fight.foes.some(f=>f.hid&&f.hp>0&&!f.dead)?'搜尋、防守、協助隊友…':able().some(q=>q.mad)?'有隊友失控了：安撫、制伏…':hasOther?'裝填、撿武器、防守、逃跑…':'格擋、掩蔽、逃跑','','',false,'',m.held||able().some(q=>q.mad)?'mine':'')}</div>`}
-function actLabel(m,a){if(a.a==='csk')return CSKILL[a.id].n+(a.to&&P(a.to)?' → '+esc(P(a.to).name):'');if(a.a==='flee'&&a.csk)return CSKILL[a.csk]?CSKILL[a.csk].n:'逃跑';if(a.a==='atk'){const x=handsOf(m).find(y=>y.h===(a.h||'R'));return (x?x.lab+'・':'')+(a.csk?CSKILL[a.csk].n:a.sk?SKILL[a.sk].n:'普通攻擊')+(a.t!=null&&G.fight.foes[a.t]?' → '+G.fight.foes[a.t].n:'')}if(a.a==='tact')return TACT[a.id].n;return {reload:'裝填',unjam:'排除卡彈',cock:'上弦',pickup:'撿起武器',kick:'踢回武器',molotov:'丟燃燒瓶',ext:'噴滅火器',flash:'強光照射',flee:'逃跑',free:'掙脫',use:'使用物品',revive:'救隊友',equip:'換武器',guard:'格擋',block:'格擋',cover:'掩蔽',dual:'雙持攻擊',calm:'安撫隊友',subdue:'制伏隊友'}[a.a]||a.a}
+function actLabel(m,a){if(a.a==='csk')return (cskDef(a.id)?cskDef(a.id).n:a.id)+(a.to&&P(a.to)?' → '+esc(P(a.to).name):'');if(a.a==='flee'&&a.csk)return cskDef(a.csk)?cskDef(a.csk).n:'逃跑';if(a.a==='atk'){const x=handsOf(m).find(y=>y.h===(a.h||'R'));return (x?x.lab+'・':'')+(a.csk&&cskDef(a.csk)?cskDef(a.csk).n:a.sk?SKILL[a.sk].n:'普通攻擊')+(a.t!=null&&G.fight.foes[a.t]?' → '+G.fight.foes[a.t].n:'')}if(a.a==='tact')return TACT[a.id].n;return {reload:'裝填',unjam:'排除卡彈',cock:'上弦',pickup:'撿起武器',kick:'踢回武器',molotov:'丟燃燒瓶',ext:'噴滅火器',flash:'強光照射',flee:'逃跑',free:'掙脫',use:'使用物品',revive:'救隊友',equip:'換武器',guard:'格擋',block:'格擋',cover:'掩蔽',dual:'雙持攻擊',calm:'安撫隊友',subdue:'制伏隊友'}[a.a]||a.a}
 const backBtn=()=>chBtn('data-ftab=""','返回','回到上一層','','');
 function targetBtns(m){const a=PEND.a;let w=null,sk=a.sk;if(a.a==='atk'){const x=atkHands(m).find(y=>y.h===(a.h||'R'));w=x.w}
   return aliveF().map(f=>{let tag='';if(w&&DF().num){const st=bestSt(m,w.st);tag=`命中 ${f.prone?100:hitPct(statMod(m,st)+hitBonus(m,a.h||'R',w,sk),fDef(f,w.kind!=='melee'))}%`}

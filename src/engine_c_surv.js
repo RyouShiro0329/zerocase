@@ -25,7 +25,7 @@ function gainXP(p,n){if(!n||p.dead)return;p.xp+=n;while(p.lv-1<XPT.length&&p.xp>
 function teamXP(n){for(const p of able())if(!p.mad)gainXP(p,n)}
 function addInf(p,n){if(n>0){n=Math.round(n*DF().inf);if(tr(p,'immune'))n=Math.round(n*.7);if(tr(p,'sickly'))n=Math.round(n*1.3)}p.inf=clamp(p.inf+n,0,100)}
 function hurtP(p,d,why){p.hp-=d;out(`${why||''}${nm(p)}生命 −${d}。`,'dmg')}
-function addAlarm(n,p){const fx=G.lv&&LV[G.lv]&&LV[G.lv].fx||{};if(n>0){if(fx.noAlarm)return;n-=(fx.alarmMinus||0);n+=(fx.alarmPlus||0);if(p&&tr(p,'nightowl'))n--;if(n<=0)return;if(zDepth()>=2)n++;n=Math.ceil(n*alMul()-1e-9)}if(!n)return;
+function addAlarm(n,p){const fx=G.lv&&LV[G.lv]&&LV[G.lv].fx||{};if(n>0){if(fx.noAlarm)return;n-=(fx.alarmMinus||0);n+=(fx.alarmPlus||0);if(p&&hasNightowl(p))n--;if(n<=0)return;if(zDepth()>=2)n++;n=Math.ceil(n*alMul()-1e-9)}if(!n)return;
   // v0.24.0：警戒每個區域各自計算，三個階段（3 有動靜／6 被盯上／10 驚動）
   // v0.55.0（主人 2026-11-23）：打最後一波的時候警戒鎖在 10；6 的小波一個區域一次、只在戰鬥外；戰鬥中到 10 就亂入
   if(G.alarmFt===2)return;
@@ -428,8 +428,8 @@ function signFor(c){if(c.sign)return {t:c.sign.t,dc:c.sign.dc||12,fixed:1};
   else if(ngR&&ngR.p&&((ngR.p.hp||0)<0||(ngR.p.inf||0)>0))k='risk';
   else if(nd&&nd.rest)k='quiet';
   if(!k)return null;return {t:pick(HINT[k]),dc:SIGN_DC[k]+rnd(-1,2)}}
-// 被動感知：10＋感知（含環境、恐懼等修正）＋觀察入微 2＋先察覺 3
-const passPer=p=>10+statMod(p,'PER')+(tr(p,'keen')?2:0)+(hasSk(p,'sense')?3:0);
+// 被動感知：10＋感知（含環境、恐懼等修正）＋觀察入微 3
+const passPer=p=>10+statMod(p,'PER')+(tr(p,'keen')?3:0);
 function makeHints(){G.hint={};G.told={};const cs=choices();const sg={};
   cs.forEach((c,i)=>{if(!visible(c))return;const s=signFor(c);if(s&&(s.fixed||RNG()<.35))sg[i]=s});
   for(const p of able()){if(fstg(p)>=2)continue;const v=passPer(p);const h={};for(const [i,s] of Object.entries(sg))if(v>=s.dc)h[i]=p.kind==='dar'?darSay(s.t):s.t;if(Object.keys(h).length)G.hint[p.pid]=h}}
@@ -612,8 +612,7 @@ async function outcome(o,actor){
   const r=o.r||{},p=o.p||{};const got=[];let skipHp=false;const rk=r.karma;/* 善惡值先讀：有些是看旗標決定的（凱文），旗標下面才會改 */
   if(r.items)for(const [k,q] of Object.entries(r.items)){const lf=addI(actor,k,q);got.push(itemTag(`${ITEMS[k].n}${q>1?' ×'+q:''}`));if(lf>0)out(`${MP()?nm(actor)+'的':''}背包放不下，${ITEMS[k].n}${lf>1?' ×'+lf:''}先放在地上（打開背包可以撿）。`,'sys',true)}
   if(r.gear){addGear(actor,r.gear,r.mag);const w=WEAP[r.gear];got.push(itemTag(w.n+(w.kind==='gun'?`（${r.mag||0}／${w.mag}）`:'')))}
-  if(got.length&&tr(actor,'scav')&&RNG()<.3){const mats=Object.keys(ITEMS).filter(k=>ITEMS[k].t==='mat'&&!['deadlight','sewing'].includes(k));const k=pick(r.items?Object.keys(r.items).filter(x=>ITEMS[x].t==='mat').concat(mats.slice(0,6)):mats.slice(0,6));addI(actor,k);got.push(itemTag(ITEMS[k].n+'（多撿到的）'))}
-  if(got.length&&skLeft(actor,'search')){skUse(actor,'search');if(RNG()<.5){const v=rnd(1,3);actor.usd=(actor.usd||0)+v;got.push(itemTag(`$${v}（仔細搜）`))}else{const mats=Object.keys(ITEMS).filter(k=>ITEMS[k].t==='mat'&&!['deadlight','sewing'].includes(k));const k=pick(mats);addI(actor,k);got.push(itemTag(ITEMS[k].n+'（仔細搜）'))}}
+  if(got.length&&tr(actor,'scav')&&RNG()<.35){const mats=Object.keys(ITEMS).filter(k=>ITEMS[k].t==='mat'&&!['deadlight','sewing','fuse'].includes(k));const k=pick(r.items?Object.keys(r.items).filter(x=>ITEMS[x].t==='mat'&&x!=='fuse').concat(mats.slice(0,6)):mats.slice(0,6));addI(actor,k);got.push(itemTag(ITEMS[k].n+'（多撿到的）'))}
   if(r.bm)bmEffect(r.bm,actor);
   if(r.usd){actor.usd=(actor.usd||0)+r.usd;got.push(itemTag(`$${r.usd}`))}
   if(r.usdAll){for(const q of able())q.usd=(q.usd||0)+r.usdAll;got.push(itemTag(`${MP()?'每人 ':''}$${r.usdAll}`))}

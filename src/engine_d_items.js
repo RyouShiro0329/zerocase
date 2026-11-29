@@ -16,19 +16,19 @@ async function useItem(p,k,to,part){
     const who=MP()?nm(p):'你',tw=other?nm(T):who;const pre=other?`${who}替${nm(T)}`:who;
   if(k==='photo'){if(p.photoLv===G.levels){out(`${who}看著照片。這次沒能讓心情好一點。`,'sys');return false}p.photoLv=G.levels}
   else takeI(p,k);
-  if(it.t==='food'||it.t==='misc'){await sndW(it.thi>0&&!it.hun?'gulp':'eat',1,800,.8);{const bs=tr(T,'bigstomach')?1.5:1;T.hun=clamp(T.hun+Math.ceil((it.hun||0)*(it.hun>0?bs:1)),0,10);T.thi=clamp(T.thi+Math.ceil((it.thi||0)*(it.thi>0?bs:1)),0,10)}if(it.fat&&(T.fat||0)>0){T.fat=Math.max(0,T.fat+it.fat);out(`${MP()?nm(T)+'：':''}精神好一點了。`,'good',true)}if(it.leaves)addI(p,it.leaves);if(it.inf){const b0=T.inf;addInf(T,it.inf);if(T.inf>b0)out(`${MP()?nm(T)+'：':''}水裡有一股河泥的腥味。感染 +${T.inf-b0}。`,'dmg',true)}
-    out(`${other?`${who}把${it.n}給${nm(T)}，${nm(T)}`:who}${it.verb||(it.thi>0&&!it.hun?'喝了':'吃了')}${other?'':it.n}。${it.hun?`飢餓 ${it.hun>0?'+':''}${it.hun}　`:''}${it.thi?`口渴 ${it.thi>0?'+':''}${it.thi}　`:''}${it.leaves?`　留下一個${ITEMS[it.leaves].n}。`:''}`,'good');if(it.san)relax(T,S2F(it.san))}
+  if(it.t==='food'||it.t==='misc'){await sndW(it.thi>0&&!it.hun?'gulp':'eat',1,800,.8);const ckBonus=it.hun>0&&tr(T,'j_cook')?1:0;T.hun=clamp(T.hun+(it.hun||0)+ckBonus,0,10);T.thi=clamp(T.thi+(it.thi||0),0,10);if(it.fat&&(T.fat||0)>0){T.fat=Math.max(0,T.fat+it.fat);out(`${MP()?nm(T)+'：':''}精神好一點了。`,'good',true)}if(it.leaves)addI(p,it.leaves);if(it.inf){const b0=T.inf;addInf(T,it.inf);if(T.inf>b0)out(`${MP()?nm(T)+'：':''}水裡有一股河泥的腥味。感染 +${T.inf-b0}。`,'dmg',true)}
+    out(`${other?`${who}把${it.n}給${nm(T)}，${nm(T)}`:who}${it.verb||(it.thi>0&&!it.hun?'喝了':'吃了')}${other?'':it.n}。${it.hun?`飢餓 ${it.hun+ckBonus>0?'+':''}${it.hun+ckBonus}　`:''}${it.thi?`口渴 ${it.thi>0?'+':''}${it.thi}　`:''}${it.leaves?`　留下一個${ITEMS[it.leaves].n}。`:''}`,'good');if(it.san)relax(T,S2F(it.san));if(ckBonus)relax(T,4,true)}
   else{
-    const k2=tr(p,'firstaid')?1.5:1,k3=tr(p,'medic')&&(k==='surgkit'||k==='antibiotic')?1.5:1;
-    if(it.suture){const sure=tr(p,'medic');const c=sure?{ok:true}:await check(p,'INT',11,'縫合傷口');await sndW('heal',1,900,.7);if(c.ok){woundTreat(T,k,selected);T.bleed=0;addInf(T,-Math.round(15*k2));T.hp=Math.min(T.max,T.hp+4);out(`${pre}${other?'縫合傷口':'咬著布條，一針一針把傷口縫起來'}。止血，感染 −${Math.round(15*k2)}，生命 +4。`,'good')}else{addInf(T,-5);T.hp-=1;out(`${who}的手抖得太厲害，針一次次刺歪。${other?nm(T):''}感染 −5，生命 −1。`,'dmg')}}
+    const fa=hasFirstaid(p),k2=fa?1.5:1,k3=tr(p,'medic')&&(k==='surgkit'||k==='antibiotic')?1.5:1,jn=tr(p,'j_nurse');
+    if(it.suture){const sure=tr(p,'medic');const c=sure?{ok:true}:await check(p,'INT',11,'縫合傷口');await sndW('heal',1,900,.7);if(c.ok){woundTreat(T,k,selected,p);T.bleed=0;const iv=Math.round(15*k2)+(jn?4:0),hv=4+(other&&fa?2:0);addInf(T,-iv);T.hp=Math.min(T.max,T.hp+hv);out(`${pre}${other?'縫合傷口':'咬著布條，一針一針把傷口縫起來'}。止血，感染 −${iv}，生命 +${hv}。`,'good')}else{addInf(T,-5);T.hp-=1;out(`${who}的手抖得太厲害，針一次次刺歪。${other?nm(T):''}感染 −5，生命 −1。`,'dmg')}}
     else{await sndW(it.snd||'heal',1,1800,.8);const parts=[];
       if(it.stop&&T.bleed){T.bleed=0;parts.push('止住流血')}
-      if(it.hp){const v=Math.round(it.hp*k2*k3)+(other&&tr(p,'firstaid')?2:0);p.heal=(p.heal||0)+Math.min(v,T.max-T.hp);T.hp=Math.min(T.max,T.hp+v);parts.push(`生命 +${v}`)}
-      if(it.inf){const v=Math.round(it.inf*k2*k3);addInf(T,-v);parts.push(`感染 −${v}`);if(T.humus){T.humus=0;parts.push('腐殖物清掉了')}}
+      if(it.hp){const v=Math.round(it.hp*k2*k3)+(other&&fa?2:0);p.heal=(p.heal||0)+Math.min(v,T.max-T.hp);T.hp=Math.min(T.max,T.hp+v);parts.push(`生命 +${v}`)}
+      if(it.inf||(it.stop&&jn)){const v=Math.round((it.inf||0)*k2*k3)+(it.stop&&jn?4:0);if(v>0){addInf(T,-v);parts.push(`感染 −${v}`);if(it.inf&&T.humus){T.humus=0;parts.push('腐殖物清掉了')}}}
       if(it.san){relax(T,it.calm?30:S2F(it.san),true);parts.push('心裡踏實了一點')}
       if(it.pk){T.pk=it.pk;if(T.frac)parts.push('骨折的痛暫時壓下去了')}
       if(it.frac&&T.frac&&selected!=='arm'){T.frac=0;const w=woundState(T).leg;if(w){w.fixed=true;w.stable=!w.open||w.dressed;w.rest=0}parts.push('骨折固定好了')}
-      woundTreat(T,k,selected);
+      woundTreat(T,k,selected,p);
       out(`${pre}使用了${it.n}。${other?nm(T)+'：':''}${parts.join('，')||'沒有明顯效果'}。`,'good')}
   }
   await deathCheck();return true;
@@ -46,7 +46,7 @@ async function wearItem(p,k){const it=ITEMS[k];if(!it||it.t!=='wear'||!hasI(p,k)
   await sndW('zipper',.8,900,.5);out(`${MP()?nm(p):'你'}${k==='gasmask'?'戴上了':'穿上了'}${it.n}（${SLOTN[s]}）。${it.armor?`受到的傷害 −${it.armor}`:it.wd||''}${k==='gasmask'?`，${mfTxt(p)}`:''}${old?`；換下${ITEMS[old.k].n}`:''}。`,'good');return true}
 function unwear(p,s){const e=p.eq[s];if(!e)return false;p.eq[s]=null;const left=addI(p,e.k);G.flags.disg=acruDisg();G.flags.disgw=G.flags.warn&&G.flags.disg?1:0;out(`${nm(p)}從${SLOTN[s]}取下${esc(ITEMS[e.k].n)}，${left?'背包放不下，留在地上':'收回背包'}。`,'sys',true);return true}
 // 被打中時，有耐久的防具隨機一件 −1，歸零就壞掉
-function wearHit(t,human){const ws=Object.keys(p_eq(t)).filter(s=>t.eq[s]&&ITEMS[t.eq[s].k].dur);if(!ws.length)return;const s=pick(ws);t.eq[s].dur--;if(t.eq[s].dur<=0){out(`${ITEMS[t.eq[s].k].n}被${human?'打':'咬'}爛了。`,'dmg',true);t.eq[s]=null}}
+function wearHit(t,human){const ws=Object.keys(p_eq(t)).filter(s=>t.eq[s]&&ITEMS[t.eq[s].k].dur);if(!ws.length||(tr(t,'bastion')&&RNG()<.35))return;const s=pick(ws);t.eq[s].dur--;if(t.eq[s].dur<=0){out(`${ITEMS[t.eq[s].k].n}被${human?'打':'咬'}爛了。`,'dmg',true);t.eq[s]=null}}
 const p_eq=t=>t.eq||{};
 // 修理用品能不能修這把武器（背包的「要修哪一把」清單和實際修理共用）。專武照自己的類別修：手提箱、指虎是鈍器，軍刀是刃器
 function fixOk(it,w,g){if(!it||!it.fixFor||!w||!g)return false;if(it.fixFor==='gun')return w.kind==='gun';if(w.kind!=='melee'||g.dur==null)return false;
@@ -106,6 +106,7 @@ function matchRecipe(keys){
   }
   return null}
 function partial(keys){if(keys.length<2)return false;return RECIPES.some(r=>{if(r.special)return false;const pool=[...r.in,...(r.tools||[])];return keys.every(k=>{const i=pool.indexOf(k);if(i<0)return false;pool.splice(i,1);return true})})}
+const CRAFT_BASE_MATS=['cloth','tape','rope','nails','chopsticks','magazine'];
 // slots：[{k}|{u}]
 async function craft(p,slots){
   const keys=[];const cnt={};
@@ -113,13 +114,14 @@ async function craft(p,slots){
   const r=matchRecipe(keys);
   if(!r){sfx('ng');return msgTo(p,partial(keys)?'好像差一點。也許還缺了什麼。':'這幾樣東西湊不在一起。')}
   let m;
-  if(r.special==='repair'){const s=slots.find(x=>x.u!=null);const g=gearOf(p,s.u),w=WEAP[g.id];g.dur=Math.min(w.dur,g.dur+Math.ceil(w.dur/2));takeI(p,'tape');m=`${w.n}耐久恢復到 ${g.dur}／${w.dur}。`}
+  if(r.special==='repair'){const s=slots.find(x=>x.u!=null);const g=gearOf(p,s.u),w=WEAP[g.id];g.dur=Math.min(w.dur,g.dur+Math.round(Math.ceil(w.dur/2)*(tr(p,'handy')?1.5:1)));takeI(p,'tape');m=`${w.n}耐久恢復到 ${g.dur}／${w.dur}。`}
   else if(r.special==='gunclean'){const s=slots.find(x=>x.u!=null&&WEAP[gearOf(p,x.u).id].kind==='gun');const g=gearOf(p,s.u),w=WEAP[g.id];g.dur=Math.min(w.dur,g.dur+20);g.jam=0;takeI(p,'cloth');m=`${w.n}耐久恢復到 ${g.dur}／${w.dur}。`}
   else{
     const tools=[...(r.tools||[])];
     for(const s of slots){const k=s.u!=null?'g:'+gearOf(p,s.u).id:s.k;const ti=tools.indexOf(k);if(ti>=0){tools.splice(ti,1);continue}if(s.u!=null)rmGear(p,s.u);else takeI(p,s.k)}
     const got=[];for(const [k,q] of Object.entries(r.out)){if(k==='gear'){addGear(p,q);got.push(WEAP[q].n)}else{addI(p,k,q);got.push(ITEMS[k].n+(q>1?' ×'+q:''))}}
-    m=`做出了 ${got.join('、')}。${r.why}`}
+    let sav='';if(r.in.length>=2&&(tr(p,'handy')||tr(p,'j_chem'))){const bm=r.in.filter(x=>CRAFT_BASE_MATS.includes(x));if(bm.length&&RNG()<(tr(p,'j_chem')?.35:.25)){const sk=pick(bm);addI(p,sk,1);sav=`（省下一個${ITEMS[sk].n}）`}}
+    m=`做出了 ${got.join('、')}。${r.why}${sav}`}
   if(!G.known.includes(r.id))G.known.push(r.id);
   snd('rummage',.7,1500);snd('craft');out(`${MP()?nm(p):''}${m}`,'good');
   msgTo(p,m,1);
@@ -147,9 +149,11 @@ function handle(pid,a){
   if(p.down)return;
   if(a.a==='use')return run(async()=>{await useItem(p,a.k,a.to,a.part)});
   if(a.a==='repair')return run(async()=>{await repair(p,a.k,a.u)});
-  if(a.a==='brew')return run(async()=>{brew(p)});
+  if(a.a==='brew')return run(async()=>{brew(p,a.mode||'molotov')});
   if(a.a==='bridge')return run(async()=>{await darBridge(p)});
-  if(a.a==='soothe')return run(async()=>{await soothe(p,P(a.to))});
+  if(a.a==='soothe')return run(async()=>{await soothe(p,a.to?P(a.to):p)});
+  if(a.a==='esense')return run(()=>{exploreSense(p)});
+  if(a.a==='esearch')return run(async()=>{await exploreSearch(p)});
   if(a.a==='revive')return run(async()=>{await revive(p,a.to,a.k)});
   if(a.a==='equip')return run(async()=>{if(doEquip(p,a))snd('equip',.8)});
   if(a.a==='tool')return run(async()=>{if(toolSet(p,a))snd('equip',.8)});
