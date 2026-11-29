@@ -30,7 +30,7 @@ test('固定遭遇戰（Arena）與戰術策略：槍手空匣自動裝填、自
     arenaSetup:{emptyGuns:true,items:{ammo9:8}}
   });
   assert.equal(gunRun.status,'PASS',gunRun.failure||'');
-  assert.equal(gunRun.result,'victory');
+  assert.equal(gunRun.result,'arena-victory');
   assert.ok(gunRun.trace.some(t=>t.action.includes('reload')),'空彈匣有備彈時應自動裝填');
   assert.ok(gunRun.metrics.kills>=1);
 
@@ -51,7 +51,7 @@ test('固定遭遇戰（Arena）與戰術策略：槍手空匣自動裝填、自
     arenaSpec:{n:2,types:['infected']}
   });
   assert.equal(customRun.status,'PASS',customRun.failure||'');
-  assert.equal(customRun.result,'victory');
+  assert.equal(customRun.result,'arena-victory');
   assert.ok(customRun.trace.some(t=>t.action.includes('atk/quick')),'應實際施放自訂角色技能 quick');
 
   // 化學老師面對兩隻感染者應自動投擲身上的燃燒瓶

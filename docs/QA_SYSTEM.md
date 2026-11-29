@@ -161,14 +161,37 @@ NODE_PATH="$PWD/tests/node_modules" node tests/deep.cjs --count 100 --start 1 --
 node tests/balance.cjs --count 1 --start 25 --actions 500
 ```
 
-#### QA-10 平衡研究擴充模式（2026-11-29 第二階段工程改善，手動／CLI 執行）
+#### QA-10 平衡研究擴充與可信度契約（2026-11-29 升級，手動／CLI 執行）
 
-預設不帶新參數時維持上述 `baseline` 回歸行為；研究角色配點、天賦技能與多人隊伍時可附加參數：
-- `--policy tactical|conservative`：只依玩家可見資訊行動的戰術／保守策略（自動裝填／清卡彈／上弦、施放角色與武器技能及特殊欄手電筒／滅火器、針對敵人蓄力預告格擋／掩蔽、穿戴防具與醫療照護）。
-- `--preset <角色鍵>`、`--party <角色1,角色2,…>` 或 `--build '<JSON>'`：指定單人職業、1～8 人離線小隊（含 `roller` 檢定推派、分頭探索與多成員戰鬥佇列）或自訂倖存者配點。
-- `--mode arena --lv <區域> --foes <敵人1,敵人2>`：固定遭遇戰隔離模擬。
-- `--suite presets|squads --count 100`：以配對種子一次跑完現有角色或小隊規模對照，輸出 95% Wilson 信賴區間、P10／P50／P90 分位數與手機可讀 `suite.md`（預設 `--save-seeds fail` 僅保留異常種子單局檔，節省磁碟與額度）。
-- FAST 另新增 `tests/data-schema.test.cjs`（跨表引用、`HZMV` 招式鍵對齊與 `MODULE_MAP.md` 自動核對）與 `tests/balance-sim.test.cjs`（模擬器重現、零干擾與故障隔離單測）。
+預設不帶新參數時維持上述 `baseline` 回歸行為；研究角色配點、防具減傷、天賦技能與多人隊伍時可附加參數：
+- **統計分母契約（schema 3）**：嚴格區分 `attempted／valid／invalid` 三種分母；互斥終局分類為 `arena-victory`、`evacuated`、`death`、`ending:<id>`、`goal-reached`、`action-cap`、`stuck`、`error`、`unknown`。所有比率、分位數與 95% Wilson 信賴區間統一以 `valid` 為分母；全部無效時回傳 `null`；任何未識別結果標為 `unknown` 並強制整批 `FAIL`。收尾原因直接由 VM 內包裝之 `endFight`、`finishEvacuation`、`gameOver`、`fireEnding`、`ending` 記錄，不再事後推測。
+- **完整重現契約**：每批輸出 `repro-config.json`，每局保存完整設定與來源資訊（工具 commit、未提交狀態、成品 SHA-256、Node 版本、策略版本）；單局重現統一執行 `node tests/balance.cjs --config <repro-config.json|seed-N.json|balance.json> --start <種子> --count 1`。`--save-seeds fail` 會在記憶體維持 40 步環形緩衝，任何失敗局皆完整寫出最後 40 步軌跡。
+- `--policy tactical|conservative`：依畫面可見資訊行動的戰術／保守策略。
+- `--preset <角色鍵>`、`--party <角色1,角色2,…>` 或 `--build '<JSON>'`：指定單人職業、1～8 人離線小隊（超過 8 人或空隊伍直接報錯）或自訂倖存者配點。
+- `--mode arena --lv <區域> [--arena-node <節點>] [--foes <敵1,敵2> | --arena-spec '<JSON>'] [--arena-setup '<JSON>']`：固定遭遇戰隔離模擬；`--suite presets|squads` 亦可直接搭配 `--mode arena`。
+- `--qte-key-p <0..1>`：QTE 逐鍵成功率模型（保留正式 `qte()` 依難度決定按鍵數 3～6 格，僅替換 `qteLocal` 以每鍵成功率 $p$ 計算整串成功 $p^n$）；舊 `--reaction` 保留為歷史整場成功率模式，兩者不可混用。
+- `--ab <A設定.json> <B設定.json> [--suite presets|squads] --count 200`：同種子配對 A/B 比較，輸出雙方有效率與有效交集、配對勝負交叉表、逐種子差值與 2,000 次配對 bootstrap 95% 信賴區間；搭配 `--lock-gear true`（或設定檔 `lockGear: true`）可鎖定防具穿脫，避免無防具對照組在探索中撿到防具自動穿上。
+- **非侵入承傷拆解（`metrics.telemetry`）**：在 VM 內包裝 `foeDmg`、`hurt`、`hurtP`、`wearHit`，分開記錄原始敵傷骰（`rawFoeDamage`）、戰鬥實際失血（`combatHpLost`，不含溢傷）、戰鬥溢傷（`combatOverkill`）、護盾吸收（`shieldAbsorbed`）、環境與意外傷害（`envDamage`／`envHpLost`）及防具耐久耗損（`armorWearHits`／`armorBroken`）。防具真實效益以配對 A/B 的 `actualHpLost` 差值衡量，避免被每擊最少扣 1 的保底機制或致命溢傷高估。
+
+##### 策略資訊可見性清單（`HELPER_SCRIPT` 查核結果）
+
+| 策略讀取欄位 | 畫面對應位置 | 可見性分類 | 備註 |
+|---|---|---|---|
+| `G.alarm` | 頂列 `#mids`（`ui.js:373`：「警戒 N／10」） | **完全可見** | 隨時顯示精確整數與上限 |
+| `p.hp`、`p.max`、`p.hun`、`p.thi`、`p.fat` | 狀態下拉 `drawDD`、背包角色頁 `sheet`、戰鬥急救按鈕與紀錄 | **完全可見** | 血量與紀錄有精確數字，飢渴疲勞有格數條與階段徽章 |
+| `p.fe >= 50` | 狀態下拉 `drawDD`（`ui_panels.js:13`：`fstgN(p)`） | **完全可見** | `fe >= 50` 精確對應畫面顯示之「焦躁」階段門檻（`fstg >= 2`） |
+| `p.inf >= 38`（戰術）／`> 45`（基礎） | 狀態下拉感染進度條寬度 `p.inf/100` 與 `>= 40` 階段徽章 | **進度條近似** | 畫面無精確整數，但渲染連續百分比條寬與 40 門檻警示 |
+| `p.items`、`p.gear`、`p.eq`、`p.tl`、`p.pts`、`woundEntries(p)` | 背包／裝備／傷勢面板與戰鬥選單（`ui_panels.js`、`ui.js`） | **完全可見** | 離線多人模式下等同隊友口頭同步各自持有物資 |
+| 非隱藏敵人 `f.hp`、`f.max` | 敵人卡 `#foes`（`ui.js:380`）與選目標按鈕（`ui.js:497`） | **完全可見** | 即使真實難度隱藏防禦值，非潛伏敵人的 `hp/max` 仍直接顯示 |
+| 隱藏敵人存在 `f.hid` | 戰鬥選單「行動 → 搜尋」按鈕出現條件（`ui.js:482`） | **完全可見** | 未揭露前不在 `aliveF()` 內，策略不會直接攻擊隱藏敵人 |
+| 敵人蓄力預告 `f.charge` 與招式性質（`rng`/`gun`/`cover`/`flame`） | `warnTele` 紅字預告目標與武器描寫（`engine_d_foes.js:136`）及敵人卡徽章 | **結構化代理** | 對應預告敘述文字（瞄準紅光、舉噴火器、抬起巨石等），不讀隱藏骰值 |
+| 選項檢定 `c.k`、`c.d`、時間 `c.t`、安靜 `c.quiet` | 選項按鈕標籤 `checkTag`、【前綴】與小字說明（`ui.js:422-428`） | **普通／困難完全可見** | 真實難度（`DF().num===0`）畫面隱藏 DC 數字，策略讀 `c.d` 屬近似估計 |
+| `c.ok`／`c.ng`／`c.tb`、`G.xp.q`、`RSTATE` | 畫面未顯示之分支結果、牌庫順序與未來亂數 | **嚴格禁止讀取** | 模擬器與策略全程未讀取，亦不消耗遊戲 `RNG()` |
+
+##### 資料驗證器與靜態相依工具的已知覆蓋邊界
+
+- `tests/data-schema.test.cjs`：驗證靜態資料表（`ITEMS`、`WEAP`、`RECIPES`、`SHOPS`、`LOADOUT`、`PRESETS`／`JOBS`／`GUESTS`、`FOES`／`MOVES`／`HZMV`／`WOUND_MOVES`／`TACT`）與載入後 `N`／`EVPOOL`／`ROUTE`／`XPL` 的跨表鍵名引用；**不涵蓋**執行期函式（如 `tx()`、`onEnter()`、動態閉包條件）內部臨時拼接的字串或數值平衡合理性。
+- `tools/audit_deps.cjs`：採零外部套件的輕量詞法掃描（非完整 AST 語法樹與控制流分析），能精準定位頂層 `const／let／var／function` 宣告、重複宣告與 `N.<id>` 載入期修補，但對透過動態屬性索引（如 `window[name]`、`obj[k]`）或深層別名轉傳的間接呼叫不做型別推論。
 
 
 ### QA-27 結局、結算與新局
