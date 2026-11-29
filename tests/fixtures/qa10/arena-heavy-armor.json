@@ -1,0 +1,17 @@
+{
+  "label": "現有進階防具：防爆背心＋工地安全帽（armor 3，含耐久耗損）",
+  "mode": "arena",
+  "policy": "tactical",
+  "diff": "normal",
+  "maxActions": 80,
+  "builds": [{ "kind": "maggie" }],
+  "arenaLv": "A",
+  "arenaNode": "A4",
+  "arenaSpec": {
+    "n": 2,
+    "types": ["infected", "infected"]
+  },
+  "initialWear": ["riotvest", "hardhat"],
+  "qteKeyP": 0.92,
+  "lockGear": true
+}

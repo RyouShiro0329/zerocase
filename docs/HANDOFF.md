@@ -5,7 +5,7 @@
   - 唯一可編輯原始碼正本在 `src/`（`version.json`、`manifest.json`、`head.html` 與 **25 個語法獨立完整且職責對齊的 `.js` 模組，全專案單檔皆 ≤ 93 KB、平均約 50 KB、零重複頂層宣告**），43 KB 素材雜湊改由建置時自動注入。
   - 唯一建置指令：`node tools/build.cjs`（檢查一致性：`node tools/build.cjs --check`）；根目錄 `index.html`（`v0.71.5` SHA-256 `ada25b5d1a0879ee860722edf156ff09190b13b39b98e6422789808af4f0e395`）維持隨 PR 提交以直接服務 GitHub Pages 與既有瀏覽器測試。
   - 開發規則已統一為 `docs/RULES.md` 與 `docs/MODULE_MAP.md`；舊雙軌規則與歷史長交接已歸檔至 `docs/archive/`。
-  - **第二階段工程與模擬工具已全數到位**：`tools/audit_deps.cjs`（符號／節點修補秒查與 `MODULE_MAP.md` 一致性檢查）、`docs/ENGINE_DEPS.md`（系統相依與狀態流）、`tests/data-schema.test.cjs`（跨表引用驗證）、`tests/combat-characterization.test.cjs`（戰鬥與傷勢固定種子等價鎖定），以及升級版 `tests/balance.cjs`（支援配點／天賦技能／1～8 人離線小隊／固定遭遇戰與 `docs/BALANCE_BASELINE_V0714.md` 2,000 局基準）。
+  - **第二階段工程與 QA-10 可信度升級已全數到位**：`tools/audit_deps.cjs`（符號／節點修補秒查與 `MODULE_MAP.md` 一致性檢查）、`docs/ENGINE_DEPS.md`（系統相依與狀態流）、`tests/data-schema.test.cjs`（跨表引用驗證）、`tests/combat-characterization.test.cjs`（戰鬥與傷勢固定種子等價鎖定），以及完成可信度結案的 `tests/balance.cjs`（schema 3 統計分母、`--config` 完整重現、非侵入承傷拆解、`--ab` 配對 A/B、`--qte-key-p` 逐鍵模型；基準見 `docs/BALANCE_BASELINE_V0714.md`、`docs/BALANCE_ARMOR_QTE_V0715.md` 與 `docs/QA10_RELIABILITY.md`）。
 
 ---
 

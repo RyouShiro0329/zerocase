@@ -1,0 +1,16 @@
+{
+  "label": "無防具（armor 0）",
+  "mode": "arena",
+  "policy": "tactical",
+  "diff": "normal",
+  "maxActions": 80,
+  "builds": [{ "kind": "maggie" }],
+  "arenaLv": "A",
+  "arenaNode": "A4",
+  "arenaSpec": {
+    "n": 2,
+    "types": ["infected", "infected"]
+  },
+  "qteKeyP": 0.92,
+  "lockGear": true
+}
