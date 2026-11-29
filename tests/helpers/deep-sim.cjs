@@ -24,6 +24,25 @@ function quantiles(vals){
  return {mean,p10:pickQ(.1),p50:pickQ(.5),p90:pickQ(.9)};
 }
 
+function pairedBootstrapCI(diffs,{samples=2000,seed=20261129,digits=4}={}){
+ const a=diffs.filter(Number.isFinite);
+ const n=a.length;
+ if(!n)return {n:0,mean:null,ci95:[null,null],p10:null,p50:null,p90:null};
+ const q=quantiles(a);
+ const mean=+(a.reduce((s,x)=>s+x,0)/n).toFixed(digits);
+ if(n===1)return {n,mean,ci95:[mean,mean],p10:q.p10,p50:q.p50,p90:q.p90};
+ const r=rng(seed>>>0);
+ const means=new Float64Array(samples);
+ for(let b=0;b<samples;b++){
+  let sum=0;
+  for(let i=0;i<n;i++)sum+=a[Math.floor(r()*n)];
+  means[b]=sum/n;
+ }
+ means.sort();
+ const pickP=p=>{const idx=(samples-1)*p,lo=Math.floor(idx),hi=Math.ceil(idx);return +(means[lo]+(means[hi]-means[lo])*(idx-lo)).toFixed(digits)};
+ return {n,mean,ci95:[pickP(0.025),pickP(0.975)],p10:q.p10,p50:q.p50,p90:q.p90};
+}
+
 const POLICY_VERSION='qa10-policy-v2';
 const TRACE_RING_MAX=40;
 const VALID_STATIC_OUTCOMES=new Set(['arena-victory','evacuated','death','goal-reached','action-cap']);
@@ -32,7 +51,7 @@ const CLEAR_ENDINGS=new Set(['ending:END_evac','ending:END_evac_split','ending:E
 const SIM_ALLOWED_OPTS=new Set([
  'maxActions','faultSeed','policy','rngMode','builds','diff','mode',
  'startNode','goalDay','goalNode','arenaLv','arenaNode','arenaSpec','arenaSetup',
- 'reactionRate','includeTrace'
+ 'reactionRate','qteKeyP','lockGear','initialWear','includeTrace'
 ]);
 
 function normalizeBuilds(builds){
@@ -118,12 +137,14 @@ function __qaPrepOut(policy){
    if(!cands.length)break;
    levelUp(p,cands[0]);
   }
-  // 4. 自動穿戴較好防具與裝備較好武器、補齊特殊欄
-  for(const k of Object.keys(p.items)){
-   const it=ITEMS[k];
-   if(!it||it.t!=='wear'||!(p.items[k]>0))continue;
-   const s=it.slot||'body',cur=p.eq&&p.eq[s]?ITEMS[p.eq[s].k]:null;
-   if(!cur||(it.armor||0)>(cur.armor||0)){return {kind:'use',pid:p.pid,k}}
+  // 4. 自動穿戴較好防具（lockGear 開啟時鎖定不自動換防具）與裝備較好武器、補齊特殊欄
+  if(!globalThis.__qaLockGear){
+   for(const k of Object.keys(p.items)){
+    const it=ITEMS[k];
+    if(!it||it.t!=='wear'||!(p.items[k]>0))continue;
+    const s=it.slot||'body',cur=p.eq&&p.eq[s]?ITEMS[p.eq[s].k]:null;
+    if(!cur||(it.armor||0)>(cur.armor||0)){return {kind:'use',pid:p.pid,k}}
+   }
   }
   autoTools(p);
   if(!handW(p,'R').g&&p.gear.some(g=>!g.drop)){
@@ -279,14 +300,90 @@ function __qaCombatDecision(p,policy){
 
 const ENGINE_HOOKS_SCRIPT=`
 const __qaTerm={fightsEnded:0,evacuations:0,lastFightExit:null,gameOvers:0,fireEndings:0,endings:[],overReason:null};
+const __qaTel={
+ rawFoeDamage:0,combatHpLost:0,combatOverkill:0,shieldAbsorbed:0,
+ envDamage:0,envHpLost:0,envOverkill:0,armorWearHits:0,armorBroken:0,
+ qte:{attempts:0,keys:0,passed:0,failed:0},
+ byPid:{}
+};
+function __qaEnsurePid(pid){
+ if(!__qaTel.byPid[pid])__qaTel.byPid[pid]={rawFoeDamage:0,combatHpLost:0,combatOverkill:0,shieldAbsorbed:0,envDamage:0,envHpLost:0,envOverkill:0,armorWearHits:0,armorBroken:0};
+ return __qaTel.byPid[pid];
+}
 globalThis.__qaTerm=__qaTerm;
+globalThis.__qaTel=__qaTel;
+globalThis.__qaLockGear=false;
 {
+ let __curTargetPid=null;
  const _ef=endFight,_fe=finishEvacuation,_go=gameOver,_fire=fireEnding,_end=ending;
  endFight=async function(...a){__qaTerm.fightsEnded++;__qaTerm.lastFightExit='endFight';return await _ef.apply(this,a)};
  finishEvacuation=async function(actor,route,...rest){__qaTerm.evacuations++;__qaTerm.lastFightExit=route?'evacuate-route':'evacuate-flee';return await _fe.call(this,actor,route,...rest)};
  gameOver=async function(...a){const had=!!G.over;const r=await _go.apply(this,a);if(!had&&G.over){__qaTerm.gameOvers++;__qaTerm.overReason='gameOver'}return r};
  fireEnding=async function(...a){const had=!!G.over;const r=await _fire.apply(this,a);if(!had&&G.over){__qaTerm.fireEndings++;__qaTerm.overReason='fireEnding'}return r};
  ending=async function(key,...rest){const e=END[key];const tr=!!(e&&e.next&&N[e.next]);const r=await _end.call(this,key,...rest);if(!tr&&G.over&&!G.over.dead){__qaTerm.endings.push(key);__qaTerm.overReason='ending:'+key}return r};
+
+ const _fh=foeHit,_bh=bigHit,_fd=foeDmg,_hurt=hurt,_hurtP=hurtP,_wh=wearHit,_wi=wearItem;
+ foeHit=async function(f,mv,t,hits,...rest){const prev=__curTargetPid;__curTargetPid=t&&t.pid||null;try{return await _fh.call(this,f,mv,t,hits,...rest)}finally{__curTargetPid=prev}};
+ bigHit=async function(f,mv,t,part,...rest){const prev=__curTargetPid;__curTargetPid=t&&t.pid||null;try{return await _bh.call(this,f,mv,t,part,...rest)}finally{__curTargetPid=prev}};
+ foeDmg=async function(...a){
+  const raw=await _fd.apply(this,a);
+  if(Number.isFinite(raw)){
+   __qaTel.rawFoeDamage+=raw;
+   if(__curTargetPid)__qaEnsurePid(__curTargetPid).rawFoeDamage+=raw;
+  }
+  return raw;
+ };
+ hurt=function(t,d,txt,...rest){
+  const hp0=Math.max(0,(t&&t.hp)||0);
+  const sh0=(t&&shdOn(t))?(t.shd||0):0;
+  const res=_hurt.call(this,t,d,txt,...rest);
+  if(t&&t.pid&&Number.isFinite(d)&&d>0){
+   const sh1=t.shd||0;
+   const shAb=Math.max(0,sh0-sh1);
+   const rem=Math.max(0,d-shAb);
+   const hp1=Math.max(0,t.hp||0);
+   const actual=Math.max(0,hp0-hp1);
+   const over=Math.max(0,rem-actual);
+   const rec=__qaEnsurePid(t.pid);
+   __qaTel.shieldAbsorbed+=shAb;rec.shieldAbsorbed+=shAb;
+   __qaTel.combatHpLost+=actual;rec.combatHpLost+=actual;
+   __qaTel.combatOverkill+=over;rec.combatOverkill+=over;
+  }
+  return res;
+ };
+ hurtP=function(p,d,why,...rest){
+  const hp0=Math.max(0,(p&&p.hp)||0);
+  const res=_hurtP.call(this,p,d,why,...rest);
+  if(p&&p.pid&&Number.isFinite(d)&&d>0){
+   const hp1=Math.max(0,p.hp||0);
+   const actual=Math.max(0,hp0-hp1);
+   const over=Math.max(0,d-actual);
+   const rec=__qaEnsurePid(p.pid);
+   __qaTel.envDamage+=d;rec.envDamage+=d;
+   __qaTel.envHpLost+=actual;rec.envHpLost+=actual;
+   __qaTel.envOverkill+=over;rec.envOverkill+=over;
+  }
+  return res;
+ };
+ wearHit=function(t,human,...rest){
+  const eq0=t?Object.values(p_eq(t)).filter(e=>e&&ITEMS[e.k]&&ITEMS[e.k].dur):[];
+  const dur0=eq0.reduce((s,e)=>s+(e.dur||0),0),cnt0=eq0.length;
+  const res=_wh.call(this,t,human,...rest);
+  if(t&&t.pid){
+   const eq1=Object.values(p_eq(t)).filter(e=>e&&ITEMS[e.k]&&ITEMS[e.k].dur);
+   const dur1=eq1.reduce((s,e)=>s+(e.dur||0),0),cnt1=eq1.length;
+   if(dur0>dur1||cnt0>cnt1){
+    const rec=__qaEnsurePid(t.pid);
+    __qaTel.armorWearHits++;rec.armorWearHits++;
+    if(cnt0>cnt1){const br=cnt0-cnt1;__qaTel.armorBroken+=br;rec.armorBroken+=br}
+   }
+  }
+  return res;
+ };
+ wearItem=async function(p,k,...rest){
+  if(globalThis.__qaLockGear)return false;
+  return await _wi.call(this,p,k,...rest);
+ };
 }
 `;
 
@@ -294,6 +391,9 @@ function validateSimOptions(rawOpts){
  if(!rawOpts||typeof rawOpts!=='object'||Array.isArray(rawOpts))throw Error('模擬設定必須是物件');
  for(const k of Object.keys(rawOpts)){
   if(!SIM_ALLOWED_OPTS.has(k))throw Error('未知的模擬參數：'+k);
+ }
+ if(rawOpts.qteKeyP!=null&&rawOpts.reactionRate!==undefined){
+  throw Error('不可同時指定 qteKeyP 與 reactionRate');
  }
  const {
   maxActions=500,
@@ -308,7 +408,10 @@ function validateSimOptions(rawOpts){
   arenaNode='A4',
   arenaSpec=null,
   arenaSetup=null,
-  reactionRate=0.7
+  reactionRate=0.7,
+  qteKeyP=null,
+  lockGear=false,
+  initialWear=null
  }=rawOpts;
  if(!Number.isInteger(maxActions)||maxActions<20||maxActions>10000)throw Error('maxActions 超出允許範圍');
  if(!['baseline','tactical','conservative'].includes(policy))throw Error('未知的 policy：'+policy);
@@ -316,6 +419,9 @@ function validateSimOptions(rawOpts){
  if(!['normal','hard','real'].includes(diff))throw Error('未知的難度：'+diff);
  if(!['full','arena'].includes(mode))throw Error('未知的模擬模式：'+mode);
  if(!(Number.isFinite(reactionRate)&&reactionRate>=0&&reactionRate<=1))throw Error('reactionRate 超出 0～1 範圍');
+ if(qteKeyP!=null&&!(Number.isFinite(qteKeyP)&&qteKeyP>=0&&qteKeyP<=1))throw Error('qteKeyP 超出 0～1 範圍');
+ if(typeof lockGear!=='boolean')throw Error('lockGear 必須為布林值');
+ if(initialWear!=null&&(!Array.isArray(initialWear)||initialWear.some(x=>typeof x!=='string'||!x.trim())))throw Error('initialWear 必須為字串陣列');
  if(goalDay!=null&&(!Number.isInteger(goalDay)||goalDay<1||goalDay>365))throw Error('goalDay 必須為正整數');
  if(mode==='full'&&(arenaSpec!=null||arenaSetup!=null||rawOpts.arenaLv!==undefined||rawOpts.arenaNode!==undefined)){
   throw Error('full 模式不可搭配 arena 專屬參數（arenaLv／arenaNode／arenaSpec／arenaSetup）');
@@ -323,10 +429,10 @@ function validateSimOptions(rawOpts){
  if(mode==='arena'&&(goalDay!=null||goalNode!=null||rawOpts.startNode!==undefined)){
   throw Error('arena 模式不可搭配 full 專屬參數（startNode／goalDay／goalNode）');
  }
- return {maxActions,policy,rngMode,diff,mode,startNode,goalDay,goalNode,arenaLv,arenaNode,arenaSpec,arenaSetup,reactionRate};
+ return {maxActions,policy,rngMode,diff,mode,startNode,goalDay,goalNode,arenaLv,arenaNode,arenaSpec,arenaSetup,reactionRate,qteKeyP,lockGear,initialWear};
 }
 
-function validateAgainstEngine(c,{party,mode,startNode,goalNode,arenaLv,arenaNode,arenaSpec,arenaSetup}){
+function validateAgainstEngine(c,{party,mode,startNode,goalNode,arenaLv,arenaNode,arenaSpec,arenaSetup,initialWear}){
  const msg=vm.runInContext(`(()=>{
   const party=${JSON.stringify(party)};
   for(const b of party){
@@ -342,6 +448,7 @@ function validateAgainstEngine(c,{party,mode,startNode,goalNode,arenaLv,arenaNod
     for(const lk of Object.keys(b.load))if(!LOADOUT[lk])return '未知的初始配裝項目：'+lk;
    }
   }
+  for(const wk of ${JSON.stringify(initialWear||[])})if(!ITEMS[wk]||ITEMS[wk].t!=='wear')return 'initialWear 未知防具：'+wk;
   if(${JSON.stringify(mode)}==='full'){
    if(!N[${JSON.stringify(startNode)}])return '未知的起始節點：'+${JSON.stringify(startNode)};
    if(${JSON.stringify(goalNode)}!=null&&!N[${JSON.stringify(goalNode)}])return '未知的目標節點：'+${JSON.stringify(goalNode)};
@@ -371,7 +478,7 @@ function validateAgainstEngine(c,{party,mode,startNode,goalNode,arenaLv,arenaNod
 async function simulate(seed,rawOpts={}){
  if(!Number.isInteger(seed)||seed<0||seed>4294967295)throw Error('種子超出允許範圍：'+seed);
  const {
-  maxActions,policy,rngMode,diff,mode,startNode,goalDay,goalNode,arenaLv,arenaNode,arenaSpec,arenaSetup,reactionRate
+  maxActions,policy,rngMode,diff,mode,startNode,goalDay,goalNode,arenaLv,arenaNode,arenaSpec,arenaSetup,reactionRate,qteKeyP,lockGear,initialWear
  }=validateSimOptions(rawOpts);
  const faultSeed=rawOpts.faultSeed??null;
  const includeTrace=rawOpts.includeTrace!==undefined?!!rawOpts.includeTrace:true;
@@ -390,7 +497,7 @@ async function simulate(seed,rawOpts={}){
    vm.runInContext(ENGINE_HOOKS_SCRIPT,c);
   }
  });
- validateAgainstEngine(g.c,{party,mode,startNode,goalNode,arenaLv,arenaNode,arenaSpec,arenaSetup});
+ validateAgainstEngine(g.c,{party,mode,startNode,goalNode,arenaLv,arenaNode,arenaSpec,arenaSetup,initialWear});
  if(rngMode!=='engine'){
   g.c.Math=Object.create(Math);
   g.c.Math.random=legacyRandom;
@@ -399,6 +506,7 @@ async function simulate(seed,rawOpts={}){
  g.c.Date=class extends Date{constructor(...a){super(...(a.length?a:[1795737600000]))}static now(){return 1795737600000}};
  g.c.console={log(){},warn(){},error:(...a)=>errors.push(a.map(String).join(' '))};
  g.c.__qaReaction=()=>reaction()<reactionRate;
+ g.c.__qaKeyRoll=()=>reaction()<qteKeyP;
  g.c.__qaChoose=()=>choose();
  g.c.setTimeout=()=>0;g.c.clearTimeout=()=>{};
 
@@ -442,9 +550,16 @@ async function simulate(seed,rawOpts={}){
 
  try{
   vm.runInContext(HELPER_SCRIPT,g.c);
-  await run(`UI.snd=0;UI.bgm=0;UI.spd=.3;MYPID='p1';ROLE=${JSON.stringify(isMp?'host':'solo')};draw=()=>{};push=()=>{};flush=async()=>{};E=()=>{};out=(t,k)=>LOG.push([String(t),k||'']);showDice=async()=>{};showChapter=async()=>{};encounter=async()=>{};sndW=async()=>0;qte=async()=>__qaReaction();askCode=async()=>'';
+  const qteInit=qteKeyP!=null
+   ?`qteLocal=async spec=>{const n=(spec&&spec.seq&&spec.seq.length)||3;__qaTel.qte.attempts++;__qaTel.qte.keys+=n;let ok=true;for(let k=0;k<n;k++)if(!__qaKeyRoll()){ok=false;break}if(ok)__qaTel.qte.passed++;else __qaTel.qte.failed++;return ok?'ok':'ng'};E=(ev,payload)=>{if(ev==='q'&&payload&&payload.id)Promise.resolve(qteLocal(payload)).then(r=>qteAns(payload.to,{id:payload.id,r}))};`
+   :`E=()=>{};qte=async()=>{__qaTel.qte.attempts++;const ok=__qaReaction();if(ok)__qaTel.qte.passed++;else __qaTel.qte.failed++;return ok};`;
+  await run(`UI.snd=0;UI.bgm=0;UI.spd=.3;MYPID='p1';ROLE=${JSON.stringify(isMp?'host':'solo')};draw=()=>{};push=()=>{};flush=async()=>{};out=(t,k)=>LOG.push([String(t),k||'']);showDice=async()=>{};showChapter=async()=>{};encounter=async()=>{};sndW=async()=>0;askCode=async()=>'';${qteInit}
    newRun(${JSON.stringify(party)},{diff:${JSON.stringify(diff)},cd:'off'},${JSON.stringify(isMp?'mp':'solo')});`);
   row.gameSeed=await run('G.sd');
+
+  if(Array.isArray(initialWear)&&initialWear.length){
+   await run(`(async()=>{for(const p of G.players)for(const wk of ${JSON.stringify(initialWear)}){addIForce(p,wk,1);await wearItem(p,wk)}for(const p of G.players)autoTools(p)})()`);
+  }
 
   if(mode==='arena'){
    const spec=arenaSpec||{n:2,types:['infected']};
@@ -453,8 +568,10 @@ async function simulate(seed,rawOpts={}){
     await run(`(()=>{const cfg=${JSON.stringify(arenaSetup)};if(cfg.flags)Object.assign(G.flags,cfg.flags);for(const p of G.players){if(cfg.emptyGuns)for(const g of p.gear)if(g.mag!=null)g.mag=0;for(const [k,q] of Object.entries(cfg.items||{}))addIForce(p,k,q);for(const gid of (cfg.gear||[])){const g=newGear(gid,cfg.emptyGuns?0:(WEAP[gid].mag||0));p.gear.push(g);autoEquip(p,g)}for(const wk of (cfg.wear||[]))if(ITEMS[wk]){addIForce(p,wk,1)}}})()`);
     await run(`(async()=>{for(const p of G.players)for(const wk of ${JSON.stringify((arenaSetup&&arenaSetup.wear)||[])})if(hasI(p,wk))await wearItem(p,wk);for(const p of G.players)autoTools(p)})()`);
    }
+   if(lockGear)g.c.__qaLockGear=true;
    await run(`run(()=>startFight(${JSON.stringify(spec)}))`);
   }else{
+   if(lockGear)g.c.__qaLockGear=true;
    await run(`run(()=>enterNode(${JSON.stringify(startNode)}))`);
   }
 
@@ -602,14 +719,41 @@ async function simulate(seed,rawOpts={}){
    }else row.result='action-cap';
   }
   row.metrics=JSON.parse(await run(`(()=>{
-   const ps=G.players.map(p=>({pid:p.pid,kind:p.kind,name:p.name,alive:!p.dead,down:!!p.down,mad:!!p.mad,hp:p.hp,max:p.max,fe:p.fe||0,inf:p.inf||0,lv:p.lv||1,kills:p.kills||0,taken:p.taken||0,wounds:woundEntries(p).length}));
+   const ps=G.players.map(p=>{
+    const rec=__qaTel.byPid[p.pid]||{rawFoeDamage:0,combatHpLost:0,combatOverkill:0,shieldAbsorbed:0,envDamage:0,envHpLost:0,envOverkill:0,armorWearHits:0,armorBroken:0};
+    return {
+     pid:p.pid,kind:p.kind,name:p.name,alive:!p.dead,down:!!p.down,mad:!!p.mad,
+     hp:p.hp,max:p.max,fe:p.fe||0,inf:p.inf||0,lv:p.lv||1,kills:p.kills||0,taken:p.taken||0,
+     armor:armorOf(p),wounds:woundEntries(p).length,
+     telemetry:{
+      ...rec,
+      actualHpLost:rec.combatHpLost+rec.envHpLost,
+      overkill:rec.combatOverkill+rec.envOverkill
+     }
+    };
+   });
    const aliveCount=ps.filter(x=>x.alive).length;
+   const t=__qaTel;
    return JSON.stringify({
     days:dayN(),clock:G.clock||0,levelsVisited:(G.lvSeen||[]).length,
     fights:${fightsEntered},rounds:${roundsTotal},kills:G.kills||0,
     damageTaken:ps.reduce((s,x)=>s+x.taken,0),
     woundsTotal:ps.reduce((s,x)=>s+x.wounds,0),
     aliveCount,partySize:ps.length,allAlive:aliveCount===ps.length,anyAlive:aliveCount>0,
+    telemetry:{
+     rawFoeDamage:t.rawFoeDamage,
+     combatHpLost:t.combatHpLost,
+     combatOverkill:t.combatOverkill,
+     shieldAbsorbed:t.shieldAbsorbed,
+     envDamage:t.envDamage,
+     envHpLost:t.envHpLost,
+     envOverkill:t.envOverkill,
+     actualHpLost:t.combatHpLost+t.envHpLost,
+     overkill:t.combatOverkill+t.envOverkill,
+     armorWearHits:t.armorWearHits,
+     armorBroken:t.armorBroken,
+     qte:t.qte
+    },
     players:ps
    });
   })()`));
@@ -685,6 +829,12 @@ function aggregate(runs){
    days:quantiles(vRows.map(r=>r.metrics&&r.metrics.days)),
    kills:quantiles(vRows.map(r=>r.metrics&&r.metrics.kills)),
    damageTaken:quantiles(vRows.map(r=>r.metrics&&r.metrics.damageTaken)),
+   actualHpLost:quantiles(vRows.map(r=>r.metrics&&r.metrics.telemetry&&r.metrics.telemetry.actualHpLost)),
+   rawFoeDamage:quantiles(vRows.map(r=>r.metrics&&r.metrics.telemetry&&r.metrics.telemetry.rawFoeDamage)),
+   shieldAbsorbed:quantiles(vRows.map(r=>r.metrics&&r.metrics.telemetry&&r.metrics.telemetry.shieldAbsorbed)),
+   armorWearHits:quantiles(vRows.map(r=>r.metrics&&r.metrics.telemetry&&r.metrics.telemetry.armorWearHits)),
+   envHpLost:quantiles(vRows.map(r=>r.metrics&&r.metrics.telemetry&&r.metrics.telemetry.envHpLost)),
+   overkill:quantiles(vRows.map(r=>r.metrics&&r.metrics.telemetry&&r.metrics.telemetry.overkill)),
    rounds:quantiles(vRows.map(r=>r.metrics&&r.metrics.rounds)),
    woundsTotal:quantiles(vRows.map(r=>r.metrics&&r.metrics.woundsTotal))
   },
@@ -695,6 +845,6 @@ function aggregate(runs){
 }
 
 module.exports={
- simulate,aggregate,rng,wilsonCI,quantiles,normalizeBuilds,
+ simulate,aggregate,rng,wilsonCI,quantiles,pairedBootstrapCI,normalizeBuilds,
  classifyOutcome,isVictoryOutcome,POLICY_VERSION,CLEAR_ENDINGS,TRACE_RING_MAX
 };

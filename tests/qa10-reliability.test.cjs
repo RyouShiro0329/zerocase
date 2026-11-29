@@ -204,3 +204,153 @@ test('階段 A-3：saveSeeds=fail 一般失敗局保留最後 40 步環形軌跡
   fs.rmSync(tmp,{recursive:true,force:true});
  }
 });
+
+test('階段 B-1（承傷拆解、lockGear 與 CLI --ab 配對比較）：真實失血／溢傷／護盾／耐久耗損對帳無誤',async()=>{
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'zc-qa10-ab-'));
+ try{
+  // 1. 妲爾護盾吸收與一般角色戰鬥失血＋溢傷＝引擎 taken 恆等式
+  const darRun=await simulate(7,{mode:'arena',policy:'tactical',maxActions:40,builds:[{kind:'dar'}],arenaSpec:{n:3,types:['infected','infected','devourer']}});
+  assert.equal(darRun.status,'PASS');
+  assert.ok(darRun.metrics.telemetry.shieldAbsorbed>0,'妲爾箱中靈應記錄實際護盾吸收量');
+  assert.equal(darRun.metrics.telemetry.combatHpLost+darRun.metrics.telemetry.combatOverkill,darRun.metrics.damageTaken,'戰鬥實際失血＋戰鬥溢傷必須等於引擎 taken');
+
+  // 有耐久防具（bracer 耐久 6）受擊時記錄 armorWearHits
+  const wearRun=await simulate(2,{mode:'arena',policy:'baseline',maxActions:40,builds:[{kind:'nurse'}],arenaSpec:{n:2,types:['infected','infected']},arenaSetup:{wear:['bracer']}});
+  assert.equal(wearRun.status,'PASS');
+  assert.ok(wearRun.metrics.telemetry.armorWearHits>=1,'穿戴有耐久防具受擊時應記錄 armorWearHits');
+  assert.equal(wearRun.metrics.telemetry.combatHpLost+wearRun.metrics.telemetry.combatOverkill,wearRun.metrics.damageTaken);
+
+  // 2. lockGear=true 阻止探索／整備自動穿上背包裡的防具；lockGear=false 則會穿上並提升 armor
+  const unlocked=await simulate(3,{mode:'full',policy:'tactical',maxActions:25,builds:[{kind:'maggie'}],lockGear:false,startNode:'J1',goalDay:1});
+  assert.equal(unlocked.status,'PASS');
+  const gCheck=load();
+  await gCheck.run(`(async()=>{
+   newRun([{kind:'maggie',pid:'p1',name:'甲'}],{diff:'normal'},'solo');
+   const p=G.players[0];addIForce(p,'riotvest',1);
+   globalThis.__arBefore=armorOf(p);
+   await useItem(p,'riotvest');
+   globalThis.__arAfter=armorOf(p);
+   globalThis.__bagAfter=p.items.riotvest||0;
+  })()`);
+  assert.equal(gCheck.run('__arBefore'),0);
+  assert.equal(gCheck.run('__arAfter'),2);
+  assert.equal(gCheck.run('__bagAfter'),0);
+
+  // 驗證模擬器內 lockGear=true 時背包給防爆背心也不會穿上
+  const lockedArena=await simulate(5,{
+   mode:'arena',policy:'tactical',maxActions:35,builds:[{kind:'maggie'}],
+   arenaSpec:{n:1,types:['infected']},arenaSetup:{items:{riotvest:1}},lockGear:true
+  });
+  assert.equal(lockedArena.status,'PASS');
+  assert.equal(lockedArena.metrics.players[0].armor,0,'lockGear=true 時不得自動穿上背包內的防爆背心');
+
+  // 3. CLI --ab 配對 A/B：無防具 vs 防爆背心（同種子配對）
+  const cfgA=path.join(tmp,'a-no-armor.json');
+  const cfgB=path.join(tmp,'b-riotvest.json');
+  const outAB=path.join(tmp,'ab-out');
+  const baseAb={label:'無防具',mode:'arena',policy:'tactical',maxActions:50,builds:[{kind:'maggie'}],arenaLv:'A',arenaNode:'A4',arenaSpec:{n:2,types:['infected','infected']},qteKeyP:0.92,lockGear:true};
+  fs.writeFileSync(cfgA,JSON.stringify(baseAb,null,2));
+  fs.writeFileSync(cfgB,JSON.stringify({...baseAb,label:'防爆背心',initialWear:['riotvest']},null,2));
+
+  execFileSync(process.execPath,[
+   path.join(ROOT,'tests/balance.cjs'),
+   '--ab',cfgA,cfgB,
+   '--count','4','--start','1','--out',outAB
+  ],{cwd:ROOT,stdio:'pipe'});
+
+  const ab=JSON.parse(fs.readFileSync(path.join(outAB,'ab.json'),'utf8'));
+  assert.equal(ab.status,'PASS');
+  assert.equal(ab.validity.bothValid,4);
+  assert.equal(ab.pairs.length,4);
+  assert.ok(ab.deltas.mitigatedHp.mean>0,'穿防爆背心在同種子配對下平均應實際少扣血');
+  assert.equal(fs.existsSync(path.join(outAB,'ab.md')),true);
+ }finally{
+  fs.rmSync(tmp,{recursive:true,force:true});
+ }
+});
+
+test('階段 B-2（QTE 逐鍵模型與 4 個策略行動對帳案例）：逐鍵難度反映按鍵數，裝填／燃燒瓶／防具／非法指令嚴格對帳',async()=>{
+ // 1. QTE 逐鍵模型：不可與 reactionRate 並用；真實難度按鍵數（4～6）高於普通難度（3～4），且雙人小隊隊友 QTE 不卡死
+ await assert.rejects(()=>simulate(1,{qteKeyP:0.9,reactionRate:0.7}),/不可同時指定/);
+ assert.throws(()=>balance.parseCliArgs(['--qte-key-p','0.9','--reaction','0.7']),/不可同時指定/);
+
+ const normQte=await simulate(2,{mode:'arena',policy:'baseline',diff:'normal',maxActions:35,builds:[{kind:'nurse'},{kind:'guard'}],arenaSpec:{n:3,types:['infected','predator','infected']},qteKeyP:0.92});
+ const realQte=await simulate(2,{mode:'arena',policy:'baseline',diff:'real',maxActions:35,builds:[{kind:'nurse'},{kind:'guard'}],arenaSpec:{n:3,types:['infected','predator','infected']},qteKeyP:0.92});
+ assert.equal(normQte.status,'PASS');
+ assert.equal(realQte.status,'PASS');
+ if(normQte.metrics.telemetry.qte.attempts>0&&realQte.metrics.telemetry.qte.attempts>0){
+  const avgKeysNorm=normQte.metrics.telemetry.qte.keys/normQte.metrics.telemetry.qte.attempts;
+  const avgKeysReal=realQte.metrics.telemetry.qte.keys/realQte.metrics.telemetry.qte.attempts;
+  assert.ok(avgKeysNorm>=3&&avgKeysNorm<=4,'普通難度每次 QTE 應為 3～4 鍵');
+  assert.ok(avgKeysReal>=4&&avgKeysReal<=6,'真實難度每次 QTE 應為 4～6 鍵');
+ }
+
+ // 2. 四項策略行動對帳（直接在正式引擎 VM 驗證）
+ const g=load();
+ await g.run(`(async()=>{
+  UI.snd=0;UI.bgm=0;FAST=1;draw=()=>{};push=()=>{};flush=async()=>{};snd=()=>0;sfx=()=>0;sndW=async()=>0;
+  newRun([{kind:'liao',pid:'p1',name:'了白'}],{diff:'normal'},'solo');
+  const p=G.players[0];
+  G.fight={foes:[newFoe(0,'infected',2)],round:1,tUsed:{}};
+  // 案例 (a)：裝填扣備彈並補滿彈匣
+  const gun=handW(p,'R').g,magCap=WEAP[gun.id].mag;
+  gun.mag=0;p.items.ammo9=magCap+2;
+  const okReload=await execAct(p,{a:'reload',h:'R'});
+  globalThis.__reloadCheck={ok:okReload,mag:gun.mag,magCap,ammo:p.items.ammo9||0};
+
+  // 案例 (b)：丟燃燒瓶消耗燃燒瓶、保留打火機
+  p.items.molotov=1;p.items.lighter=1;
+  const okMol=await execAct(p,{a:'molotov'});
+  globalThis.__molCheck={ok:okMol,mol:p.items.molotov||0,lighter:p.items.lighter||0};
+
+  // 案例 (c)：穿防具使 armorOf 變大並扣減背包防具
+  p.items.riotvest=1;
+  const ar0=armorOf(p);
+  const okWear=await useItem(p,'riotvest');
+  globalThis.__wearCheck={ok:okWear,ar0,ar1:armorOf(p),bag:p.items.riotvest||0};
+
+  // 案例 (d)：無效指令一律拒絕（回傳 false 且不扣資源）
+  p.items.molotov=1;delete p.items.lighter;
+  const badMol=await execAct(p,{a:'molotov'});
+  gun.mag=2;delete p.items.ammo9;
+  const badReload=await execAct(p,{a:'reload',h:'R'});
+  const badUnknown=await execAct(p,{a:'teleport_hack'});
+  globalThis.__invalidCheck={badMol,molLeft:p.items.molotov,badReload,magLeft:gun.mag,badUnknown};
+ })()`);
+ const rc=JSON.parse(g.run('JSON.stringify(__reloadCheck)'));
+ assert.equal(rc.ok,true);
+ assert.equal(rc.mag,rc.magCap);
+ assert.equal(rc.ammo,2);
+ assert.deepEqual(JSON.parse(g.run('JSON.stringify(__molCheck)')),{ok:true,mol:0,lighter:1});
+ assert.deepEqual(JSON.parse(g.run('JSON.stringify(__wearCheck)')),{ok:true,ar0:0,ar1:2,bag:0});
+ assert.deepEqual(JSON.parse(g.run('JSON.stringify(__invalidCheck)')),{badMol:false,molLeft:1,badReload:false,magLeft:2,badUnknown:false});
+});
+
+test('階段 B-3（1～8 人小隊逐規模冒煙與 runSuite --mode arena）：全規模零卡死零錯誤',async()=>{
+ const rosterKinds=balance.ACTIVE_ROSTER.map(x=>x.id);
+ for(let size=1;size<=8;size++){
+  const builds=rosterKinds.slice(0,size).map((kind,i)=>({kind,pid:'p'+(i+1)}));
+  for(const seed of [1,2]){
+   const r=await simulate(seed,{maxActions:24,policy:'tactical',builds,qteKeyP:0.92,includeTrace:false});
+   assert.equal(r.status,'PASS',`${size} 人小隊 seed ${seed} 失敗：${r.failure||r.errors.join(';')}`);
+   assert.equal(r.metrics.partySize,size);
+   assert.equal(r.stuck,0);
+   assert.equal(r.errors.length,0);
+  }
+ }
+
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'zc-qa10-suite-arena-'));
+ try{
+  const sr=await balance.runSuite({
+   suite:'squads',mode:'arena',count:2,start:1,maxActions:35,
+   arenaLv:'A',arenaNode:'A4',arenaSpec:{n:2,types:['infected','infected']},
+   qteKeyP:0.92,out:tmp,quiet:true
+  });
+  assert.equal(sr.status,'PASS');
+  assert.equal(sr.options.mode,'arena');
+  assert.equal(sr.groups.length,4);
+  assert.equal(fs.existsSync(path.join(tmp,'suite.md')),true);
+ }finally{
+  fs.rmSync(tmp,{recursive:true,force:true});
+ }
+});
