@@ -1335,6 +1335,24 @@
       "size": 72304
     },
     {
+      "id": "img/s_liao.webp",
+      "url": "img/s_liao.webp",
+      "type": "image",
+      "priority": 1,
+      "required": false,
+      "hash": "b50d074a498f03bfe84b9f0bc4f1a324148a063167a0dcef0731af076df68a2d",
+      "size": 43240
+    },
+    {
+      "id": "img/s_maggie.webp",
+      "url": "img/s_maggie.webp",
+      "type": "image",
+      "priority": 1,
+      "required": false,
+      "hash": "2989a00dfb9bac0413ddc7e982539ec091b38162205f5a6e485bdabed32f719d",
+      "size": 45352
+    },
+    {
       "id": "sfx/beretta.mp3",
       "url": "sfx/beretta.mp3",
       "type": "audio",
