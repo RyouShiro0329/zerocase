@@ -31,10 +31,9 @@ function charDetail(k){const J=JOBS[k],pr=PRESETS[k]||GUESTS[k];const st=J?Objec
   const gear=(J?J.gear:pr.gear).map(([id])=>WEAP[id].n),items=Object.entries((J?J.items:pr.items)||{}).map(([i,q])=>ITEMS[i].n+(q>1?'×'+q:''));
   const ab=J?`<b>天賦・${td.n}</b>：${td.d}<br><b>技能・${skd.n}</b>：${skd.d}`:`<b>${pr.p}</b>：${pr.pd}<br><b>${pr.actn}</b>：${pr.actd}`;
   // v0.33.0 訪客：專武技能、代價、立繪
-  const wsk=!J&&pr.img?(pr.gear||[]).flatMap(([id])=>WEAP[id].sk.map(x=>`<br><b>${SKILL[x].n}</b>：${SKILL[x].d}`)).join('')+(pr.xd?`<br>${pr.xd}`:''):'';
+  const wsk=!J&&pr.img&&GUESTS[k]?(pr.gear||[]).flatMap(([id])=>WEAP[id].sk.map(x=>`<br><b>${SKILL[x].n}</b>：${SKILL[x].d}`)).join('')+(pr.xd?`<br>${pr.xd}`:''):'';
   const tx=`<b>${J?J.n+'・'+J.role:pr.n+'・'+pr.role}</b><small>${J?J.d:pr.d}</small>${rows}<small>${ab}${wsk}<br>初始物品：${[...gear,...items].join('、')||'無'}${(J||pr).usd?`；現金 $${(J||pr).usd}`:''}。另外可以帶 ${FIXED_LOAD+packs()} 點物品。</small>`;
-  const gim=!J&&(pr.img||pr.pic);/* 劇情角色立繪用 pic：只顯示在選角頁，不影響戰鬥卡片（戰鬥卡片讀 img） */
-  return gim?`<div class="det gdet"><img class="gimg" data-zc-src="img/${gim}.webp" alt=""><div class="gtx">${tx}</div></div>`:`<div class="det">${tx}</div>`}
+  return !J&&pr.img?`<div class="det gdet"><img class="gimg" data-zc-src="img/${pr.img}.webp" alt=""><div class="gtx">${tx}</div></div>`:`<div class="det">${tx}</div>`}
 function showRoster(cat){SCR='roster';RCAT=cat;const L=rosterOf(cat);let sel=L.find(x=>x.k===CB.kind)?CB.kind:(L[0]||{}).k;
   const body=L.length?`<div class="cards">${L.map(x=>{const own=unlocked(lockId(x.k));return `<button class="card ${sel===x.k?'on':''}" data-rsel="${x.k}"><b>${x.n}</b><em>${x.role}${own?'':`　${x.cost} 碎片`}</em><small>${x.d}</small></button>`}).join('')}</div>`+(sel?charDetail(sel):''):`<p class="note">還沒有訪客角色。朋友用角色設定表填好角色之後，會加到這裡，每個 ${GUEST_COST} 碎片解鎖。</p>`;
   const own=sel&&unlocked(lockId(sel));const cost=sel?(rosterOf(cat).find(x=>x.k===sel)||{}).cost:0;

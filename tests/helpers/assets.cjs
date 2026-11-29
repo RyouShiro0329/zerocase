@@ -57,7 +57,7 @@ function scan(root){
   for(const k of Object.keys(o)){const d=Object.getOwnPropertyDescriptor(o,k);if(!d||d.get)continue;const v=d.value;
    if(SOUND_KEYS.includes(k)){for(const x of [].concat(v))if(typeof x==='string')use(x,where+'.'+k)}
    else if(k==='after'&&Array.isArray(v)&&typeof v[0]==='string')use(v[0],where+'.after');
-   else if(k==='img'||k==='pic')for(const x of [].concat(v))if(typeof x==='string'&&x)need(`img/${x}.webp`,'立繪 '+where+'.'+k);
+   else if(k==='img')for(const x of [].concat(v))if(typeof x==='string'&&x)need(`img/${x}.webp`,'立繪 '+where+'.img');
    if(v&&typeof v==='object')walk(v,where+(Array.isArray(o)?'['+k+']':'.'+k),depth+1)}};
  for(const name of g.globals()){let v;try{v=g.run(`typeof ${name}==='undefined'?undefined:${name}`)}catch(e){continue}
   if(name==='UI'||name==='G'||typeof v==='function')continue;if(v&&typeof v==='object')walk(v,name,0)}
