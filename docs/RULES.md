@@ -18,7 +18,7 @@
 - **唯一可編輯正本在 `src/`**：
   - `src/version.json`：唯一版本號、Build 與時間來源。
   - `src/manifest.json`：外殼與模組串接順序清單。
-  - `src/head.html` 與 `src/*.js`（14 個模組）：各模組仍串接進同一個 `<script>` 共用全域範圍（非 ES Modules）。
+  - `src/head.html` 與 `src/*.js`（20 個模組，每個皆 ≤ 138 KB）：各模組依 `src/manifest.json` 串接進同一個 `<script>` 共用全域範圍（非 ES Modules）。
   - **禁止直接手改根目錄 `index.html`**，也不要把 `index.html`、`assets-manifest.json`、`audio-library/catalog.json` 整份讀進上下文。
 - **建置與檢查**：改完 `src/` 後執行 `node tools/build.cjs` 重新產生根目錄 `index.html`（若新增／修改了圖片、音檔或字型，改跑 `node tools/build_assets.cjs` 同步更新 `sw.js`、`assets-manifest.json` 與 `index.html`）。`node tools/build.cjs --check` 可檢查來源與成品是否一致。
 - **相容性安全規範**：
