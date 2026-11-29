@@ -18,13 +18,13 @@
 - **唯一可編輯正本在 `src/`**：
   - `src/version.json`：唯一版本號、Build 與時間來源。
   - `src/manifest.json`：外殼與模組串接順序清單。
-  - `src/head.html` 與 `src/*.js`（20 個模組，每個皆 ≤ 138 KB）：各模組依 `src/manifest.json` 串接進同一個 `<script>` 共用全域範圍（非 ES Modules）。
+  - `src/head.html` 與 `src/*.js`（25 個模組，全數 ≤ 93 KB）：各模組依 `src/manifest.json` 串接進同一個 `<script>` 共用全域範圍（非 ES Modules）。
   - **禁止直接手改根目錄 `index.html`**，也不要把 `index.html`、`assets-manifest.json`、`audio-library/catalog.json` 整份讀進上下文。
 - **建置與檢查**：改完 `src/` 後執行 `node tools/build.cjs` 重新產生根目錄 `index.html`（若新增／修改了圖片、音檔或字型，改跑 `node tools/build_assets.cjs` 同步更新 `sw.js`、`assets-manifest.json` 與 `index.html`）。`node tools/build.cjs --check` 可檢查來源與成品是否一致。
 - **相容性安全規範**：
   - 全域新增函式、常數、CSS class、節點代號、旗標前先在 `src/` 裡 `grep` 防撞名。
   - **不要在節點的 `c` 陣列中間插選項**（「做過了」與部分程式靠索引參照），新選項一律 `push` 到最後。
-  - 每個選項必須標時間種類 `t`；`go`／`next` 指到的節點或結局必須存在；改旗標或存檔結構要在 `src/engine_d.js` 的 `migrateG` 加轉換。
+  - 每個選項必須標時間種類 `t`；`go`／`next` 指到的節點或結局必須存在；改旗標或存檔結構要在 `src/engine_d_combat.js` 的 `migrateG` 加轉換。
   - 目前 `src/*.js` 第一行固定標題仍保留相容 `tools/split_index.py`（供歷史單檔 commit 還原比對）。
 
 ## 四、測試（省流量，只跑需要的）

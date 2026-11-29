@@ -1,8 +1,8 @@
 # 《零號病例》現況與交接（2026-11-29，Asia/Taipei）
 
 - **目前正式版本**：`v0.71.4／Build 151`（上一版 `v0.71.3／Build 150`）
-- **架構現況（方案 B+ 第一、二階段已完成）**：
-  - 唯一可編輯原始碼正本在 `src/`（`version.json`、`manifest.json`、`head.html` 與 20 個 `.js` 模組；原 489 KB 的 `story4.js` 已依地點與系統拆分為 7 個獨立合法的 JS 檔案，全專案單檔皆 ≤ 138 KB），並將 `engine_a.js` 內 43 KB 的 `ZC_ASSET_INDEX` 改為建置時自動注入。
+- **架構現況（方案 B+ 全三階段已完成，詳見 `docs/ARCHITECTURE_V0714.md`）**：
+  - 唯一可編輯原始碼正本在 `src/`（`version.json`、`manifest.json`、`head.html` 與 **25 個語法獨立完整的 `.js` 模組，全專案單檔皆 ≤ 93 KB、平均約 50 KB**），43 KB 素材雜湊改由建置時自動注入。
   - 唯一建置指令：`node tools/build.cjs`（檢查一致性：`node tools/build.cjs --check`）；根目錄 `index.html` 維持隨 PR 提交以直接服務 GitHub Pages 與既有瀏覽器測試，與單檔時期 `index.html`（SHA-256 `5e0ba793f8561356d087d4ec746391cfe2e5ad49cfe76ab23fc489dce4e4329a`）逐位元 100% 相同。
   - 開發規則已統一為 `docs/RULES.md` 與 `docs/MODULE_MAP.md`；舊雙軌規則與歷史長交接已歸檔至 `docs/archive/`。
 
