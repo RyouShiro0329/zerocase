@@ -24,17 +24,51 @@ function quantiles(vals){
  return {mean,p10:pickQ(.1),p50:pickQ(.5),p90:pickQ(.9)};
 }
 
+const POLICY_VERSION='qa10-policy-v2';
+const TRACE_RING_MAX=40;
+const VALID_STATIC_OUTCOMES=new Set(['arena-victory','evacuated','death','goal-reached','action-cap']);
+const INVALID_STATIC_OUTCOMES=new Set(['stuck','error','unknown']);
+const CLEAR_ENDINGS=new Set(['ending:END_evac','ending:END_evac_split','ending:END_heli']);
+const SIM_ALLOWED_OPTS=new Set([
+ 'maxActions','faultSeed','policy','rngMode','builds','diff','mode',
+ 'startNode','goalDay','goalNode','arenaLv','arenaNode','arenaSpec','arenaSetup',
+ 'reactionRate','includeTrace'
+]);
+
 function normalizeBuilds(builds){
- if(!Array.isArray(builds)||!builds.length)return [{kind:'maggie',pid:'p1',name:'種子模擬'}];
- return builds.slice(0,8).map((b,i)=>{
+ if(builds==null)return [{kind:'maggie',pid:'p1',name:'種子模擬'}];
+ if(!Array.isArray(builds))throw Error('builds 必須是陣列');
+ if(builds.length<1||builds.length>8)throw Error('隊伍人數必須在 1～8 人之間（收到 '+builds.length+' 人）');
+ const seenPids=new Set();
+ return builds.map((b,i)=>{
+  if(typeof b!=='string'&&(!b||typeof b!=='object'||Array.isArray(b)))throw Error('隊員設定格式錯誤（索引 '+i+'）');
   const item=typeof b==='string'?{kind:b}:{...b};
+  const kind=typeof item.kind==='string'?item.kind.trim():'';
+  if(!kind)throw Error('隊員設定缺少角色類型 kind（索引 '+i+'）');
+  const pid=String(item.pid||('p'+(i+1))).trim();
+  if(!pid||seenPids.has(pid))throw Error('隊員 pid 重複或無效：'+pid);
+  seenPids.add(pid);
   return {
    ...item,
-   kind:item.kind||'maggie',
-   pid:item.pid||('p'+(i+1)),
+   kind,
+   pid,
    name:item.name||('隊員'+(i+1))
   };
  });
+}
+
+function classifyOutcome(r){
+ const raw=r&&typeof r.result==='string'?r.result:'';
+ const known=VALID_STATIC_OUTCOMES.has(raw)||INVALID_STATIC_OUTCOMES.has(raw)||/^ending:[A-Za-z0-9_]+$/.test(raw);
+ if(!known)return 'unknown';
+ if((!r||r.status!=='PASS')&&!INVALID_STATIC_OUTCOMES.has(raw))return 'unknown';
+ return raw;
+}
+
+function isVictoryOutcome(r,oc=classifyOutcome(r)){
+ if(oc==='arena-victory')return true;
+ if(oc.startsWith('ending:'))return typeof r?.endingClear==='boolean'?r.endingClear:CLEAR_ENDINGS.has(oc);
+ return false;
 }
 
 async function deadline(p,ms=2000){
@@ -243,34 +277,120 @@ function __qaCombatDecision(p,policy){
 }
 `;
 
-async function simulate(seed,{
- maxActions=500,
- faultSeed=null,
- policy='baseline',
- rngMode='engine',
- builds=null,
- diff='normal',
- mode='full',
- startNode='A1',
- goalDay=null,
- goalNode=null,
- arenaLv='A',
- arenaNode='A4',
- arenaSpec=null,
- arenaSetup=null,
- reactionRate=0.7,
- includeTrace=true
-}={}){
- const start=performance.now(),errors=[];
- const party=normalizeBuilds(builds);
- const isMp=party.length>1;
- const choose=rng(seed^0x9e3779b9),reaction=rng(seed^0x51ed270b),legacyRandom=rng(seed),cosmetic=rng(seed^0x243f6a88);
- const g=load(undefined,rngMode==='engine'?{
-  beforeRun(c){
-   c.Math=Object.create(Math);
-   c.Math.random=cosmetic;
+const ENGINE_HOOKS_SCRIPT=`
+const __qaTerm={fightsEnded:0,evacuations:0,lastFightExit:null,gameOvers:0,fireEndings:0,endings:[],overReason:null};
+globalThis.__qaTerm=__qaTerm;
+{
+ const _ef=endFight,_fe=finishEvacuation,_go=gameOver,_fire=fireEnding,_end=ending;
+ endFight=async function(...a){__qaTerm.fightsEnded++;__qaTerm.lastFightExit='endFight';return await _ef.apply(this,a)};
+ finishEvacuation=async function(actor,route,...rest){__qaTerm.evacuations++;__qaTerm.lastFightExit=route?'evacuate-route':'evacuate-flee';return await _fe.call(this,actor,route,...rest)};
+ gameOver=async function(...a){const had=!!G.over;const r=await _go.apply(this,a);if(!had&&G.over){__qaTerm.gameOvers++;__qaTerm.overReason='gameOver'}return r};
+ fireEnding=async function(...a){const had=!!G.over;const r=await _fire.apply(this,a);if(!had&&G.over){__qaTerm.fireEndings++;__qaTerm.overReason='fireEnding'}return r};
+ ending=async function(key,...rest){const e=END[key];const tr=!!(e&&e.next&&N[e.next]);const r=await _end.call(this,key,...rest);if(!tr&&G.over&&!G.over.dead){__qaTerm.endings.push(key);__qaTerm.overReason='ending:'+key}return r};
+}
+`;
+
+function validateSimOptions(rawOpts){
+ if(!rawOpts||typeof rawOpts!=='object'||Array.isArray(rawOpts))throw Error('模擬設定必須是物件');
+ for(const k of Object.keys(rawOpts)){
+  if(!SIM_ALLOWED_OPTS.has(k))throw Error('未知的模擬參數：'+k);
+ }
+ const {
+  maxActions=500,
+  policy='baseline',
+  rngMode='engine',
+  diff='normal',
+  mode='full',
+  startNode='A1',
+  goalDay=null,
+  goalNode=null,
+  arenaLv='A',
+  arenaNode='A4',
+  arenaSpec=null,
+  arenaSetup=null,
+  reactionRate=0.7
+ }=rawOpts;
+ if(!Number.isInteger(maxActions)||maxActions<20||maxActions>10000)throw Error('maxActions 超出允許範圍');
+ if(!['baseline','tactical','conservative'].includes(policy))throw Error('未知的 policy：'+policy);
+ if(!['engine','legacy'].includes(rngMode))throw Error('未知的 rngMode：'+rngMode);
+ if(!['normal','hard','real'].includes(diff))throw Error('未知的難度：'+diff);
+ if(!['full','arena'].includes(mode))throw Error('未知的模擬模式：'+mode);
+ if(!(Number.isFinite(reactionRate)&&reactionRate>=0&&reactionRate<=1))throw Error('reactionRate 超出 0～1 範圍');
+ if(goalDay!=null&&(!Number.isInteger(goalDay)||goalDay<1||goalDay>365))throw Error('goalDay 必須為正整數');
+ if(mode==='full'&&(arenaSpec!=null||arenaSetup!=null||rawOpts.arenaLv!==undefined||rawOpts.arenaNode!==undefined)){
+  throw Error('full 模式不可搭配 arena 專屬參數（arenaLv／arenaNode／arenaSpec／arenaSetup）');
+ }
+ if(mode==='arena'&&(goalDay!=null||goalNode!=null||rawOpts.startNode!==undefined)){
+  throw Error('arena 模式不可搭配 full 專屬參數（startNode／goalDay／goalNode）');
+ }
+ return {maxActions,policy,rngMode,diff,mode,startNode,goalDay,goalNode,arenaLv,arenaNode,arenaSpec,arenaSetup,reactionRate};
+}
+
+function validateAgainstEngine(c,{party,mode,startNode,goalNode,arenaLv,arenaNode,arenaSpec,arenaSetup}){
+ const msg=vm.runInContext(`(()=>{
+  const party=${JSON.stringify(party)};
+  for(const b of party){
+   if(b.kind!=='custom'&&!PRESETS[b.kind]&&!GUESTS[b.kind]&&!JOBS[b.kind])return '未知的角色類型：'+b.kind;
+   if(b.tal!=null&&!TALENT[b.tal])return '未知的天賦：'+b.tal;
+   if(b.sk!=null&&!CSKILL[b.sk])return '未知的角色技能：'+b.sk;
+   if(b.st!=null){
+    if(typeof b.st!=='object'||Array.isArray(b.st))return '自訂屬性 st 格式錯誤';
+    for(const [sk,sv] of Object.entries(b.st))if(!STN[sk]||!Number.isFinite(sv)||sv<0||sv>STAT_MAX)return '非法屬性設定：'+sk;
+   }
+   if(b.load!=null){
+    if(typeof b.load!=='object'||Array.isArray(b.load))return '配裝 load 格式錯誤';
+    for(const lk of Object.keys(b.load))if(!LOADOUT[lk])return '未知的初始配裝項目：'+lk;
+   }
   }
- }:{});
+  if(${JSON.stringify(mode)}==='full'){
+   if(!N[${JSON.stringify(startNode)}])return '未知的起始節點：'+${JSON.stringify(startNode)};
+   if(${JSON.stringify(goalNode)}!=null&&!N[${JSON.stringify(goalNode)}])return '未知的目標節點：'+${JSON.stringify(goalNode)};
+  }else{
+   if(!LV[${JSON.stringify(arenaLv)}])return '未知的區域代號：'+${JSON.stringify(arenaLv)};
+   if(!N[${JSON.stringify(arenaNode)}])return '未知的遭遇戰節點：'+${JSON.stringify(arenaNode)};
+   const spec=${JSON.stringify(arenaSpec||{n:2,types:['infected']})};
+   if(!spec||typeof spec!=='object')return 'arenaSpec 格式錯誤';
+   if(spec.n!=null&&(!Number.isInteger(spec.n)||spec.n<1||spec.n>20))return 'arenaSpec.n 超出範圍';
+   if(spec.types!=null){
+    if(!Array.isArray(spec.types)||!spec.types.length)return 'arenaSpec.types 不可為空';
+    for(const fk of spec.types)if(!FOES[fk])return '未知的敵人代號：'+fk;
+   }
+   const setup=${JSON.stringify(arenaSetup)};
+   if(setup!=null){
+    if(typeof setup!=='object'||Array.isArray(setup))return 'arenaSetup 格式錯誤';
+    for(const ik of Object.keys(setup.items||{}))if(!ITEMS[ik])return 'arenaSetup 未知道具：'+ik;
+    for(const gk of (setup.gear||[]))if(!WEAP[gk])return 'arenaSetup 未知武器：'+gk;
+    for(const wk of (setup.wear||[]))if(!ITEMS[wk]||ITEMS[wk].t!=='wear')return 'arenaSetup 未知防具：'+wk;
+   }
+  }
+  return '';
+ })()`,c);
+ if(msg)throw Error(msg);
+}
+
+async function simulate(seed,rawOpts={}){
+ if(!Number.isInteger(seed)||seed<0||seed>4294967295)throw Error('種子超出允許範圍：'+seed);
+ const {
+  maxActions,policy,rngMode,diff,mode,startNode,goalDay,goalNode,arenaLv,arenaNode,arenaSpec,arenaSetup,reactionRate
+ }=validateSimOptions(rawOpts);
+ const faultSeed=rawOpts.faultSeed??null;
+ const includeTrace=rawOpts.includeTrace!==undefined?!!rawOpts.includeTrace:true;
+ const party=normalizeBuilds(rawOpts.builds);
+ const isMp=party.length>1;
+ const start=performance.now(),errors=[];
+ const choose=rng(seed^0x9e3779b9),reaction=rng(seed^0x51ed270b),legacyRandom=rng(seed),cosmetic=rng(seed^0x243f6a88);
+ const g=load(undefined,{
+  ...(rngMode==='engine'?{
+   beforeRun(c){
+    c.Math=Object.create(Math);
+    c.Math.random=cosmetic;
+   }
+  }:{}),
+  afterCompile(c){
+   vm.runInContext(ENGINE_HOOKS_SCRIPT,c);
+  }
+ });
+ validateAgainstEngine(g.c,{party,mode,startNode,goalNode,arenaLv,arenaNode,arenaSpec,arenaSetup});
  if(rngMode!=='engine'){
   g.c.Math=Object.create(Math);
   g.c.Math.random=legacyRandom;
@@ -284,7 +404,41 @@ async function simulate(seed,{
 
  const run=src=>deadline(vm.runInContext(src,g.c,{timeout:1500}));
  const row={seed,gameSeed:null,status:'PASS',actions:0,result:null,node:null,area:null,death:null,stuck:0,errors:[], ...(includeTrace?{trace:[]}:{})};
+ const ring=new Array(TRACE_RING_MAX);
+ let ringTotal=0;
  let same=0,last='',fightsEntered=0,roundsTotal=0,inFightPrev=false,lastRoundSeen=0;
+
+ const resolveOver=async over=>{
+  if(over.dead){
+   row.result='death';
+   row.death={
+    node:row.node,area:row.area,nodeName:row.nodeName,areaName:row.areaName,
+    fire:!!over.fire,
+    mad:!!(await run('G.players.every(q=>q.mad||q.dead)&&G.players.some(q=>q.mad)')),
+    infected:!!(await run('G.players.some(q=>q.inf>=100)')),
+    text:over.text
+   };
+   return;
+  }
+  row.death=null;
+  if(typeof over.end==='string'&&over.end){
+   row.result='ending:'+over.end;
+   row.endingClear=!!(await run(`Boolean(END[${JSON.stringify(over.end)}]&&END[${JSON.stringify(over.end)}].final&&!END[${JSON.stringify(over.end)}].bad)`));
+  }else{
+   row.status='FAIL';
+   row.result='unknown';
+   row.errors.push('非死亡終局缺少結局代號');
+  }
+ };
+
+ const resolveArenaExit=async()=>{
+  const exitKind=await run('__qaTerm.lastFightExit');
+  if(exitKind==='endFight'){row.result='arena-victory';return}
+  if(exitKind==='evacuate-route'||exitKind==='evacuate-flee'){row.result='evacuated';return}
+  row.status='FAIL';
+  row.result='unknown';
+  row.errors.push('固定遭遇戰結束但未經過 endFight／finishEvacuation／gameOver');
+ };
 
  try{
   vm.runInContext(HELPER_SCRIPT,g.c);
@@ -321,13 +475,11 @@ async function simulate(seed,{
    }else{inFightPrev=false;lastRoundSeen=0}
 
    if(st.over){
-    row.result=st.over.dead?'death':st.over.end;
-    row.death=st.over.dead?{node:st.node,area:st.area,nodeName:st.nodeName,areaName:st.areaName,fire:!!st.over.fire,mad:st.players.every(q=>q.mad||q.dead)&&st.players.some(q=>q.mad),infected:st.players.some(q=>q.inf>=100),text:st.over.text}:null;
+    await resolveOver(st.over);
     break;
    }
    if(mode==='arena'&&!st.fight){
-    const anyEsc=await run('G.players.some(p=>p.evacWounds)');
-    row.result=anyEsc?'evacuated':'victory';
+    await resolveArenaExit();
     break;
    }
    if(mode==='full'&&!st.fight&&((goalDay!=null&&st.day>=goalDay)||(goalNode!=null&&st.node===goalNode))){
@@ -433,18 +585,20 @@ async function simulate(seed,{
    }
 
    row.actions++;
-   if(includeTrace)row.trace.push({i,node:st.node,phase:st.phase,action});
+   const stepEntry={i,node:st.node,phase:st.phase,action};
+   ring[ringTotal%TRACE_RING_MAX]=stepEntry;
+   ringTotal++;
+   if(includeTrace)row.trace.push(stepEntry);
    if(errors.length)throw Error('引擎回報錯誤：'+errors[0]);
   }
 
   if(!row.result){
-   const final=JSON.parse(await run('JSON.stringify({over:G.over,fight:!!G.fight,evac:G.players.some(p=>p.evacWounds),node:G.node,area:G.lv,nodeName:(curNode()||{}).n||G.node,areaName:(LV[G.lv]||{}).n||G.lv})'));
+   const final=JSON.parse(await run('JSON.stringify({over:G.over,fight:!!G.fight,node:G.node,area:G.lv,nodeName:(curNode()||{}).n||G.node,areaName:(LV[G.lv]||{}).n||G.lv})'));
    row.node=final.node;row.area=final.area;row.nodeName=final.nodeName;row.areaName=final.areaName;
    if(final.over){
-    row.result=final.over.dead?'death':final.over.end;
-    row.death=final.over.dead?{node:row.node,area:row.area,nodeName:row.nodeName,areaName:row.areaName,fire:!!final.over.fire,mad:!!(await run('G.players.every(q=>q.mad||q.dead)&&G.players.some(q=>q.mad)')),infected:!!(await run('G.players.some(q=>q.inf>=100)')),text:final.over.text}:null;
+    await resolveOver(final.over);
    }else if(mode==='arena'&&!final.fight){
-    row.result=final.evac?'evacuated':'victory';
+    await resolveArenaExit();
    }else row.result='action-cap';
   }
   row.metrics=JSON.parse(await run(`(()=>{
@@ -464,56 +618,83 @@ async function simulate(seed,{
   row.status='FAIL';row.result=e.stuck?'stuck':'error';row.stuck=e.stuck?1:0;row.failure=e.stack||String(e);
   if(!e.stuck&&!errors.length)row.errors.push(row.failure);
  }
+ if(!includeTrace&&row.status!=='PASS'){
+  row.trace=ringTotal<=TRACE_RING_MAX?ring.slice(0,ringTotal):Array.from({length:TRACE_RING_MAX},(_,k)=>ring[(ringTotal-TRACE_RING_MAX+k)%TRACE_RING_MAX]);
+  if(ringTotal>TRACE_RING_MAX)row.traceTruncated=true;
+ }
  row.errors.push(...errors);
  row.seconds=+((performance.now()-start)/1000).toFixed(4);
  return row;
 }
 
 function aggregate(runs){
- const n=runs.length;
- const validRuns=runs.filter(r=>r.status==='PASS');
- const deaths=runs.filter(x=>x.result==='death');
- const locations={},outcomes={},deathCauses={};
- for(const r of runs)outcomes[r.result||'unknown']=(outcomes[r.result||'unknown']||0)+1;
+ if(!Array.isArray(runs))throw Error('runs 必須是陣列');
+ const attempted=runs.length;
+ const outcomes={},locations={},deathCauses={};
+ const validRuns=[],invalidRuns=[];
+ for(const r of runs){
+  const oc=classifyOutcome(r);
+  outcomes[oc]=(outcomes[oc]||0)+1;
+  if(r&&r.status==='PASS'&&!INVALID_STATIC_OUTCOMES.has(oc))validRuns.push({r,oc});
+  else invalidRuns.push({r,oc});
+ }
+ const vn=validRuns.length,inv=invalidRuns.length;
+ const deaths=validRuns.filter(x=>x.oc==='death').map(x=>x.r);
  for(const r of deaths){
-  const k=r.death.area+'/'+r.death.node;
+  const k=r.death?(r.death.area+'/'+r.death.node):((r.area||'?')+'/'+(r.node||'?'));
   locations[k]=(locations[k]||0)+1;
-  const c=(r.metrics&&r.metrics.deathCause)||(r.death.fire?'fire':r.death.infected?'infected':r.death.mad?'mad':'hp');
+  const c=(r.metrics&&r.metrics.deathCause)||(r.death?(r.death.fire?'fire':r.death.infected?'infected':r.death.mad?'mad':'hp'):'hp');
   deathCauses[c]=(deathCauses[c]||0)+1;
  }
- const vn=validRuns.length;
- const nonDeaths=validRuns.filter(r=>r.result!=='death').length;
- const victories=validRuns.filter(r=>r.result==='victory'||(r.result&&!['death','action-cap','evacuated','stuck','error'].includes(r.result))).length;
- const allAliveN=validRuns.filter(r=>r.metrics&&r.metrics.allAlive).length;
+ const nonDeaths=vn-deaths.length;
+ const victories=validRuns.filter(x=>isVictoryOutcome(x.r,x.oc)).length;
+ const evacuated=validRuns.filter(x=>x.oc==='evacuated').length;
+ const goalReached=validRuns.filter(x=>x.oc==='goal-reached').length;
+ const capped=validRuns.filter(x=>x.oc==='action-cap').length;
+ const allAliveN=validRuns.filter(x=>x.r.metrics&&x.r.metrics.allAlive).length;
+ const unknown=outcomes.unknown||0;
+ const vRows=validRuns.map(x=>x.r);
 
  return {
-  seeds:n,
+  schema:3,
+  status:attempted>0&&inv===0&&unknown===0?'PASS':'FAIL',
+  counts:{attempted,valid:vn,invalid:inv},
+  seeds:attempted,
   validSeeds:vn,
+  invalidSeeds:inv,
+  unknown,
   deaths:deaths.length,
-  deathRate:n?+(deaths.length/n).toFixed(4):null,
-  deathRateCI95:wilsonCI(deaths.length,vn||n),
+  deathRate:vn?+(deaths.length/vn).toFixed(4):null,
+  deathRateCI95:wilsonCI(deaths.length,vn),
   nonDeathRate:vn?+(nonDeaths/vn).toFixed(4):null,
   nonDeathRateCI95:wilsonCI(nonDeaths,vn),
   victoryOrClearRate:vn?+(victories/vn).toFixed(4):null,
   victoryOrClearCI95:wilsonCI(victories,vn),
+  evacuated,
+  evacuatedRate:vn?+(evacuated/vn).toFixed(4):null,
+  evacuatedCI95:wilsonCI(evacuated,vn),
+  goalReached,
   allAliveRate:vn?+(allAliveN/vn).toFixed(4):null,
-  averageSurvivalActions:n?+(runs.reduce((s,r)=>s+r.actions,0)/n).toFixed(2):null,
-  capped:runs.filter(r=>r.result==='action-cap').length,
+  averageSurvivalActions:vn?+(vRows.reduce((s,r)=>s+(r.actions||0),0)/vn).toFixed(2):null,
+  capped,
   outcomes,
   deathCauses,
   deathLocations:locations,
   distributions:{
-   actions:quantiles(validRuns.map(r=>r.actions)),
-   days:quantiles(validRuns.map(r=>r.metrics&&r.metrics.days)),
-   kills:quantiles(validRuns.map(r=>r.metrics&&r.metrics.kills)),
-   damageTaken:quantiles(validRuns.map(r=>r.metrics&&r.metrics.damageTaken)),
-   rounds:quantiles(validRuns.map(r=>r.metrics&&r.metrics.rounds)),
-   woundsTotal:quantiles(validRuns.map(r=>r.metrics&&r.metrics.woundsTotal))
+   actions:quantiles(vRows.map(r=>r.actions)),
+   days:quantiles(vRows.map(r=>r.metrics&&r.metrics.days)),
+   kills:quantiles(vRows.map(r=>r.metrics&&r.metrics.kills)),
+   damageTaken:quantiles(vRows.map(r=>r.metrics&&r.metrics.damageTaken)),
+   rounds:quantiles(vRows.map(r=>r.metrics&&r.metrics.rounds)),
+   woundsTotal:quantiles(vRows.map(r=>r.metrics&&r.metrics.woundsTotal))
   },
-  stuck:runs.reduce((s,r)=>s+r.stuck,0),
-  errors:runs.reduce((s,r)=>s+r.errors.length,0),
-  failedSeeds:runs.filter(r=>r.status!=='PASS').map(r=>r.seed)
+  stuck:runs.reduce((s,r)=>s+(r&&r.stuck?r.stuck:0),0),
+  errors:runs.reduce((s,r)=>s+(r&&Array.isArray(r.errors)?r.errors.length:0),0),
+  failedSeeds:invalidRuns.map(x=>x.r&&x.r.seed)
  };
 }
 
-module.exports={simulate,aggregate,rng,wilsonCI,quantiles,normalizeBuilds};
+module.exports={
+ simulate,aggregate,rng,wilsonCI,quantiles,normalizeBuilds,
+ classifyOutcome,isVictoryOutcome,POLICY_VERSION,CLEAR_ENDINGS,TRACE_RING_MAX
+};
