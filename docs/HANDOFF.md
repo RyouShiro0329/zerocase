@@ -1,11 +1,11 @@
 # 《零號病例》現況與交接（2026-11-29，Asia/Taipei）
 
-- **目前正式版本**：`v0.71.4／Build 151`（上一版 `v0.71.3／Build 150`）
-- **架構現況（方案 B+ 全三階段已完成，詳見 `docs/ARCHITECTURE_V0714.md`）**：
-  - 唯一可編輯原始碼正本在 `src/`（`version.json`、`manifest.json`、`head.html` 與 **25 個語法獨立完整的 `.js` 模組，全專案單檔皆 ≤ 93 KB、平均約 50 KB**），43 KB 素材雜湊改由建置時自動注入。
-  - 唯一建置指令：`node tools/build.cjs`（檢查一致性：`node tools/build.cjs --check`）；根目錄 `index.html` 維持隨 PR 提交以直接服務 GitHub Pages 與既有瀏覽器測試，與單檔時期 `index.html`（SHA-256 `5e0ba793f8561356d087d4ec746391cfe2e5ad49cfe76ab23fc489dce4e4329a`）逐位元 100% 相同。
+- **目前正式版本**：`v0.71.5／Build 152`（上一版 `v0.71.4／Build 151`）
+- **架構現況（方案 B+ 全三階段與第二階段工程改善皆已完成，詳見 `docs/ARCHITECTURE_V0714.md`、`docs/ENGINE_DEPS.md`）**：
+  - 唯一可編輯原始碼正本在 `src/`（`version.json`、`manifest.json`、`head.html` 與 **25 個語法獨立完整且職責對齊的 `.js` 模組，全專案單檔皆 ≤ 93 KB、平均約 50 KB、零重複頂層宣告**），43 KB 素材雜湊改由建置時自動注入。
+  - 唯一建置指令：`node tools/build.cjs`（檢查一致性：`node tools/build.cjs --check`）；根目錄 `index.html`（`v0.71.5` SHA-256 `ada25b5d1a0879ee860722edf156ff09190b13b39b98e6422789808af4f0e395`）維持隨 PR 提交以直接服務 GitHub Pages 與既有瀏覽器測試。
   - 開發規則已統一為 `docs/RULES.md` 與 `docs/MODULE_MAP.md`；舊雙軌規則與歷史長交接已歸檔至 `docs/archive/`。
-  - **第二階段工程與模擬工具已就緒（遊戲不升版）**：`tools/audit_deps.cjs`（符號／節點修補秒查與 `MODULE_MAP.md` 一致性檢查）、`docs/ENGINE_DEPS.md`（系統相依與狀態流）、`tests/data-schema.test.cjs`（跨表引用驗證），以及升級版 `tests/balance.cjs`（支援配點／天賦技能／1～8 人離線小隊／固定遭遇戰與 `docs/BALANCE_BASELINE_V0714.md` 100 局基準）。
+  - **第二階段工程與模擬工具已全數到位**：`tools/audit_deps.cjs`（符號／節點修補秒查與 `MODULE_MAP.md` 一致性檢查）、`docs/ENGINE_DEPS.md`（系統相依與狀態流）、`tests/data-schema.test.cjs`（跨表引用驗證）、`tests/combat-characterization.test.cjs`（戰鬥與傷勢固定種子等價鎖定），以及升級版 `tests/balance.cjs`（支援配點／天賦技能／1～8 人離線小隊／固定遭遇戰與 `docs/BALANCE_BASELINE_V0714.md` 2,000 局基準）。
 
 ---
 

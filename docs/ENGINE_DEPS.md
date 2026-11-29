@@ -1,4 +1,4 @@
-# 《零號病例》系統相依性與全域狀態地圖（`v0.71.4` 查證基準）
+# 《零號病例》系統相依性與全域狀態地圖（`v0.71.5` 查證基準）
 
 本文件與 `docs/MODULE_MAP.md` 搭配使用：查單一檔案行號看 `MODULE_MAP.md`；查跨模組呼叫、狀態讀寫、載入期修補與副作用邊界看本文件，或直接執行：
 
@@ -24,12 +24,12 @@ flowchart TD
   L4 -. "載入期掛載任務與 CODEX_ROUTES" .-> L2
 ```
 
-- **載入期暫時死區（TDZ）鐵律**：`let G = null` 在 `src/engine_a.js:96` 才宣告。排在它前面的 `story*.js` 若在頂層立即執行區直接讀 `G` 會觸發 `ReferenceError`；劇情模組內的動態文字或屬性必須寫在函式／getter 內（如 `story4_hotel_xpl.js:7` 的 `GG()` 防護）。
+- **載入期暫時死區（TDZ）鐵律**：`let G = null` 在 `src/engine_a.js:96` 才宣告。排在它前面的 `story*.js` 若在頂層立即執行區直接讀 `G` 會觸發 `ReferenceError`；劇情模組內的動態文字或屬性必須寫在函式／getter 內（如 `story4_hotel_xpl.js:7` 的 `GG()` 防護）。同理，排在前面的模組不可在頂層立即執行區改寫後載模組的 `const`／`let`（`v0.71.5` 已將原 `engine_c_surv.js` 載入期寫入的 `RESIST_EFFECTS.exhaust` 直接收斂進 `engine_d_combat.js` 的 `RESIST_EFFECTS` 常數定義）。
 - **跨模組載入期修補鏈（共 12 個模組會改寫 `N`／`EVPOOL`）**：
   - `story.js` 建立 `LV`、`N`、`EVPOOL`、`END` 初版後，`story2.js`、`story3.js` 與 8 個 `story4_*.js` 陸續以 `Object.assign(N, …)`、`N.<id> = …` 或 `Object.defineProperty` 覆蓋文字、追加選項（務必 `push` 在尾端，禁插中間）與路線設定。
   - `engine_a.js:21-79`（`ZAUD` 表）在載入期批次對 `N` 與 `EVPOOL` 結果物件掛上 `audio`、`hs`、`resist` 標記；找不到路徑會在載入時直接拋錯。
   - `net.js:204-214` 在載入期掃描 `ZONES` 並修改 `N.T0`、`N.PP6` 掛上 NPC 請託任務欄位。
-- **已知歷史靜態特例**：`engine_d_items.js:127-128` 連續兩行重複宣告相同的 `function msgTo`（`guard.test.cjs:67` 已白名單放行；未獲授權重構前保持不動）。
+- **頂層重複宣告清零**：`v0.71.5` 已移除 `engine_d_items.js` 內歷史重複的 `function msgTo`，目前全專案 25 個模組共 1,074 個頂層符號**零重複宣告**（由 `tests/combat-characterization.test.cjs` 鎖定）。
 
 ---
 
@@ -50,8 +50,7 @@ flowchart TD
 - **執行期強連通群組（SCC）**：除純資料檔（`items.js`、`story.js`、`story2.js`、`story4_hospital.js`、`story4_hotel_4f.js`、`story4_cards_3f.js`）外，其餘 **19 個模組在執行期彼此呼叫**（例如引擎呼叫 `ui.js` 的 `draw()`／`slashAttack()`，`ui.js` 呼叫引擎的 `handAtk()`／`statMod()`，多人 `net.js` 呼叫 `handle()`／`resolveGroup()`）。因此**不適合直接轉為 ES Modules**。
 - **既有可直接隔離測試的純計算／同步規則函式**（無 DOM、無網路等待）：
   - 角色與屬性：`statEffects`、`statMod`、`checkBonus`、`maxHp`、`baseDef`、`armorOf`、`strBlock`、`cap`、`used`、`roomFor`（`engine_a.js`）
-  - 戰鬥數值：`fDef`、`foeHp`、`foeHitMod`、`dmgCoef`、`applyDmg(..., 'peek')`（`engine_d_combat.js`）；`stanceOf`、`handAtk`、`hitBonus`、`dmgOf`（`engine_d_foes.js`）
-  - 傷勢與抵抗：`woundPenalty`、`woundAttackPenalty`、`woundRisk`、`resistValue`（`engine_b.js`）
+  - 戰鬥數值與傷勢抵抗：`fDef`、`foeHp`、`foeHitMod`、`dmgCoef`、`applyDmg(..., 'peek')`、`woundPenalty`、`woundAttackPenalty`、`woundRisk`、`resistValue`、`stanceOf`、`handAtk`、`hitBonus`、`dmgOf`（`engine_d_combat.js`）
   - 時間與環境：`periodOf`、`dayN`、`wStage`、`fearRate`、`optionFoley`（`engine_c_surv.js`）；`hzEnvOf`、`hzCands`（`qte.js`）
 
 ---
@@ -59,22 +58,22 @@ flowchart TD
 ## 三、六條核心真實流程追蹤
 
 1. **戰鬥完整迴圈**：
-   `enterNode`／事件結果 → `startFight`（`engine_d_combat.js:128`：扣 20 分鐘、組建敵人、`stgOpen` 重拍演出、`fright` 驚嚇抵抗）→ `openStart`（`rollInit` 擲先攻、先制 `sneakOpen` 或突襲 `ambushAct`）→ `advance` 建立玩家 `F.group` → 玩家送出 `fightAct`（`engine_d_foes.js:290`）→ `resolveGroup` → `execAct` → `attack`（`engine_d_foes.js:137`：命中骰 `dice` → 扣彈藥 → `applyDmg` → `ui.js` 武技特效 `slashAttack` 等內含 `snap()`＋`E()` 同步 → `kill`）→ 敵方 `foeAct`（`engine_d_combat.js:461` 分派至各陣營 AI → `strike` → `foeHit` → `hzHit`／`qteHit` → `hurt` → `hitFx` → `engine_b.js` `woundImpact`）→ `roundEnd` → `endFight`（`foeLoot` 戰利品、`restoreExploreBgm`、接續節點）。
+   `enterNode`／事件結果 → `startFight`（`engine_d_combat.js:128`：扣 20 分鐘、組建敵人、`stgOpen` 重拍演出、`fright` 驚嚇抵抗）→ `openStart`（`rollInit` 擲先攻、先制 `sneakOpen` 或突襲 `ambushAct`）→ `advance` 建立玩家 `F.group` → 玩家送出 `fightAct`（`engine_d_combat.js:523`）→ `resolveGroup` → `execAct` → `attack`（`engine_d_combat.js:370`：命中骰 `dice` → 扣彈藥 → `applyDmg` → `ui.js` 武技特效 `slashAttack` 等內含 `snap()`＋`E()` 同步 → `engine_d_foes.js` `kill`）→ 敵方 `foeAct`（`engine_d_foes.js:175` 分派至各陣營 AI → `strike` → `foeHit` → `hzHit`／`qteHit` → `hurt` → `hitFx` → `engine_d_combat.js:311` `woundImpact`）→ `roundEnd` → `endFight`（`foeLoot` 戰利品、`restoreExploreBgm`、接續節點）。
 2. **生存與時間推進**：
-   選項 `spendTime`／戰鬥開局 → `passTime`（`engine_c_surv.js:128`：累加 `G.clock`、計算飢渴／疲勞／脫水扣血）→ `woundTick`＆`woundDeteriorate`（`engine_b.js:308`）→ 環境暴露 `toxTime`／`chlorineExposure`／`hspAir` → `cityTick`（12 天世界事件推進）→ `deathCheck`（單人死亡或多人倒地 `down`／失控 `mad` 判定，全滅進 `gameOver`）。
+   選項 `spendTime`／戰鬥開局 → `passTime`（`engine_c_surv.js:128`：累加 `G.clock`、計算飢渴／疲勞／脫水扣血）→ `woundTick`＆`woundDeteriorate`（`engine_d_combat.js:300`）→ 環境暴露 `toxTime`／`chlorineExposure`／`hspAir` → `cityTick`（12 天世界事件推進）→ `deathCheck`（單人死亡或多人倒地 `down`／失控 `mad` 判定，全滅進 `gameOver`）。
 3. **探索、單向路線與情境牌庫（`XPL`）**：
-   `enterNode`（`engine_c_surv.js:351`）→ 若為情境標記節點（如 `AN`）呼叫 `xpGen`／`xpDraw`（`engine_c_explore.js:308`，讀取 `story4_hotel_xpl.js` 的 `XPL[G.lv]`，以 `seedKey(G.sd, …)` 獨立子亂數抽卡）→ `makeHints` 產生被動感知徵兆 → 玩家點選 → `doChoice`（`reseed` 固定該步結果；多人檢定超過一人進 `G.phase='roller'`）→ `doPlain`／`doCheck` → `applyRes` → `xpNext`／`rtSkip` 決定下一節點。
+   `enterNode`（`engine_c_surv.js:350`）→ 若為情境標記節點（如 `AN`）呼叫 `xpGen`／`xpDraw`（`engine_c_explore.js:308`，讀取 `story4_hotel_xpl.js` 的 `XPL[G.lv]`，以 `seedKey(G.sd, …)` 獨立子亂數抽卡）→ `makeHints` 產生被動感知徵兆 → 玩家點選 → `doChoice`（`reseed` 固定該步結果；多人檢定超過一人進 `G.phase='roller'`）→ `doPlain`／`doCheck` → `applyRes` → `xpNext`／`rtSkip` 決定下一節點。
 4. **畫面重繪與攻擊演出**：
    狀態變更後呼叫 `draw()`（`ui.js:365`）重繪頂列天象、雙欄紀錄、敵人卡與 `fightMenu`；背包與商店等彈窗由 `ui_panels.js:15` `panel()` 獨立渲染。近戰／弓弩／槍擊命中時由 `attack` 呼叫 `ui.js` 的 `*Attack()`，先擷取狀態快照透過 `E()` 廣播給隊友，本機與隊友同步對齊音檔峰值格更新血條。
 5. **多人權威同步與房主交接**：
-   隊友操作經 `act()`（`net.js:85`）寫入 presence 指令序號 → 房主 `onPeers`（`net.js:125`）去重後交由 `handle()`（`engine_d_items.js:132`）執行 → 房主透過 `push()`（節流送 `st`）與 `E()`（送文字 `o`、骰子 `d`、特效、QTE `q`）分片（≤ 4096 bytes）廣播 → 隊友 `onEv` 重組後排入 `pump()`（`net.js:173`）依序播放。房主斷線時 `hostLost` 依序位由下一名隊友接手 `G`，並由 `sneakResume`／`advance` 無縫續跑戰鬥。
+   隊友操作經 `act()`（`net.js:85`）寫入 presence 指令序號 → 房主 `onPeers`（`net.js:125`）去重後交由 `handle()`（`engine_d_items.js:131`）執行 → 房主透過 `push()`（節流送 `st`）與 `E()`（送文字 `o`、骰子 `d`、特效、QTE `q`）分片（≤ 4096 bytes）廣播 → 隊友 `onEv` 重組後排入 `pump()`（`net.js:173`）依序播放。房主斷線時 `hostLost` 依序位由下一名隊友接手 `G`，並由 `sneakResume`／`advance` 無縫續跑戰鬥。
 6. **存檔與跨版本遷移**：
    離開戰鬥回到 `node` 階段時由 `autoSave()`（`ui_panels.js:145`）寫入 `localStorage`（登入帳號另由 `net.js` 同步雲端摘要）。讀檔時必經 `migrateG`（`engine_d_combat.js:9`）補齊舊版欄位、轉換舊旅館／醫院節點與部位傷勢結構，再由 `zRelocate` 安全放回入口。
 
 ---
 
-## 四、未來漸進解耦候選排序（僅供後續規劃，非立即重寫）
+## 四、漸進解耦進度與後續候選
 
-1. **候選 1（最低風險・檔案歸位）**：未來若有修改傷勢或戰鬥結構並獲授權改動 `src/` 時，將目前放在 `engine_b.js:298-335` 的 `wound*`／`resist*` 與 `engine_d_combat.js`／`engine_d_foes.js` 交錯的敵我函式歸位至對應檔案，消除「檔名與內容不完全對齊」的認知成本。
+1. **已完成（`v0.71.5`・檔案職責歸位）**：`engine_b.js` 專職音效／骰子／敘事輸出；傷勢（`WOUND_*`／`wound*`）、抵抗（`RESIST_EFFECTS`／`resist*`）與玩家戰鬥（`attack`／`tactic`／`charSkill`／`fightAct`／`evacuatePlayer`／`endFight`）歸入 `engine_d_combat.js`；三陣營敵人 AI 與命中結算（`foeAct`／`strike`／`foeHit`／`hzHit`／`qteHit`／`hurt`／`hitFx`／`acruAct`／`collectorAct`）歸入 `engine_d_foes.js`，並由 `tests/combat-characterization.test.cjs` 鎖定固定種子行為雜湊。
 2. **候選 2（低風險・武器與配裝純計算收斂）**：在推進「天賦與技能第一階段」時，將新天賦／技能的命中、傷害、減傷加成集中成純計算輔助函式（輸入 `(p, ctx)` 回傳數值修正），方便直接由 Node 測試與 `balance.cjs` 對照驗證。
 3. **候選 3（中高風險・暫不建議）**：拆分戰鬥 `attack`／`foeHit` 的非同步演出與狀態寫入。因牽涉 `snap()` 多人快照時序與 `RNG()` 呼叫順序，除非未來要做無頭伺服器運算，否則維持現有測試環境替換邊界（`game-vm.cjs`）成本最低、最穩定。

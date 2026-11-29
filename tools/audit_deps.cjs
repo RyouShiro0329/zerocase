@@ -498,10 +498,15 @@ if(require.main===module){
     process.exit(rec?0:1);
   }
   if(args.includes('--json')){
-    const outPath=path.resolve(args[args.indexOf('--json')+1]);
-    fs.mkdirSync(path.dirname(outPath),{recursive:true});
-    fs.writeFileSync(outPath,JSON.stringify(buildSummaryJson(audit),null,2)+'\n');
-    console.log('已輸出相依摘要：'+outPath);
+    const rawOut=args[args.indexOf('--json')+1];
+    if(!rawOut||rawOut==='-'||rawOut.startsWith('--')){
+      console.log(JSON.stringify(buildSummaryJson(audit),null,2));
+    }else{
+      const outPath=path.resolve(rawOut);
+      fs.mkdirSync(path.dirname(outPath),{recursive:true});
+      fs.writeFileSync(outPath,JSON.stringify(buildSummaryJson(audit),null,2)+'\n');
+      console.log('已輸出相依摘要：'+outPath);
+    }
   }
   if(args.includes('--check-map')){
     const res=checkModuleMap(ROOT,audit);

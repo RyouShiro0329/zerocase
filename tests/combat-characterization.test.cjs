@@ -1,0 +1,73 @@
+// 戰鬥、敵人 AI、部位傷勢與抵抗歸位前後等價特徵測試（鎖定固定種子軌跡、亂數順序與模組邊界）
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const crypto=require('node:crypto');
+const {simulate}=require('./helpers/deep-sim.cjs');
+const {load}=require('./helpers/game-vm.cjs');
+const {analyzeRepo}=require('../tools/audit_deps.cjs');
+
+const GOLDEN={
+  'full-maggie-s3':{status:'PASS',actions:37,result:'death',node:'Q2s',clock:483,kills:5,taken:18,wounds:0,rounds:11,traceSha:'608582af6fbea5fa'},
+  'full-dar-s5':{status:'PASS',actions:57,result:'death',node:'ED3',clock:642,kills:5,taken:16,wounds:0,rounds:13,traceSha:'596816ef065af05c'},
+  'full-trio-s2':{status:'PASS',actions:33,result:'death',node:'A3',clock:141,kills:5,taken:89,wounds:2,rounds:19,traceSha:'1b3c1f70ff3fb6ca'},
+  'arena-inf-mix-s7':{status:'PASS',actions:17,result:'victory',node:'A4',clock:20,kills:3,taken:16,wounds:1,rounds:9,traceSha:'62417dcf32e8a2e9'},
+  'arena-v025-s9':{status:'PASS',actions:12,result:'victory',node:'OE11',clock:20,kills:6,taken:39,wounds:1,rounds:12,traceSha:'4917adc08afe89e2'},
+  'arena-acru-hum-s11':{status:'PASS',actions:14,result:'victory',node:'CA1',clock:20,kills:5,taken:29,wounds:0,rounds:7,traceSha:'ab299d22f3ffa520'}
+};
+
+const CASES=[
+  {id:'full-maggie-s3',seed:3,opt:{maxActions:120,policy:'tactical',builds:[{kind:'maggie'}]}},
+  {id:'full-dar-s5',seed:5,opt:{maxActions:120,policy:'tactical',builds:[{kind:'dar'}]}},
+  {id:'full-trio-s2',seed:2,opt:{maxActions:120,policy:'tactical',builds:[{kind:'maggie'},{kind:'liao'},{kind:'nurse'}]}},
+  {id:'arena-inf-mix-s7',seed:7,opt:{maxActions:50,mode:'arena',policy:'tactical',builds:[{kind:'maggie'},{kind:'cook'}],arenaLv:'A',arenaNode:'A4',arenaSpec:{n:3,types:['infected','incubator','devourer']}}},
+  {id:'arena-v025-s9',seed:9,opt:{maxActions:60,mode:'arena',policy:'tactical',builds:[{kind:'liao'},{kind:'guard'}],arenaLv:'O',arenaNode:'OE11',arenaSpec:{n:3,types:['predator','harvester','quickdraw']},arenaSetup:{items:{ammo9:15,med:2}}}},
+  {id:'arena-acru-hum-s11',seed:11,opt:{maxActions:60,mode:'arena',policy:'tactical',builds:[{kind:'maggie'},{kind:'veteran'},{kind:'chem'}],arenaLv:'CA',arenaNode:'CA1',arenaSpec:{n:4,types:['acru_captain','acru_flamer','acru_sniper','arsonist']},arenaSetup:{items:{bolt:12,med:2}}}}
+];
+
+test('歸位等價鎖定：單人、小隊、三陣營與新敵人固定種子軌跡、回合、傷勢及時間與基準 100% 相同',async()=>{
+  for(const c of CASES){
+    const r=await simulate(c.seed,c.opt);
+    const traceSha=crypto.createHash('sha256').update(JSON.stringify(r.trace)).digest('hex').slice(0,16);
+    const snap={
+      status:r.status,actions:r.actions,result:r.result,node:r.node,
+      clock:r.metrics.clock,kills:r.metrics.kills,taken:r.metrics.damageTaken,
+      wounds:r.metrics.woundsTotal,rounds:r.metrics.rounds,traceSha
+    };
+    assert.deepEqual(snap,GOLDEN[c.id],`情境 ${c.id} 行為偏離基準`);
+  }
+});
+
+test('環境抵抗與訊息轉送：醫院地下室廢氣 RESIST_EFFECTS.exhaust、加氯室與 msgTo 行為完整保留',async()=>{
+  const g=load();
+  await g.run(`(async()=>{
+    newRun([{kind:'maggie',pid:'p1',name:'甲'}],{diff:'normal'},'solo');
+    G.lv='OB';G.node='OB1';G.flags={hgen:1,blackout:1};
+    r2=()=>({a:5,s:5});
+    await hspAir(30);
+  })()`);
+  assert.equal(g.run('RESIST_EFFECTS.exhaust.dc'),12);
+  assert.equal(g.run('G.players[0].hp < G.players[0].max'),true,'廢氣抵抗失敗應正常扣血');
+
+  await g.run(`(async()=>{
+    G.lv='WP';G.node='WP3';G.flags={};
+    const hp0=G.players[0].hp;
+    r2=()=>({a:18,s:18});
+    await chlorineExposure(30);
+    globalThis.__dhp=hp0-G.players[0].hp;
+  })()`);
+  assert.ok(g.run('globalThis.__dhp >= 1'),'加氯室暴露與減輕判定正常運作');
+});
+
+test('模組職責對齊與零重複宣告：戰鬥與傷勢歸屬 engine_d_combat、敵人歸屬 engine_d_foes、全庫無重複頂層宣告',()=>{
+  const a=analyzeRepo();
+  const redeclared=[...a.symbolOwner.values()].filter(s=>s.redeclared.length);
+  assert.deepEqual(redeclared,[],'不應再有任何重複頂層函式宣告');
+
+  for(const sym of ['woundState','woundImpact','resistCheck','RESIST_EFFECTS','attack','tactic','charSkill','fightAct','execAct','evacuatePlayer','finishEvacuation','endFight']){
+    assert.equal(a.symbolOwner.get(sym)?.file,'engine_d_combat.js',`${sym} 應位於 engine_d_combat.js`);
+  }
+  for(const sym of ['foeHit','foeAct','strike','qteHit','hzHit','HZMV','predAct','harvAct','qdAct','arsAct','ohAct','collectorAct','acruAct','command','foeVsFoe','kill','foeLoot']){
+    assert.equal(a.symbolOwner.get(sym)?.file,'engine_d_foes.js',`${sym} 應位於 engine_d_foes.js`);
+  }
+  assert.equal(a.symbolOwner.get('woundState')?.file!=='engine_b.js',true);
+});
