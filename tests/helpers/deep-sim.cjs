@@ -43,7 +43,7 @@ function pairedBootstrapCI(diffs,{samples=2000,seed=20261129,digits=4}={}){
  return {n,mean,ci95:[pickP(0.025),pickP(0.975)],p10:q.p10,p50:q.p50,p90:q.p90};
 }
 
-const POLICY_VERSION='qa10-policy-v2';
+const POLICY_VERSION='qa10-policy-v3';
 const TRACE_RING_MAX=40;
 const VALID_STATIC_OUTCOMES=new Set(['arena-victory','evacuated','death','goal-reached','action-cap']);
 const INVALID_STATIC_OUTCOMES=new Set(['stuck','error','unknown']);
@@ -125,7 +125,7 @@ function __qaPrepOut(policy){
  // 2. 安撫或鎮定失控隊友
  const madOne=G.players.find(q=>!q.dead&&!q.down&&q.mad&&teamHere(q));
  if(madOne){
-  const soother=active.find(p=>p!==madOne&&skLeft(p,'soothe'));
+  const soother=active.find(p=>p!==madOne&&(skLeft(p,'j_triage')||skLeft(p,'soothe')));
   if(soother)return {kind:'soothe',pid:soother.pid,to:madOne.pid};
   const sed=active.find(p=>hasI(p,'sedative'));
   if(sed)return {kind:'use',pid:sed.pid,k:'sedative',to:madOne.pid};
@@ -151,8 +151,11 @@ function __qaPrepOut(policy){
    const best=p.gear.filter(g=>!g.drop).sort((a,b)=>((WEAP[b.id].dd||[1,2])[1]-(WEAP[a.id].dd||[1,2])[1]))[0];
    if(best)equip(p,best.u,'R');
   }
-  // 5. 處理開放傷勢或骨折
+  // 5. 處理開放傷勢或骨折（含臨床處置）
   const wParts=woundEntries(p);
+  if(skLeft(p,'j_triage')&&(p.bleed>0||wParts.some(([,w])=>w.open&&!w.dressed)||p.fe>=55)){
+   return {kind:'soothe',pid:p.pid,to:p.pid};
+  }
   if(wParts.some(([,w])=>w.fracture&&!w.fixed)&&hasI(p,'splint')){
    const pt=woundTreatParts(p,'splint')[0];if(pt)return {kind:'use',pid:p.pid,k:'splint',part:pt};
   }
@@ -164,11 +167,12 @@ function __qaPrepOut(policy){
   const have=a=>a.find(k=>p.items[k]&&(k!=='photo'||p.photoLv!==G.levels));
   if(p.bleed>0){const k=have(['sbandage','bandage','surgkit']);if(k)return {kind:'use',pid:p.pid,k}}
   if(p.hp<p.max*hpRatio){const k=have(['surgkit','med','sbandage','bandage']);if(k)return {kind:'use',pid:p.pid,k}}
+  if(p.fe>=55&&skLeft(p,'soothe'))return {kind:'soothe',pid:p.pid,to:p.pid};
   if(p.fe>=50){const k=have(['photo','sedative','cigarette','whiskey','coffee']);if(k&&(!ITEMS[k].needs||itemReady(p,ITEMS[k].needs)))return {kind:'use',pid:p.pid,k}}
   if(p.inf>=38){const k=have(['antibiotic','iodine','alcohol']);if(k)return {kind:'use',pid:p.pid,k}}
   if(p.thi<=4){const k=have(['water','cola','coffee','mre']);if(k)return {kind:'use',pid:p.pid,k}}
   if(p.hun<=4){const k=have(['mre','noodle','bar','cookie','chips','nuts']);if(k)return {kind:'use',pid:p.pid,k}}
-  // 7. 修理快壞的主武器或卡彈槍械、臨時調配燃燒瓶
+  // 7. 修理快壞的主武器或卡彈槍械、調配與探索主動技能
   const rg=handW(p,'R').g;
   if(rg){
    const rw=WEAP[rg.id];
@@ -178,7 +182,16 @@ function __qaPrepOut(policy){
     if(fk)return {kind:'repair',pid:p.pid,k:fk,u:rg.u};
    }
   }
-  if(skLeft(p,'brew')&&hasI(p,'lighter')&&['fuel','alcohol'].some(k=>hasI(p,k)))return {kind:'brew',pid:p.pid};
+  const bsk=skLeft(p,'j_synth')?'j_synth':skLeft(p,'brew')?'brew':null;
+  if(bsk){
+   if(bsk==='j_synth'&&p.hp<p.max*.78&&hasI(p,'bandage')&&['iodine','painkiller'].some(k=>hasI(p,k)))return {kind:'brew',pid:p.pid,mode:'med'};
+   if(hasI(p,'lighter')&&['fuel','alcohol','whiskey'].some(k=>hasI(p,k)))return {kind:'brew',pid:p.pid,mode:'molotov'};
+   if((p.hp<p.max*.85||p.bleed>0||p.inf>=25)&&['alcohol','whiskey'].some(k=>hasI(p,k)))return {kind:'brew',pid:p.pid,mode:'sbandage'};
+  }
+  if(G.phase==='node'&&G.ev==null){
+   if(skLeft(p,'sense')&&((G.alarm||0)>=2||G.senseLv!==G.levels))return {kind:'esense',pid:p.pid};
+   if(skLeft(p,'search')&&p.hun>=4&&p.thi>=4&&(p.fat||0)<=5&&used(p)<cap(p))return {kind:'esearch',pid:p.pid};
+  }
  }
  return null;
 }
@@ -215,11 +228,13 @@ async function __qaCombatFreeActs(p,policy){
  if(policy==='baseline')return;
  if(p.kind==='maggie'&&!p.actUsed&&!p.counter)await fightAct(p.pid,{a:'counter'});
  if(p.kind==='liao'&&!p.actUsed&&!p.brace){const A=handAtk(p,'R');if(A.w.kind==='gun'&&!A.bash)await fightAct(p.pid,{a:'brace'})}
- if(skLeft(p,'grit')&&p.hp<=p.max-3)await fightAct(p.pid,{a:'csk',id:'grit'});
+ if(skLeft(p,'grit')&&(p.hp<=p.max-3||woundEntries(p).length>0))await fightAct(p.pid,{a:'csk',id:'grit'});
  if(skLeft(p,'patch')){
   const g=['R','L'].map(h=>handW(p,h).g).find(x=>x&&x.dur!=null&&x.dur<=Math.ceil(WEAP[x.id].dur*.5));
-  if(g)await fightAct(p.pid,{a:'csk',id:'patch'});
+  const arm=EQS.some(sl=>p.eq&&p.eq[sl]&&ITEMS[p.eq[sl].k].dur&&p.eq[sl].dur<=Math.ceil(ITEMS[p.eq[sl].k].dur*.5));
+  if(g||arm)await fightAct(p.pid,{a:'csk',id:'patch'});
  }
+ if(skLeft(p,'sense'))await fightAct(p.pid,{a:'csk',id:'sense'});
 }
 
 function __qaCombatDecision(p,policy){
@@ -234,26 +249,28 @@ function __qaCombatDecision(p,policy){
  if(p.burn>0&&p.hp<=Math.max(8,p.max*.45))return {a:'pat'};
  const downed=G.players.find(q=>!q.dead&&q.down&&teamHere(q));
  if(downed&&(hasI(p,'aed')||hasI(p,'adrenaline')))return {a:'revive',to:downed.pid,k:hasI(p,'aed')?'aed':'adrenaline'};
+ const madAlly=able().find(q=>q!==p&&q.mad);
+ if(madAlly&&(skLeft(p,'j_triage')||skLeft(p,'soothe')))return {a:'csk',id:skLeft(p,'j_triage')?'j_triage':'soothe',to:madAlly.pid};
  if(p.hp<=p.max*(policy==='conservative'?.45:.3)){
   const hk=['med','surgkit','sbandage','bandage'].find(k=>hasI(p,k));
   if(hk)return {a:'use',k:hk};
   if(skLeft(p,'aid'))return {a:'csk',id:'aid',to:p.pid};
  }
- // 2. 保守策略撤離判斷
- if(policy==='conservative'&&!F.noflee&&!p.held&&(p.hp<=p.max*.32||(aliveF().length>=ctl().length+3&&p.hp<=p.max*.55))){
-  if(skLeft(p,'evacroute'))return {a:'flee',csk:'evacroute'};
+ // 2. 保守策略撤離判斷（急退即使被抓住仍可發動）
+ if(policy==='conservative'&&!F.noflee&&(p.hp<=p.max*.32||(aliveF().length>=ctl().length+3&&p.hp<=p.max*.55))){
+  if(!p.held&&skLeft(p,'evacroute'))return {a:'flee',csk:'evacroute'};
   if(skLeft(p,'retreat'))return {a:'flee',csk:'retreat'};
-  return {a:'flee'};
+  if(!p.held)return {a:'flee'};
  }
  if(p.held&&p.hp<=p.max*.6)return {a:'free'};
  // 3. 若場上只剩隱藏敵人（獵食者／狙擊手），先搜尋
  if(!aliveF().length&&F.foes.some(f=>f.hid&&f.hp>0&&!f.dead))return {a:'spot'};
- // 4. 針對可見蓄力預告（f.charge）採掩蔽／格擋
+ // 4. 針對可見蓄力預告（f.charge）採掩蔽／格擋／戒備架勢
  const incoming=aliveF().find(f=>f.charge&&(f.charge.all||f.charge.to===p.pid||(f.charge.ts||[]).includes(p.pid))&&f.hp>4);
  if(incoming&&p.hp<=p.max*(policy==='conservative'?.8:.55)){
   const mv=incoming.charge.m||{};
   if((mv.rng||mv.gun||mv.cover||mv.n==='丟擲囊泡')&&!F.nocover)return {a:'cover'};
-  if(!mv.rng&&!mv.flame)return {a:'block'};
+  if(!mv.rng&&!mv.flame)return (p.skill==='j_patrol'||p.skill==='guardian')?{a:'csk',id:p.skill}:{a:'block'};
  }
  // 5. 撿起腳邊主武器、排除卡彈、裝填彈藥、上弦
  const dropped=p.gear.find(g=>g.drop==='feet');
@@ -270,17 +287,30 @@ function __qaCombatDecision(p,policy){
  if(hasI(p,'molotov')&&hasI(p,'lighter')&&!gasZone()&&(aliveF().length>=2||(!handW(p,'R').g&&aliveF().some(f=>f.hp>=6)&&!aliveF().every(f=>f.burn>0))))return {a:'molotov'};
  if(toolOn(p,'extinguisher')&&!(p.tlUsed&&p.tlUsed.ext)&&aliveF().length>=2)return {a:'ext'};
  if(toolOn(p,'flashlight')&&!(p.tlUsed&&p.tlUsed.flash)&&ti!=null&&!F.foes[ti].dazzle&&aliveF()[0].hp>5)return {a:'flash',t:ti};
- // 7. 醫療／控制類角色技能
+ // 7. 醫療／掩護／安撫／控制類角色技能
  const hurtAlly=ctl().find(q=>(q.bleed>0&&q.hp<q.max*.7)||q.hp<q.max*.5);
  if(hurtAlly&&skLeft(p,'aid'))return {a:'csk',id:'aid',to:hurtAlly.pid};
+ if(skLeft(p,'j_triage')){
+  const tAlly=ctl().find(q=>(q.bleed>0&&q.hp<q.max*.8)||q.fe>=65);
+  if(tAlly)return {a:'csk',id:'j_triage',to:tAlly.pid};
+ }
+ if(skLeft(p,'soothe')){
+  const sAlly=ctl().find(q=>q.fe>=75);
+  if(sAlly)return {a:'csk',id:'soothe',to:sAlly.pid};
+ }
+ if(p.skill==='j_patrol'||p.skill==='guardian'){
+  const frailAlly=able().find(q=>q!==p&&!q.mad&&q.covering!==p.pid&&q.hp<=q.max*.55&&p.hp>=p.max*.5&&aliveF().some(f=>f.charge&&!f.charge.all&&!(f.charge.m&&f.charge.m.snipe)&&(f.charge.to===q.pid||(f.charge.ts||[]).includes(q.pid))));
+  if(frailAlly)return {a:'csk',id:p.skill,to:frailAlly.pid};
+ }
  if(skLeft(p,'awe')&&ti!=null&&!numbF(F.foes[ti])&&!F.foes[ti].stun&&F.foes[ti].hp>8)return {a:'csk',id:'awe',t:ti};
  // 8. 選擇最佳攻擊手別與角色／武器攻擊技能
  const rA=handAtk(p,'R'),lA=handAtk(p,'L');
  const pickHand=(!rA.bash||lA.bash||!lA.g)?'R':'L';
  const A=pickHand==='R'?rA:lA;
- if(p.skill&&CSKILL[p.skill]&&CSKILL[p.skill].atk&&skLeft(p,p.skill)&&cskOk(CSKILL[p.skill],A)){
-  const n0=CSKILL[p.skill].shots||1;
-  const ammoOk=A.base.kind==='gun'?(A.g.mag||0)>=n0:A.base.kind==='ranged'?(p.items[A.w.ammo]||0)>=n0:true;
+ const C=p.skill&&cskDef(p.skill);
+ if(C&&C.atk&&skLeft(p,p.skill)&&cskOk(C,A)){
+  const n0=C.shots||1;
+  const ammoOk=A.base.kind==='gun'?(A.g.mag||0)>=n0:A.base.kind==='ranged'?(p.items[A.w.ammo]||0)>=n0&&(!A.base.cock||A.g.cocked):true;
   if(ammoOk)return {a:'atk',h:pickHand,csk:p.skill,t:ti};
  }
  const skOrder=aliveF().length>=2?['sweep','cleave','swing','scatter','pierce','burst','double','rapid','dbite','heavy','crush','down','knock','throat','chop','thrust']:['dbite','burst','double','rapid','heavy','crush','throat','down','knock','chop','thrust','pierce'];
@@ -629,14 +659,16 @@ async function simulate(seed,rawOpts={}){
    }else{
     const prep=JSON.parse(await run(`JSON.stringify(__qaPrepOut(${JSON.stringify(policy)}))`));
     if(prep){
-     action=`整備 ${prep.pid}:${prep.kind}${prep.k?' '+prep.k:''}`;
+     action=`整備 ${prep.pid}:${prep.kind}${prep.k?' '+prep.k:prep.mode?' '+prep.mode:''}`;
      await run(`run(async()=>{
       const p=P(${JSON.stringify(prep.pid)});
       if(${JSON.stringify(prep.kind)}==='use')await useItem(p,${JSON.stringify(prep.k||null)},${JSON.stringify(prep.to||null)},${JSON.stringify(prep.part||null)});
       else if(${JSON.stringify(prep.kind)}==='revive')await revive(p,${JSON.stringify(prep.to||null)},${JSON.stringify(prep.k||null)});
       else if(${JSON.stringify(prep.kind)}==='soothe')await soothe(p,P(${JSON.stringify(prep.to||null)}));
       else if(${JSON.stringify(prep.kind)}==='repair')await repair(p,${JSON.stringify(prep.k||null)},${JSON.stringify(prep.u)});
-      else if(${JSON.stringify(prep.kind)}==='brew')brew(p);
+      else if(${JSON.stringify(prep.kind)}==='brew')brew(p,${JSON.stringify(prep.mode||'molotov')});
+      else if(${JSON.stringify(prep.kind)}==='esense')exploreSense(p);
+      else if(${JSON.stringify(prep.kind)}==='esearch')await exploreSearch(p);
      })`);
     }else if(st.phase==='node'){
      const picked=JSON.parse(await run(`(async()=>{

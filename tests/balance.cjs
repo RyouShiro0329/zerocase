@@ -10,21 +10,21 @@ const {
 }=require('./helpers/deep-sim.cjs');
 
 const ACTIVE_ROSTER=[
- {id:'maggie',label:'麥琪（律師／格鬥）',builds:[{kind:'maggie'}]},
- {id:'liao',label:'了白（調查員／槍械）',builds:[{kind:'liao'}]},
- {id:'nurse',label:'急診護理師（急救／冷靜下來）',builds:[{kind:'nurse'}]},
- {id:'guard',label:'夜班保全（夜貓子／掩護）',builds:[{kind:'guard'}]},
- {id:'cook',label:'廚師（刀工／快刀）',builds:[{kind:'cook'}]},
- {id:'veteran',label:'退伍軍人（弓弩／瞄準要害）',builds:[{kind:'veteran'}]},
- {id:'chem',label:'高中化學老師（巧手／臨時調配）',builds:[{kind:'chem'}]},
- {id:'dar',label:'妲爾（訪客／箱中靈護盾）',builds:[{kind:'dar'}]}
+ {id:'maggie',label:'麥琪・雷爾戈（律師／格鬥）',builds:[{kind:'maggie'}]},
+ {id:'liao',label:'奈勒爾・克勞德（事件調查員／槍械）',builds:[{kind:'liao'}]},
+ {id:'nurse',label:'艾琳・貝內特（急診護理師／急診檢傷＋臨床處置）',builds:[{kind:'nurse'}]},
+ {id:'guard',label:'漢克・霍爾（夜班保全／夜巡老手＋防暴壓制）',builds:[{kind:'guard'}]},
+ {id:'cook',label:'盧卡・貝里尼（廚師／庖丁解牛＋快刀斬亂）',builds:[{kind:'cook'}]},
+ {id:'veteran',label:'艾德加・貝克（退伍軍人／老兵本色＋斷筋射擊）',builds:[{kind:'veteran'}]},
+ {id:'chem',label:'文森特・韋伯（高中化學老師／實驗室常識＋化學調配）',builds:[{kind:'chem'}]},
+ {id:'dar',label:'妲爾（訪客・靈媒／箱中靈護盾）',builds:[{kind:'dar'}]}
 ];
 
 const SQUAD_ENTRIES=[
- {id:'solo_maggie',label:'單人：麥琪',builds:[{kind:'maggie'}]},
- {id:'duo_maggie_nurse',label:'雙人：麥琪＋護理師',builds:[{kind:'maggie'},{kind:'nurse'}]},
- {id:'duo_liao_guard',label:'雙人：了白＋夜班保全',builds:[{kind:'liao'},{kind:'guard'}]},
- {id:'trio_balanced',label:'三人：麥琪＋了白＋護理師',builds:[{kind:'maggie'},{kind:'liao'},{kind:'nurse'}]}
+ {id:'solo_maggie',label:'單人：麥琪・雷爾戈',builds:[{kind:'maggie'}]},
+ {id:'duo_maggie_nurse',label:'雙人：麥琪・雷爾戈＋艾琳・貝內特',builds:[{kind:'maggie'},{kind:'nurse'}]},
+ {id:'duo_liao_guard',label:'雙人：奈勒爾・克勞德＋漢克・霍爾',builds:[{kind:'liao'},{kind:'guard'}]},
+ {id:'trio_balanced',label:'三人：麥琪・雷爾戈＋奈勒爾・克勞德＋艾琳・貝內特',builds:[{kind:'maggie'},{kind:'liao'},{kind:'nurse'}]}
 ];
 
 const CONFIG_ALLOWED_KEYS=new Set([

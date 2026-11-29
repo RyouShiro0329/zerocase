@@ -25,14 +25,14 @@ $('#gacct').addEventListener('click',e=>{const b=e.target.closest('[data-ga]');i
 function bindAvatar(){const af=$('#avfile');if(af)af.addEventListener('change',()=>{const f=af.files&&af.files[0];if(f)loadAvatar(f)})}
 // 劇情角色、訪客的選角頁
 let RCAT='story';
-function rosterOf(cat){return cat==='guest'?Object.entries(GUESTS).map(([k,g])=>({k,n:g.n,role:g.role,d:g.d,cost:GUEST_COST})):[...selectableJobs().map(([k,j])=>({k,n:j.n,role:'職業',d:j.d,cost:JOB_COST})),...Object.entries(PRESETS).map(([k,p])=>({k,n:p.n,role:p.role,d:p.d,cost:p.lock}))]}
-function charDetail(k){const J=JOBS[k],pr=PRESETS[k]||GUESTS[k];const st=J?Object.assign({},J.st):pr.st;const tb=J?TALENT[J.tal].st:(pr.bon||{});
+function rosterOf(cat){return cat==='guest'?Object.entries(GUESTS).map(([k,g])=>({k,n:g.n,role:g.role,d:g.d,cost:GUEST_COST})):[...selectableJobs().map(([k,j])=>({k,n:j.n,role:j.role,d:j.d,cost:JOB_COST})),...Object.entries(PRESETS).map(([k,p])=>({k,n:p.n,role:p.role,d:p.d,cost:p.lock}))]}
+function charDetail(k){const J=JOBS[k],pr=PRESETS[k]||GUESTS[k];const st=J?Object.assign({},J.st):pr.st;const td=J?talDef(J.tal):null,skd=J?cskDef(J.sk):null,tb=td?td.st:(pr.bon||{});
   const R=rulerR(Object.keys(STN).map(s=>st[s]+(tb[s]||0)));const rows=Object.keys(STN).map(s=>`<div class="cstat"><b>${STN[s]}</b>${ruler(st[s],tb[s]||0,R)}<span>${st[s]}${tb[s]?` +${tb[s]}＝${st[s]+tb[s]}`:''}</span></div>`).join('');
   const gear=(J?J.gear:pr.gear).map(([id])=>WEAP[id].n),items=Object.entries((J?J.items:pr.items)||{}).map(([i,q])=>ITEMS[i].n+(q>1?'×'+q:''));
-  const ab=J?`<b>天賦・${TALENT[J.tal].n}</b>：${TALENT[J.tal].d}<br><b>技能・${CSKILL[J.sk].n}</b>：${CSKILL[J.sk].d}`:`<b>${pr.p}</b>：${pr.pd}<br><b>${pr.actn}</b>：${pr.actd}`;
+  const ab=J?`<b>天賦・${td.n}</b>：${td.d}<br><b>技能・${skd.n}</b>：${skd.d}`:`<b>${pr.p}</b>：${pr.pd}<br><b>${pr.actn}</b>：${pr.actd}`;
   // v0.33.0 訪客：專武技能、代價、立繪
   const wsk=!J&&pr.img?(pr.gear||[]).flatMap(([id])=>WEAP[id].sk.map(x=>`<br><b>${SKILL[x].n}</b>：${SKILL[x].d}`)).join('')+(pr.xd?`<br>${pr.xd}`:''):'';
-  const tx=`<b>${J?J.n:pr.n+'・'+pr.role}</b><small>${J?J.d+'名字用你自己的。':pr.d}</small>${rows}<small>${ab}${wsk}<br>初始物品：${[...gear,...items].join('、')||'無'}${(J||pr).usd?`；現金 $${(J||pr).usd}`:''}。另外可以帶 ${FIXED_LOAD+packs()} 點物品。</small>`;
+  const tx=`<b>${J?J.n+'・'+J.role:pr.n+'・'+pr.role}</b><small>${J?J.d:pr.d}</small>${rows}<small>${ab}${wsk}<br>初始物品：${[...gear,...items].join('、')||'無'}${(J||pr).usd?`；現金 $${(J||pr).usd}`:''}。另外可以帶 ${FIXED_LOAD+packs()} 點物品。</small>`;
   return !J&&pr.img?`<div class="det gdet"><img class="gimg" data-zc-src="img/${pr.img}.webp" alt=""><div class="gtx">${tx}</div></div>`:`<div class="det">${tx}</div>`}
 function showRoster(cat){SCR='roster';RCAT=cat;const L=rosterOf(cat);let sel=L.find(x=>x.k===CB.kind)?CB.kind:(L[0]||{}).k;
   const body=L.length?`<div class="cards">${L.map(x=>{const own=unlocked(lockId(x.k));return `<button class="card ${sel===x.k?'on':''}" data-rsel="${x.k}"><b>${x.n}</b><em>${x.role}${own?'':`　${x.cost} 碎片`}</em><small>${x.d}</small></button>`}).join('')}</div>`+(sel?charDetail(sel):''):`<p class="note">還沒有訪客角色。朋友用角色設定表填好角色之後，會加到這裡，每個 ${GUEST_COST} 碎片解鎖。</p>`;
@@ -40,7 +40,7 @@ function showRoster(cat){SCR='roster';RCAT=cat;const L=rosterOf(cat);let sel=L.f
   scr(`<div class="sh"><h2>${cat==='guest'?'訪客':'劇情角色'}</h2><span class="shard">碎片 ${META.shards}</span><button class="btn" data-m="menu">返回</button></div><div class="sbody">${body}</div>
    <div class="cfoot">${sel?(own?`<span>已解鎖</span><button class="btn" data-m="rpick">選這個角色</button>`:`<span>需要 ${cost} 碎片</span><button class="btn" data-ubuy="${lockId(sel)}" ${META.shards>=cost?'':'disabled'}>解鎖</button>`):''}</div>`)}
 // 選好角色之後：單人或連線
-function showPlay(){SCR='play';const who=CB.kind==='custom'?(CB.name||'倖存者'):JOBS[CB.kind]?(CB.name||JOBS[CB.kind].n)+'・'+JOBS[CB.kind].n:(PRESETS[CB.kind]||GUESTS[CB.kind]).n;
+function showPlay(){SCR='play';const who=CB.kind==='custom'?(CB.name||'倖存者'):JOBS[CB.kind]?`${JOBS[CB.kind].n}・${JOBS[CB.kind].role}`:(PRESETS[CB.kind]||GUESTS[CB.kind]).n;
   scr(`<div class="sh"><h2>要怎麼玩？</h2><span class="shard">${esc(who)}</span><button class="btn" data-m="backc">返回</button></div><div class="sbody"><div class="mlist">
   <button class="btn" data-m="solo"><b>單人遊戲</b><small>從 301 號房醒來</small></button>
   <button class="btn" data-m="host" ${NET.room?'':'disabled'}><b>開房間</b><small>產生房號，最多 ${MAXP} 人一起玩</small></button>
@@ -69,7 +69,7 @@ function showCreate(){
   const tabs=pr?[['who','角色'],['ld','物品']]:[['who','角色'],['st','屬性'],['tal','天賦'],['sk','技能'],['ld','物品']];
   let body='';
   if(CTAB==='who'){
-    if(pr)body=(J?`<p class="note">名字（劇情角色用你自己的名字）</p><input class="inp" id="cname" maxlength="10" placeholder="輸入名字（不填就叫${J.n}）" value="${esc(CB.name)}">`:'')+charDetail(CB.kind);
+    if(pr)body=charDetail(CB.kind);
     else body=`<p class="note">名字</p><input class="inp" id="cname" maxlength="10" placeholder="輸入角色名字" value="${esc(CB.name)}"><p class="note">接下來依序分配屬性、選一個天賦、選一個技能、挑選帶進旅館的物品。</p>`;
   }else if(CTAB==='st'){
     const bg=TALENT[CB.tal]||{st:{}};
@@ -82,9 +82,9 @@ function showCreate(){
   }else if(CTAB==='ld'){
     body=`<div class="ldleft">物品點數　剩 <b>${loadPts()}</b>／${loadMax()}　<small>每件標示要花幾點，同一項最多 3 次；槍只能在遊戲裡找到</small></div>`+[1,2,3].map(c=>`<div class="cat">每件 ${c} 點</div>`+Object.entries(LOADOUT).filter(([k,L])=>L.c===c).map(([k,L])=>{const q=CB.load[k]||0;const g=k.startsWith('g:');const n=g?WEAP[k.slice(2)].n:ITEMS[k].n;const W=g&&WEAP[k.slice(2)];const d=g?`<span class="wtag">${W.hands===2?'雙手・':''}${W.dt.map(x=>DT[x]).join('／')}${W.kind==='ranged'?'・遠程':''}</span>${ldFml(W)}　${W.d}`:ITEMS[k].d;return `<div class="strow"><div><b>${n}${L.q>1?' ×'+L.q:''}</b><span class="cost">${L.c} 點</span></div><small>${d}</small><div class="pm"><button class="btn" data-ld="${k}" data-d="-1" ${q<=0?'disabled':''}>−</button><span>${q}</span><button class="btn" data-ld="${k}" data-d="1" ${loadPts()<L.c||q>=3?'disabled':''}>＋</button></div></div>`}).join('')).join('');
   }
-  const TB=TALENT[CB.tal]||{n:'',st:{}};const need=!pr&&(!TALENT[CB.tal]||!CSKILL[CB.sk]);const pst=J?{CON:J.st.CON+(TALENT[J.tal].st.CON||0),INT:J.st.INT+(TALENT[J.tal].st.INT||0)}:pr?pr.st:null;const hp=pr?10+pst.CON*3+(J&&J.tal==='tough'?4:0):10+(CB.st.CON+(TB.st.CON||0))*3+(CB.tal==='tough'?4:0);const sanv=pr?10+pst.INT+(J&&J.tal==='calm'?2:0)-(J&&J.tal==='immune'?1:0):10+CB.st.INT+(TB.st.INT||0)+(CB.tal==='calm'?2:0)-(CB.tal==='immune'?1:0);
+  const TB=TALENT[CB.tal]||{n:'',st:{}},jtd=J?talDef(J.tal):null;const need=!pr&&(!TALENT[CB.tal]||!CSKILL[CB.sk]);const pst=J?{CON:J.st.CON+(jtd.st.CON||0),INT:J.st.INT+(jtd.st.INT||0)}:pr?pr.st:null;const hp=pr?10+pst.CON*3+(J&&J.tal==='tough'?4:0):10+(CB.st.CON+(TB.st.CON||0))*3+(CB.tal==='tough'?4:0);const sanv=pr?10+pst.INT+(J&&J.tal==='calm'?2:0)-(J&&J.tal==='immune'?1:0):10+CB.st.INT+(TB.st.INT||0)+(CB.tal==='calm'?2:0)-(CB.tal==='immune'?1:0);
   const foot=pr?`<span>${esc(J?J.n:pr.n)}</span><span>物品點數 剩 <b>${loadPts()}</b>／${loadMax()}</span><span>生命 <b>${hp}</b></span>`:`<span>屬性點 剩 <b>${STAT_PTS-statUsed()}</b>／${STAT_PTS}</span><span>天賦 ${TALENT[CB.tal]?`<b>${TB.n}</b>`:'<b class="miss">未選</b>'}</span><span>技能 ${CSKILL[CB.sk]?`<b>${CSKILL[CB.sk].n}</b>`:'<b class="miss">未選</b>'}</span><span>物品點數 剩 <b>${loadPts()}</b>／${loadMax()}</span><span>生命 <b>${hp}</b></span>`;
-  scr(`<div class="sh"><h2>${pr?'劇情角色':'建立倖存者'}</h2><span class="shard">${CMODE==='pre'?'':CMODE==='host'?'房間 '+NET.code+'（房主）':'房間 '+NET.code}</span><button class="btn" data-m="${CMODE==='pre'?(pr?'rback':'menu'):'lobby'}">返回</button></div>
+  scr(`<div class="sh"><h2>${pr?(GUESTS[CB.kind]?'訪客角色':'劇情角色'):'建立倖存者'}</h2><span class="shard">${CMODE==='pre'?'':CMODE==='host'?'房間 '+NET.code+'（房主）':'房間 '+NET.code}</span><button class="btn" data-m="${CMODE==='pre'?(pr?'rback':'menu'):'lobby'}">返回</button></div>
    <div class="ctabs">${tabs.map(([k,l])=>`<button class="btn ${CTAB===k?'on':''}" data-ctab="${k}">${l}</button>`).join('')}</div>
    <div class="sbody" id="cbody">${body}</div>
    <div class="cfoot">${foot}<button class="btn" data-m="cdone" ${need?'disabled':''}>${CMODE==='pre'?'下一步':'完成'}</button></div>`);
@@ -97,9 +97,9 @@ function loadAvatar(file){if(!/^image\//.test(file.type||'')){toast('請選擇�
   if(!avOk(u)){toast('這張圖片沒辦法用，換一張試試。');return}LS.set('zc8-avatar',u);AVS[MYPID]=u;if(NET.r&&ROLE==='client'&&NET.build)sendAv();if(ROLE==='host')send({t:'av',d:{pid:MYPID,d:u}});if(SCR==='menu')showMenu();else showCreate()};im.onerror=()=>toast('讀不到這張圖片。');im.src=rd.result};rd.readAsDataURL(file)}
 /* v0.32.0 建角物品：武器寫出命中、傷害公式與耐久（主人 2026-11-18） */
 function ldFml(W){const [n,sd]=W.dd||[1,2];return `<span class="wfml">命中看${W.st.map(x=>STN[x]).join('或')}${W.hit?`（準度 ${W.hit>0?'+':'−'}${Math.abs(W.hit)}）`:''}｜傷害 ${n}d${sd}${W.ds?`＋${STN[W.ds]}÷2`:'（不看能力）'}${W.heavy?`｜力量 ${W.heavy} 以下命中 −2`:''}${W.dur?`｜耐久 ${W.dur}`:''}${W.ammo&&ITEMS[W.ammo]?`｜用${ITEMS[W.ammo].n}`:''}</span>`}
-function buildOut(){CB=normalizeBuild(CB);const b=JSON.parse(JSON.stringify(CB));b.pid=MYPID;b.packs=packs();if(b.kind==='custom'&&!b.name.trim())b.name='倖存者';if(JOBS[b.kind]&&!b.name.trim())b.name=JOBS[b.kind].n;LS.set('zc9-build',CB);return b}
+function buildOut(){CB=normalizeBuild(CB);const b=JSON.parse(JSON.stringify(CB));b.pid=MYPID;b.packs=packs();if(b.kind==='custom'&&!b.name.trim())b.name='倖存者';if(JOBS[b.kind])b.name=JOBS[b.kind].n;LS.set('zc9-build',CB);return b}
 /* ---- 房間 ---- */
-const bName=b=>b?((PRESETS[b.kind]||GUESTS[b.kind])?(PRESETS[b.kind]||GUESTS[b.kind]).n:b.name||'無名'):'';
+const bName=b=>{if(!b)return '';const pr=PRESETS[b.kind]||GUESTS[b.kind]||(JOBS[b.kind]&&!RETIRED_JOBS.has(b.kind)?JOBS[b.kind]:null);return pr?pr.n:b.name||'無名'};
 function showJoin(){SCR='join';
   scr(`<div class="sh"><h2>加入房間</h2><button class="btn" data-m="menu">返回</button></div><div class="sbody"><p class="note" style="text-align:center">輸入房主畫面上的四位數房號</p><div class="code">${(JOIN+'____').slice(0,4)}</div><div class="keys">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button class="btn" data-key="${n}">${n}</button>`).join('')}</div><div class="seg" style="justify-content:center"><button class="btn" data-key="del">刪除</button><button class="btn" data-m="dojoin" ${JOIN.length===4?'':'disabled'}>加入</button></div><p class="note" id="jmsg" style="text-align:center"></p></div>`)}
 function lobbyPlayers(){

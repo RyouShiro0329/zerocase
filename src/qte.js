@@ -125,7 +125,7 @@ async function hazard(nd){
   const ts=able();if(!ts.length)return false;
   G.hazCd=3;const p=pick(ts);const H=pick(cs);hzMark(G.node,H);
   out(MP()?`${nm(p)}——${H.t}`:H.t,'bad');if(H.audio)snd(H.audio,1);push();draw();
-  const prior=LASTJ;let c;try{c=await check(p,H.st,H.dc,'躲開意外',0,{bg:'豁免'})}finally{LASTJ=prior}
+  const prior=LASTJ;let c;try{c=await check(p,H.st,H.dc,'躲開意外',H.st==='AGI'&&tr(p,'legs')?2:0,{bg:'豁免'})}finally{LASTJ=prior}
   await applyHaz(p,H,c.ok);return !!G.over}
 async function applyHaz(p,H,ok){
   if(ok){if(H.okA)snd(H.okA,1);out(H.ok,'good');await deathCheck();return}

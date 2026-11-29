@@ -55,11 +55,15 @@ test('道具、武器、配方、商店與初始配裝跨表引用及數值型�
 test('預設角色、職業、訪客、天賦與技能跨表引用及兌換碼雜湊格式正確',()=>{
   const bad=JSON.parse(g.run(`(()=>{
     const err=[];
-    for(const [k,t] of Object.entries(TALENT)){
-      if(!t.n||!t.d)err.push('TALENT.'+k+' 缺名稱或說明');
-      for(const s of Object.keys(t.st||{}))if(!STN[s])err.push('TALENT.'+k+' 非法屬性 '+s);
+    for(const [tblName,tbl] of [['TALENT',TALENT],['JTAL',JTAL]]){
+      for(const [k,t] of Object.entries(tbl)){
+        if(!t.n||!t.d)err.push(tblName+'.'+k+' 缺名稱或說明');
+        for(const s of Object.keys(t.st||{}))if(!STN[s])err.push(tblName+'.'+k+' 非法屬性 '+s);
+      }
     }
-    for(const [k,c] of Object.entries(CSKILL))if(!c.n||!c.d||!['fight','area','free'].includes(c.per))err.push('CSKILL.'+k+' 欄位異常');
+    for(const [tblName,tbl] of [['CSKILL',CSKILL],['JSKILL',JSKILL]]){
+      for(const [k,c] of Object.entries(tbl))if(!c.n||!c.d||!['fight','area','free'].includes(c.per))err.push(tblName+'.'+k+' 欄位異常');
+    }
     for(const [k,s] of Object.entries(SKILL)){
       if(!s.n)err.push('SKILL.'+k+' 缺名稱');
       for(const d of (s.dt||[]))if(!DT[d])err.push('SKILL.'+k+' 非法傷害類型 '+d);
@@ -67,7 +71,10 @@ test('預設角色、職業、訪客、天賦與技能跨表引用及兌換碼�
     for(const [grp,tbl] of [['PRESETS',PRESETS],['JOBS',JOBS],['GUESTS',GUESTS]]){
       for(const [k,p] of Object.entries(tbl)){
         for(const s of Object.keys(p.st||{}))if(!STN[s])err.push(grp+'.'+k+' 非法屬性 '+s);
-        if(grp==='JOBS'&&(!TALENT[p.tal]||!CSKILL[p.sk]))err.push('JOBS.'+k+' 天賦或技能不存在');
+        if(grp==='JOBS'){
+          const ok=RETIRED_JOBS.has(k)?(TALENT[p.tal]&&CSKILL[p.sk]):(JTAL[p.tal]&&JSKILL[p.sk]);
+          if(!ok)err.push('JOBS.'+k+' 天賦或技能階層引用異常');
+        }
         if(grp==='GUESTS'&&!/^[0-9a-f]{64}$/.test(p.rc||''))err.push('GUESTS.'+k+' rc 必須為 64 碼 SHA-256 雜湊');
         for(const [gid,h] of (p.gear||[]))if(!WEAP[gid]||!['R','L'].includes(h))err.push(grp+'.'+k+' 初始武器異常：'+gid);
         for(const ik of Object.keys(p.items||{}))if(!ITEMS[ik])err.push(grp+'.'+k+' 初始道具不存在：'+ik);

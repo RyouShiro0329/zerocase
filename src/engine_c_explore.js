@@ -190,7 +190,7 @@ const isV2=L=>!!(L&&ROUTE[L]&&ROUTE[L].v2);
 const CKIND={cross:'十字路口',nightmare:'惡夢',clue:'線索',rest:'喘息'};
 function bluWho(b){if(!b||!G)return [];if(Array.isArray(b))return [...new Set(b.flatMap(bluWho))];/* 陣列＝任一組條件 */if(b.need&&!flagOk(b.need))return [];
   const js=b.job?[].concat(b.job):null,ts=b.tr?[].concat(b.tr):null,its=b.item?[].concat(b.item):null;
-  return able().filter(p=>(!js||js.includes(p.kind))&&(!ts||ts.some(t=>tr(p,t)))&&(!its||(b.any?its.some(k=>hasI(p,k)):its.every(k=>hasI(p,k)))))}
+  return able().filter(p=>(!js||js.includes(p.kind))&&(!ts||ts.some(t=>tr(p,t)||(t==='nightowl'&&hasNightowl(p))))&&(!its||(b.any?its.some(k=>hasI(p,k)):its.every(k=>hasI(p,k)))))}
 const TBG=['good','mid','bad'];
 function tbW(c,i){const m=(LV[G.lv]||{}).tbMul;const mul=(typeof m==='function'?m():m)||{};
   const told=i!=null&&G.told&&G.told[i]&&c.sign&&c.sign.w||{};
@@ -223,6 +223,20 @@ function dkDraw(sid){const L=N[sid].L,D=dkSt();const R=ROUTE[L]||{};
   if(!pool.length)return null;
   const ws=pool.map(dkW),tot=ws.reduce((a,b)=>a+b,0);let x=tot*RNG(),id=pool[pool.length-1];for(let k=0;k<pool.length;k++){x-=ws[k];if(x<0){id=pool[k];break}}
   D.seen.push(id);if(N[id].cc)D.cc[L]=(D.cc[L]||0)+1;N[id].L=L;/* 通用牌跟著抽到它的地點 */return id}
+function exploreSense(p){
+  if(!p||!teamHere(p)||p.dead||p.down||p.mad||G.fight||G.over||!skLeft(p,'sense'))return false;
+  skUse(p,'sense');const b=G.alarm||0;if(b>0){G.alarm=b-1;if(G.alarm<3)ALV().w3=0}
+  G.senseLv=G.levels;makeHints();snd('step',.5);
+  out(`${MP()?nm(p):'你'}：<b>凝神察看</b>　屏住呼吸，細聽四周的腳步與刮擦聲。${b>0?`警戒降到 ${G.alarm}／10；`:''}這一帶的動靜已經摸清，下一場一般遭遇將能搶先出手。`,'good',true);
+  push();draw();return true}
+async function exploreSearch(p){
+  if(!p||!teamHere(p)||p.dead||p.down||p.mad||G.fight||G.over||!skLeft(p,'search'))return false;
+  skUse(p,'search');if(await passTime(10))return true;
+  const mats=Object.keys(ITEMS).filter(k=>ITEMS[k].t==='mat'&&!['deadlight','sewing','fuse'].includes(k));
+  const got=[],k1=RNG()<.35?'bandage':pick(mats);addI(p,k1,1);got.push(itemTag(ITEMS[k1].n));
+  if(RNG()<.55){if(RNG()<.5){const v=rnd(2,4);p.usd=(p.usd||0)+v;got.push(itemTag(`$${v}`))}else{const k2=pick(mats);addI(p,k2,1);got.push(itemTag(ITEMS[k2].n))}}
+  snd('rummage',.7,1100);out(`${MP()?nm(p):'你'}：<b>翻箱倒櫃</b>　翻開角落的雜物與夾層，找出了　${got.join('')}。`,'good',true);
+  push();draw();return true}
 /* ---- v0.60.0 選路翻牌（主人 2026-11-24 選 A，Claude 專案 zerocase/PROPOSAL_FORK_CARDS.md 第二節） ----
    抽牌格標 fork:1：先翻 2～5 張牌庫卡給玩家選路（線索＝卡的 peek，感知夠多看到 peek2），選了才進那張卡。
    張數：基本 3～4（這一格的子種子）；有手電筒、夜貓子或被動感知 14 以上 +1；警戒 6 以上 −1。
@@ -230,7 +244,7 @@ function dkDraw(sid){const L=N[sid].L,D=dkSt();const R=ROUTE[L]||{};
    沒被選的放回牌庫，下一格不出現（G.dk.skip）；條件牌一格最多 1 張、一層最多出現 2 張；翻出來的記在 G.dk.fk，讀檔回來一樣。 */
 /* v0.61.0（主人 2026-11-24 05:15 選 A：分支再收束）：只有路口（fork:1）讓玩家選，2～3 條路；其他格子照順序自動抽一張（同一段），不用選 */
 function dkForkN(){let k=2+Math.floor(subRng(seedKey(G.sd||0,'forkn',G.dk&&G.dk.fkn||0))()*2);
-  if(able().some(p=>hasI(p,'flashlight')||tr(p,'nightowl')||passPer(p)>=14))k++;if((G.alarm||0)>=6)k--;return Math.max(2,Math.min(3,k))}
+  if(able().some(p=>hasI(p,'flashlight')||hasNightowl(p)||passPer(p)>=14))k++;if((G.alarm||0)>=6)k--;return Math.max(2,Math.min(3,k))}
 function dkFork(sid,n,salt){const S=N[sid],L=S.L,D=dkSt(),R=ROUTE[L]||{};D.skip=D.skip||[];D.fc=D.fc||{};
   const rg=subRng(seedKey(G.sd||0,'fork',sid+(salt||'')));D.fkn=sid;const k=n||dkForkN();
   const ok=id=>!D.seen.includes(id)&&!D.skip.includes(id)&&(!N[id].seg||N[id].seg===S.seg)&&dkOk(N[id]);

@@ -33,7 +33,7 @@ async function foeDmg(f,mv,label,cm){const v=mv.d??FT(f).dmg;const [n,s,b]=fddOf
 const critX=(f,mv)=>FT(f).fac==='inf'?2:mv.snipe?1:(mv.gun||mv.shot)?1.5:2;
 // v0.47.0：受擊後只抵抗控制效果，不重判傷害或 QTE；力量抵抗可受有效格擋加成。
 async function foeControlSave(f,mv,t,label){if(!mv.save)return false;
-  const S=mv.save,bonus=S.st==='STR'&&stanceOf(t,f,mv).half&&t.stance==='block'?2:0;
+  const S=mv.save,bonus=(S.st==='STR'&&stanceOf(t,f,mv).half&&t.stance==='block'?2:0)+((label==='抓住'||label==='失衡')&&tr(t,'boxer')?2:0)+(t.guardSelf||0);
   const c=await resistCheck(t,RESIST_EFFECTS.control,{st:S.st,dc:S.dc,label:'抵抗'+label,bonus});
   if(c.ok)out(`${nm(t)}${label==='抓住'?'扯開了伸來的手':label==='失衡'?'撐住身體，沒有倒下':'穩住意識，仍能行動'}。傷害仍然承受。`,'good',true);
   return c.ok}
@@ -93,7 +93,8 @@ const HZPART={'噴吐':'沒有被正面噴中，只濺到一部分。','噴火':
 const HZOK={STR:'硬是頂住了這一下，沒讓對方得手。',AGI:'及時閃開，躲過了這一下。',fire:'及時撲倒，火舌從頭頂掃了過去。',cover:'縮在掩體後面，囊泡砸在掩體上破開。',snipe:'看到紅點的瞬間整個人趴了下去，子彈從頭頂擦了過去。',snipeCover:'縮進掩體後面，子彈打在水泥上。'};
 // 擲一次危險檢定：回傳 dodge／part／hit；沿用一般檢定（自然 1 失敗、20 成功），不影響劇情主檢定的 LASTJ
 async function hzRoll(f,mv,t,H){const gd=hzGuard(t,f,mv,H),st=gd?H.bs:H.st;const prior=LASTJ;let c;
-  try{c=await check(t,st,H.dc,`${gd?(H.g==='block'?'格擋':'掩蔽'):st==='STR'?'抵住':'躲開'}${mv.n}`,gd?2:0,{bg:'豁免'})}finally{LASTJ=prior}
+  const ex=(gd?2:0)+(st==='AGI'&&tr(t,'legs')?2:0);
+  try{c=await check(t,st,H.dc,`${gd?(H.g==='block'?'格擋':'掩蔽'):st==='STR'?'抵住':'躲開'}${mv.n}`,ex,{bg:'豁免'})}finally{LASTJ=prior}
   return c.ok?H.k:'hit'}
 async function hzHit(f,mv,t,H){const r=await hzRoll(f,mv,t,H);if(!G.fight||t.dead||t.down)return false;
   if(r==='dodge'){const gd=hzGuard(t,f,mv,H);snd('whoosh');out(`${MP()?nm(t):'你'}${mv.flame?HZOK.fire:mv.snipe?(gd?HZOK.snipeCover:HZOK.snipe):gd&&H.g==='cover'?HZOK.cover:HZOK[gd?H.bs:H.st]}`,'good');return false}
@@ -102,9 +103,10 @@ async function hzHit(f,mv,t,H){const r=await hzRoll(f,mv,t,H);if(!G.fight||t.dea
 // 一次攻擊打一個目標：hits 發，每發各自判定（d20）
 async function foeHit(f,mv,t,hits){const F=G.fight,T=FT(f);if(!F||!t||t.dead||t.down||t.hp<=0||hits<=0)return;beginBattleBgmOnce();let firstHit=1;const wx={damage:0,crit:false,shield:false,control:false};
   if(mv.qte||mv.cover){const H=hzOf(f,mv);if(!(await (H?hzHit(f,mv,t,H):qteHit(f,mv,t))))return}
+  const isMel=!mv.rng&&!mv.gun&&!mv.shot&&!mv.flame;
   for(let k=0;k<hits;k++){if(t.dead||t.down||t.hp<=0)break;
-  const far=f.type==='incubator'&&f.away?3:0;
-  const R=r2(),m=(mv.h??T.hit)+foeHitMod(f)-far-(f.weak||0)-(f.contact&&(mv.gun||mv.shot)&&f.type!=='quickdraw'?2:0)+(f.type==='harvester'&&t.bleed>0?1:0)+DF().hit,tot=R.s+m,SB=stanceOf(t,f,mv),def=baseDef(t)+SB.def-(t.unbal?2:0)-(t.held?2:0);const j=judge(R,tot,def);const hit=j==='ok'||j==='crit';f.weak=0;
+  const far=f.type==='incubator'&&f.away?3:0,refB=isMel&&tr(t,'reflex')&&!t.reflexUsed?(t.reflexUsed=1,2):0;
+  const R=r2(),m=(mv.h??T.hit)+foeHitMod(f)-far-(f.weak||0)-(f.contact&&(mv.gun||mv.shot)&&f.type!=='quickdraw'?2:0)+(f.type==='harvester'&&t.bleed>0?1:0)+DF().hit,tot=R.s+m,SB=stanceOf(t,f,mv),def=baseDef(t)+SB.def+refB-(t.unbal?2:0)-(t.held?2:0);const j=judge(R,tot,def);const hit=j==='ok'||j==='crit';f.weak=0;
   if(mv.gun&&mv.snd&&(k===0||mv.each))snd(mv.snd,1,1400);
   await dice({label:`${f.n}・${mv.n}${hits>1?`（${k+1}／${hits}）`:''}　→　${esc(t.name)}`,sub:`命中 d20 ${sgn(m)}${DF().num?`　防禦 ${def}`:''}`,dice:pairDice(R,'',1),quick:true,
     result:`${eqS(R.a,m,tot)}<span class="${hit?'f':'s'}">${j==='crit'?'爆擊':hit?'命中':'落空'}</span>`,cls:hit?'ng':'ok'});
@@ -117,11 +119,12 @@ async function foeHit(f,mv,t,hits){const F=G.fight,T=FT(f);if(!F||!t||t.dead||t.
     const dh=Math.max(0,before-t.hp),sh=!!t.shdHit;wx.damage+=dh;wx.crit=wx.crit||j==='crit';wx.shield=wx.shield||sh;if(SB.half&&t.stance==='block'&&!sh&&dh>0)wx.block=true;await hitFx(f,mv,t,d,j==='crit',wx);
     push();draw();await flush();if(ms)await wait(ms*.8*Math.max(.4,UI.spd));
   }else{snd('whoosh');out(SB.def?`${MP()?nm(t):'你'}${SB.miss}`:mv.shot?'彈丸打在牆上，碎屑噴了一臉。':mv.gun?'子彈打在旁邊的牆上，碎屑濺了一臉。':pick([`${MP()?nm(t):'你'}側身閃開，${pn(f)}撲了個空，撞在牆上。`,`${pn(f)}抓住了袖口，${MP()?nm(t):'你'}用力一甩，掙脫了。`,`${MP()?nm(t):'你'}往後一縮，在面前落了空。`]),'sys')}
+  if(isMel&&!t.guardRip&&(t.guardSelf===3||(hit&&t.guardSelf===2))){t.guardRip=1;const wv=t.guardSelf;f.nextWeak=Math.max(f.nextWeak||0,wv);out(`${nm(t)}順勢封擋頂開了${f.n}，壓得${pn(f)}下次攻擊命中 −${wv}。`,'good',true)}
   }await woundImpact(f,mv,t,wx);push();draw()}
 // 出手：單體／多目標／全體
 async function strike(f,mv,ts){const F=G.fight,T=FT(f);if(!G.fight)return;
   ts=ts.filter(q=>q&&!q.dead&&!q.down&&!q.away&&teamHere(q)&&q.hp>0);if(!ts.length)return;
-  if(ts.length===1&&!mv.all){const cv=able().find(q=>q!==ts[0]&&!q.mad&&q.covering===ts[0].pid);if(cv&&!mv.snipe){out(`${nm(cv)}擋到${nm(ts[0])}前面，替${MP()?'他':'隊友'}接下這一擊。`,'sys',true);ts=[cv]}}
+  if(ts.length===1&&!mv.all){const cv=able().find(q=>q!==ts[0]&&!q.mad&&q.covering===ts[0].pid&&ts[0].covering!==q.pid);if(cv&&!mv.snipe){out(`${nm(cv)}擋到${nm(ts[0])}前面，替${MP()?'他':'隊友'}接下這一擊。`,'sys',true);ts=[cv]}}
   F.cur='f'+f.id;push();draw();
   if(mv.gun||mv.flame)addAlarm(mv.flame?1:2,null);
   if(mv.all||ts.length>1){out(`${f.n}：<b>${mv.n}</b>`,'act',true);if(mv.flame)snd('mimpact',.9,1500)}

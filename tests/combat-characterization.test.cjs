@@ -10,9 +10,9 @@ const GOLDEN={
   'full-maggie-s3':{status:'PASS',actions:37,result:'death',node:'Q2s',clock:483,kills:5,taken:18,wounds:0,rounds:11,traceSha:'608582af6fbea5fa'},
   'full-dar-s5':{status:'PASS',actions:57,result:'death',node:'ED3',clock:642,kills:5,taken:16,wounds:0,rounds:13,traceSha:'596816ef065af05c'},
   'full-trio-s2':{status:'PASS',actions:33,result:'death',node:'A3',clock:141,kills:5,taken:89,wounds:2,rounds:19,traceSha:'1b3c1f70ff3fb6ca'},
-  'arena-inf-mix-s7':{status:'PASS',actions:17,result:'arena-victory',node:'A4',clock:20,kills:3,taken:16,wounds:1,rounds:9,traceSha:'62417dcf32e8a2e9'},
-  'arena-v025-s9':{status:'PASS',actions:12,result:'arena-victory',node:'OE11',clock:20,kills:6,taken:39,wounds:1,rounds:12,traceSha:'4917adc08afe89e2'},
-  'arena-acru-hum-s11':{status:'PASS',actions:14,result:'arena-victory',node:'CA1',clock:20,kills:5,taken:29,wounds:0,rounds:7,traceSha:'ab299d22f3ffa520'}
+  'arena-inf-mix-s7':{status:'PASS',actions:17,result:'arena-victory',node:'A4',clock:20,kills:3,taken:16,wounds:1,rounds:9,traceSha:'3ea839ce082c5a9e'},
+  'arena-v025-s9':{status:'PASS',actions:12,result:'arena-victory',node:'OE11',clock:20,kills:6,taken:39,wounds:1,rounds:12,traceSha:'1ef31a98f059d9d2'},
+  'arena-acru-hum-s11':{status:'PASS',actions:10,result:'arena-victory',node:'CA1',clock:20,kills:4,taken:7,wounds:1,rounds:5,traceSha:'587471e539560286'}
 };
 
 const CASES=[

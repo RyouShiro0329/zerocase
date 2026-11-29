@@ -283,7 +283,8 @@ async function check(p,st,dc,label,extra,o){
   // 緊繃以上，開鎖、修理、縫合這類精細的事 −1
   const fine=fstg(p)>=1&&/鎖|撬|修|縫|拆|接線|機關|包紮/.test(label||'')?1:0;
   if(fine)out(`${nm(p)}因壓力而緊繃，這次精細操作檢定 −1（${esc(label||STN[st])}）。`,'rule',true);
-  const R=r2(),m=statMod(p,st)+checkBonus(p,st)+(extra||0)-fine+woundPenalty(p,woundPartsFor(st,label),st),tot=R.s+m;
+  const talkB=!(G&&G.fight)&&!(o&&o.bg)&&st==='CHA'&&tr(p,'talker')?1:0;
+  const R=r2(),m=statMod(p,st)+checkBonus(p,st)+talkB+(extra||0)-fine+woundPenalty(p,woundPartsFor(st,label),st),tot=R.s+m;
   const j=judge(R,tot,dc);const ok=j==='crit'||j==='ok';
   const who=MP()?esc(p.name)+'・':'';
   if(o&&o.bg){reportEffects();out(bgTag(p,st,o.bg,j),'roll',true);LASTJ=j;return {ok,r:R.s,tot,crit:j==='crit',fumble:j==='fumble'}}

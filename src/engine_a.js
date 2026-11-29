@@ -111,6 +111,10 @@ const leadK=()=>G&&G.players.length>1?1:2;
 const strBlock=p=>Math.max(0,Math.floor(statMod(p,'STR')/3)+woundPenalty(p,['arm'],'STR'));
 const nm=p=>MP()?`<span class="nm" style="color:${p.col}">${esc(p.name)}</span>`:'你';
 const tr=(p,t)=>p.traits.includes(t);
+const hasNightowl=p=>tr(p,'nightowl')||tr(p,'j_guard');
+const hasBlade=p=>tr(p,'blade')||tr(p,'j_cook');
+const hasArcher=p=>tr(p,'archer')||tr(p,'j_veteran');
+const hasFirstaid=p=>tr(p,'firstaid')||tr(p,'j_nurse');
 const hasI=(p,k)=>k==='gun'?p.gear.some(g=>WEAP[g.id].kind==='gun'):k.startsWith('g:')?p.gear.some(g=>g.id===k.slice(2)&&!g.drop):(p.items[k]||0)>0;
 const tHas=k=>able().some(p=>hasI(p,k));
 const owner=(k,pref)=>pref&&hasI(pref,k)?pref:able().find(p=>hasI(p,k));
@@ -157,8 +161,8 @@ const flagOk=f=>{if(!f)return true;const m=f.match(/^(.*)x(\d+)$/);return m?(G.f
 const msan=p=>10+Math.max(0,p.st.INT)+(tr(p,'calm')?2:0)-(tr(p,'immune')?1:0)+((p.lv||1)-1);
 // 角色技能：有沒有這個技能、這場／這區還能不能用
 const hasSk=(p,k)=>!!p&&p.skill===k;
-const skLeft=(p,k)=>{if(!hasSk(p,k))return false;const C=CSKILL[k];if(C.per==='fight')return !(p.skUsed&&p.skUsed['c:'+k]);if(C.per==='area')return p.skArea!==k+'@'+G.levels;return true};
-function skUse(p,k){const C=CSKILL[k];if(C.per==='fight'){p.skUsed=p.skUsed||{};p.skUsed['c:'+k]=1}else if(C.per==='area')p.skArea=k+'@'+G.levels}
+const skLeft=(p,k)=>{if(!hasSk(p,k))return false;const C=cskDef(k);if(!C)return false;if(C.per==='fight')return !(p.skUsed&&p.skUsed['c:'+k]);if(C.per==='area')return p.skArea!==k+'@'+G.levels;return true};
+function skUse(p,k){const C=cskDef(k);if(!C)return;if(C.per==='fight'){p.skUsed=p.skUsed||{};p.skUsed['c:'+k]=1}else if(C.per==='area')p.skArea=k+'@'+G.levels}
 // 防具：頭、身體、手臂、腿四格（右手、左手是武器），減傷加總
 const EQS=['head','face','body','arm','leg'];const SLOTN={head:'頭',face:'臉',body:'身體',arm:'手臂',leg:'腿'};
 /* v0.27.0 道具欄（主人 2026-11-17）；v0.29.0 改成「特殊欄位」：只放有戰鬥技能的道具（手電筒、滅火器），每人兩格；打火機、照片改成一般道具，背包有就能用。p.tl 存道具的代號，東西還是算在背包裡 */
@@ -168,7 +172,7 @@ const itemReady=(p,k)=>TOOLK.includes(k)?toolOn(p,k):hasI(p,k);
 function autoTools(p){if(!Array.isArray(p.tl))p.tl=[];while(p.tl.length<TOOLN)p.tl.push(null);for(let i=0;i<TOOLN;i++)if(p.tl[i]&&!hasI(p,p.tl[i]))p.tl[i]=null;for(const k of TOOLK)if(hasI(p,k)&&!p.tl.includes(k)){const i=p.tl.indexOf(null);if(i<0)break;p.tl[i]=k}}
 function armorOf(p){let a=0;for(const s of EQS){const e=p.eq&&p.eq[s];if(e&&ITEMS[e.k])a+=ITEMS[e.k].armor||0}return a}
 // 計算、面板與事件共用來源；有效屬性與「僅限檢定」分開，保留原有數值。
-function statEffects(p){const a=[],L=G&&LV[G.lv]||{},fx=L.fx||{},dark=!toolOn(p,'flashlight')&&!tr(p,'nightowl');
+function statEffects(p){const a=[],L=G&&LV[G.lv]||{},fx=L.fx||{},dark=!toolOn(p,'flashlight')&&!hasNightowl(p);
   const add=(id,label,why,mods,check)=>a.push({id,label,why,mods,check:!!check});
   if(p.frac&&!p.pk)add('fracture','骨折','骨折尚未固定，且止痛藥未生效',{AGI:-3});
   if(G&&G.lv==='C'&&(N[G.node]||{}).env==='shaft')add('shaft','電梯井','電梯井：懸在纜繩上',{AGI:-2});
@@ -196,10 +200,10 @@ function reportEffects(force){if(!G||ROLE==='client')return;const old=force?{}:E
     for(const e of effects)if(!prev.some(x=>x.id===e.id&&effectText(x)===effectText(e)))out(`${nm(p)}：${effectText(e)}。`,'rule',true)}
   EFFECT_LOG.set(G,next)}
 // 檢定專用的額外加值
-function checkBonus(p,st){let b=0;if(st==='AGI'&&tr(p,'athletic'))b++;if(st==='PER'&&tr(p,'keen'))b+=2;if(st==='CHA'&&tr(p,'talker'))b++;return b+statEffects(p).filter(e=>e.check).reduce((n,e)=>n+(e.mods[st]||0),0)}
+function checkBonus(p,st){let b=0;if(st==='PER'&&tr(p,'keen'))b+=2;if(st==='AGI'&&tr(p,'athletic'))b++;if(st==='CHA'&&tr(p,'talker'))b++;return b+statEffects(p).filter(e=>e.check).reduce((n,e)=>n+(e.mods[st]||0),0)}
 const bestSt=(p,sts)=>sts.reduce((a,b)=>statMod(p,b)>statMod(p,a)?b:a);
 const sgn=m=>(m>=0?'+ ':'− ')+Math.abs(m);
-const pct=(p,st,dc,mod)=>{const need=dc-(statMod(p,st)+checkBonus(p,st)+(mod||0));return Math.round(clamp((21-need)/20*100,5,95))};
+const pct=(p,st,dc,mod)=>{const tb=!(G&&G.fight)&&st==='CHA'&&tr(p,'talker')?1:0;const need=dc-(statMod(p,st)+checkBonus(p,st)+tb+(mod||0));return Math.round(clamp((21-need)/20*100,5,95))};
 const hitPct=(tot,def)=>Math.round(clamp((21-(def-tot))/20*100,5,95));
 /* ================= 建立角色 ================= */
 function makePlayer(b,i){
@@ -212,8 +216,8 @@ function makePlayer(b,i){
     for(const [id,h,mag] of pr.gear){const g=newGear(id,mag);p.gear.push(g);equip(p,g.u,h)}
     for(const [k,q] of Object.entries(pr.items||{}))addIForce(p,k,q);
     addLoad(p,b,FIXED_LOAD+(b.packs||0))}
-  else if(J){p.kind=b.kind;p.name=String(b.name||'').trim().slice(0,10)||J.n;Object.assign(p.st,J.st);
-    p.traits=[J.tal];for(const [s,v] of Object.entries(TALENT[J.tal].st)){p.st[s]+=v;p.bon[s]=(p.bon[s]||0)+v}p.skill=J.sk;p.usd=J.usd||0;
+  else if(J){p.kind=b.kind;p.name=J.n;Object.assign(p.st,J.st);
+    const td=talDef(J.tal);p.traits=[J.tal];for(const [s,v] of Object.entries(td.st)){p.st[s]+=v;p.bon[s]=(p.bon[s]||0)+v}p.skill=J.sk;p.usd=J.usd||0;
     for(const [id,h] of J.gear){const g=newGear(id);p.gear.push(g);equip(p,g.u,h)}
     for(const [k,q] of Object.entries(J.items||{}))addIForce(p,k,q);
     addLoad(p,b,FIXED_LOAD+(b.packs||0))}
@@ -228,11 +232,11 @@ function makePlayer(b,i){
 const FIXED_LOAD=3;
 function addLoad(p,b,lp){for(const [k,n0] of Object.entries(b.load||{})){const L=LOADOUT[k];if(!L)continue;for(let n=0;n<Math.min(3,n0)&&lp>=L.c;n++){lp-=L.c;if(k.startsWith('g:')){const g=newGear(k.slice(2));p.gear.push(g);autoEquip(p,g)}else addIForce(p,k,L.q)}}}
 // 角色的身分（顯示用）
-const roleN=p=>PRESETS[p.kind]?PRESETS[p.kind].role:GUESTS[p.kind]?GUESTS[p.kind].role:JOBS[p.kind]?JOBS[p.kind].n:((p.traits||[]).map(t=>TALENT[t]&&TALENT[t].n).find(Boolean)||'倖存者');
+const roleN=p=>PRESETS[p.kind]?PRESETS[p.kind].role:GUESTS[p.kind]?GUESTS[p.kind].role:JOBS[p.kind]?(JOBS[p.kind].role||JOBS[p.kind].n):((p.traits||[]).map(t=>TALENT[t]&&TALENT[t].n).find(Boolean)||'倖存者');
 // 生命＝10＋體質×3＋（等級−1）；普通難度另外 +4
 function maxHp(p){return 10+Math.max(0,p.st.CON)*3+((p.lv||1)-1)+(tr(p,'tough')?4:0)-(tr(p,'frail')?4:0)+(G?DF().hp:0)}
 // 防禦＝10＋敏捷÷2（v0.31.0 起；不含防守動作）
-const baseDef=p=>10+Math.trunc(statMod(p,'AGI')/2)-(p.defPen||0)+(tr(p,'boxer')&&!handW(p,'R').g?1:0);
+const baseDef=p=>10+Math.trunc(statMod(p,'AGI')/2)-(p.defPen||0)+(tr(p,'boxer')&&!handW(p,'R').g&&!handW(p,'L').g?1:0);
 // 能力的「自己配的點數」與「職業等加成」分開記：bon 是加成
 const stBase=(p,s)=>(p.st[s]||0)-((p.bon&&p.bon[s])||0);
 const lvCost=(p,s)=>Math.floor(Math.max(0,stBase(p,s))/5)+1;

@@ -11,7 +11,7 @@ const WEAP={
  fist:{n:'拳頭',hands:1,dt:['blunt'],st:['STR'],hit:0,dd:[1,2],ds:'STR',kind:'melee',sk:['shove'],d:'空手。'},
  knuckles:{n:'冠軍指虎',hands:1,dt:['blunt'],st:['STR'],hit:1,dd:[1,4],ds:'STR',dur:80,sig:1,kind:'melee',sk:['combo','shove'],d:'麥琪在地下擂台贏來的黃銅指虎。'},
  darcase:{n:'古怪的手提箱',hands:2,dt:['blunt'],st:['PER'],hit:0,dd:[1,8],ds:'PER',dur:50,sig:1,kind:'melee',sk:['dclaw','dbite'],d:'妲爾的手提箱。明明看起來像一般的手提箱，卻散發著不祥的氣息，偶爾還會莫名地抽動。'},
- armyknife:{n:'野戰軍刀',hands:1,dt:['slash'],st:['AGI'],hit:1,dd:[1,8],ds:'AGI',dur:80,sig:1,blade:1,kind:'melee',sk:['throat','double'],d:'了白的隨身軍刀。'},
+ armyknife:{n:'野戰軍刀',hands:1,dt:['slash'],st:['AGI'],hit:1,dd:[1,8],ds:'AGI',dur:80,sig:1,blade:1,kind:'melee',sk:['throat','double'],d:'奈勒爾的隨身軍刀。'},
  knife:{n:'折疊小刀',hands:1,dt:['slash'],st:['AGI'],hit:1,dd:[1,4],ds:'AGI',dur:15,blade:1,kind:'melee',sk:['throat'],d:'刀刃短，靠速度找縫隙。也是合成工具。'},
  screwdriver:{n:'螺絲起子',hands:1,dt:['pierce'],st:['AGI'],hit:0,dd:[1,4],ds:'AGI',dur:12,kind:'melee',sk:['stab'],d:'一字起子。也能拆東西。'},
  scissors:{n:'剪刀',hands:1,dt:['slash'],st:['AGI'],hit:0,dd:[1,3],ds:'AGI',dur:8,blade:1,kind:'melee',sk:['stab'],d:'辦公用剪刀，當武器很勉強。'},
@@ -120,46 +120,70 @@ const TACT={
  feed:{n:'丟食物引開',d:'把吃的丟出去：飢餓的感染者一定會分心，牠的下一次攻擊 −5。需要食物。',st:'INT',dc:10,aff:'hungry',itemAny:['bar','cookie','noodle','chips','nuts']},
  shock:{n:'拉電閘電擊積水',d:'所有敵人受 6 電擊傷害，並跳過下次行動。需要先恢復電力。',st:'INT',dc:12,lv:['G'],flag:'power'}
 };
-/* ============ 天賦（自訂角色選一個：能力 +1＋被動） ============ */
+/* ============ 第一層：通用天賦（自訂角色選一個：能力 +1＋被動） ============ */
 const TALENT={
- firstaid:{n:'急救訓練',st:{INT:1},d:'醫療用品回復量 +50%；替隊友使用醫療用品時多回 2 點生命。'},
- medic:{n:'醫學背景',st:{INT:1},d:'縫合包一定成功；手術包與抗生素效果 +50%。'},
- boxer:{n:'拳擊底子',st:{STR:1},d:'空手傷害 +2；空手時防禦 +1。'},
+ boxer:{n:'拳擊底子',st:{STR:1},d:'空手傷害 +2；雙手皆空時防禦 +1；抵抗抓住與失衡檢定 +2。'},
+ heavy:{n:'蠻力',st:{STR:1},d:'非專武的近戰鈍器或雙手近戰武器傷害 +1；近戰攻擊有三成五機率不消耗基礎耐久。'},
+ bastion:{n:'鐵肩',st:{STR:1},d:'近戰有效格擋時額外減傷 1；穿戴護具被打中時，有三成五機率不扣護具耐久。'},
+ blade:{n:'刀工',st:{AGI:1},d:'刀類武器傷害 +1；左手單手攻擊沒有命中懲罰。'},
+ legs:{n:'腳程快',st:{AGI:1},d:'敏捷逃跑檢定 +4；探索意外與戰鬥危險檢定的敏捷閃避豁免 +2。'},
+ reflex:{n:'身手俐落',st:{AGI:1},d:'先攻 +3；每場戰鬥敵人對你的第一次近戰命中判定時，你的防禦 +2。'},
+ tough:{n:'底子好',st:{CON:1},d:'生命 +4；已穩定的部位傷勢在休息時恢復速度 +50%。'},
+ immune:{n:'抗體',st:{CON:1},d:'感染累積 −30%。代價：壓力累積快 10%。'},
+ hardy:{n:'耐受體質',st:{CON:1},d:'所有體質抵抗檢定 +2；自身承受流血時持續回合少 1 回合。'},
  gunner:{n:'槍械訓練',st:{PER:1},d:'槍械命中 +1；卡彈機率減半。'},
  archer:{n:'弓弩好手',st:{PER:1},d:'弓與弩命中 +2、傷害 +1。'},
- blade:{n:'刀工',st:{AGI:1},d:'刀類武器傷害 +1；左手攻擊沒有命中懲罰。'},
- tough:{n:'底子好',st:{CON:1},d:'生命 +4。'},
- legs:{n:'腳程快',st:{AGI:1},d:'逃跑 +4。'},
  nightowl:{n:'夜貓子',st:{PER:1},d:'黑暗中感知不受罰；每次增加警戒時少 1。'},
- keen:{n:'觀察入微',st:{PER:1},d:'感知檢定 +2。'},
- scav:{n:'拾荒者',st:{PER:1},d:'背包 +2 格；找到東西時，有三成機率多撿到一份材料。'},
- handy:{n:'巧手',st:{INT:1},d:'修理武器時多回 50% 耐久。'},
- talker:{n:'好口才',st:{CHA:1},d:'統帥檢定 +1；商店買東西便宜 20%。'},
+ keen:{n:'觀察入微',st:{PER:1},d:'主動感知檢定 +2；被動察覺周圍徵兆的能力大幅提升。'},
+ scav:{n:'拾荒者',st:{PER:1},d:'背包 +2 格；找到東西時，有三成五機率多撿到一份常見材料。'},
+ firstaid:{n:'急救訓練',st:{INT:1},d:'醫療用品回復量 +50%；替隊友使用醫療用品時多回 2 點生命。'},
+ medic:{n:'醫學背景',st:{INT:1},d:'縫合包一定成功；手術包與抗生素效果 +50%；用醫療品處理部位傷勢時清除惡化負荷並推進休養。'},
+ handy:{n:'巧手',st:{INT:1},d:'修理近戰武器多回 50% 耐久；合成消耗兩件以上基礎材料時，有二成五機率保留一件。'},
+ tactician:{n:'臨場機智',st:{INT:1},d:'場地對策檢定 +3，且更容易發現可利用的環境對策；燃燒瓶與自製噴火器直接傷害 +2。'},
  calm:{n:'冷靜',st:{CHA:1},d:'壓力累積再慢 20%；驚嚇檢定 +3。'},
- immune:{n:'抗體',st:{CON:1},d:'感染累積 −30%。代價：壓力累積快 10%。'}
+ talker:{n:'好口才',st:{CHA:1},d:'非戰鬥交涉檢定 +2、戰鬥統帥檢定 +1；商店買東西便宜 20%。'},
+ anchor:{n:'主心骨',st:{CHA:1},d:'清醒在場時，自己與同場隊友在崩潰邊緣失去回合的機率減半；戰鬥安撫隊友檢定 +3。'}
 };
 const TRAITS=TALENT;
-/* ============ 角色技能（自訂角色選一個）============
+/* ============ 第一層：通用主動技能（自訂角色選一個） ============
    per：fight 每場戰鬥一次、area 每區域一次、free 不限次數；ctl 是控制技能（只有 1 回合、單一敵人）
-   atk：做為攻擊使用（need 限定武器：gun 槍械、bow 弓弩、blade 刀類、melee 近戰） */
+   atk：做為攻擊使用（need 限定武器：gun 槍械、bow 弓弩、blade 刀類、blunt 近戰鈍器、melee 近戰） */
 const CSKILL={
- aid:{n:'緊急處置',per:'fight',d:'替自己或一名隊友止血，生命 +（4＋智力÷2）。'},
- guardian:{n:'掩護',per:'free',d:'這回合不攻擊：到你下次行動前，打向一名隊友的攻擊改打你，你有格擋效果。'},
- legsweep:{n:'掃腿',per:'fight',ctl:1,atk:1,need:'melee',d:'控制。近戰攻擊命中時，對方倒地、跳過下次行動；只對單一敵人，對大體型的敵人無效。'},
- steady:{n:'穩住呼吸',per:'fight',atk:1,need:'gun',hit:3,d:'限槍械。這一槍命中 +3。'},
+ steady:{n:'精準點射',per:'fight',atk:1,need:'gun',hit:2,ap:1,d:'限槍械。命中 +2、無視槍擊抗性；命中時壓制目標，下一次攻擊命中 −2。'},
  vital:{n:'瞄準要害',per:'fight',atk:1,need:'bow',hit:-2,dmg:4,d:'限弓弩。命中 −2；命中時傷害 +4，並造成流血。'},
- quick:{n:'快刀',per:'fight',atk:1,need:'blade',shots:2,hit:-1,d:'限刀類。攻擊兩次，各命中 −1。'},
- grit:{n:'咬牙撐住',per:'fight',free:1,d:'不用掉回合，只能對自己用。生命 +（2＋體質÷2），最多 +4（不超過緊急處置），不能止血。'},
- retreat:{n:'緊急撤退',per:'fight',d:'只讓自己逃跑，這一次敏捷逃跑檢定 +5。'},
+ quick:{n:'連斬',per:'fight',atk:1,need:'blade',shots:2,hit:-1,d:'限刀類。連續攻擊兩次，各命中 −1。'},
+ smash:{n:'破防重擊',per:'fight',atk:1,need:'blunt',dmg:3,d:'限近戰鈍器（不含空手）。傷害 +3；命中時目標防禦 −2、下次攻擊命中 −2，若有硬化層額外敲裂一層。'},
+ flank:{n:'伺機背刺',per:'fight',atk:1,need:'melee',hit:2,dmg:1,d:'限近戰。命中 +2、傷害 +1；若目標正處於倒地、暈眩、降防、目眩、破綻或腿傷狀態，傷害加值改為 +4。'},
+ legsweep:{n:'破勢',per:'fight',ctl:1,atk:1,need:'melee',d:'控制。近戰命中時，令單一非大體型敵人倒地並跳過下次行動。'},
+ awe:{n:'震懾',per:'fight',ctl:1,d:'控制。統帥檢定難度 13：令一名敵人跳過下次行動；對痛覺喪失或嗑藥者無效，但失敗或免疫時仍令其下次攻擊命中 −2。'},
+ guardian:{n:'警戒架勢',per:'free',d:'消耗行動。對隊友用：替其接下單體攻擊並獲強化格擋；對自己用：進入死守格擋（減傷 +1、抗控 +2），首次近戰打你的敵人下次命中 −2。'},
+ soothe:{n:'穩定心神',per:'area',d:'每區域一次（戰內耗行動）：讓自己或一名隊友平靜下來（失控者恢復意識，未失控者大幅降壓並獲本區下一戰驚嚇檢定 +2）。'},
+ aid:{n:'緊急處置',per:'fight',d:'替自己或一名隊友止血，生命 +（4＋智力÷2），並穩定一處未包紮的部位開放傷。'},
+ grit:{n:'咬牙撐住',per:'fight',free:1,d:'不用掉回合，只能對自己用。生命 +（2＋體質÷2，最多 +4），本回合忽略部位傷勢的命中與檢定減值。'},
  evacroute:{n:'撤離路線',per:'fight',d:'擲統帥代替敏捷：成功時帶全隊撤離，也能帶走瀕死隊友。每場一次，失敗仍會用掉行動與次數。'},
- flank:{n:'繞到背後',per:'fight',atk:1,hit:3,dmg:2,d:'這一擊命中 +3、傷害 +2。'},
- patch:{n:'臨時修補',per:'fight',free:1,d:'不用掉回合。手上一把有耐久的武器耐久 +5。'},
- awe:{n:'震懾',per:'fight',ctl:1,d:'控制。統帥檢定難度 13：一名敵人跳過下次行動；對痛覺喪失的、嗑藥的無效。'},
- sense:{n:'先察覺',per:'area',auto:1,d:'比別人更容易察覺周圍的徵兆：聲音、氣味、被翻動過的東西。'},
- search:{n:'仔細搜',per:'area',auto:1,d:'每到一個區域：第一次找到東西時，多一樣隨機材料或 $1～3。'},
- brew:{n:'臨時調配',per:'area',d:'每區域一次：把一份外用酒精、威士忌或燃料做成一個燃燒瓶（在背包使用）。'},
- soothe:{n:'冷靜下來',per:'area',d:'每區域一次：讓一名隊友明顯平靜下來；失控的人直接恢復，但仍在崩潰邊緣（戰鬥中會用掉回合）。'}
+ retreat:{n:'緊急撤退',per:'fight',d:'只讓自己撤離：敏捷逃跑 +5；即使被抓住也能強行掙脫撤離（此時加值改為 +2），成功時不增加撤離壓力。'},
+ brew:{n:'臨場調配',per:'area',d:'每區域一次（在背包使用）：把一份外用酒精、威士忌或燃料做成燃燒瓶，或把酒精／威士忌做成兩捲消毒繃帶。'},
+ patch:{n:'臨時修補',per:'fight',free:1,d:'戰鬥中不用掉回合。手上一把受損近戰武器耐久 +5；若武器未受損，改補身上一件受損護具耐久 +3。'},
+ sense:{n:'凝神察看',per:'area',free:1,d:'每區域一次。探索時使用：警戒 −1，本區下一場一般遭遇轉為我方先制且隱藏敵人現身；戰鬥中使用（不耗回合）：找出隱藏敵人並使本回合命中 +2。'},
+ search:{n:'翻箱倒櫃',per:'area',d:'每區域一次（非戰鬥在背包使用，花少許時間）：主動翻找角落，額外搜出 1～2 份材料、繃帶或零錢。'}
 };
+/* ============ 第二層：劇情角色職業專屬天賦與技能（不開放自訂角色選取） ============ */
+const JTAL={
+ j_nurse:{n:'急診檢傷',st:{INT:1},d:'醫療用品回復量 +50%、替隊友用藥多回 2 點生命；使用具止血效果的醫療品時，額外降感染 4 並清除該部位惡化負荷。'},
+ j_guard:{n:'夜巡老手',st:{PER:1},d:'黑暗中感知不受罰、每次增加警戒少 1；單手鈍器命中 +1，手電筒強光照射額外令目標失衡（防禦 −2）。'},
+ j_cook:{n:'庖丁解牛',st:{AGI:1},d:'刀類傷害 +1、左手單手攻擊無命中懲罰；刀類攻擊流血目標時命中 +2；進食時飢餓多回 1 並稍微緩解壓力。'},
+ j_veteran:{n:'老兵本色',st:{PER:1},d:'弓與弩命中 +2、傷害 +1，驚嚇檢定 +2；每場戰鬥第一次射出需上弦的弩後，順勢完成快速上弦。'},
+ j_chem:{n:'實驗室常識',st:{INT:1},d:'燃燒瓶與自製噴火器直接傷害 +3；毒氣與廢氣抵抗檢定 +3；合成消耗兩件以上基礎材料時，有三成五機率保留一件。'}
+};
+const JSKILL={
+ j_triage:{n:'臨床處置',per:'area',d:'每區域一次（戰內耗行動）：替自己或一名隊友解除失控或大幅降壓，同時止血並穩定一處未包紮的部位開放傷。'},
+ j_patrol:{n:'防暴壓制',per:'free',d:'消耗行動。對隊友用：替其接下單體攻擊並獲強化格擋；對自己用：格擋減傷 +1、抗控 +3，第一個近戰攻向你的敵人被封擋，下次命中 −3。'},
+ j_cleave:{n:'快刀斬亂',per:'fight',atk:1,need:'blade',shots:2,hit:-1,d:'限刀類。連續劈砍兩次，各命中 −1；至少命中一刀必定造成流血，且本次最多只扣 1 點武器耐久。'},
+ j_hamstring:{n:'斷筋射擊',per:'fight',atk:1,need:'bow',hit:-1,dmg:3,d:'限弓弩。命中 −1；命中時傷害 +3，同時造成流血與腿傷（目標命中 −2，全場腿傷時逃跑 +4）。'},
+ j_synth:{n:'化學調配',per:'area',d:'每區域一次（在背包使用）：用酒精／威士忌／燃料做燃燒瓶，或用酒精／威士忌做兩捲消毒繃帶，或用繃帶配優碘／止痛藥做成急救敷料包。'}
+};
+const talDef=k=>TALENT[k]||JTAL[k];
+const cskDef=k=>CSKILL[k]||JSKILL[k];
 // 舊存檔：舊背景與舊能力換成新天賦
 const OLD_TAL={keen:'keen',firstaid:'firstaid',legs:'legs',nightvision:'nightowl',bigstomach:'tough',handy:'handy',tough:'tough',quiet:'nightowl',packrat:'scav',ambi:'blade',brave:'calm',scavenger:'scav',boxer:'boxer',hunter:'archer',immune:'immune',
  office:'calm',guard:'tough',nurse:'firstaid',cook:'blade',student:'keen',courier:'legs',sales:'talker',veteran:'gunner',doctor:'medic'};
@@ -176,30 +200,29 @@ const LOADOUT_PTS=10;
 const STAT_PTS=8,STAT_MAX=5;
 // 升級門檻（累計）：20、50、90、140、200……每級多 10
 const XPT=[20,50,90,140,200,270,350,440,540];
-/* ============ 預設角色 ============ */
+/* ============ 第二層：劇情角色（共 7 位現役角色） ============ */
 const PRESETS={
- maggie:{n:'麥琪',role:'律師',lock:75,st:{STR:3,AGI:2,CON:1,PER:0,INT:1,CHA:1},
+ maggie:{n:'麥琪・雷爾戈',role:'律師',lock:75,st:{STR:3,AGI:2,CON:1,PER:0,INT:1,CHA:1},
   p:'纏鬥',pd:'近戰命中後，下一次攻擊命中 +2。',act:'counter',actn:'本能反制',actd:'每場一次，不用掉回合：下一次被攻擊時，有 70% 機率閃開並立刻用右手反擊。',
   gear:[['knuckles','R']],items:{med:1,photo:1},
   d:'律師。私下會在地下格鬥場打擂台，「冠軍指虎」是她在一次擂台賽中贏來的。她受被害人家屬委託，進城處理一宗傷人案，委託人就住在那間旅館等開庭。她沒有理由知道自己正走進疫情中心。'},
- liao:{n:'了白',role:'事件調查員',lock:75,st:{STR:1,AGI:1,CON:1,PER:4,INT:1,CHA:0},
+ liao:{n:'奈勒爾・克勞德',role:'事件調查員',lock:75,st:{STR:1,AGI:1,CON:1,PER:4,INT:1,CHA:0},
   p:'射擊專精',pd:'槍械命中 +2，傷害 +1。',act:'brace',actn:'架槍',actd:'每場一次，不用掉回合：下一槍命中 +2、傷害 +2。',
   gear:[['beretta','R',8],['armyknife','L']],items:{med:1,cigarette:1,lighter:1},
   d:'退伍之後自己接案的調查員，習慣先確認出口、距離和視線，再決定要不要靠近。這一次沒有人委託他。他循著一批互相矛盾的失蹤紀錄，一個人查到這座城市，住進了好幾個失蹤者最後登記入住的那間旅館。那批紀錄裡，有一個名字是他在部隊時的中士。'}
 };
-/* ============ 劇情角色：5 個職業＋麥琪、了白，共 7 人============
-   能力點、天賦、技能、初始物品固定，另外可帶 3 點物品。之後在特定地方會有專屬劇情與選項（劇情選項寫 job:'職業鍵' 就只有這個職業在場才看得到）。 */
+/* ============ 劇情角色（5 位職業角色）：能力點、專屬天賦與招牌技能、初始物品固定，另可帶 3 點物品 ============ */
 const JOBS={
- nurse:{n:'急診護理師',st:{STR:0,AGI:1,CON:1,PER:1,INT:3,CHA:2},tal:'firstaid',sk:'soothe',gear:[],items:{med:2},d:'市立醫院急診室的護理師。這幾天送進來的病人，一個比一個不對勁。連值三班之後，在醫院附近的旅館開了一間房補眠。'},
- guard:{n:'夜班保全',st:{STR:3,AGI:1,CON:2,PER:1,INT:0,CHA:1},tal:'nightowl',sk:'guardian',gear:[['baton','R']],items:{flashlight:1},d:'旅館的夜班保全，習慣一個人巡黑漆漆的走廊。'},
- courier:{n:'外送員',st:{STR:0,AGI:4,CON:1,PER:2,INT:0,CHA:1},tal:'legs',sk:'search',gear:[['screwdriver','R']],items:{bar:2},d:'送最後一單的時候，整條街被封了起來。這座城市的捷徑，沒有人比他熟。'},
- cook:{n:'廚師',st:{STR:2,AGI:2,CON:2,PER:1,INT:0,CHA:1},tal:'blade',sk:'quick',gear:[['kitchenknife','R']],items:{noodle:2},d:'旅館廚房的廚師，今天值晚班。刀在手上的時候，手從來不抖。'},
- veteran:{n:'退伍軍人',st:{STR:1,AGI:1,CON:1,PER:3,INT:0,CHA:2},tal:'archer',sk:'vital',gear:[['handxbow','R']],items:{bolt:6},d:'退伍好幾年了，進城看診，住在旅館。打獵用的手弩一直放在車上，今天終於派上用場。'},
- chem:{n:'高中化學老師',st:{STR:0,AGI:0,CON:1,PER:1,INT:4,CHA:2},tal:'handy',sk:'brew',gear:[],items:{molotov:1,lighter:1,tape:1},d:'進城參加研習的高中化學老師，住在研習會安排的旅館。知道哪些東西混在一起會燒起來。'},
- sales:{n:'保險業務',st:{STR:0,AGI:1,CON:1,PER:2,INT:2,CHA:2},tal:'talker',sk:'sense',gear:[],items:{},usd:15,d:'來談保單的業務員，客戶一直沒有出現。口袋裡還有一點現金。'}
+ nurse:{n:'艾琳・貝內特',role:'急診護理師',st:{STR:0,AGI:1,CON:1,PER:1,INT:3,CHA:2},tal:'j_nurse',sk:'j_triage',gear:[],items:{med:2},d:'市立醫院急診室的護理師。這幾天送進來的病人，一個比一個不對勁。連值三班之後，在醫院附近的旅館開了一間房補眠。'},
+ guard:{n:'漢克・霍爾',role:'夜班保全',st:{STR:3,AGI:1,CON:2,PER:1,INT:0,CHA:1},tal:'j_guard',sk:'j_patrol',gear:[['baton','R']],items:{flashlight:1},d:'旅館的夜班保全，習慣一個人巡黑漆漆的走廊。'},
+ courier:{n:'外送員',role:'外送員',st:{STR:0,AGI:4,CON:1,PER:2,INT:0,CHA:1},tal:'legs',sk:'search',gear:[['screwdriver','R']],items:{bar:2},d:'送最後一單的時候，整條街被封了起來。這座城市的捷徑，沒有人比他熟。'},
+ cook:{n:'盧卡・貝里尼',role:'廚師',st:{STR:2,AGI:2,CON:2,PER:1,INT:0,CHA:1},tal:'j_cook',sk:'j_cleave',gear:[['kitchenknife','R']],items:{noodle:2},d:'旅館廚房的廚師，今天值晚班。刀在手上的時候，手從來不抖。'},
+ veteran:{n:'艾德加・貝克',role:'退伍軍人',st:{STR:1,AGI:1,CON:1,PER:3,INT:0,CHA:2},tal:'j_veteran',sk:'j_hamstring',gear:[['handxbow','R']],items:{bolt:6},d:'退伍好幾年了，進城看診，住在旅館。打獵用的手弩一直放在車上，今天終於派上用場。'},
+ chem:{n:'文森特・韋伯',role:'高中化學老師',st:{STR:0,AGI:0,CON:1,PER:1,INT:4,CHA:2},tal:'j_chem',sk:'j_synth',gear:[],items:{molotov:1,lighter:1,tape:1},d:'進城參加研習的高中化學老師，住在研習會安排的旅館。知道哪些東西混在一起會燒起來。'},
+ sales:{n:'保險業務',role:'保險業務',st:{STR:0,AGI:1,CON:1,PER:2,INT:2,CHA:2},tal:'talker',sk:'sense',gear:[],items:{},usd:15,d:'來談保單的業務員，客戶一直沒有出現。口袋裡還有一點現金。'}
 };
-/* ============ 訪客：朋友自創的角色（各 100 碎片）============
-   格式和 PRESETS 一樣（n 名字、role、st、gear、items、p/pd 被動、act/actn/actd 招牌技能、d 介紹）；專屬效果要另外寫進程式。目前還沒有。 */
+/* ============ 第三層：訪客（朋友自創的角色，各 100 碎片） ============
+   格式和 PRESETS 一樣（n 名字、role、st、gear、items、p/pd 被動、act/actn/actd 招牌技能、d 介紹）；專屬效果要另外寫進程式。 */
 const GUESTS={
  // v0.33.0 第一位訪客（主人朋友設計，主人 2026-11-18 定案；方案 zerocase/PROPOSAL_GUEST_DAR.md）。bon＝專屬能力給的加成（另外記，升級花費照自己配的點數算）
  dar:{n:'妲爾',role:'靈媒',img:'g_dar',rc:'786312aac5c8a191d62a7e8d74f7f5fc8798a0cbe00235c9314b6a1ab095ee60',st:{STR:0,AGI:0,CON:0,PER:5,INT:2,CHA:1},bon:{PER:1},usd:5,
@@ -231,8 +254,8 @@ function normalizeBuild(b){
 // 角色鍵 → 解鎖用的 id
 const lockId=k=>RETIRED_JOBS.has(k)?null:PRESETS[k]?k:JOBS[k]?'job_'+k:GUESTS[k]?'guest_'+k:null;
 const UNLOCKS=[
- ...selectableJobs().map(([k,j])=>({id:'job_'+k,n:'劇情角色：'+j.n,cost:JOB_COST})),
- {id:'maggie',n:'劇情角色：麥琪',cost:75},{id:'liao',n:'劇情角色：了白',cost:75},
+ ...selectableJobs().map(([k,j])=>({id:'job_'+k,n:`劇情角色：${j.n}（${j.role}）`,cost:JOB_COST})),
+ {id:'maggie',n:`劇情角色：${PRESETS.maggie.n}（${PRESETS.maggie.role}）`,cost:75},{id:'liao',n:`劇情角色：${PRESETS.liao.n}（${PRESETS.liao.role}）`,cost:75},
  ...Object.entries(GUESTS).map(([k,g])=>({id:'guest_'+k,n:'訪客：'+g.n,cost:GUEST_COST})),
  {id:'pack1',n:'初始物品點數 +1',cost:30},{id:'pack2',n:'初始物品點數 +1（第二級）',cost:60,need:'pack1'}
 ];
