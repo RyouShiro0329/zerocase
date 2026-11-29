@@ -202,11 +202,11 @@ const STAT_PTS=8,STAT_MAX=5;
 const XPT=[20,50,90,140,200,270,350,440,540];
 /* ============ 第二層：劇情角色（共 7 位現役角色） ============ */
 const PRESETS={
- maggie:{n:'麥琪・雷爾戈',role:'律師',lock:75,st:{STR:3,AGI:2,CON:1,PER:0,INT:1,CHA:1},
+ maggie:{n:'麥琪・雷爾戈',role:'律師',pic:'s_maggie',lock:75,st:{STR:3,AGI:2,CON:1,PER:0,INT:1,CHA:1},
   p:'纏鬥',pd:'近戰命中後，下一次攻擊命中 +2。',act:'counter',actn:'本能反制',actd:'每場一次，不用掉回合：下一次被攻擊時，有 70% 機率閃開並立刻用右手反擊。',
   gear:[['knuckles','R']],items:{med:1,photo:1},
   d:'律師。私下會在地下格鬥場打擂台，「冠軍指虎」是她在一次擂台賽中贏來的。她受被害人家屬委託，進城處理一宗傷人案，委託人就住在那間旅館等開庭。她沒有理由知道自己正走進疫情中心。'},
- liao:{n:'奈勒爾・克勞德',role:'事件調查員',lock:75,st:{STR:1,AGI:1,CON:1,PER:4,INT:1,CHA:0},
+ liao:{n:'奈勒爾・克勞德',role:'事件調查員',pic:'s_liao',lock:75,st:{STR:1,AGI:1,CON:1,PER:4,INT:1,CHA:0},
   p:'射擊專精',pd:'槍械命中 +2，傷害 +1。',act:'brace',actn:'架槍',actd:'每場一次，不用掉回合：下一槍命中 +2、傷害 +2。',
   gear:[['beretta','R',8],['armyknife','L']],items:{med:1,cigarette:1,lighter:1},
   d:'退伍之後自己接案的調查員，習慣先確認出口、距離和視線，再決定要不要靠近。這一次沒有人委託他。他循著一批互相矛盾的失蹤紀錄，一個人查到這座城市，住進了好幾個失蹤者最後登記入住的那間旅館。那批紀錄裡，有一個名字是他在部隊時的中士。'}
