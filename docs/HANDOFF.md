@@ -5,6 +5,7 @@
   - 唯一可編輯原始碼正本在 `src/`（`version.json`、`manifest.json`、`head.html` 與 **25 個語法獨立完整的 `.js` 模組，全專案單檔皆 ≤ 93 KB、平均約 50 KB**），43 KB 素材雜湊改由建置時自動注入。
   - 唯一建置指令：`node tools/build.cjs`（檢查一致性：`node tools/build.cjs --check`）；根目錄 `index.html` 維持隨 PR 提交以直接服務 GitHub Pages 與既有瀏覽器測試，與單檔時期 `index.html`（SHA-256 `5e0ba793f8561356d087d4ec746391cfe2e5ad49cfe76ab23fc489dce4e4329a`）逐位元 100% 相同。
   - 開發規則已統一為 `docs/RULES.md` 與 `docs/MODULE_MAP.md`；舊雙軌規則與歷史長交接已歸檔至 `docs/archive/`。
+  - **第二階段工程與模擬工具已就緒（遊戲不升版）**：`tools/audit_deps.cjs`（符號／節點修補秒查與 `MODULE_MAP.md` 一致性檢查）、`docs/ENGINE_DEPS.md`（系統相依與狀態流）、`tests/data-schema.test.cjs`（跨表引用驗證），以及升級版 `tests/balance.cjs`（支援配點／天賦技能／1～8 人離線小隊／固定遭遇戰與 `docs/BALANCE_BASELINE_V0714.md` 100 局基準）。
 
 ---
 

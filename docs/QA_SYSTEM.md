@@ -161,6 +161,16 @@ NODE_PATH="$PWD/tests/node_modules" node tests/deep.cjs --count 100 --start 1 --
 node tests/balance.cjs --count 1 --start 25 --actions 500
 ```
 
+#### QA-10 平衡研究擴充模式（2026-11-29 第二階段工程改善，手動／CLI 執行）
+
+預設不帶新參數時維持上述 `baseline` 回歸行為；研究角色配點、天賦技能與多人隊伍時可附加參數：
+- `--policy tactical|conservative`：只依玩家可見資訊行動的戰術／保守策略（自動裝填／清卡彈／上弦、施放角色與武器技能及特殊欄手電筒／滅火器、針對敵人蓄力預告格擋／掩蔽、穿戴防具與醫療照護）。
+- `--preset <角色鍵>`、`--party <角色1,角色2,…>` 或 `--build '<JSON>'`：指定單人職業、1～8 人離線小隊（含 `roller` 檢定推派、分頭探索與多成員戰鬥佇列）或自訂倖存者配點。
+- `--mode arena --lv <區域> --foes <敵人1,敵人2>`：固定遭遇戰隔離模擬。
+- `--suite presets|squads --count 100`：以配對種子一次跑完現有角色或小隊規模對照，輸出 95% Wilson 信賴區間、P10／P50／P90 分位數與手機可讀 `suite.md`（預設 `--save-seeds fail` 僅保留異常種子單局檔，節省磁碟與額度）。
+- FAST 另新增 `tests/data-schema.test.cjs`（跨表引用、`HZMV` 招式鍵對齊與 `MODULE_MAP.md` 自動核對）與 `tests/balance-sim.test.cjs`（模擬器重現、零干擾與故障隔離單測）。
+
+
 ### QA-27 結局、結算與新局
 
 `tests/deep-endings.cjs` 從遊戲資料表取得結局清單，在測試頁設定前置狀態，再呼叫正式結局入口。涵蓋 18 種終局情境：三個正式結局、直升機警報分支、單人生命歸零／戰鬥死亡／感染／發瘋、多人倒下／失控，以及八種燃燒彈地點文字。多人終局以測試頁設定多人狀態驗證，連線行為沿用既有多人測試。六個帶 next 的 END 是地點轉場，另驗證抵達指定節點、沒有誤結算。
