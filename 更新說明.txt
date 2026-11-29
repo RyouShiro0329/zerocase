@@ -1,3 +1,10 @@
+第二階段工程改善：相依索引、跨表資料驗證與 QA-10 配點／小隊模擬器升級（2026-11-29，Asia/Taipei；主人核准推薦方案一：執行階段 1～3、暫緩階段 4 引擎搬移，遊戲不升版，維持 v0.71.4・Build151）
+- 階段 1（系統相依性與索引校正）：新增零外部套件工具 tools/audit_deps.cjs（支援 --symbol、--node、--check-map 與 --json），實測掃描 25 個模組共 1,074 個頂層符號與 12 個載入期修補模組；全面校正 docs/MODULE_MAP.md 原先錯置的 15 項符號位置與行號（傷勢／抵抗在 engine_b.js、玩家 attack 與敵人 foeHit 對調、HAZ／hazard 在 qte.js、autoSave 在 ui_panels.js 等），並建立精簡相依與狀態流地圖 docs/ENGINE_DEPS.md。
+- 階段 2（跨表資料引用防護）：新增 tests/data-schema.test.cjs（納入 FAST，5 項測試），自動驗證 MODULE_MAP 一致性、ITEMS／WEAP／RECIPES／SHOPS／LOADOUT、角色／天賦／技能與訪客兌換碼雜湊格式、FOES／MOVES／HZMV 危險檢定招式鍵／WOUND_MOVES／TACT，以及執行期 ROUTE／XPL／N／EVPOOL 跨表引用；現有 v0.71.4 資料全數通過，零舊資料異常。
+- 階段 3（QA-10 平衡模擬器升級與基準試跑）：tests/helpers/game-vm.cjs 加入依檔案狀態鍵控的 vm.Script 編譯快取與載入前鉤子；升級 tests/helpers/deep-sim.cjs 與 tests/balance.cjs（向下相容原回歸介面與 DEEP 自我驗收），修正載入後替換 Math.random 繞過正式子種子 reseed 的保真問題，新增戰術／保守策略（自動裝填、清卡彈、上弦、施放角色與武器技能、投擲燃燒瓶、特殊欄手電筒／滅火器、蓄力格擋掩蔽、穿防具與醫療照護）、自訂配點與 1～8 人離線小隊（含 roller 推派、分頭探索與多人戰鬥佇列）及固定遭遇戰（arena）模式；新增 tests/balance-sim.test.cjs（4 項測試），並完成 2,000 局基準模擬（單人 8 角色＋固定遭遇戰＋1～3 人小隊各 100 種子，卡死 0、錯誤 0），收錄於 docs/BALANCE_BASELINE_V0714.md。
+- 建置產物 index.html、sw.js、assets-manifest.json 與單檔基準（e717d61，SHA-256 5e0ba793f8561356d087d4ec746391cfe2e5ad49cfe76ab23fc489dce4e4329a）逐位元 100% 相同；src/ 與 guard.test.cjs 完全未改。
+- 本機 FAST：537 項＝534 通過、0 失敗、3 項既有暫緩未測試；防弱化通過；DEEP Node 自我驗收（D01／D02／D07／D08／D09）通過。瀏覽器完整回歸與自我驗收由 PR Checks「完整測試」執行。未測試：Android／手機實機（待主人實機驗收）、正式 Firebase 多人連線（未測試：本次僅修改相依工具、測試與本機離線模擬器，未動正式遊戲與網路程式）。
+
 架構整理第三階段・結案（2026-11-29，Asia/Taipei；主人核准方案 B+ 第三階段，遊戲不升版，維持 v0.71.4・Build151）
 - 將剩餘超過 95 KB 的模組依職責細分為語法獨立合法的檔案：engine_c.js（111 KB）→ engine_c_surv.js（生存／時間／隨機意外／節點流程／商店，72 KB）＋ engine_c_explore.js（區域搜索／警戒亂入／選擇卡／情境探索 XPL，39 KB）；engine_d.js（138 KB）→ engine_d_combat.js（migrateG／玩家戰鬥／傷勢／抵抗／撤離，58 KB）＋ engine_d_foes.js（三陣營敵人 AI 與招式結算，49 KB）＋ engine_d_items.js（物品修理／合成／戰鬥演出，31 KB）；ui.js（98 KB）→ ui.js（舞台與戰鬥選單，63 KB）＋ ui_panels.js（下拉／背包商店合成面板／快捷鍵，35 KB）；story4_hospital.js（103 KB）→ story4_hub.js（休息點／中樞／檢查站／天數事件，23 KB）＋ story4_hospital.js（消防局／醫院三層／配電站，79 KB）。
 - 全專案共 26 個原始碼檔案（head.html＋25 個 .js），最大單檔降至 93 KB（平均約 50 KB），並完成遷移前後讀取位元組實測對照表（docs/ARCHITECTURE_V0714.md）。
