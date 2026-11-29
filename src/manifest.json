@@ -9,6 +9,7 @@
     "story.js",
     "story2.js",
     "story3.js",
+    "story4_hub.js",
     "story4_hospital.js",
     "story4_city.js",
     "story4_infra_lab.js",
@@ -18,11 +19,15 @@
     "story4_hotel_xpl.js",
     "engine_a.js",
     "engine_b.js",
-    "engine_c.js",
-    "engine_d.js",
+    "engine_c_surv.js",
+    "engine_c_explore.js",
+    "engine_d_combat.js",
+    "engine_d_foes.js",
+    "engine_d_items.js",
     "qte.js",
     "net.js",
     "ui.js",
+    "ui_panels.js",
     "scr.js"
   ]
 }
