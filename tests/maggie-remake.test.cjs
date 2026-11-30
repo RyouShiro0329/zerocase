@@ -52,11 +52,44 @@ test('節奏：遠程、槍械、道具、格擋不增減節奏',async()=>{
   g.run('p.hand.R=null;p.rhy=2');await act(g,{a:'block'});assert.equal(rhy(g),2,'格擋不變');
 });
 
-test('節奏：實際受傷 −2，同一個敵方行動只扣一次，不同行動各扣；0 層不會變負',()=>{
+test('節奏：實際受傷 −1（v0.74.4 改，原設計書 −2），同一個敵方行動只扣一次，不同行動各扣；0 層不會變負',()=>{
   const g=setup();g.run('p.rhy=3;G.fight.rhyKey="a"');
-  g.run("hurt(p,3,'打')");g.run("hurt(p,3,'打')");assert.equal(rhy(g),1);
-  g.run('G.fight.rhyKey="b"');g.run("hurt(p,3,'打')");assert.equal(rhy(g),0);
+  g.run("hurt(p,3,'打')");g.run("hurt(p,3,'打')");assert.equal(rhy(g),2);
+  g.run('G.fight.rhyKey="b"');g.run("hurt(p,3,'打')");assert.equal(rhy(g),1);
   g.run('G.fight.rhyKey="c"');g.run("hurt(p,3,'打')");assert.equal(rhy(g),0);
+  g.run('G.fight.rhyKey="d"');g.run("hurt(p,3,'打')");assert.equal(rhy(g),0);
+});
+
+/* v0.74.4 左右開弓：兩下各自算節奏 */
+function dualSetup(o){const g=setup(o);g.run("globalThis.k2=newGear('knuckles',50);p.gear.push(k2);p.hand.L=k2.u");return g}
+test('左右開弓：兩下都打中，節奏 +2（一般行動一次最多 +1）',async()=>{
+  const g=dualSetup();assert.equal(g.run('canDual(p)'),true);
+  await act(g,{a:'dual',t:0});assert.equal(rhy(g),2);
+});
+test('左右開弓：兩下都落空，節奏 −2；一中一空，+1 −1',async()=>{
+  const g=dualSetup({h:2,miss:1});g.run('p.rhy=3');
+  await act(g,{a:'dual',t:0});assert.equal(rhy(g),1);
+  const h=dualSetup();h.run('p.rhy=1;globalThis.v=15;r2=()=>({a:v,b:v,s:v});const o=rhySettle;rhySettle=(...x)=>{o(...x);v=2;G.fight.foes.forEach(f=>f.defDown=-40)}');
+  await act(h,{a:'dual',t:0});assert.ok(rhy(h)===1,'一中一空：+1 再 −1 回到原本，實際 '+rhy(h));
+});
+test('節奏增減：短字「節奏 +1／−1」只送給本人，不進公開記錄',async()=>{
+  const g=setup();g.run('globalThis.V=[];outMe=(ps,h,c)=>V.push(ps[0].pid+":"+h)');
+  await atk(g);assert.deepEqual(JSON.parse(g.run('JSON.stringify(V)')),['p1:節奏 +1']);
+  g.run('G.fight.rhyKey="z"');g.run("hurt(p,3,'打')");
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(V)')),['p1:節奏 +1','p1:節奏 −1']);
+  assert.ok(!g.run('M.join("|")').includes('節奏 +'),'公開記錄沒有節奏短字');
+});
+test('全角色改名：選單與說明都叫「左右開弓」，不再有「雙持攻擊」',()=>{
+  const fs=require('node:fs');for(const f of ['src/ui.js','src/ui_panels.js','src/engine_d_combat.js']){const t=fs.readFileSync(require('node:path').join(__dirname,'..',f),'utf8');assert.ok(!t.includes('雙持攻擊'),f);}
+  assert.ok(fs.readFileSync(require('node:path').join(__dirname,'..','src/ui.js'),'utf8').includes("'左右開弓'"));
+});
+test('先制：不再有記錄文字與選單說明，改成中央橫幅（文字帶「優先行動」，記錄不留）',async()=>{
+  const fs=require('node:fs'),ui=fs.readFileSync(require('node:path').join(__dirname,'..','src/ui.js'),'utf8');
+  assert.ok(!ui.includes('什麼行動都可以'));
+  const g=setup();g.run("globalThis.B=[];stgOpen=(k,s,d)=>{B.push(d.t);return null};G.fight.opening='first';G.fight.first=true;rollInit=async()=>{G.fight.order=[{k:'p',id:p.pid,init:9}]}");
+  await g.run('openStart()');
+  assert.equal(g.run('B.length'),1);assert.match(g.run('B[0]'),/優先行動/);
+  assert.ok(!g.run('M.join("|")').includes('先發現了對方'),'記錄不留');
 });
 
 test('節奏：流血、燃燒（戰內持續傷害）不扣節奏',async()=>{

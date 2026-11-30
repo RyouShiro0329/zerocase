@@ -741,7 +741,7 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 <div id="gate"><div class="in"><div class="mark">ZC</div><span class="k">ZeroCase · Chapter One</span><h1>零號病例</h1><p class="note">2038 年。你在一間陌生的旅館房間裡醒來，床頭的手機顯示 20:00。</p><button class="btn go" id="gateGo"><b>進入遊戲</b></button><p class="note">會切換成橫向全螢幕並開啟音效。<br>若裝置不支援全螢幕，畫面仍會自動轉成橫向。</p><button class="ghost" id="gateNo">不要全螢幕，直接進入</button><div id="gacct" hidden></div></div></div>
 </div>
 <script>
-const ZC_VER={"v": "0.74.3", "b": 161, "t": "2026-11-30T23:43:40+08:00"};
+const ZC_VER={"v": "0.74.4", "b": 162, "t": "2026-12-01T00:41:43+08:00"};
 const ITEMS={
  // 醫療
  bandage:{n:'繃帶',t:'med',d:'止住流血，感染 −3，生命 +3。',stop:1,inf:3,hp:3,snd:'heal'},
@@ -1094,7 +1094,7 @@ const XPT=[20,50,90,140,200,270,350,440,540];
 /* ============ 第二層：劇情角色（共 7 位現役角色） ============ */
 const PRESETS={
  maggie:{n:'麥琪・雷爾戈',role:'律師',img:'s_maggie',lock:75,st:{STR:5,AGI:1,CON:2,PER:0,INT:0,CHA:0},bon:{STR:1},
-  core:'格鬥節奏',cored:'戰鬥中連續打中會「找到節奏」，最多三層：找到節奏、掌握節奏、格鬥優勢。近戰或徒手打中並造成傷害 +1 層；近戰完全落空 −1 層；只要實際受傷就一口氣 −2 層。只在戰鬥中有效，每場新戰鬥從零開始，不會自己衰減。用槍、用道具、格擋、閃避都不會增減。',
+  core:'格鬥節奏',cored:'戰鬥中連續打中會「找到節奏」，最多三層：找到節奏、掌握節奏、格鬥優勢。近戰或徒手打中並造成傷害 +1 層；近戰完全落空 −1 層；只要實際受傷 −1 層。只在戰鬥中有效，每場新戰鬥從零開始，不會自己衰減。用槍、用道具、格擋、閃避都不會增減。',
   p:'纏鬥',pd:'力量 +1（可超過上限 5）。依格鬥節奏加成近戰與徒手：一層命中 +1、兩層命中 +2、三層命中 +2 且傷害 +1。槍械、遠程、投擲與噴火器不吃加成。受傷會立刻掉兩層，滿節奏也不會讓你免疫任何傷害或異常。',
   act:'counter',actn:'破綻判讀',actd:'消耗 1 層節奏，不用掉回合：擺出反制架勢，到你下次行動前，第一次被單體近戰普通攻擊時有 70% 閃開並用近戰或空手反擊一次。反擊不增加節奏、不能再反制；槍擊、弓弩、火焰、範圍、蓄力與要靠反應的攻擊無效。沒被攻擊或失敗，節奏不退；失敗而受傷，照樣掉兩層。',cnn:'困獸之鬥',cnnd:'戰鬥中生命降到上限 40% 以下時啟動：多擋 1 點傷害（像護甲，穿透護甲的攻擊擋不掉），而且破綻判讀成功時恢復 2 點生命。啟動時節奏列會出現「困獸之鬥」標籤。',
   wd:'冠軍指虎只有麥琪能用，耐久上限 50，壞了就永久消失，修不回來也買不到；可以用膠帶、強力膠或修理工具組維修。專屬技能「趁勝追擊」「破勢重擊」要花節奏，用的人也要承擔落空與耐久的代價。',
@@ -8170,7 +8170,7 @@ async function startFight(spec){
 // 我方先制＝敏捷最高的一個人做一次完整行動；敵方突襲＝突襲者照牠平常的方式出手一次（照常擲命中，不必中、沒有 +4）。換房主時還沒擲先攻也走這裡。
 async function openStart(){const F=G.fight;if(!F)return;const mode=F.opening;
   await rollInit(mode);if(!G.fight||!G.fight.order.length){await endFight();return}
-  if(mode==='first'&&sneakOpen())return;
+  if(mode==='first'&&sneakOpen()){const t=F.bnr;F.bnr=null;if(t){const id=stgOpen('end','explore',{t});if(id){await stgWait(id);stgClose(id)}}return}
   if(mode==='ambush'&&await ambushAct())return;
   await advance()}
 // 敵方突襲：突襲者先動一次（F.ambDone 先記好，換房主不會再動一次）
@@ -8186,7 +8186,7 @@ function sneakOpen(){const F=G.fight;F.first=false;
   const io=pid=>(F.order.find(o=>o.k==='p'&&o.id===pid)||{init:-99}).init,ix=pid=>G.players.findIndex(q=>q.pid===pid);
   const p=[...ps].sort((a,b)=>statMod(b,'AGI')-statMod(a,'AGI')||io(b.pid)-io(a.pid)||ix(a.pid)-ix(b.pid))[0];
   F.sneak=1;F.sneakBy=p.pid;F.group=[p.pid];F.pend={};F.cur=null;F.resolving=0;F.turn=0;
-  out(`你們先發現了對方。趁還沒被察覺，${MP()?nm(p)+'（全隊動作最快）':'你'}可以搶先行動一次，之後照擲好的先攻開始。`,'rule',true);
+  F.bnr=`敵人還沒發現你們，${MP()?nm(p):'你'}可以優先行動一次。`;/* v0.74.4 改成畫面中央橫幅，記錄不留 */
   G.phase='fight';stopCd();if(MP()&&G.opts.cd==='force')startTurnCd();push();draw();return true}
 // 房主換人、讀檔：還在等人選就重新開放；已經在結算、或執行者不在了就不補（不能多送一次傷害）
 function sneakResume(){const F=G.fight;if(!F||!F.sneak)return false;const p=P(F.sneakBy);
@@ -8644,7 +8644,7 @@ async function execAct(p,a){
     if(c.ok&&FT(h).lurk){snd('step',.7);await revealLurk(h,()=>out(`${nm(p)}循著那陣窸窣聲看過去：一個四肢著地的東西貼在暗處，正盯著你們。<b>${h.n}</b>現在可以被攻擊了。`,'good'))}
     else if(c.ok){h.hid=0;snd('step',.7);out(`${nm(p)}盯著遠處那點反光，終於看清楚了：對面樓頂的水塔旁邊，有個披著披肩的人影趴在那裡。<b>${h.n}</b>現在可以被攻擊了。`,'good')}
     else out(FT(h).lurk?`${nm(p)}盯著暗處看了很久，只聽得到喘氣聲，看不出是從哪裡來的。`:`${nm(p)}掃過一扇扇窗戶和樓頂，還是找不到那點紅光是從哪裡來的。`,'sys')}
-  else if(a.a==='dual'){if(!canDual(p))return false;p.dual=1;out(`${nm(p)}：<b>雙持攻擊</b>`,'act',true);try{await attack(p,'R',null,ti);if(G.fight&&!G.over&&aliveF().length&&canDual(p)){const t2=F.foes[ti]&&!F.foes[ti].dead?ti:(aliveF()[0]||{}).id;await attack(p,'L',null,t2)}}finally{p.dual=0;rhySettle(p)}}
+  else if(a.a==='dual'){if(!canDual(p))return false;p.dual=1;out(`${nm(p)}：<b>左右開弓</b>`,'act',true);try{await attack(p,'R',null,ti);rhySettle(p);/* v0.74.4 兩下各算一次節奏 */if(G.fight&&!G.over&&aliveF().length&&canDual(p)){const t2=F.foes[ti]&&!F.foes[ti].dead?ti:(aliveF()[0]||{}).id;await attack(p,'L',null,t2);rhySettle(p)}}finally{p.dual=0;rhySettle(p)}}
   else if(a.a==='calm'){const t=P(a.to);if(!t||!t.mad||t.dead||t.down||p.calmUsed)return false;p.calmUsed=1;const c=await check(p,'CHA',14,'安撫',tr(p,'anchor')?3:0);if(c.ok){t.mad=0;setFear(t,75);out(`${nm(p)}抓住${nm(t)}的肩膀，一直叫他的名字。笑聲慢慢停了下來。${nm(t)}恢復了意識，但還在「${fstgN(t)}」。`,'good')}else out(`${nm(t)}一把推開${nm(p)}，又開始笑了。`,'dmg')}
   else if(a.a==='subdue'){const t=P(a.to);if(!t||!t.mad||t.dead||t.down)return false;used=await subdue(p,t)}
   else if(a.a==='use'){used=await useItem(p,a.k,a.to,a.part)}
@@ -9040,14 +9040,14 @@ const rhyOf=p=>rhyLive(p)?clamp(p.rhy|0,0,RHY_MAX):0;
 function rhyBonus(p,w){if(!w||w.kind!=='melee'||w.bash)return {hit:0,dmg:0};const r=rhyOf(p);return {hit:r>=2?2:r,dmg:r>=3?1:0}}
 /* 一次攻擊行動開始時拍下的快照（趁勝追擊（原連環重拳）各下共用，不因第一下受傷而重算）；沒有快照就看當下的節奏 */
 const rhyDmgOf=(p,w)=>p&&p.rbSnap?p.rbSnap.dmg:rhyBonus(p,w).dmg;
-function rhyNote(p,from,to){if(to>from)out(`${nm(p)}的格鬥節奏：${RHY_GET[to]}。`,'good',true);else out(`${nm(p)}的格鬥節奏被打亂了，${to?`剩下「${RHY_NAME[to]}」`:'回到「尚未進入節奏」'}。`,'dmg',true)}
+function rhyNote(p,from,to){const d=to-from;outMe([p],`節奏 ${d>0?'+':'−'}${Math.abs(d)}`,d>0?'good':'dmg')}/* v0.74.4 只給本人看的短字（隊友不用看到） */
 function rhyAdd(p,n,why){if(!rhyLive(p)||!n)return 0;const b=clamp(p.rhy|0,0,RHY_MAX),a=clamp(b+n,0,RHY_MAX);p.rhy=a;if(a!==b&&why!=='cost'){rhyNote(p,b,a);if(a===RHY_MAX&&b<RHY_MAX)maggieSay(p,'full')}return a-b}
 function rhyClear(p){if(!p)return;p.rhy=0;p.counter=0;p.rhyKey=null;p.rhyAcc=null;p.rbSnap=null;p.cFist=0;p.corn=0}
-/* 實際受傷：節奏 −2。同一個敵方行動（多段、連續命中）只扣一次；戰內持續傷害（流血、燃燒）、反傷與危險檢定各自算獨立事件 */
+/* 實際受傷：節奏 −1。同一個敵方行動（多段、連續命中）只扣一次；戰內持續傷害（流血、燃燒）、反傷與危險檢定各自算獨立事件 */
 function rhyHurt(p){const F=G&&G.fight;if(!F||!rhyLive(p))return;
   const key=F.rhyKey||('x'+(F.rhyN=(F.rhyN||0)+1));if(p.rhyKey===key)return;p.rhyKey=key;
   if(p.hp<=0){rhyClear(p);return}
-  if(clamp(p.rhy|0,0,RHY_MAX)>0)rhyAdd(p,-2);
+  if(clamp(p.rhy|0,0,RHY_MAX)>0)rhyAdd(p,-1);
   if(p.hp<=p.max*.4)maggieSay(p,'low');else maggieSay(p,'hurt');
   if(corneredOn(p)&&!p.corn){p.corn=1;out(`【困獸之鬥】${nm(p)}被逼到絕境，擋下的傷害變多了；破綻判讀成功時，還能借力喘口氣。`,'good',true)}}/* v0.74.1 啟動提示：每場戰鬥一次，緊接在低血量台詞之後 */
 /* 一次行動（普通攻擊、技能、雙持）的節奏帳：attack 只記錄，整次行動做完才由 execAct 結算一次 */
@@ -10371,7 +10371,7 @@ function draw(){
     else if(m.down)h='<p class="note">你倒在地上，動不了。等隊友用 AED 或腎上腺素救你，或撐到下一個區域。</p>';
     else if(!mine)h=`<p class="note">${F.group&&!F.resolving&&!F.group.includes(MYPID)?'你在這一段沒有行動。':''}輪到別人時，可以先打開背包看看。</p>`;
     else if(PEND){T='選擇目標';Pl=PEND.lab;h=targetBtns(m)}
-    else h=(G.fight.sneak?'<p class="note">搶先行動：第 1 回合之前多做一次，什麼行動都可以。</p>':'')/* v0.66.0 */+(mp?`<p class="note">你選了：${actLabel(m,mp)}。${MP()&&waitN.length?`還在等 ${waitN.join('、')}。`:''}想改的話直接重選。</p>`:'')+fightMenu(m);
+    else h=(mp?`<p class="note">你選了：${actLabel(m,mp)}。${MP()&&waitN.length?`還在等 ${waitN.join('、')}。`:''}想改的話直接重選。</p>`:'')+fightMenu(m);
   }else if((G.phase==='roller'||G.phase==='node')&&m&&m.mad&&!m.dead){T='你失控了';Pl='失控';h='<p class="note">你失控了，身體不聽使喚，只聽得到自己的笑聲。等隊友用鎮定劑、安撫，或把你制伏再救起來。</p>'
   }else if(G.phase==='roller'){
     const c=choices()[G.pc];T=`由誰來？　${c.l}`;Pl=cl?`${Math.ceil(cl/1000)} 秒`:c.k?checkTag(c.k,c.d):'用誰身上的道具';
@@ -10422,7 +10422,7 @@ function cskBtns(m,hs){const k=m.skill,C=cskDef(k),left=skLeft(m,k);const tag=C.
   return chBtn(`data-fa="csk" data-id="${k}"`,C.n,C.d,tag,'t-x',!left)}
 function fightMenu(m){
   const hs=atkHands(m);
-  if(FTAB==='atk'){return (canDual(m)?chBtn('data-fa="dual"','雙持攻擊',`左右手各普通攻擊一次（${hs.map(x=>x.w.n).join('、')}）；每下命中 −1、傷害 −1，耐久與子彈照扣`,'','t-ck'):'')+hs.map(x=>{const blocked=(x.base.kind==='gun'&&x.g&&x.g.jam&&!x.bash)||(x.base.cock&&x.g&&!x.g.cocked&&!x.bash);
+  if(FTAB==='atk'){return (canDual(m)?chBtn('data-fa="dual"','左右開弓',`左右手各普通攻擊一次（${hs.map(x=>x.w.n).join('、')}）；每下命中 −1、傷害 −1，耐久與子彈照扣`,'','t-ck'):'')+hs.map(x=>{const blocked=(x.base.kind==='gun'&&x.g&&x.g.jam&&!x.bash)||(x.base.cock&&x.g&&!x.g.cocked&&!x.bash);
       return chBtn(`data-fa="atk" data-h="${x.h}"`,`${x.lab}・${x.w.n}`,wLine(m,x.w,x.bash?null:x.g,x.h)+(blocked?'　（要先處理）':''),hitTag(m,x.w,x.h,null),'t-ck',blocked)}).join('')+backBtn()}
   if(FTAB==='skill'){let h='<p class="note">武器技能</p>';let any=false;
     for(const x of hs){if(x.bash)continue;for(const sk of x.w.sk){any=true;const S=SKILL[sk];const un=S.uses||1,uc=(m.skUsed&&m.skUsed[sk])||0;const usd=S.per&&uc>=un;const rb=S.rhy?rhyBlock(m,S):'';h+=chBtn(`data-fa="atk" data-h="${x.h}" data-sk="${sk}"`,`${x.lab}・${S.n}`,`${x.w.n}：${S.d}`,S.rhy?(rb||'消耗節奏'):S.per?(usd?'已用完':un>1?`剩 ${un-uc} 次`:'每場一次'):S.prep?'':hitTag(m,x.w,x.h,sk),S.per||S.rhy?'t-x':'t-ck',!!rb||usd||(x.base.kind==='gun'&&(x.g.jam||(S.shots||1)>x.g.mag))||(x.base.kind==='ranged'&&(S.shots||1)>(m.items[x.base.ammo]||0)))}}
@@ -10457,7 +10457,7 @@ function fightMenu(m){
   const nt=Object.keys(TACT).filter(id=>tactAvail(id,m)).length;
   const hasOther=m.held||G.fight.foes.some(f=>f.hid&&f.hp>0&&!f.dead)||handsOf(m).some(x=>x.g&&((x.w.kind==='gun'&&(x.g.jam||(x.g.mag<x.w.mag&&m.items[x.w.ammo])))||(x.w.cock&&!x.g.cocked)))||m.gear.some(g=>g.drop==='feet');
   return `<div class="fmenu">${chBtn('data-ftab="atk"','普通攻擊',hs.map(x=>`${x.lab} ${x.w.n}`).join('／'),'','')}${chBtn('data-ftab="skill"','技能','武器、角色、道具技能','','')}${chBtn('data-ftab="tact"','對策',nt?`這裡有 ${nt} 種可以利用`:'看看環境和道具','','',false)}${chBtn('data-open="bag"','物品','用藥、換武器、穿裝備','','')}${chBtn('data-ftab="other"','行動',m.burn>0?'身上著火：拍熄、防守…':m.held?'被抓住了：掙脫、防守…':G.fight.foes.some(f=>f.hid&&f.hp>0&&!f.dead)?'搜尋、防守、協助隊友…':able().some(q=>q.mad)?'有隊友失控了：安撫、制伏…':hasOther?'裝填、撿武器、防守、逃跑…':'格擋、掩蔽、逃跑','','',false,'',m.held||able().some(q=>q.mad)?'mine':'')}</div>`}
-function actLabel(m,a){if(a.a==='csk')return (cskDef(a.id)?cskDef(a.id).n:a.id)+(a.to&&P(a.to)?' → '+esc(P(a.to).name):'');if(a.a==='flee'&&a.csk)return cskDef(a.csk)?cskDef(a.csk).n:'逃跑';if(a.a==='atk'){const x=handsOf(m).find(y=>y.h===(a.h||'R'));return (x?x.lab+'・':'')+(a.csk&&cskDef(a.csk)?cskDef(a.csk).n:a.sk?SKILL[a.sk].n:'普通攻擊')+(a.t!=null&&G.fight.foes[a.t]?' → '+G.fight.foes[a.t].n:'')}if(a.a==='tact')return TACT[a.id].n;return {reload:'裝填',unjam:'排除卡彈',cock:'上弦',pickup:'撿起武器',kick:'踢回武器',molotov:'丟燃燒瓶',ext:'噴滅火器',flash:'強光照射',flee:'逃跑',free:'掙脫',use:'使用物品',revive:'救隊友',equip:'換武器',guard:'格擋',block:'格擋',cover:'掩蔽',dual:'雙持攻擊',calm:'安撫隊友',subdue:'制伏隊友'}[a.a]||a.a}
+function actLabel(m,a){if(a.a==='csk')return (cskDef(a.id)?cskDef(a.id).n:a.id)+(a.to&&P(a.to)?' → '+esc(P(a.to).name):'');if(a.a==='flee'&&a.csk)return cskDef(a.csk)?cskDef(a.csk).n:'逃跑';if(a.a==='atk'){const x=handsOf(m).find(y=>y.h===(a.h||'R'));return (x?x.lab+'・':'')+(a.csk&&cskDef(a.csk)?cskDef(a.csk).n:a.sk?SKILL[a.sk].n:'普通攻擊')+(a.t!=null&&G.fight.foes[a.t]?' → '+G.fight.foes[a.t].n:'')}if(a.a==='tact')return TACT[a.id].n;return {reload:'裝填',unjam:'排除卡彈',cock:'上弦',pickup:'撿起武器',kick:'踢回武器',molotov:'丟燃燒瓶',ext:'噴滅火器',flash:'強光照射',flee:'逃跑',free:'掙脫',use:'使用物品',revive:'救隊友',equip:'換武器',guard:'格擋',block:'格擋',cover:'掩蔽',dual:'左右開弓',calm:'安撫隊友',subdue:'制伏隊友'}[a.a]||a.a}
 const backBtn=()=>chBtn('data-ftab=""','返回','回到上一層','','');
 function targetBtns(m){const a=PEND.a;let w=null,sk=a.sk;if(a.a==='atk'){const x=atkHands(m).find(y=>y.h===(a.h||'R'));w=x.w}
   return aliveF().map(f=>{let tag='';if(w&&DF().num){const st=bestSt(m,w.st);tag=`命中 ${f.prone?100:hitPct(statMod(m,st)+hitBonus(m,a.h||'R',w,sk),fDef(f,w.kind!=='melee'))}%`}
@@ -10515,7 +10515,7 @@ function eqCol(m,inF,can){
   if(both)h+=wrow('雙手',R,'R');else{h+=wrow('右手',R,'R');h+=wrow('左手',L,'L')}
   for(const s of EQS){const e=m.eq&&m.eq[s];const it=e&&ITEMS[e.k];
     h+=`<div class="erow ${e?'on':''}"><span class="sl">${SLOTN[s]}</span>${itemIco(e&&e.k)}<div class="in"><b>${it?it.n:'—'}</b><small>${it?(e.k==='gasmask'?mfTxt(m)+`｜背包濾罐 ${m.items.filter||0}`:`減傷 ${it.armor}${it.dur?`｜耐久 ${e.dur}／${it.dur}`:''}`):'沒有穿東西'}</small></div>${e&&!inF?ibt(`data-unwear="${s}"`,'脫下',0,can):''}</div>`}
-  if(canDual(m))h+='<p class="note">左右手都拿著單手武器：戰鬥中可以雙持攻擊。</p>';
+  if(canDual(m))h+='<p class="note">左右手都拿著單手武器：戰鬥中可以左右開弓。</p>';
   return h}
 // v0.27.0 裝備頁右欄：道具欄兩格（v0.29.0 改名特殊欄位）＋能裝的道具＋還沒穿的防具、沒拿在手上的武器
 function toolCol(m,inF,can){if(!Array.isArray(m.tl))m.tl=[null,null];
