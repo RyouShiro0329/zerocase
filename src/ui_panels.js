@@ -42,11 +42,11 @@ const ibt=(attr,l,dis,can)=>`<button class="btn" ${attr} ${dis||!can?'disabled':
 // 中欄：裝備欄（右手、左手、頭、身體、手臂、腿），一條一條列
 function eqCol(m,inF,can){
   const hs=handsOf(m);const R=handW(m,'R'),L=handW(m,'L');const both=R.g&&L.g&&R.g.u===L.g.u;
-  const wrow=(lab,x,h)=>{const g=x.g;return `<div class="erow ${g?'on':''}"><span class="sl">${lab}</span>${itemIco(g&&g.id)}<div class="in"><b>${g?x.w.n:'空手'}</b><small>${g?wLine(m,x.w,g,h):'拳頭　'+ddTxt(m,WEAP.fist,null)}</small></div>${g&&!g.drop?`<div class="eacts">${ibt(`data-uneq="${g.u}"`,'收起',0,can)}${!inF?ibt(`data-dropg="${g.u}"`,'放到地上',0,can):''}</div>`:''}</div>`};
+  const wrow=(lab,x,h)=>{const g=x.g;return `<div class="erow ${g?'on':''}"><span class="sl">${lab}</span>${itemIco(g&&g.id)}<div class="in"><b>${g?x.w.n:'空手'}</b><small>${g?wLine(m,x.w,g,h):'拳頭　'+ddTxt(m,WEAP.fist,null)}</small></div>${g&&!g.drop?`<div class="eacts">${dtBtn('w|'+g.u)}${ibt(`data-uneq="${g.u}"`,'收起',0,can)}${!inF?ibt(`data-dropg="${g.u}"`,'放到地上',0,can):''}</div>`:''}</div>`};
   let h=`<div class="cat">裝備</div>`;
   if(both)h+=wrow('雙手',R,'R');else{h+=wrow('右手',R,'R');h+=wrow('左手',L,'L')}
   for(const s of EQS){const e=m.eq&&m.eq[s];const it=e&&ITEMS[e.k];
-    h+=`<div class="erow ${e?'on':''}"><span class="sl">${SLOTN[s]}</span>${itemIco(e&&e.k)}<div class="in"><b>${it?it.n:'—'}</b><small>${it?(e.k==='gasmask'?mfTxt(m)+`｜背包濾罐 ${m.items.filter||0}`:`減傷 ${it.armor}${it.dur?`｜耐久 ${e.dur}／${it.dur}`:''}`):'沒有穿東西'}</small></div>${e&&!inF?ibt(`data-unwear="${s}"`,'脫下',0,can):''}</div>`}
+    h+=`<div class="erow ${e?'on':''}"><span class="sl">${SLOTN[s]}</span>${itemIco(e&&e.k)}<div class="in"><b>${it?it.n:'—'}</b><small>${it?(e.k==='gasmask'?mfTxt(m)+`｜背包濾罐 ${m.items.filter||0}`:`減傷 ${it.armor}${it.dur?`｜耐久 ${e.dur}／${it.dur}`:''}`):'沒有穿東西'}</small></div>${e?`<div class="eacts">${dtBtn('e|'+s)}${!inF?ibt(`data-unwear="${s}"`,'脫下',0,can):''}</div>`:''}</div>`}
   if(canDual(m))h+='<p class="note">左右手都拿著單手武器：戰鬥中可以左右開弓。</p>';
   return h}
 // v0.27.0 裝備頁右欄：道具欄兩格（v0.29.0 改名特殊欄位）＋能裝的道具＋還沒穿的防具、沒拿在手上的武器
@@ -80,18 +80,18 @@ function itemCol(m,inF,can){
   const spare=m.gear.filter(g=>m.hand.R!==g.u&&m.hand.L!==g.u||g.drop);
   if(spare.length)h+='<div class="cat">武器</div>';
   for(const g of spare){const w=WEAP[g.id];const key='g'+g.u;const sel=SEL===key;
-    let ops='';if(!g.drop){ops+=selBtn(key,'eq','拿起',can);if(!inF&&giveTo.length)ops+=selBtn(key,'give','給誰',can)}
+    let ops=dtBtn('w|'+g.u);if(!g.drop){ops+=selBtn(key,'eq','拿起',can);if(!inF&&giveTo.length)ops+=selBtn(key,'give','給誰',can)}
     h+=lnRow(key,`<b>${w.n}</b>${g.drop?`<em class="dropn">${g.drop==='far'?'飛遠了（戰後撿回）':'掉在腳邊'}</em>`:''}<small>${wLine(m,w,g,'R')}　技能：${w.sk.map(s=>SKILL[s].n+(SKILL[s].per?(SKILL[s].uses>1?`（每場 ${SKILL[s].uses} 次）`:'（每場一次）'):'')).join('、')||'無'}</small>`,ops,!inF&&!g.drop?ibt(`data-dropg="${g.u}"`,'放到地上',0,can):'',sel,itemIco(g.id));
     if(sel&&SELM==='eq'&&!g.drop){let a='';if(w.hands===2){a+=ibt(`data-eq="${g.u}" data-h="R"`,'雙手拿',0,can);}else a+=ibt(`data-eq="${g.u}" data-h="R"`,'拿在右手',0,can)+ibt(`data-eq="${g.u}" data-h="L"`,'拿在左手',0,can);h+=`<div class="acts">${a}</div>`}
     if(sel&&SELM==='give'&&!inF)h+=`<div class="acts">${giveTo.map(t=>ibt(`data-giveg="${g.u}" data-to="${t.pid}"`,'給'+esc(t.name),0,can)).join('')}</div>`}
   for(const c of Object.keys(CATN)){const ks=Object.keys(m.items).filter(k=>bagN(m,k)>0&&ITEMS[k]&&ITEMS[k].t===c);if(!ks.length)continue;h+=`<div class="cat">${CATN[c]}</div>`;
     for(const k of ks){const it=ITEMS[k];const sel=SEL===k;const usable=['med','food','wear','misc'].includes(it.t)&&!it.revive;const forOther=usable&&it.t!=='wear'&&it.t!=='misc';
-      let ops=usable?ibt(`data-use="${k}"`,it.t==='wear'?'穿上':it.t==='food'?(it.verb?'用':'吃／喝'):'使用',0,can):'';
+      let ops=dtBtn('i|'+k)+(usable?ibt(`data-use="${k}"`,it.t==='wear'?'穿上':it.t==='food'?(it.verb?'用':'吃／喝'):'使用',0,can):'');
       if(forOther&&mates.length)ops+=selBtn(k,'useon',it.t==='food'?'替誰吃':'替誰用',can);
       if(it.revive&&downs.length)ops+=selBtn(k,'rev','救誰',can);
       if(it.fixFor&&!inF)ops+=`<button class="btn ${FIXK===k?'on':''}" data-fix="${k}" ${can?'':'disabled'}>修理${FIXK===k?'▴':'…'}</button>`;
       if(!inF&&giveTo.length)ops+=selBtn(k,'give','給誰',can);
-      h+=lnRow(k,`<b>${it.n}<i>×${bagN(m,k)}</i></b><small>${it.d}</small>`,ops,!inF?ibt(`data-drop="${k}"`,'放到地上',0,can):'',sel,itemIco(k));
+      h+=lnRow(k,`<b>${it.n}<i>×${bagN(m,k)}</i></b><small>${shT(it)}</small>`,ops,!inF?ibt(`data-drop="${k}"`,'放到地上',0,can):'',sel,itemIco(k));
       if(sel&&SELM==='useon')h+=`<div class="acts">${mates.map(t=>ibt(`data-useon="${k}" data-to="${t.pid}"`,'替'+esc(t.name)+(it.t==='food'?'吃':'使用'),0,can)).join('')}</div>`;
       if(sel&&SELM==='rev')h+=`<div class="acts">${downs.map(t=>ibt(`data-rev="${k}" data-to="${t.pid}"`,'救'+esc(t.name),0,can)).join('')}</div>`;
       if(sel&&SELM==='give'&&!inF)h+=`<div class="acts">${giveTo.map(t=>ibt(`data-give="${k}" data-to="${t.pid}"`,'給'+esc(t.name),0,can)).join('')}</div>`;
@@ -172,6 +172,8 @@ document.addEventListener('click',e=>{
   else if(d.fa){const a={a:d.fa,h:d.h,sk:d.sk,csk:d.csk,to:d.to,k:d.k,id:d.id,u:d.u!=null?+d.u:undefined};if(needTarget(a)){PEND={a,lab:b.querySelector('.cl').textContent};draw();return}FTAB=null;act(a)}
   else if(d.tgt!=null&&PEND){const a=PEND.a;a.t=+d.tgt;PEND=null;FTAB=null;draw();act(a)}
   else if(b.hasAttribute('data-cancel')){PEND=null;draw()}
+  else if(d.dt!=null){showDetail(d.dt)}
+  else if(b.hasAttribute('data-dtback')){dtBack()}
   else if(d.open){sfx(d.open==='bag'?'zipper':'click',.6);SEL=null;FIXK=null;panel(d.open)}
   else if(b.hasAttribute('data-close')){closeOv();SEL=null;FIXK=null;if(G&&G.phase==='shop'&&!SHOPSHUT)panel('shop')}
   else if(d.shopsel!=null&&!b.matches('button')){SHOPSEL=+d.shopsel;panel('shop')}
