@@ -1,4 +1,4 @@
-// v0.73.0 麥琪・雷爾戈重製：格鬥節奏、纏鬥、本能反制、冠軍指虎與兩個專武技能、耐久與永久損毀、
+// v0.73.0 麥琪・雷爾戈重製：格鬥節奏、纏鬥、破綻判讀、冠軍指虎與兩個專武技能、耐久與永久損毀、
 // 專屬外套與律師證、交涉與談判（+4）、據理力爭、舊存檔遷移，以及「不影響其他角色」。
 // 每一項都走真正的結算函式（execAct／hurt／doCheck），不是只看說明文字。
 const {test}=require('node:test'),assert=require('node:assert/strict');
@@ -79,20 +79,20 @@ test('纏鬥：命中後不再留下舊的 p.combo；三層傷害實際多 1',as
   g.run('p.rhy=0;G.fight.foes[0].hp=100;p.combo=0');await atk(g);const first=100-g.run('G.fight.foes[0].hp');g.run('G.fight.foes[0].hp=100;p.rhy=0');await atk(g);assert.equal(100-g.run('G.fight.foes[0].hp'),first,'第二擊不因第一擊命中而加成');
 });
 
-test('本能反制：消耗 1 層、不用掉回合；沒有節奏或已經擺好則不能用',async()=>{
+test('破綻判讀：消耗 1 層、不用掉回合；沒有節奏或已經擺好則不能用',async()=>{
   const g=setup();
   assert.equal(await act(g,{a:'counter'}),false);assert.ok(!g.run('p.counter'),'0 層擺不出架勢');
   g.run('p.rhy=2');await act(g,{a:'counter'});assert.equal(rhy(g),1);assert.equal(g.run('p.counter'),1);
   await act(g,{a:'counter'});assert.equal(rhy(g),1,'已經擺好，不重複消耗');
 });
 
-test('本能反制：只反制單體普通近戰；QTE、範圍、槍擊、弓弩、火焰、蓄力、危險檢定都不算',()=>{
+test('破綻判讀：只反制單體普通近戰；QTE、範圍、槍擊、弓弩、火焰、蓄力、危險檢定都不算',()=>{
   const g=setup();const e=mv=>g.run(`counterElig(G.fight.foes[0],${JSON.stringify(mv)})`);
   assert.equal(e({n:'抓',d:[1,4]}),true);
   for(const k of ['qte','all','sweep','gun','rng','shot','flame','snipe','tele','pounce','cover'])assert.equal(e({n:'x',[k]:1}),false,k);
 });
 
-test('本能反制：70% 閃開並反擊一次（不加節奏）；失敗不閃開；第一次符合的攻擊就用掉架勢',async()=>{
+test('破綻判讀：70% 閃開並反擊一次（不加節奏）；失敗不閃開；第一次符合的攻擊就用掉架勢',async()=>{
   const g=setup();g.run('p.rhy=2;p.counter=1;Math.random=()=>.5');
   const hp0=g.run('G.fight.foes[0].hp');
   const ok=await g.run("counterTry(G.fight.foes[0],{n:'抓',d:[1,4]},p)");
@@ -102,25 +102,25 @@ test('本能反制：70% 閃開並反擊一次（不加節奏）；失敗不閃�
   g.run('p.counter=1');assert.equal(await g.run("counterTry(G.fight.foes[0],{n:'槍擊',gun:1},p)"),false);assert.equal(g.run('p.counter'),1,'不符合條件的攻擊不消耗架勢');
 });
 
-test('本能反制：沒有近戰武器時用空手反擊，不會自動開槍',async()=>{
+test('破綻判讀：沒有近戰武器時用空手反擊，不會自動開槍',async()=>{
   const g=setup();g.run("globalThis.gun=newGear('beretta',8);p.gear=[gun];p.hand.R=gun.u;p.hand.L=null;p.rhy=2;p.counter=1;Math.random=()=>.5");
   const hp0=g.run('G.fight.foes[0].hp'),m0=g.run('gun.mag');
   await g.run("counterTry(G.fight.foes[0],{n:'抓',d:[1,4]},p)");
   assert.equal(g.run('gun.mag'),m0,'沒有開槍');assert.ok(g.run('G.fight.foes[0].hp')<hp0,'空手有打到');
 });
 
-test('連環重拳：耗 2 層、兩段各耗 1 耐久、命中不加節奏；節奏不足不能用且不扣任何東西',async()=>{
+test('趁勝追擊：耗 2 層、四下各耗 1 耐久、命中不加節奏；節奏不足不能用且不扣任何東西',async()=>{
   const g=setup();g.run('p.rhy=1');const d0=dur(g);
   await atk(g,'m_flurry');assert.equal(rhy(g),1);assert.equal(dur(g),d0);assert.equal(g.run('G.fight.foes[0].hp'),100,'節奏不足：不出手');
-  g.run('p.rhy=3');await atk(g,'m_flurry');assert.equal(dur(g),d0-2);assert.equal(rhy(g),1,'耗 2 層，命中後不回補');
+  g.run('p.rhy=3');await atk(g,'m_flurry');assert.equal(dur(g),d0-4);assert.equal(rhy(g),1,'耗 2 層，命中後不回補');
   assert.ok(g.run('G.fight.foes[0].hp')<100);
 });
-test('連環重拳：兩段都落空再多失去 1 層',async()=>{
+test('趁勝追擊：四下都落空再多失去 1 層',async()=>{
   const g=setup({h:2,miss:1});g.run('p.rhy=3');const d0=dur(g);await atk(g,'m_flurry');
-  assert.equal(rhy(g),0);assert.equal(dur(g),d0-2);
+  assert.equal(rhy(g),0);assert.equal(dur(g),d0-4);
 });
 
-test('破勢重拳：耗 1 層、命中 −（傷害較低）、敵人下次攻擊命中 −4；落空再失去 1 層',async()=>{
+test('破勢重擊：耗 1 層、命中 −（傷害較低）、敵人下次攻擊命中 −4；落空再失去 1 層',async()=>{
   const g=setup();g.run('p.rhy=2');await atk(g,'m_break');
   assert.equal(rhy(g),1);assert.equal(g.run('G.fight.foes[0].weak'),4);
   const g2=setup({h:2,miss:1});g2.run('p.rhy=2');await atk(g2,'m_break');assert.equal(rhy(g2),0);
@@ -181,7 +181,7 @@ test('顯示：節奏狀態文字不出現數字；角色頁說明完整；耐�
   const html=r=>g.run(`p.rhy=${r};rhyMarkup(p)`);
   for(const [r,n] of [[0,'尚未進入節奏'],[1,'找到節奏'],[2,'掌握節奏'],[3,'格鬥優勢']]){const h=html(r);assert.match(h,new RegExp(n));assert.doesNotMatch(h.replace(/aria-label="[^"]*"|data-rhy="\d"|class="[^"]*"/g,''),/[0-9]\s*[\/／]\s*3/)}
   const rows=g.run('maggieAbilityRows(PRESETS.maggie).join("|")');
-  for(const k of ['格鬥節奏','纏鬥','本能反制','冠軍指虎','連環重拳','破勢重拳','律師證','交涉與談判','弱點與代價','耐久上限 50'])assert.match(rows,new RegExp(k));
+  for(const k of ['格鬥節奏','纏鬥','破綻判讀','冠軍指虎','趁勝追擊','破勢重擊','律師證','交涉與談判','弱點與代價','耐久上限 50'])assert.match(rows,new RegExp(k));
   assert.equal(g.run('durState(50,50)'),'完好');assert.equal(g.run('durState(0,50)'),'永久損毀');assert.equal(g.run('durState(5,50)'),'瀕臨損毀');
 });
 

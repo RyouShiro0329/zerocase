@@ -1,4 +1,4 @@
-/* ================= 麥琪・雷爾戈：格鬥節奏、本能反制、專武與照片（v0.73.0 劇情角色完整重製範本） ================= */
+/* ================= 麥琪・雷爾戈：格鬥節奏、破綻判讀（原本能反制）、專武與照片（v0.73.0 劇情角色完整重製範本） ================= */
 /* 規格：docs/MAGGIE_SPEC.md。節奏只存在於戰鬥中的麥琪身上（p.rhy，0～3）；這個檔案集中處理它的取得、流失、清除與顯示，
    其他模組只在固定幾個位置呼叫：hitBonus／dmgOf（加成）、attack（技能消耗與結算）、strike（反制）、hurt／hurtP／roundEnd（流失）、startFight／endFight（清除）。 */
 const RHY_MAX=3;
@@ -10,7 +10,7 @@ const rhyLive=p=>!!(G&&G.fight&&isMaggie(p)&&!p.dead&&!p.down&&!p.mad&&!p.away&&
 const rhyOf=p=>rhyLive(p)?clamp(p.rhy|0,0,RHY_MAX):0;
 /* 纏鬥：1 層命中 +1、2 層命中 +2、3 層命中 +2 且傷害 +1；只給近戰與徒手（用空彈槍當棍子、遠程、投擲、噴火器都不算） */
 function rhyBonus(p,w){if(!w||w.kind!=='melee'||w.bash)return {hit:0,dmg:0};const r=rhyOf(p);return {hit:r>=2?2:r,dmg:r>=3?1:0}}
-/* 一次攻擊行動開始時拍下的快照（連環重拳兩下共用，不因第一下受傷而重算）；沒有快照就看當下的節奏 */
+/* 一次攻擊行動開始時拍下的快照（趁勝追擊（原連環重拳）各下共用，不因第一下受傷而重算）；沒有快照就看當下的節奏 */
 const rhyDmgOf=(p,w)=>p&&p.rbSnap?p.rbSnap.dmg:rhyBonus(p,w).dmg;
 function rhyNote(p,from,to){if(to>from)out(`${nm(p)}的格鬥節奏：${RHY_GET[to]}。`,'good',true);else out(`${nm(p)}的格鬥節奏被打亂了，${to?`剩下「${RHY_NAME[to]}」`:'回到「尚未進入節奏」'}。`,'dmg',true)}
 function rhyAdd(p,n,why){if(!rhyLive(p)||!n)return 0;const b=clamp(p.rhy|0,0,RHY_MAX),a=clamp(b+n,0,RHY_MAX);p.rhy=a;if(a!==b&&why!=='cost'){rhyNote(p,b,a);if(a===RHY_MAX&&b<RHY_MAX)maggieSay(p,'full')}return a-b}
@@ -25,7 +25,7 @@ function rhyHurt(p){const F=G&&G.fight;if(!F||!rhyLive(p))return;
 function rhyAcc(p,add){const A=p.rhyAcc=p.rhyAcc||{exec:0,hit:0,dealt:0,cost:0,miss:1};A.exec+=add.exec||0;A.hit+=add.hit||0;A.dealt+=add.dealt||0;if(add.cost){A.cost=1;A.miss=Math.max(A.miss||1,add.miss||1)}}
 function rhySettle(p,counter){const A=p&&p.rhyAcc;if(p)p.rhyAcc=null;if(!A||!A.exec||!rhyLive(p))return;
   if(A.cost){if(!A.hit)rhyAdd(p,-A.miss);return}/* 消耗節奏的專武技能：不增加節奏，完全落空再多扣 */
-  if(counter){if(!A.hit)rhyAdd(p,-1);return}/* 本能反制的反擊：不恢復節奏，完全落空仍照近戰落空扣一層 */
+  if(counter){if(!A.hit)rhyAdd(p,-1);return}/* 破綻判讀的反擊：不恢復節奏，完全落空仍照近戰落空扣一層 */
   if(A.dealt)rhyAdd(p,1);else if(!A.hit)rhyAdd(p,-1)}
 /* ---- 台詞（主人 2026-11-30 定稿）：短句、不洗版；每場戰鬥同一句有次數上限，機率用 RNG（只有出現機率 <1 的句子才會用到亂數） ---- */
 const MAGGIE_SAY={open:['我醜話說在前，我並不想動手，但這是你逼我的。',1],atk:['這一下，是你自找的。',2,.2],flurry:['別眨眼。',9],break:['站不穩了吧。',9],counter:['太慢了。',9],full:['我找到節奏了。',2],
@@ -35,7 +35,7 @@ function maggieSay(p,k){if(!isMaggie(p)||p.dead||p.down||p.mad||p.away)return;co
   if(d[2]!=null&&RNG()>=d[2])return;if(bag)bag[k]=(bag[k]||0)+1;
   out(`${nm(p)}：「${d[0]}」`,'sys',true)}
 const maggieAllySay=down=>{for(const q of (G.players||[]))if(q!==down&&isMaggie(q))maggieSay(q,'ally')};
-/* ---- 本能反制 ---- */
+/* ---- 破綻判讀（原本能反制） ---- */
 const counterCan=p=>rhyLive(p)&&!p.skip&&!p.dazed;
 /* 符合條件的敵方攻擊：單體、普通、近戰。排除槍擊、弓弩、投擲、火焰、範圍、蓄力預告、QTE、危險檢定 */
 function counterElig(f,mv){if(!mv)return false;if(mv.tele||mv.all||mv.sweep||mv.qte||mv.cover||mv.rng||mv.gun||mv.shot||mv.flame||mv.snipe||mv.pounce||mv.qguard||mv.exposure)return false;
