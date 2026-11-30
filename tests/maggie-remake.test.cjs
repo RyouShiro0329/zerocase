@@ -181,7 +181,7 @@ test('顯示：節奏狀態文字不出現數字；角色頁說明完整；耐�
   const html=r=>g.run(`p.rhy=${r};rhyMarkup(p)`);
   for(const [r,n] of [[0,'尚未進入節奏'],[1,'找到節奏'],[2,'掌握節奏'],[3,'格鬥優勢']]){const h=html(r);assert.match(h,new RegExp(n));assert.doesNotMatch(h.replace(/aria-label="[^"]*"|data-rhy="\d"|class="[^"]*"/g,''),/[0-9]\s*[\/／]\s*3/)}
   const rows=g.run('maggieAbilityRows(PRESETS.maggie).join("|")');
-  for(const k of ['格鬥節奏','纏鬥','破綻判讀','冠軍指虎','趁勝追擊','破勢重擊','律師證','交涉與談判','弱點與代價','耐久上限 50'])assert.match(rows,new RegExp(k));
+  for(const k of ['格鬥節奏','纏鬥','破綻判讀','冠軍指虎','趁勝追擊','破勢重擊','律師證','交涉與談判','耐久上限 50'])assert.match(rows,new RegExp(k));assert.doesNotMatch(rows,/弱點與代價|節奏很脆/,'v0.74.3 主人要求拿掉弱點說明文字');
   assert.equal(g.run('durState(50,50)'),'完好');assert.equal(g.run('durState(0,50)'),'永久損毀');assert.equal(g.run('durState(5,50)'),'瀕臨損毀');
 });
 

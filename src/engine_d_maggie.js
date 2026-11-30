@@ -82,10 +82,10 @@ function argueUse(p){p.argZ=p.argZ||[];p.argZ.push(String(G.lv))}
 /* 三格節奏指示：用文字與小格呈現，不顯示 0／3 這種數字 */
 function rhyMarkup(p){if(!isMaggie(p)||!G||!G.fight)return '';const r=rhyOf(p);
   return `<div class="rhy" data-rhy="${r}" aria-label="格鬥節奏：${RHY_NAME[r]}"><small>節奏</small><span class="rhc">${[1,2,3].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</span><b>${RHY_NAME[r]}</b>${p.counter?'<em>反制架勢</em>':''}${corneredOn(p)?'<em>困獸之鬥</em>':''}</div>`}
-/* 角色頁與選角頁共用的完整能力說明（核心機制、天賦、主動技能、專屬武器與專武技能、專屬道具、探索專長、弱點與代價） */
+/* 角色頁與選角頁共用的完整能力說明（核心機制、天賦、主動技能、專屬武器與專武技能、專屬道具、探索專長） */
 function maggieAbilityRows(pr){const rows=[`<b>核心機制・${pr.core}</b>　${pr.cored}`,`<b>天賦・${pr.p}</b>　${pr.pd}`,`<b>主動技能・${pr.actn}</b>　${pr.actd}`,...(pr.cnn?[`<b>被動・${pr.cnn}</b>　${pr.cnnd}`]:[])];
   for(const [id] of pr.gear||[]){const w=WEAP[id];if(!w||!w.sig)continue;rows.push(`<b>專屬武器・${w.n}</b>　${pr.wd||w.d}（耐久上限 ${w.dur}）`);for(const k of w.sk)if(SKILL[k]&&SKILL[k].rhy)rows.push(`<b>專武技能・${SKILL[k].n}</b>　${SKILL[k].d}`)}
-  rows.push(`<b>專屬道具・${ITEMS.lawid.n}、${ITEMS.mcoat.n}</b>　${pr.idesc}`,`<b>探索專長・${pr.ex}</b>　${pr.exd}`,`<b>弱點與代價</b>　${pr.weak}`);return rows}
+  rows.push(`<b>專屬道具・${ITEMS.lawid.n}、${ITEMS.mcoat.n}</b>　${pr.idesc}`,`<b>探索專長・${pr.ex}</b>　${pr.exd}`);return rows}
 /* 技能為什麼不能用（回傳空字串＝可以用） */
 function rhyBlock(p,S){if(!S||!S.rhy)return '';return rhyOf(p)<S.rhy?'格鬥節奏還不夠':''}
 /* ---- 存檔遷移（冪等） ---- */

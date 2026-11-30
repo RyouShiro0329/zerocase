@@ -741,7 +741,7 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 <div id="gate"><div class="in"><div class="mark">ZC</div><span class="k">ZeroCase · Chapter One</span><h1>零號病例</h1><p class="note">2038 年。你在一間陌生的旅館房間裡醒來，床頭的手機顯示 20:00。</p><button class="btn go" id="gateGo"><b>進入遊戲</b></button><p class="note">會切換成橫向全螢幕並開啟音效。<br>若裝置不支援全螢幕，畫面仍會自動轉成橫向。</p><button class="ghost" id="gateNo">不要全螢幕，直接進入</button><div id="gacct" hidden></div></div></div>
 </div>
 <script>
-const ZC_VER={"v": "0.74.2", "b": 160, "t": "2026-11-30T23:36:49+08:00"};
+const ZC_VER={"v": "0.74.3", "b": 161, "t": "2026-11-30T23:43:40+08:00"};
 const ITEMS={
  // 醫療
  bandage:{n:'繃帶',t:'med',d:'止住流血，感染 −3，生命 +3。',stop:1,inf:3,hp:3,snd:'heal'},
@@ -1100,7 +1100,6 @@ const PRESETS={
   wd:'冠軍指虎只有麥琪能用，耐久上限 50，壞了就永久消失，修不回來也買不到；可以用膠帶、強力膠或修理工具組維修。專屬技能「趁勝追擊」「破勢重擊」要花節奏，用的人也要承擔落空與耐久的代價。',
   idesc:'律師證：只有麥琪能用，不會用掉。帶著它，每個區域第一次交涉檢定失敗時可以「據理力爭」，重擲一次。外套：腰間那件，受到的傷害 −1。',
   ex:'交涉與談判',exd:'律師的專長。與人說理、說服、談條件、請求協助這類非戰鬥的人際交涉，魅力檢定 +4，只有麥琪本人擲骰時有效，不保證成功，也不減免價錢或代價。',
-  weak:'節奏很脆：受傷就掉兩層，被多名敵人圍攻、被流血或燃燒拖著，就很難維持優勢。主要靠近戰，用槍不累積節奏；冠軍指虎壞了就失去兩個專武技能。',
   gear:[['knuckles','R']],items:{med:1,lawid:1},wear:['mcoat'],usd:5,
   d:'26 歲的律師，個性直來直往，口頭禪是「我醜話說在前」。私下會在地下格鬥場打擂台，「冠軍指虎」是她在一次擂台賽中贏來的。她受被害人家屬委託，進城處理一宗傷人案，委託人就住在那間旅館等開庭。她沒有理由知道自己正走進疫情中心。'},
  liao:{n:'奈勒爾・克勞德',role:'事件調查員',img:'s_liao',lock:75,st:{STR:1,AGI:1,CON:1,PER:4,INT:1,CHA:0},
@@ -9111,10 +9110,10 @@ function argueUse(p){p.argZ=p.argZ||[];p.argZ.push(String(G.lv))}
 /* 三格節奏指示：用文字與小格呈現，不顯示 0／3 這種數字 */
 function rhyMarkup(p){if(!isMaggie(p)||!G||!G.fight)return '';const r=rhyOf(p);
   return `<div class="rhy" data-rhy="${r}" aria-label="格鬥節奏：${RHY_NAME[r]}"><small>節奏</small><span class="rhc">${[1,2,3].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</span><b>${RHY_NAME[r]}</b>${p.counter?'<em>反制架勢</em>':''}${corneredOn(p)?'<em>困獸之鬥</em>':''}</div>`}
-/* 角色頁與選角頁共用的完整能力說明（核心機制、天賦、主動技能、專屬武器與專武技能、專屬道具、探索專長、弱點與代價） */
+/* 角色頁與選角頁共用的完整能力說明（核心機制、天賦、主動技能、專屬武器與專武技能、專屬道具、探索專長） */
 function maggieAbilityRows(pr){const rows=[`<b>核心機制・${pr.core}</b>　${pr.cored}`,`<b>天賦・${pr.p}</b>　${pr.pd}`,`<b>主動技能・${pr.actn}</b>　${pr.actd}`,...(pr.cnn?[`<b>被動・${pr.cnn}</b>　${pr.cnnd}`]:[])];
   for(const [id] of pr.gear||[]){const w=WEAP[id];if(!w||!w.sig)continue;rows.push(`<b>專屬武器・${w.n}</b>　${pr.wd||w.d}（耐久上限 ${w.dur}）`);for(const k of w.sk)if(SKILL[k]&&SKILL[k].rhy)rows.push(`<b>專武技能・${SKILL[k].n}</b>　${SKILL[k].d}`)}
-  rows.push(`<b>專屬道具・${ITEMS.lawid.n}、${ITEMS.mcoat.n}</b>　${pr.idesc}`,`<b>探索專長・${pr.ex}</b>　${pr.exd}`,`<b>弱點與代價</b>　${pr.weak}`);return rows}
+  rows.push(`<b>專屬道具・${ITEMS.lawid.n}、${ITEMS.mcoat.n}</b>　${pr.idesc}`,`<b>探索專長・${pr.ex}</b>　${pr.exd}`);return rows}
 /* 技能為什麼不能用（回傳空字串＝可以用） */
 function rhyBlock(p,S){if(!S||!S.rhy)return '';return rhyOf(p)<S.rhy?'格鬥節奏還不夠':''}
 /* ---- 存檔遷移（冪等） ---- */

@@ -1,3 +1,10 @@
+零號病例 v0.74.3・Build161（Claude）
+Build時間：2026-11-30T23:43:40+08:00（Asia/Taipei）。上一版：v0.74.2・Build160（同一個 PR #102，未單獨合併），main b654232。index.html SHA-256：3b7fa356d14348f470b740e7e1aad238bcbce5ad956133ab7e4d576f12f6f355。
+- 依主人要求，拿掉麥琪角色頁與選角頁的「弱點與代價」說明文字（「節奏很脆：受傷就掉兩層……」）。遊戲內不再顯示這一段；規則本身（受傷掉兩層、指虎損毀失去專武技能）沒有改。
+- 程式：src/chars.js 刪除 PRESETS.maggie.weak；src/engine_d_maggie.js 的 maggieAbilityRows 不再產生該列。
+- 更新的舊測試：tests/maggie-remake.test.cjs 的能力說明檢查，由「必須有弱點與代價」改成「不得出現弱點與代價」（規格改變）。guard.test.cjs 沒改；存檔格式沒動。
+- 未測試：Android 實機（待主人實機驗收）；其餘交給 GitHub 完整測試。
+
 零號病例 v0.74.2・Build160（Claude）
 Build時間：2026-11-30T23:36:49+08:00（Asia/Taipei）。上一版：v0.74.1・Build159（道具正式圖），main b654232。index.html SHA-256：75efd5e795f640b38d0f375f6015273b86b293931b3e17fe24cee94c98466217。
 - 麥琪「困獸之鬥」補上顯示（只改顯示與文字，數值不變）：依主人決定，條件觸發且影響決策的被動用「標籤＋啟動提示」。
