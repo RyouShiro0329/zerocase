@@ -746,8 +746,8 @@
       "type": "image",
       "priority": 2,
       "required": false,
-      "hash": "96569bfab992c4c62dc0e7786792ed4890c00fa922330372ac3270e8b425bb41",
-      "size": 2540
+      "hash": "9addfe71888c270ebbb8076ed7434789ff792049d721fb2ad964f4cb25c76414",
+      "size": 2412
     },
     {
       "id": "img/item/lawid.webp",
@@ -755,8 +755,8 @@
       "type": "image",
       "priority": 2,
       "required": false,
-      "hash": "2f544ab60c7824c799e48e523fb2a48946331cbd3bc5eb7ce2e36d362edb711b",
-      "size": 1256
+      "hash": "63750e72c3510e6d798ef582054638e728a1401868240fb1117d0ab8f50d8bd0",
+      "size": 1416
     },
     {
       "id": "img/item/lighter.webp",
@@ -782,8 +782,8 @@
       "type": "image",
       "priority": 2,
       "required": false,
-      "hash": "bfc848591346af52718c87344702cb1c7b0a24882fb112d9b0b6c4278abe37e6",
-      "size": 2300
+      "hash": "bb6d699726c507ddec24995791e8f93c73e4a3cfc711d856060e673b4ec92144",
+      "size": 2498
     },
     {
       "id": "img/item/med.webp",
