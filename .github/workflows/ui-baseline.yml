@@ -1,0 +1,40 @@
+# 固定版面基準截圖快速檢查（2026-12-01 主人同意新增）
+# 為什麼有這個：基準截圖必須用 CI 的 Chromium 產生，本機的圖對不上。改到畫面時，完整測試要跑約 25 分鐘，
+# 如果基準要換，就得等整輪失敗再重跑一輪。這個流程只跑「固定版面與基準截圖」，約 1～2 分鐘：
+#   推到 feat/、fix/、ci/ 開頭的分支就會自動跑，也可以手動觸發（workflow_dispatch，要先合併進 main 才看得到按鈕）。
+#   失敗時把 CI 產生的實際截圖（*-actual.png）和 ui-regression.json 上傳成「ui-actual」，
+#   在 Actions 頁面下載，檢視確認畫面正確後換進 tests/baselines/ui/（同時更新 manifest.json 的 indexSha256）。
+# 它不取代完整測試，也不改任何基準；CI 不得自動更新基準（tests/ui-regression.cjs 本來就禁止）。
+name: 固定版面基準截圖（快速）
+on:
+  push:
+    branches: ['feat/**', 'fix/**', 'ci/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ui_quick:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix tests --ignore-scripts
+      - name: 原始碼與成品一致性檢查
+        run: node tools/build.cjs --check
+      - run: npm install --global playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - name: 固定版面與基準截圖
+        run: NODE_PATH=$(npm root -g) node tests/ui-regression.cjs
+      - name: 上傳實際截圖與報告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-actual
+          path: |
+            test-results/screenshots/ui/
+            test-results/ui-regression.json
+          retention-days: 14
+          if-no-files-found: warn
