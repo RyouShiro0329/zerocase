@@ -52,5 +52,6 @@
 | `src/qte.js` | 178 | 20 KB | L1 QTE 產生序列 `qteSeq`、本機互動 `qteLocal`、多人同步 `qte`、L70 **隨機意外 `HAZ`／`hazard`**、L142 劇情 QTE／危險檢定／密碼輸入 `storyQte`／`storyHz`／`askCode` |
 | `src/net.js` | 392 | 46 KB | L1 Firebase 幽靈／Google 帳號、雲端存檔、多人房間同步 `push`／`pump`、L201 探索紀錄與任務掛載 `acceptCodexQuest` |
 | `src/ui.js` | 502 | 63 KB | L1 **五類武器攻擊特效動畫**（`slashAttack`／`bluntAttack`／`pierceAttack`／`arrowAttack`／`gunAttack`）、L365 舞台繪製 `draw`、頂列、敵人卡與傷害飄字、L443 戰鬥選單 `fightMenu` |
-| `src/ui_panels.js` | 253 | 35 KB | L1 小隊狀態下拉 `drawDD`、L24 背包／裝備修理／商店／合成／探索紀錄面板 `panel`、L148 **自動存檔 `autoSave`／`dropSave`**、L241 鍵盤快捷鍵 |
+| `src/ui_panels.js` | 255 | 35 KB | L1 小隊狀態下拉 `drawDD`、L24 背包／裝備修理／商店／合成／探索紀錄面板 `panel`、L148 **自動存檔 `autoSave`／`dropSave`**、L241 鍵盤快捷鍵 |
+| `src/ui_detail.js` | 28 | 3 KB | L1 **詳情視窗**：`shT`（短說明取 `s` 否則 `d`）、`dtBtn`、`showDetail`／`dtBack`、`dtBody`（武器、道具、防具、戰鬥中的武器與角色技能完整說明） |
 | `src/scr.js` | 257 | 37 KB | 主選單、建立角色畫面、多人房間大廳、Credits、L208 強制橫向 `layout` 與啟動入口 |

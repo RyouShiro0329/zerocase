@@ -2,5 +2,5 @@
   "playwright": "1.58.2",
   "chromium": "145.0.7632.6",
   "platform": "linux",
-  "indexSha256": "0ac7d00fbf86cd64edf5ccfdb67a9b08103e19d686e7c006652d03b166976c4f"
+  "indexSha256": "bd757b0e45dc868a1c0acebe4f43017fa3bd6a7ab60a37173ea98e99cda7d571"
 }
