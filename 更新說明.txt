@@ -1,3 +1,11 @@
+零號病例 v0.74.1・Build159
+Build時間：2026-11-30T18:36:52+08:00（Asia/Taipei）。上一版：v0.74.0・Build158，main 4c1ddaf。index.html SHA-256：7f0f8ea770d2edabe5c4ac6d0b6219a97abe3f350ab62d56f52aeaeb291ae4bf。
+- 麥琪三張道具圖示換成主人核定的正式圖：冠軍指虎（knuckles）、律師證（lawid，白色上衣證件照＋右下角印章）、腰間外套（mcoat，立繪上那件綁在腰間的外套）。
+- 拿掉 docs/HANDOFF.md、docs/MAGGIE_SPEC.md 裡 lawid、mcoat 的暫用圖註記。
+- 碰到主人原本的規則：沒有衝突。guard.test.cjs 沒改。沒有改遊戲規則或存檔。
+- 本機檢查：`node --test tests/*.test.cjs` 583 項，通過 580、暫緩 3（既有項目）；`bash tests/run_all.sh full` 全部通過（防弱化、冒煙 40 步×3 尺寸、長路線、生存與戰鬥、QTE、真實瀏覽器音訊、固定版面與基準截圖、多人模擬）。角色頁基準因版本號差 96 像素，在門檻內；背包基準 0 像素差（基準畫面不是麥琪）。
+- 未測試：Android 實機（待主人實機驗收）。
+
 零號病例 v0.74.0・Build158（Claude）
 Build時間：2026-11-30T17:32:11+08:00（Asia/Taipei）。上一版：v0.73.1・Build157（PR #98，尚未合併；本版疊在 #98 上）。index.html SHA-256：dcb7af04af1b38e14f98cbe416cc48f40c57f84606260c9c1c1472ed37bea9bf。
 - 主人核准新增「困獸之鬥」：做成破綻判讀的低血量延伸，不新增招式（不加致命節奏、不加平時回血）。
