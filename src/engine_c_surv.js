@@ -24,7 +24,7 @@ function gainXP(p,n){if(!n||p.dead)return;p.xp+=n;while(p.lv-1<XPT.length&&p.xp>
 // 全隊經驗：在場、沒倒下、沒發瘋的人各拿一樣多
 function teamXP(n){for(const p of able())if(!p.mad)gainXP(p,n)}
 function addInf(p,n){if(n>0){n=Math.round(n*DF().inf);if(tr(p,'immune'))n=Math.round(n*.7);if(tr(p,'sickly'))n=Math.round(n*1.3)}p.inf=clamp(p.inf+n,0,100)}
-function hurtP(p,d,why){p.hp-=d;out(`${why||''}${nm(p)}生命 −${d}。`,'dmg')}
+function hurtP(p,d,why){p.hp-=d;out(`${why||''}${nm(p)}生命 −${d}。`,'dmg');rhyHurt(p)}
 function addAlarm(n,p){const fx=G.lv&&LV[G.lv]&&LV[G.lv].fx||{};if(n>0){if(fx.noAlarm)return;n-=(fx.alarmMinus||0);n+=(fx.alarmPlus||0);if(p&&hasNightowl(p))n--;if(n<=0)return;if(zDepth()>=2)n++;n=Math.ceil(n*alMul()-1e-9)}if(!n)return;
   // v0.24.0：警戒每個區域各自計算，三個階段（3 有動靜／6 被盯上／10 驚動）
   // v0.55.0（主人 2026-11-23）：打最後一波的時候警戒鎖在 10；6 的小波一個區域一次、只在戰鬥外；戰鬥中到 10 就亂入
@@ -50,7 +50,7 @@ async function deathCheck(){
       if(MP()&&G.players.length>1){p.mad=1;p.held=0;out(`${nm(p)}的腦袋裡有什麼東西斷掉了。他開始笑，笑到停不下來，眼神再也對不上焦。<b>${nm(p)}失控了</b>：沒辦法控制自己，戰鬥中會亂打身邊的人——敵人或隊友都有可能。用鎮定劑、安撫，或把他打倒再救起來，才能讓他恢復。`,'dmg');for(const q of able())if(q!==p)loseSan(q,1);continue}
       p.dead=1;p.mad=1;p.down=0;p.hp=0;out('你的腦袋裡有什麼東西斷掉了。你開始笑，笑到停不下來，再也分不清眼前的是什麼。你失控了。','dmg');continue}
     if(p.hp<=0&&!p.down){
-      if(MP()&&G.players.length>1){p.down=1;p.evacCarry=0;p.hp=0;downed+=1;out(`${nm(p)}倒下了。還有呼吸，但已經站不起來。用 AED 或腎上腺素可以把人救回來；撐到下一個區域，也會慢慢醒過來。`,'dmg');for(const q of able())if(q!==p)loseSan(q,1)}
+      if(MP()&&G.players.length>1){p.down=1;p.evacCarry=0;p.hp=0;downed+=1;out(`${nm(p)}倒下了。還有呼吸，但已經站不起來。用 AED 或腎上腺素可以把人救回來；撐到下一個區域，也會慢慢醒過來。`,'dmg');maggieAllySay(p);for(const q of able())if(q!==p)loseSan(q,1)}
       else{p.dead=1;p.hp=0}
     }
   }
@@ -464,7 +464,7 @@ function rvote(pid,t){
 }
 function resolveRoller(){
   stopCd();const c=choices()[G.pc];let t;const el=rollEl(c);const pool=el.length?el:ctl();
-  if(Object.keys(G.rv).length)t=tally(G.rv,[]);else t=c.k?pool.reduce((a,b)=>statMod(b,c.k)>statMod(a,c.k)?b:a).pid:pool[0].pid;
+  if(Object.keys(G.rv).length)t=tally(G.rv,[]);else t=c.k?pool.reduce((a,b)=>statMod(b,c.k)+negBonus(b,c)>statMod(a,c.k)+negBonus(a,c)?b:a).pid:pool[0].pid;
   const roller=pool.includes(P(t))?P(t):pool[0];G.phase='busy';const i=G.pc;
   run(()=>c.k?doCheck(i,roller):doPlain(i,roller));
 }
@@ -535,10 +535,12 @@ async function doPlain(i,actor){
 async function doCheck(i,roller){
   const c=choices()[i];let extra=0;const notes=[];
   if(c.bonusFlag&&G.flags[c.bonusFlag]){extra+=3;notes.push('先前的觀察 +3')}
+  {const nb=negBonus(roller,c);if(nb){extra+=nb;notes.push('律師的交涉與談判 +'+nb)}}
   // v0.30.0（主人 2026-11-17 16:45）：全隊投票的檢定沒有協助 +2（推能力最高的人擲，配點才有意義）；協助留給之後的分頭行動
   if(MP())out(`由${nm(roller)}來。${notes.length?notes.join('，')+'。':''}`,'sys',true);else if(notes.length)out(notes.join('，')+'。','sys',true);
   if(await spendTime(c))return;
-  const r=await check(roller,c.k,c.d,c.l,extra);
+  let r=await check(roller,c.k,c.d,c.l,extra);
+  if(!r.ok&&argueCan(roller,c)){argueUse(roller);out(`${MP()?nm(roller)+'：':''}「我醜話說在前，這件事還沒完。」據理力爭，再說一次。`,'sys',true);r=await check(roller,c.k,c.d,c.l,extra)}
   let res=r.ok?c.ok:c.ng,bad=!r.ok;
   // v0.59.0 結果表：大成功只出最好的、大失敗只出最壞的，成功從好＋普通、失敗從普通＋壞裡照權重抽
   if(c.tb){res=pickRes(c,r.crit?'crit':r.fumble?'fumble':r.ok?'ok':'fail',i);bad=res.g==='bad'}
@@ -624,7 +626,7 @@ async function outcome(o,actor){
   if(r.pay)for(const [k,q] of Object.entries(r.pay)){let left=q;for(const ow of able()){const n=Math.min(left,ow.items[k]||0);if(n){takeI(ow,k,n);left-=n}if(!left)break}}
   // 過夜：睡到清晨（時間已在選項扣掉），生命回 50%、恐懼 −35，發瘋的人恢復
   if(r.sleep||r.nap)sleepFx(!r.sleep);
-  if(r.rest){for(const q of able()){const hp=Math.min(q.max-q.hp,r.rest.hp||0);q.hp+=hp;out(`${MP()?nm(q)+'：':''}生命 +${hp}。`,'good',true);if(r.rest.san)relax(q,20,false,1)}}
+  if(r.rest){maggieSay(able().find(isMaggie),'rest');for(const q of able()){const hp=Math.min(q.max-q.hp,r.rest.hp||0);q.hp+=hp;out(`${MP()?nm(q)+'：':''}生命 +${hp}。`,'good',true);if(r.rest.san)relax(q,20,false,1)}}
   if(rk)for(const q of able())q.karma=(q.karma||0)+rk;
   if(r.use){const keys=r.use==='$req'?reqList(CURC||{}):[r.use];for(const k of keys){const ow=owner(k,actor);if(ow){if(k.startsWith('g:')){const g=ow.gear.find(x=>x.id===k.slice(2));if(g&&WEAP[g.id].kind==='spray'){g.dur--;if(g.dur<=0)rmGear(ow,g.u)}}else takeI(ow,k);break}}}
   if(r.burn){await flush();G.pendingBurn=1;syncBgmState();E('st',snap());snd('mthrow');await wait(450);await sndW('mimpact',1,1500,.5);

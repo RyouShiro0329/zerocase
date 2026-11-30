@@ -63,6 +63,8 @@ if(g.fight&&g.fight.foes){const F=g.fight;F.sl=F.sl||{};F.hb=F.hb||{};F.bg=F.bg|
     if(g.flags&&g.flags.c2341){g.flags.csafe=(g.flags.csafe||0)+g.flags.c2341;delete g.flags.c2341}
     if(g.zal&&!g.zal.hotel){const fl=Object.keys(g.zal).filter(k=>ROUTE[k]);if(fl.length){const H=g.zal.hotel={};for(const k of fl){const z=g.zal[k];if(k===g.lv||(z.v||0)>(H.v||0))Object.assign(H,z);delete g.zal[k]}}}
     if(!g.route)g.route=(g.lvSeen||[]).filter(L=>ROUTE[L]);if(g.lv&&ROUTE[g.lv]&&!g.route.includes(g.lv))g.route.push(g.lv)}
+  // v0.73.0 麥琪完整重製：節奏欄位、照片區域紀錄、冠軍指虎耐久上限 40（舊值超過就限制到上限，不補發、不免費恢復）
+  maggieMigrate(g);
   // v0.72.0 三層角色能力體系與劇情角色正式全名無損遷移（保留既有能力值與已用冷卻）
   for(const p of g.players||[]){
     if(p.kind==='maggie'&&p.name==='麥琪')p.name=PRESETS.maggie.n;
@@ -175,7 +177,7 @@ async function startFight(spec){
   nameFoes(foes);
   if(openMode==='ambush'&&foes[0]){if(spec.amb==='all'){for(const f of foes)if(FT(f).fac===FT(foes[0]).fac)f.amb=1}else foes[0].amb=1}/* v0.66.0 突襲者 */
   if(spec.prone0&&foes[0]){foes[0].prone=1;foes[0].stun=1}/* v0.59.0 */
-  for(const p of G.players){if(!teamHere(p))continue;p.combo=0;p.counter=0;p.brace=0;p.actUsed=0;p.defPen=0;p.aimed=0;p.stance=null;p.held=0;if(!p.evacWounds){p.dazed=0;p.humus=0}p.calmUsed=0;p.skUsed={};p.tlUsed={};p.covering=0;p.grit=0;p.reflexUsed=0;p.fastCockUsed=0;p.gritWound=0;p.senseHit=0;p.guardCut=0;p.guardSelf=0;p.guardRip=0}
+  for(const p of G.players){if(!teamHere(p))continue;p.combo=0;p.counter=0;p.rhy=0;p.rhyKey=null;p.rhyAcc=null;p.rbSnap=null;p.cFist=0;p.brace=0;p.actUsed=0;p.defPen=0;p.aimed=0;p.stance=null;p.held=0;if(!p.evacWounds){p.dazed=0;p.humus=0}p.calmUsed=0;p.skUsed={};p.tlUsed={};p.covering=0;p.grit=0;p.reflexUsed=0;p.fastCockUsed=0;p.gritWound=0;p.senseHit=0;p.guardCut=0;p.guardSelf=0;p.guardRip=0}
   for(const p of G.players)if(teamHere(p))darStart(p);
   G.fight={foes,musicStarted:!!G.pendingBurn,musicIntense:G.alarmFt===2,P:Math.max(1,P0),sl:{},hb:{},bg:{},noise:null,order:[],turn:0,round:1,arrows:{},opening:openMode,first:openMode==='first',cur:null,escaped:[],noflee:G.lv==='D',nocover:['D','R'].includes(G.lv),tUsed:{}};
   if(!MP()&&typeof Image==='function')await zcAssetPrepareFight(foes);
@@ -184,6 +186,7 @@ async function startFight(spec){
   if((LV[G.lv].fx||{}).fightAlarm)addAlarm(1,null);
   if(sensed)out('先前凝神察看過四周動靜：埋伏的身影無所遁形，你們搶到了先機。','good',true);
   if(n>spec.n)out(`不只一個。陰影裡還有${n-spec.n===1?'另一個':'更多'}。`,'bad',true);
+  for(const q of G.players)if(isMaggie(q)&&teamHere(q))maggieSay(q,'open');
   await encounter(foes,openMode);stgClose(stgId);
   for(const f of foes)if(f.aff)out(`<b>${f.n}</b>：${AFF[f.aff].d}`,'bad',true);
   if(mixed)out('他們不是一夥的。兩邊也互相看到了對方：他們會打你們，也會打彼此。想打誰，由你們自己挑。','rule',true);
@@ -249,7 +252,7 @@ async function advance(){
       // 連續的玩家同時選行動，再依順序結算
       const grp=[];let i=F.turn;
       while(i<F.order.length&&F.order[i].k==='p'){const p=P(F.order[i].id);if(p&&p.mad&&teamHere(p))break;if(p&&p.skip&&!p.dead&&!p.down&&teamHere(p)){p.skip=0;p.unbal=0;out(`${MP()?nm(p):'你'}還暈得站不穩，這一次沒辦法行動。`,'sys')}else if(p&&!p.dead&&!p.down&&!p.away&&teamHere(p))grp.push(F.order[i].id);i++}
-      if(grp.length){F.group=grp;F.gStart=F.turn;F.gEnd=i;F.pend={};F.cur=null;F.resolving=0;for(const pid of grp){const q=P(pid);q.defPen=0;q.stance=null;q.covering=0;q.grit=0;q.gritWound=0;q.senseHit=0;q.guardCut=0;q.guardSelf=0;q.guardRip=0;q.unbal=0}G.phase='fight';stopCd();if(MP()&&G.opts.cd==='force')startTurnCd();push();draw();return}
+      if(grp.length){F.group=grp;F.gStart=F.turn;F.gEnd=i;F.pend={};F.cur=null;F.resolving=0;for(const pid of grp){const q=P(pid);q.counter=0;q.defPen=0;q.stance=null;q.covering=0;q.grit=0;q.gritWound=0;q.senseHit=0;q.guardCut=0;q.guardSelf=0;q.guardRip=0;q.unbal=0}G.phase='fight';stopCd();if(MP()&&G.opts.cd==='force')startTurnCd();push();draw();return}
       F.turn=i-1;
     }else{const f=F.foes[o.id];if(f.hp>0&&!f.dead){await foeAct(f);f.weak=0;f.defDown=0;f.dazzle=0;if(f.nextWeak){f.weak=f.nextWeak;f.nextWeak=0}}if(G.over)return}
     await nextTurn();
@@ -372,7 +375,7 @@ function stanceOf(t,f,mv){const o={def:0,half:0,cut:0,txt:'',miss:''};const s=t.
 // 雙持：左右手各拿一把單手武器
 function canDual(p){const R=handW(p,'R'),L=handW(p,'L');return !!(R.g&&L.g&&R.g.u!==L.g.u&&R.w.hands===1&&L.w.hands===1)}
 // 這隻手現在實際能用的攻擊方式
-function handAtk(p,h){const {g,w}=handW(p,h);
+function handAtk(p,h){if(p.cFist)return {g:null,w:WEAP.fist,base:WEAP.fist};const {g,w}=handW(p,h);
   if(w.kind==='gun'&&g&&!g.mag)return {g,w:bashW(w),base:w,bash:1};
   if(w.kind==='ranged'&&!hasI(p,w.ammo))return {g,w:bashW(w),base:w,bash:1};
   return {g,w,base:w}}
@@ -385,7 +388,7 @@ function hitBonus(p,h,w,sk,target){
   const S=sk?SKILL[sk]:{};let b=(w.hit||0)+(S.hit||0)+lvHit(p);
   if(p.dual)b-=1;else if(h==='L'&&w.hands===1&&!hasBlade(p))b-=2;
   if(G.fight&&G.fight.first)b+=2;
-  if(p.combo)b+=2;
+  b+=rhyBonus(p,w).hit;
   if(p.senseHit)b+=p.senseHit;
   if(p.dazed)b-=3;
   if(p.held)b-=2;
@@ -401,7 +404,7 @@ function hitBonus(p,h,w,sk,target){
 const ddTxt=(p,w,sk)=>{const [n,s]=(sk&&SKILL[sk]&&SKILL[sk].dd)||w.dd||[1,2],b=dmgOf(p,w,sk);return `${n}d${s}${b?(b>0?'+':'−')+Math.abs(b):''}`};
 function rollDmg(p,w,sk){const [n,s]=(sk&&SKILL[sk]&&SKILL[sk].dd)||w.dd||[1,2];const rs=[];for(let i=0;i<n;i++)rs.push(rnd(1,s));const r=rs.reduce((a,b)=>a+b,0);return {r,rs,d:Math.max(1,r+dmgOf(p,w,sk))}}
 /* v0.31.2 玩家的傷害也跳骰子（主人 2026-11-18 02:29）：骰出 ＋ 加值（能力÷2 等）＝ 總和，爆擊 ×2；抗性、弱點、護甲另外算，實際扣多少看敵人卡浮字 */
-function dmgOf(p,w,sk){const S=sk?SKILL[sk]:{};let d=(w===WEAP.fist&&tr(p,'boxer')?2:0)+(w.ds?Math.floor(Math.max(0,statMod(p,w.ds))/2):0)+(S.dmg||0)-(p.dual?1:0);
+function dmgOf(p,w,sk){const S=sk?SKILL[sk]:{};let d=(w===WEAP.fist&&tr(p,'boxer')?2:0)+(w.ds?Math.floor(Math.max(0,statMod(p,w.ds))/2):0)+(S.dmg||0)-(p.dual?1:0)+rhyDmgOf(p,w);
   if(w.blade&&hasBlade(p))d+=1;
   if(isBow(w)&&hasArcher(p))d+=1;
   if(w.kind==='melee'&&w!==WEAP.fist&&!w.bash&&!w.sig&&(w.dt.includes('blunt')||w.hands===2)&&tr(p,'heavy'))d+=1;
@@ -412,7 +415,8 @@ const KILLTXT={blunt:['這一下砸碎了牠的頭骨，悶響在四周迴盪。
 const KBTXT={blunt:['這一下正中他的太陽穴，他的頭猛地一偏，整個人軟了下去。','一記重擊砸在他的後腦，他往前撲倒在地上。'],slash:['刀刃劃開他的脖子，血一下子噴了出來。','砍進他的肩頸之間，他的手垂了下來。'],pierce:['刺進他的胸口，正中要害。','尖端從肋骨的縫隙鑽進去，他全身一僵。'],ballistic:['子彈打進他的胸口正中央，他整個人往後一頓。','子彈打穿他的頸部，他捂著脖子倒了下去。'],fire:['火舌捲上他的全身，他慘叫著倒在地上，很快就沒了聲音。']};
 const HITTXT={blunt:['一下砸在牠的顴骨上，骨頭碎裂的聲音清清楚楚。','打中牠的太陽穴，牠的頭歪向一邊，又慢慢轉了回來。','一記重擊轟在牠的下顎上。'],slash:['刀刃劃開牠的脖子側面，血噴得滿手都是。','砍進牠的肩膀，卡在骨頭上，用力才拔出來。'],pierce:['刺進牠的腹部，再用力拔出來。','尖端從肋骨的縫隙鑽了進去。'],ballistic:['子彈打進牠的胸口。牠晃了一下，又繼續往前。','子彈打穿牠的肩膀，血噴在後面的牆上。'],fire:['火舌捲上牠的身體，焦臭味瞬間填滿走廊。']};
 // 回傳 true 代表用掉了回合
-async function attack(p,h,sk,ti,counter,csk){
+async function attack(p,h,sk,ti,counter,csk){try{return await attackCore(p,h,sk,ti,counter,csk)}finally{if(p)p.rbSnap=null}}
+async function attackCore(p,h,sk,ti,counter,csk){
   const F=G.fight;const A=handAtk(p,h);let {g,w}=A;const base=A.base;
   if(A.bash)sk=null;
   const C=csk&&cskDef(csk)&&cskDef(csk).atk?cskDef(csk):null;if(csk&&(!C||!skLeft(p,csk)||!cskOk(C,A)))return false;if(C)sk=null;
@@ -424,6 +428,8 @@ async function attack(p,h,sk,ti,counter,csk){
     if(base.kind==='ranged'&&(p.items[w.ammo]||0)<n0){out(`身上的${ITEMS[w.ammo]?ITEMS[w.ammo].n:'彈藥'}不夠射 ${n0} 次。`,'sys');return false}}}
   if(S&&S.per==='fight'){p.skUsed=p.skUsed||{};if((p.skUsed[sk]||0)>=(S.uses||1)){out(`${S.n}這場戰鬥已經用完了。`,'sys');return false}p.skUsed[sk]=(p.skUsed[sk]||0)+1}
   const wdt=S&&S.dt||w.dt;
+  if(S&&S.rhy){if(!isMaggie(p)||g!==null&&g.id!=='knuckles')return false;if(!aliveF().length)return false;const bl=rhyBlock(p,S);if(bl){out(`${bl}，這一招使不出來。`,'sys');return false}rhyAdd(p,-S.rhy,'cost');maggieSay(p,sk==='m_flurry'?'flurry':'break')}/* 專武技能先付節奏，天賦加成依剩下的層數算（兩下共用快照） */
+  const rhyMelee=isMaggie(p)&&w.kind==='melee'&&!A.bash;p.rbSnap=rhyBonus(p,w);let rhyHit=0,rhyDealt=0,rhyExec=0;
   if(C)skUse(p,csk);
   if(S&&S.prep){woundUse(p,['head']);p.aimed=5;out(`${nm(p)}把呼吸放慢，準星壓在牠的額頭上。下一槍命中 +5。`,'sys');return true}
   if(!p.dual)woundUse(p,['arm','torso'],w.heavy?2:1);
@@ -463,6 +469,7 @@ async function attack(p,h,sk,ti,counter,csk){
     const lines=targets.map(x=>{const R=preR?preR[s]:r2(),tot=R.s+sm+hbS,j=judge(R,tot,fDef(x,rgA));return {x,R,tot,crit:j==='crit',fum:j==='fumble',hit:j==='crit'||(j!=='fumble'&&(!!x.prone||tot>=fDef(x,rgA)))}});
     const anyH=lines.some(l=>l.hit),fum=lines.some(l=>l.fum),anyC=lines.some(l=>l.crit),L0=lines[0],nH=lines.filter(l=>l.hit).length;
     const jw=l=>l.crit?'爆擊':l.fum?'大失敗':l.hit?'命中':'落空',multi=lines.length>1;
+    rhyExec++;if(anyH)rhyHit++;
     for(const l of lines)if(!l.hit)l.x.mc=(l.x.mc||0)+1; // v0.30.0 敵人卡浮字：未命中
     if(!preR){await dice({label:`${counter?'反擊・':''}${w.n}${shots>1?`（${s+1}／${shots}）`:''}　→　${spread?'所有敵人':t.n}`,sub:`${STN[st]}　d20 ${sgn(sm+hbS)}`,
       dice:multi?lines.map(l=>({sides:20,val:l.R.a,cap:l.x.n})):pairDice(L0.R,MP()?esc(p.name):''),
@@ -497,7 +504,7 @@ async function attack(p,h,sk,ti,counter,csk){
         const lethal=x.hp-applyDmg(x,d,wdt,p,'peek',igRes)<=0,humK=FT(x).human;
         const TX=lethal?(humK?KBTXT:KILLTXT):HITTXT;
         out(headHit?`子彈正中${x.n}的額頭。`:pick(TX[wdt[0]]||TX.blunt)+(crit?'抓準了破綻，這一下特別重。':''),'');
-        const dd=applyDmg(x,d,wdt,p,false,igRes);
+        const dd=applyDmg(x,d,wdt,p,false,igRes);if(dd>0)rhyDealt++;
         if(isBow(w))await arrowAttack(x,w.ammo==='bolt'?'crossbow':'bow');else if(x.lastDt==='blunt')await bluntAttack(x);else if(useGunVfx)await gunAttack(x,w,{id:g.id,head:headHit,shot:s,shots});else if(melee){if(x.lastDt==='slash')await slashAttack(x);else if(x.lastDt==='pierce')await pierceAttack(x);else snd('knife',.9,900)}
         if(melee&&FT(x).human){x.contact=1;if(x.type==='oldhunter')x.hcov=0;if(x.charge&&['collector','oldhunter','quickdraw','arsonist'].includes(x.type)){x.charge=null;out(x.type==='arsonist'?`${x.n}被貼身打中，點著的瓶子摔在地上燒成一灘，這一瓶廢了。`:`${x.n}被貼身打中，瞄準被打斷了。`,'good',true)}}
         if(sk==='scatter'){const o=aliveF().find(y=>y!==x);if(o){applyDmg(o,Math.ceil(d/2),wdt,p,true);out(`散開的彈丸也打中了${o.n}。`,'good',true);if(o.hp<=0)await kill(o,p)}}
@@ -515,6 +522,7 @@ async function attack(p,h,sk,ti,counter,csk){
           if(!x.legW&&(sk==='down'||sk==='hook'||(crit&&wdt[0]==='blunt'))){x.legW=1;out(`${x.n}的腿被打傷了，站都站不太穩。`,'good',true)}
           if(crit&&wdt[0]==='blunt'&&x.shell>0){x.shell--;out(`這一下把硬化組織敲裂了一層。硬化層剩 ${x.shell}。`,'good',true)}
           if(sk==='keep')x.weak=3;
+          if(sk==='m_break'){x.weak=Math.max(x.weak||0,S.weak);out(`${x.n}被這一拳打亂了出手的節奏：下一次攻擊命中 −${S.weak}。`,'good',true)}
           if(sk==='crush'){x.defDown=3;out(`${x.n}身上有什麼東西碎了。牠的防禦 −3，到牠下一次行動結束。`,'good',true)}
           if(wdt[0]==='blunt'&&!sk&&!csk&&RNG()<.15){x.weak=2;out(`${x.n}被打得失去平衡。`,'good',true)}
         }
@@ -522,7 +530,7 @@ async function attack(p,h,sk,ti,counter,csk){
         for(const q of G.players)if(q.held===x.id+1&&(q!==p||x.hp<=0)){releaseHold(q);out(`${x.n}被打中，鬆開了${nm(q)}。`,'good',true)}
         if(x.hp<=0)await kill(x,p,melee);if(x.hp<=0&&sk==='dbite')darBite(p);
       }
-      if(anyHit){if(sk==='cleave'||sk==='swing')p.defPen=2;if(melee&&p.kind==='maggie')p.combo=1}
+      if(anyHit){if(sk==='cleave'||sk==='swing')p.defPen=2}
       else{if(w.kind!=='gun'&&!isBow(w))snd('miss');out(w.kind==='gun'?'子彈擦過牠的耳邊，打進後面的牆裡。':w.kind==='ranged'?'射偏了，釘在牆上。':'牠偏了一下頭，打了個空。','sys')}
       if(fum&&melee&&g&&!w.bash&&!g.drop&&RNG()<.3){const far=RNG()<.4;g.drop=far?'far':'feet';if(p.hand.R===g.u)p.hand.R=null;if(p.hand.L===g.u)p.hand.L=null;snd('fumble');
         out(far?`掃到一半，${nm(p)}的${w.n}脫手飛了出去，撞在走廊另一頭。只能等打完再去撿。`:`掃到一半，${nm(p)}的${w.n}從手裡滑了出去，掉在腳邊。`,'dmg')}
@@ -532,6 +540,8 @@ async function attack(p,h,sk,ti,counter,csk){
     if(g&&g.drop)break;
     push();draw();
   }
+  if(rhyMelee&&rhyExec)rhyAcc(p,{exec:rhyExec,hit:rhyHit,dealt:rhyDealt,cost:S&&S.rhy?1:0,miss:S&&S.rhyMiss||1});
+  if(rhyMelee&&rhyDealt>0&&!(S&&S.rhy))maggieSay(p,'atk');
   if(!p.dual){p.gritWound=0;await woundDeteriorate(p)}
   return true;
 }
@@ -624,15 +634,16 @@ async function execAct(p,a){
   const anch=ctl().some(q=>tr(q,'anchor'));
   if(fstg(p)===3&&/^(atk|csk|tact|use|flee|kick|molotov|reload|revive|soothe|subdue|calm|unjam)$/.test(a.a)&&RNG()<(anch?.075:.15)){out(`${nm(p)}${pick(['僵在原地，手抖得握不住武器。','腦袋一片空白，整整愣了好幾秒。','盯著眼前的東西，忘了自己要做什麼。'])}<b>（崩潰邊緣：失去這一回合）</b>`,'bad');return true}
   const ti=a.t!=null&&F.foes[a.t]&&!F.foes[a.t].dead&&!F.foes[a.t].hid?a.t:(aliveF()[0]||{}).id;
-  if(a.a==='atk'){used=await attack(p,a.h==='L'?'L':'R',a.sk||null,ti,false,a.csk||null)}
+  F.actTok=(F.actTok||0)+1;p.rhyAcc=null;
+  if(a.a==='atk'){used=await attack(p,a.h==='L'?'L':'R',a.sk||null,ti,false,a.csk||null);rhySettle(p)}
   else if(a.a==='csk'){used=await charSkill(p,a,ti);if(used==='free')return false}
   else if(a.a==='tact'){used=await tactic(p,a.id,ti)}
   else if(a.a==='reload'){const {g,w}=handW(p,a.h);if(!g||w.kind!=='gun')return false;const n=Math.min(w.mag-g.mag,p.items[w.ammo]||0,w.load||99);if(!n){out('沒有可以裝的子彈。','sys');used=false}else{g.mag+=n;takeI(p,w.ammo,n);if(w.bo)await sndW(w.bo,1,800,.55);if(w.ej)await sndW(w.ej,1,2000,.6);if(w.rlEach){for(let i=0;i<n;i++)await sndW(w.rl,1,800,.7)}else await sndW(w.rl,1,1600,.6);if(w.bc)await sndW(w.bc,1,800,.55);out(`${nm(p)}裝填了 ${n} 發。`,'sys')}}
   else if(a.a==='unjam'){const {g,w}=handW(p,a.h);if(!g||!g.jam)return false;g.jam=0;await sndW(w.uj||'berettaReload',.7,1200,.5);out(`${nm(p)}${w.uj==='sgpump'?'拉動泵動套筒，把卡住的彈殼退出來。':w.bo?'折開槍管，把卡住的彈殼退出來。':'拉動滑套，把卡住的彈殼退出來。'}`,'sys')}
   else if(a.a==='cock'){const {g,w}=handW(p,a.h);if(!g||!w.cock||g.cocked)return false;g.cocked=1;await sndW('revolverCock',.7,900,.5);out(`${nm(p)}踩住弩身，用力把弦拉上。`,'sys')}
   else if(a.a==='pickup'){const g=gearOf(p,a.u);if(!g||g.drop!=='feet')return false;const before=handSnapshot(p);g.drop=null;autoEquip(p,g);if(p.hand.R!==g.u&&p.hand.L!==g.u)equip(p,g.u,'R');snd('pickup',.6);out(`${nm(p)}彎腰撿起${WEAP[g.id].n}。`,'sys');reportHands(p,before)}
-  else if(a.a==='kick'){const t=P(a.to);const g=t&&gearOf(t,a.u);if(!g||g.drop!=='feet')return false;const before=handSnapshot(t);g.drop=null;autoEquip(t,g);if(t.hand.R!==g.u&&t.hand.L!==g.u)equip(t,g.u,'R');out(`${nm(p)}把${WEAP[g.id].n}踢回${nm(t)}的腳邊，${nm(t)}一把抄起來。`,'sys');reportHands(t,before)}
-  else if(a.a==='counter'){if(p.kind!=='maggie'||p.actUsed)return false;p.actUsed=1;p.counter=1;out(`${nm(p)}放低重心，盯著牠們的肩膀。下一次被攻擊時，有七成機會閃開並反擊。`,'sys');used=false}
+  else if(a.a==='kick'){const t=P(a.to);const g=t&&gearOf(t,a.u);if(!g||g.drop!=='feet'||gearLocked(g,t))return false;const before=handSnapshot(t);g.drop=null;autoEquip(t,g);if(t.hand.R!==g.u&&t.hand.L!==g.u)equip(t,g.u,'R');out(`${nm(p)}把${WEAP[g.id].n}踢回${nm(t)}的腳邊，${nm(t)}一把抄起來。`,'sys');reportHands(t,before)}
+  else if(a.a==='counter'){if(!counterArm(p))return false;used=false}
   else if(a.a==='brace'){if(p.kind!=='liao'||p.actUsed)return false;p.actUsed=1;p.brace=1;out(`${nm(p)}把槍架穩，呼吸放慢。下一槍命中 +2、傷害 +2。`,'sys');used=false}
   else if(a.a==='molotov'){if(!hasI(p,'molotov'))return false;if(!hasI(p,'lighter')){out(`${MP()?nm(p)+'身上':'身上'}沒有打火機，點不著燃燒瓶。`,'sys');return false}
     beginBattleBgmOnce();takeI(p,'molotov');snd('mthrow');await wait(450);snd('mimpact',1,1500);
@@ -667,7 +678,7 @@ async function execAct(p,a){
     if(c.ok&&FT(h).lurk){snd('step',.7);await revealLurk(h,()=>out(`${nm(p)}循著那陣窸窣聲看過去：一個四肢著地的東西貼在暗處，正盯著你們。<b>${h.n}</b>現在可以被攻擊了。`,'good'))}
     else if(c.ok){h.hid=0;snd('step',.7);out(`${nm(p)}盯著遠處那點反光，終於看清楚了：對面樓頂的水塔旁邊，有個披著披肩的人影趴在那裡。<b>${h.n}</b>現在可以被攻擊了。`,'good')}
     else out(FT(h).lurk?`${nm(p)}盯著暗處看了很久，只聽得到喘氣聲，看不出是從哪裡來的。`:`${nm(p)}掃過一扇扇窗戶和樓頂，還是找不到那點紅光是從哪裡來的。`,'sys')}
-  else if(a.a==='dual'){if(!canDual(p))return false;p.dual=1;out(`${nm(p)}：<b>雙持攻擊</b>`,'act',true);try{await attack(p,'R',null,ti);if(G.fight&&!G.over&&aliveF().length&&canDual(p)){const t2=F.foes[ti]&&!F.foes[ti].dead?ti:(aliveF()[0]||{}).id;await attack(p,'L',null,t2)}}finally{p.dual=0}}
+  else if(a.a==='dual'){if(!canDual(p))return false;p.dual=1;out(`${nm(p)}：<b>雙持攻擊</b>`,'act',true);try{await attack(p,'R',null,ti);if(G.fight&&!G.over&&aliveF().length&&canDual(p)){const t2=F.foes[ti]&&!F.foes[ti].dead?ti:(aliveF()[0]||{}).id;await attack(p,'L',null,t2)}}finally{p.dual=0;rhySettle(p)}}
   else if(a.a==='calm'){const t=P(a.to);if(!t||!t.mad||t.dead||t.down||p.calmUsed)return false;p.calmUsed=1;const c=await check(p,'CHA',14,'安撫',tr(p,'anchor')?3:0);if(c.ok){t.mad=0;setFear(t,75);out(`${nm(p)}抓住${nm(t)}的肩膀，一直叫他的名字。笑聲慢慢停了下來。${nm(t)}恢復了意識，但還在「${fstgN(t)}」。`,'good')}else out(`${nm(t)}一把推開${nm(p)}，又開始笑了。`,'dmg')}
   else if(a.a==='subdue'){const t=P(a.to);if(!t||!t.mad||t.dead||t.down)return false;used=await subdue(p,t)}
   else if(a.a==='use'){used=await useItem(p,a.k,a.to,a.part)}
@@ -685,7 +696,7 @@ function recoverDrops(fled,players=G.players.filter(teamHere)){for(const p of pl
   if(fled&&g.drop==='far'){rmGear(p,g.u);g.drop=null;toGround({g},`${nm(p)}逃跑時來不及撿回，武器留在原地`);continue}
   const before=handSnapshot(p);g.drop=null;autoEquip(p,g);if(used(p)>cap(p)){rmGear(p,g.u);toGround({g},`${nm(p)}撿回武器，但背包放不下`)}else out(`${nm(p)}把${WEAP[g.id].n}撿了回來，放在${gearPlace(p,g)}。`,'sys',true);reportHands(p,before,g.u)}}
 // v0.35.0：只處理已撤離者的裝備；不讓安全區的人繼續掩護、受擊或取得戰鬥經驗。
-function evacuatePlayer(p,noSan){const F=G.fight;if(!F||evacWaiting(p)||p.dead||p.leftBehind)return;
+function evacuatePlayer(p,noSan){const F=G.fight;if(!F||evacWaiting(p)||p.dead||p.leftBehind)return;rhyClear(p);
   recoverDrops(true,[p]);F.escaped=F.escaped||[];F.escaped.push(p.pid);p.evacWounds=1;if(p.down)p.evacCarry=1;
   p.stance=null;p.covering=0;p.guardCut=0;p.guardSelf=0;p.aimed=0;p.shd=0;
   for(const q of G.players)if(q.covering===p.pid)q.covering=0;
@@ -715,7 +726,7 @@ function rejoinStranded(nextLv){for(const p of G.players){
 async function endFight(){
   const F=G.fight;
   recoverDrops(false);
-  for(const p of G.players){if(p.leftBehind)continue;p.aimed=0;p.held=0;if(!p.evacWounds){p.humus=0;p.burn=0}p.shd=0;if(p.jamGuard>0)p.jamGuard--}
+  for(const p of G.players){rhyClear(p);if(p.leftBehind)continue;p.aimed=0;p.held=0;if(!p.evacWounds){p.humus=0;p.burn=0}p.shd=0;if(p.jamGuard>0)p.jamGuard--}
   if(F&&F.foes.some(f=>f.hid&&f.hp>0&&!f.dead&&!FT(f).lurk))out('遠處那點紅光熄掉了。狙擊手換了位置，沒有再開槍。','sys');
   if(F&&F.foes.some(f=>f.hid&&f.hp>0&&!f.dead&&FT(f).lurk))out('暗處那陣窸窣聲遠去了。不管那是什麼，牠沒有追上來。','sys');
   G.fight=null;restoreExploreBgm();stopCd();const stgId=G.over?null:stgOpen('end','explore',{t:'四周安靜下來，只剩粗重的喘氣聲。'});out('四周安靜下來，只剩粗重的喘氣聲。','sys');if(F&&F.escaped&&F.escaped.length)out('先撤離的人確認四周安全，與打完戰鬥的隊友會合。傷勢沒有因此恢復。','sys',true);

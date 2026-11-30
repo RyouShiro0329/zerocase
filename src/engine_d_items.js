@@ -39,7 +39,7 @@ function toolSet(p,a){if(!Array.isArray(p.tl))autoTools(p);const s=+a.s;if(!(s>=
   if(!TOOLK.includes(a.k)||!hasI(p,a.k))return false;const j=p.tl.indexOf(a.k);if(j===s)return false;if(j>=0)p.tl[j]=null;const old=p.tl[s];p.tl[s]=a.k;
   out(`${MP()?nm(p):'你'}把${ITEMS[a.k].n}裝在特殊欄位${old&&hasI(p,old)?`，${ITEMS[old].n}收回背包`:''}。`,'sys',true);if(old&&hasI(p,old)&&used(p)>cap(p)){takeI(p,old);toGround({k:old,q:1},`${nm(p)}的背包放不下`)}return true}
 // 穿上防具：放進對應的欄位，原本那件收回背包
-async function wearItem(p,k){const it=ITEMS[k];if(!it||it.t!=='wear'||!hasI(p,k))return false;const s=it.slot||'body';
+async function wearItem(p,k){const it=ITEMS[k];if(!it||it.t!=='wear'||!hasI(p,k)||itemLocked(k,p))return false;const s=it.slot||'body';
   takeI(p,k);const old=p.eq[s];if(old)addIForce(p,old.k);p.eq[s]={k,dur:it.dur||0};
   if(k==='gasmask'&&!(p.mf>0)&&hasI(p,'filter')){takeI(p,'filter');p.mf=FILTER_MIN}
   G.flags.disg=acruDisg();G.flags.disgw=G.flags.warn&&G.flags.disg?1:0;
@@ -75,7 +75,7 @@ async function hitAlly(p,t,lab){beginBattleBgmOnce();const A=handAtk(p,'R');cons
   if(g&&g.dur!=null&&w.kind==='melee'&&!A.bash){g.dur--;if(g.dur<=0){out(`<b>${WEAP[g.id].n}</b>壞了。`,'dmg',true);rmGear(p,g.u)}}
   if(!hit){if(!isBow(w))snd('whoosh');out(`${nm(t)}${S0.miss||'往旁邊一閃，躲開了。'}`,'sys');return true}
   const RD=rollDmg(p,w,null);let d=RD.d;if(j==='crit')d*=2;if(S0.half)d=Math.floor(d/2);d=Math.max(1,d-S0.cut-armorOf(t));
-  if(!isBow(w))snd(rng?'whoosh':'fist',.9,900);t.hp-=d;t.taken=(t.taken||0)+d;out(`${nm(t)}被打中了。${S0.half?S0.txt:''}生命 −${d}，剩 ${Math.max(0,t.hp)}。`,'dmg');push();draw();return true}
+  if(!isBow(w))snd(rng?'whoosh':'fist',.9,900);t.hp-=d;t.taken=(t.taken||0)+d;out(`${nm(t)}被打中了。${S0.half?S0.txt:''}生命 −${d}，剩 ${Math.max(0,t.hp)}。`,'dmg');rhyHurt(t);push();draw();return true}
 // 制伏：把發瘋的隊友打倒，救起來之後恐懼回到 90（崩潰邊緣）
 async function subdue(p,t){out(`${nm(p)}：<b>制伏</b>${nm(t)}`,'act',true);await hitAlly(p,t,'制伏・');await deathCheck();return true}
 async function revive(p,to,k){
@@ -88,11 +88,13 @@ async function revive(p,to,k){
   return true}
 function giveUsd(p,to,n){const t=P(to);n=Math.floor(+n||0);if(!teamHere(p)||!t||!teamHere(t)||t.dead||t===p||n<=0||(p.usd||0)<n)return false;p.usd-=n;t.usd=(t.usd||0)+n;out(`${nm(p)}給了${nm(t)} $${n}。`,'sys',true);return true}
 function give(p,to,k,u){const t=P(to);if(!teamHere(p)||!t||!teamHere(t)||t.dead||t===p)return false;
-  if(u!=null){const g=gearOf(p,u);if(!g||g.drop)return false;const pos=gearPlace(p,g),before=handSnapshot(t);rmGear(p,u);t.gear.push(g);autoEquip(t,g);if(used(t)>cap(t)){rmGear(t,g.u);toGround({g},`${nm(p)}把原本${pos}的武器交給${nm(t)}，但對方的背包放不下`)}else out(`${nm(p)}把原本${pos}的${WEAP[g.id].n}交給${nm(t)}，${nm(t)}放在${gearPlace(t,g)}。`,'sys',true);reportHands(t,before,g.u);return true}
+  if(k&&itemLocked(k,t))return false;/* 麥琪的外套與律師證只有她能拿 */
+  if(u!=null){const g=gearOf(p,u);if(!g||g.drop||gearLocked(g,t))return false;const pos=gearPlace(p,g),before=handSnapshot(t);rmGear(p,u);t.gear.push(g);autoEquip(t,g);if(used(t)>cap(t)){rmGear(t,g.u);toGround({g},`${nm(p)}把原本${pos}的武器交給${nm(t)}，但對方的背包放不下`)}else out(`${nm(p)}把原本${pos}的${WEAP[g.id].n}交給${nm(t)}，${nm(t)}放在${gearPlace(t,g)}。`,'sys',true);reportHands(t,before,g.u);return true}
   if(!hasI(p,k))return false;takeI(p,k);const left=addI(t,k);out(`${nm(p)}把${ITEMS[k].n} ×1 交給${nm(t)}，${left?'對方背包放不下，留在地上':'收進對方的背包'}。`,'sys',true);return true}
 function pickGround(p,i){const x=G.ground[i];if(!x)return false;
-  if(x.g){const before=handSnapshot(p),need=WEAP[x.g.id].hands===2?2:1;const handFree=p.hand.R==null;if(!handFree&&cap(p)-used(p)<need){msgTo(p,'背包放不下。');return false}G.ground.splice(i,1);x.g.drop=null;p.gear.push(x.g);autoEquip(p,x.g);reportHands(p,before,x.g.u);snd('pickup',.6);out(`${nm(p)}從地上撿起${groundName(x)}，放在${gearPlace(p,x.g)}。`,'sys',true);return true}
-  const fit=Math.min(x.q,roomFor(p,x.k));if(!fit){msgTo(p,'背包放不下。');return false}p.items[x.k]=(p.items[x.k]||0)+fit;x.q-=fit;if(!x.q)G.ground.splice(i,1);snd('pickup',.6);out(`${nm(p)}從地上撿起${esc(ITEMS[x.k].n)} ×${fit}，放入背包。${x.q?`地上還剩 ${esc(ITEMS[x.k].n)} ×${x.q}。`:''}`,'sys',true);return true}
+  if(x.g){if(gearLocked(x.g,p)){msgTo(p,'這是麥琪的冠軍指虎，只有她能拿。');return false}const before=handSnapshot(p),need=WEAP[x.g.id].hands===2?2:1;const handFree=p.hand.R==null;if(!handFree&&cap(p)-used(p)<need){msgTo(p,'背包放不下。');return false}G.ground.splice(i,1);x.g.drop=null;p.gear.push(x.g);autoEquip(p,x.g);reportHands(p,before,x.g.u);snd('pickup',.6);out(`${nm(p)}從地上撿起${groundName(x)}，放在${gearPlace(p,x.g)}。`,'sys',true);return true}
+  if(itemLocked(x.k,p)){msgTo(p,'這是麥琪的東西，只有她能拿。');return false}
+  const fit=Math.min(x.q,roomFor(p,x.k));if(!fit){msgTo(p,'背包放不下。');return false}maggieSay(p,'loot');p.items[x.k]=(p.items[x.k]||0)+fit;x.q-=fit;if(!x.q)G.ground.splice(i,1);snd('pickup',.6);out(`${nm(p)}從地上撿起${esc(ITEMS[x.k].n)} ×${fit}，放入背包。${x.q?`地上還剩 ${esc(ITEMS[x.k].n)} ×${x.q}。`:''}`,'sys',true);return true}
 // 每 +1 的花費：0～4 是 1 點、5～9 是 2 點、10～14 是 3 點，依此類推；沒有上限（只算自己配的點數，職業加成另計）
 function levelUp(p,st){if(!STN[st])return false;if(stBase(p,st)>=stCap(p,st)){msgTo(p,`${STN[st]}自己配的點數最多 ${stCap(p,st)}。`);return false}const c=lvCost(p,st);if((p.pts||0)<c)return false;p.pts-=c;p.st[st]++;if(st==='CON'){p.max=maxHp(p);p.hp+=3}out(`${MP()?nm(p)+'的':'你的'}${STN[st]}提升到 ${p.st[st]}${c>1?`（花了 ${c} 點）`:''}。`,'good',true);return true}
 /* ================= 合成 ================= */

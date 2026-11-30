@@ -8,15 +8,15 @@ const g=load(path.join(ROOT,'index.html'));
 const keys=g.run('Object.keys(ITEMS).concat(Object.keys(WEAP).filter(k=>k!=="fist"))');
 
 test('道具圖示：ITEMS 與 WEAP（不含拳頭）都有 img/item/<key>.webp',()=>{
-  assert.equal(keys.length,120);
+  assert.equal(keys.length,122);
   const miss=keys.filter(k=>!fs.existsSync(path.join(ROOT,'img/item',k+'.webp')));
   assert.equal(miss.length,0,miss.join(','));
   assert.ok(!fs.existsSync(path.join(ROOT,'img/item','fist.webp')),'拳頭不應有圖示檔');
 });
 
-test('道具圖示：素材索引有這 120 個檔，priority 為 2 且不是進場必載',()=>{
+test('道具圖示：素材索引有這 122 個檔，priority 為 2 且不是進場必載',()=>{
   const index=g.run('ZC_ASSET_INDEX.filter(x=>x.url.startsWith("img/item/"))');
-  assert.equal(index.length,120);
+  assert.equal(index.length,122);
   for(const a of index){
     assert.equal(a.type,'image');
     assert.equal(a.priority,2);

@@ -226,7 +226,7 @@ function __qaBestTarget(){
 
 async function __qaCombatFreeActs(p,policy){
  if(policy==='baseline')return;
- if(p.kind==='maggie'&&!p.actUsed&&!p.counter)await fightAct(p.pid,{a:'counter'});
+ if(p.kind==='maggie'&&rhyOf(p)>=3&&!p.counter&&aliveF().length)await fightAct(p.pid,{a:'counter'});/* 麥琪：三層才架反制，兩層留給連環重拳 */
  if(p.kind==='liao'&&!p.actUsed&&!p.brace){const A=handAtk(p,'R');if(A.w.kind==='gun'&&!A.bash)await fightAct(p.pid,{a:'brace'})}
  if(skLeft(p,'grit')&&(p.hp<=p.max-3||woundEntries(p).length>0))await fightAct(p.pid,{a:'csk',id:'grit'});
  if(skLeft(p,'patch')){
@@ -307,6 +307,11 @@ function __qaCombatDecision(p,policy){
  const rA=handAtk(p,'R'),lA=handAtk(p,'L');
  const pickHand=(!rA.bash||lA.bash||!lA.g)?'R':'L';
  const A=pickHand==='R'?rA:lA;
+ if(p.kind==='maggie'&&A.g&&A.g.id==='knuckles'&&ti!=null){
+  const inc=aliveF().find(f=>f.charge&&(f.charge.all||f.charge.to===p.pid||(f.charge.ts||[]).includes(p.pid)));
+  if(rhyOf(p)>=2&&A.g.dur>=2&&F.foes[ti].hp>=7)return {a:'atk',h:pickHand,sk:'m_flurry',t:ti};
+  if(inc&&rhyOf(p)>=2&&A.g.dur>=1)return {a:'atk',h:pickHand,sk:'m_break',t:inc.id};
+ }
  const C=p.skill&&cskDef(p.skill);
  if(C&&C.atk&&skLeft(p,p.skill)&&cskOk(C,A)){
   const n0=C.shots||1;
@@ -414,6 +419,15 @@ globalThis.__qaLockGear=false;
   if(globalThis.__qaLockGear)return false;
   return await _wi.call(this,p,k,...rest);
  };
+}
+/* v0.73.0 麥琪遙測：節奏增減、架勢與反制、專武技能與指虎耐久（只記錄，不改結算） */
+globalThis.__qaMag={rhyGain:0,rhyLoss:0,full:0,armed:0,tries:0,ok:0,flurry:0,brk:0,r0:0,r1:0,r2:0,r3:0,knDur0:null};
+{
+ const _ra=rhyAdd,_ca=counterArm,_ct=counterTry,_at=attack;
+ rhyAdd=function(p,n,why){const r=_ra.call(this,p,n,why);if(why!=='cost'){if(r>0){__qaMag.rhyGain+=r;if(p.rhy>=3)__qaMag.full++}else if(r<0)__qaMag.rhyLoss-=r}return r};
+ counterArm=function(p){const r=_ca.call(this,p);if(r)__qaMag.armed++;return r};
+ counterTry=async function(f,mv,t){const had=!!t.counter;const hp=f.hp;const r=await _ct.call(this,f,mv,t);if(had&&counterElig(f,mv)){__qaMag.tries++;if(r)__qaMag.ok++}return r};
+ attack=async function(p,h,sk,...rest){if(isMaggie(p)&&rest[1]!==true)__qaMag['r'+rhyOf(p)]++;if(sk==='m_flurry')__qaMag.flurry++;if(sk==='m_break')__qaMag.brk++;return await _at.call(this,p,h,sk,...rest)};
 }
 `;
 
@@ -595,7 +609,7 @@ async function simulate(seed,rawOpts={}){
    const spec=arenaSpec||{n:2,types:['infected']};
    await run(`G.lv=${JSON.stringify(arenaLv)};G.node=${JSON.stringify(arenaNode)};G.phase='busy';`);
    if(arenaSetup&&typeof arenaSetup==='object'){
-    await run(`(()=>{const cfg=${JSON.stringify(arenaSetup)};if(cfg.flags)Object.assign(G.flags,cfg.flags);for(const p of G.players){if(cfg.emptyGuns)for(const g of p.gear)if(g.mag!=null)g.mag=0;for(const [k,q] of Object.entries(cfg.items||{}))addIForce(p,k,q);for(const gid of (cfg.gear||[])){const g=newGear(gid,cfg.emptyGuns?0:(WEAP[gid].mag||0));p.gear.push(g);autoEquip(p,g)}for(const wk of (cfg.wear||[]))if(ITEMS[wk]){addIForce(p,wk,1)}}})()`);
+    await run(`(()=>{const cfg=${JSON.stringify(arenaSetup)};if(cfg.flags)Object.assign(G.flags,cfg.flags);for(const p of G.players){if(cfg.emptyGuns)for(const g of p.gear)if(g.mag!=null)g.mag=0;for(const [k,q] of Object.entries(cfg.items||{}))addIForce(p,k,q);for(const gid of (cfg.dropGear||[]))for(const g of p.gear.filter(x=>x.id===gid))rmGear(p,g.u);for(const gid of (cfg.gear||[])){const g=newGear(gid,cfg.emptyGuns?0:(WEAP[gid].mag||0));p.gear.push(g);autoEquip(p,g)}for(const wk of (cfg.wear||[]))if(ITEMS[wk]){addIForce(p,wk,1)}}})()`);
     await run(`(async()=>{for(const p of G.players)for(const wk of ${JSON.stringify((arenaSetup&&arenaSetup.wear)||[])})if(hasI(p,wk))await wearItem(p,wk);for(const p of G.players)autoTools(p)})()`);
    }
    if(lockGear)g.c.__qaLockGear=true;
@@ -757,6 +771,7 @@ async function simulate(seed,rawOpts={}){
      pid:p.pid,kind:p.kind,name:p.name,alive:!p.dead,down:!!p.down,mad:!!p.mad,
      hp:p.hp,max:p.max,fe:p.fe||0,inf:p.inf||0,lv:p.lv||1,kills:p.kills||0,taken:p.taken||0,
      armor:armorOf(p),wounds:woundEntries(p).length,
+     kn:(()=>{const g=p.gear.find(x=>x.id==='knuckles');return g?g.dur:p.kind==='maggie'?0:null})(),
      telemetry:{
       ...rec,
       actualHpLost:rec.combatHpLost+rec.envHpLost,
@@ -786,6 +801,7 @@ async function simulate(seed,rawOpts={}){
      armorBroken:t.armorBroken,
      qte:t.qte
     },
+    maggie:globalThis.__qaMag,
     players:ps
    });
   })()`));

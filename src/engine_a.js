@@ -215,6 +215,7 @@ function makePlayer(b,i){
   if(pr){p.kind=b.kind;p.name=pr.n;Object.assign(p.st,pr.st);if(pr.bon)for(const [k,v] of Object.entries(pr.bon)){p.st[k]+=v;p.bon[k]=(p.bon[k]||0)+v}if(pr.usd)p.usd=pr.usd;
     for(const [id,h,mag] of pr.gear){const g=newGear(id,mag);p.gear.push(g);equip(p,g.u,h)}
     for(const [k,q] of Object.entries(pr.items||{}))addIForce(p,k,q);
+    for(const k of pr.wear||[])p.eq[ITEMS[k].slot||'body']={k,dur:ITEMS[k].dur||0};
     addLoad(p,b,FIXED_LOAD+(b.packs||0))}
   else if(J){p.kind=b.kind;p.name=J.n;Object.assign(p.st,J.st);
     const td=talDef(J.tal);p.traits=[J.tal];for(const [s,v] of Object.entries(td.st)){p.st[s]+=v;p.bon[s]=(p.bon[s]||0)+v}p.skill=J.sk;p.usd=J.usd||0;

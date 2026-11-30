@@ -58,7 +58,7 @@ function hurt(t,d,txt){t.shdHit=null;
     out(`${MP()?nm(t)+'：':''}${txt}「箱中靈」替${esc(t.name)}承受了傷害！（擋下 ${ab}）`,'sys');
     out(t.shd>0?`${esc(t.name)}：「……謝謝你……」`:`「箱中靈」的護盾被打破了。${esc(t.name)}：「……辛苦你了……」`,t.shd>0?'sys':'dmg',true);
     if(d<=0)return;txt='';}
-  t.hp-=d;t.taken=(t.taken||0)+d;out(`${MP()?nm(t)+'：':''}${txt}生命 −${d}，剩 ${Math.max(0,t.hp)}。`,'dmg')}
+  t.hp-=d;t.taken=(t.taken||0)+d;out(`${MP()?nm(t)+'：':''}${txt}生命 −${d}，剩 ${Math.max(0,t.hp)}。`,'dmg');rhyHurt(t)}
 // 傷害型 QTE：成功 0 傷害、不擲命中骰；失敗擲傷害骰受傷（不會爆擊）
 // v0.66.0（主人 2026-11-25 第 3.3 節）：只剩感染者撲倒、獵食者飛撲。攻擊敘述和 QTE 同時出現：敘述直接顯示（不逐字打），前面還在打的字一起補完，不吃掉反應時間
 async function qteHit(f,mv,t){
@@ -131,9 +131,9 @@ async function strike(f,mv,ts){const F=G.fight,T=FT(f);if(!G.fight)return;
   if((!mv.gun||!T.mag||f.mag>0))beginBattleBgmOnce();
   if(mv.pre)await sndW(mv.pre,.9,1800,.65);
   for(const t of ts){if(!G.fight||G.over)break;
-    if(t.counter&&!mv.tele&&!mv.all){t.counter=0;if(RNG()<.7){snd('whoosh');out(`${f.n}撲向${nm(t)}——身體比腦袋先動，側身讓開，順勢反擊。`,'good');await attack(t,'R',null,f.id,true);continue}out(`${nm(t)}想要反制，但慢了半拍。`,'sys',true)}
+    if(t.counter&&await counterTry(f,mv,t))continue;/* v0.73.0 本能反制：只反制單體普通近戰，細節在 engine_d_maggie.js */
     let h=mv.hits||1;if(mv.gun&&T.mag){h=Math.min(h,f.mag);f.mag-=h;if(h<=0){out(`${f.n}的彈匣打空了。`,'sys',true);break}}
-    await foeHit(f,mv,t,h)}
+    F.rhyKey=f.id+'@'+(F.rhyN=(F.rhyN||0)+1);try{await foeHit(f,mv,t,h)}finally{F.rhyKey=null}}/* 同一個敵方行動多段命中只算一次受傷 */
   if(mv.after==='open'){f.open=1;out(`${f.n}這一下貼得太近，自己也露出了破綻：到${pn(f)}下次行動前防禦 −2。`,'good',true)}
   F.cur=null;push();draw();await deathCheck()}
 function warnTele(f,mv,ts){snd(mv.ws||foeStep(f),mv.ws?.5:.7);out(`<b>${f.n}</b>${mv.warn}${mv.all&&(!ts.length||ts.length===able().length)?'你們所有人':ts.map(nm).join('、')}。<span class="f">${pn(f)}在準備什麼${(mv.qte||mv.cover)&&!hzOf(f,mv)?'——下一回合要反應':''}。</span>`,'bad');push();draw()}
@@ -295,6 +295,7 @@ async function kill(f,p,melee,nox){if(f.dead)return;
   for(const q of G.players)if(q.held===f.id+1)releaseHold(q);
   f.dead=1;f.hp=0;f.charge=null;G.kills++;
   if(p)p.kills++;
+  if(p&&melee)maggieSay(p,'kill');
   if(!nox)teamXP(FT(f).xp||1);
   /* v0.24.3 先把畫面畫出來（血條降到底、卡片變灰），死亡音效照播但不等它播完 */
   await flush();push();draw();snd('death',.9,2600);
