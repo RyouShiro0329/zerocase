@@ -227,40 +227,56 @@ let skipDice=null;
 /* v0.24.4 擲骰（主人）：不丟進來、不彈跳，骰子在原地轉。不能略過（v0.24.6）。只在本機演出（隊友那邊各自播）。
    v0.31.2（主人 2026-11-18 02:32）：要看起來是整顆骰子在原地翻滾（不是只有平面打轉）——骰子本體（svg）同時繞三個軸轉，越轉越慢；
    數字保持正的、不跟著轉，一直快速亂跳，到落地音效響起的那一刻才換成骰出來的點數（showDice 停止時才寫入結果）。 */
-function dieRoll(el,dies,spec,dur){
-  const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;const now=()=>performance.now();const T0=now();let raf=0,stop=false;
+/* v0.75.0 骰子序列演出（主人 2026-11-30 預覽核可）：全部一起轉，由左到右一顆一顆停；每顆停下當下顯示結果徽章與算式。
+   第一顆 0.9 秒後停、之後每 0.45 秒停一顆，最後一顆多拖 0.3 秒；全部停下後停留 1.2 秒再淡出（皆乘遊戲速度）。
+   骰子仍不能略過；單顆檢定、先攻、連打、連射、橫掃、敵人連擊全部走這一套。 */
+const DICE_FIRST=900,DICE_GAP=450,DICE_LAST=300,DICE_HOLD=1200,DICE_FADE=350;
+function dieSeq(dies,spec,T,onStop){
+  const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;const now=()=>performance.now();const T0=now();let raf=0,stop=false,tk=0;
   const rs=()=>(Math.random()<.5?1:-1);
   const P=dies.map((d,i)=>({d,parts:[...d.children].filter(c=>c.tagName==='svg'||c.tagName==='SVG'),
-    fx:(24+Math.random()*8)*rs(),fy:(20+Math.random()*8)*rs(),p:Math.random()*6,az:(540+Math.random()*360)*rs(),last:0,D:dur+i*70}));
+    fx:(24+Math.random()*8)*rs(),fy:(20+Math.random()*8)*rs(),p:Math.random()*6,az:(540+Math.random()*360)*rs(),last:0,T:T[i],done:false}));
   const ease=t=>1-Math.pow(1-t,2.2);
-  const step=()=>{if(stop)return;const t1=now();
-    for(const [i,q] of P.entries()){const t=Math.min(1,(t1-T0)/q.D);const k=1-ease(t);
-      /* 翻到側面最多 55 度，避免整顆變成一條線看不見 */
-      const tf=RM?'':`perspective(160px) rotateX(${(55*Math.sin(t*q.fx+q.p)*k).toFixed(1)}deg) rotateY(${(55*Math.cos(t*q.fy+q.p)*k).toFixed(1)}deg) rotateZ(${(q.az*k).toFixed(1)}deg)`;
-      for(const c of q.parts)c.style.transform=tf;
-      if(t1-q.last>45){q.last=t1;const S=spec.dice[i].sides;q.d.querySelector('b').textContent=S===10?urnd(0,9):urnd(1,S)}}
-    raf=requestAnimationFrame(step)};/* 轉停了數字也繼續亂跳，直到 showDice 喊停（落地音效）才寫入點數 */
-  raf=requestAnimationFrame(step);
-  return ()=>{stop=true;cancelAnimationFrame(raf);for(const q of P)for(const c of q.parts)c.style.transform=''};
+  return new Promise(res=>{
+    const finish=()=>{for(const [i,q] of P.entries())if(!q.done){q.done=true;for(const c of q.parts)c.style.transform='';onStop(i)}};
+    const step=()=>{if(stop)return;const t1=now()-T0;
+      for(const [i,q] of P.entries()){if(q.done)continue;
+        if(t1>=q.T){q.done=true;for(const c of q.parts)c.style.transform='';onStop(i);continue}
+        const t=t1/q.T,k=1-ease(t);
+        /* 翻到側面最多 55 度，避免整顆變成一條線看不見；越接近各自的停止時間轉得越慢 */
+        const tf=RM?'':`perspective(160px) rotateX(${(55*Math.sin(t*q.fx+q.p)*k).toFixed(1)}deg) rotateY(${(55*Math.cos(t*q.fy+q.p)*k).toFixed(1)}deg) rotateZ(${(q.az*k).toFixed(1)}deg)`;
+        for(const c of q.parts)c.style.transform=tf;
+        if(t1-q.last>45){q.last=t1;const S=spec.dice[i].sides;q.d.querySelector('b').textContent=S===10?urnd(0,9):urnd(1,S||20)}}
+      if(P.every(q=>q.done)){res();return}
+      raf=requestAnimationFrame(step)};
+    raf=requestAnimationFrame(step);
+    skipDice=()=>{stop=true;cancelAnimationFrame(raf);finish();res()};
+  });
 }
 async function showDice(spec){
   await flush();
-  const el=$('#dice');const f=FAST?.3:UI.spd;const dur=Math.round((spec.quick?560:900)*f);
-  el.innerHTML=`<div class="tray"><div class="lb">${spec.label}<small>${spec.sub||''}</small></div><div class="drow ${spec.dice.length>8?'many':''}">${spec.dice.map((d,i)=>`<div class="die d20 ${d.foe?'enemy':''} ${d.pair?'pr':''}" style="--dur:${dur+i*70}ms">${D20SVG}<b>?</b>${d.cap?`<i class="cap">${d.cap}</i>`:''}</div>`).join('')}</div><div class="res"></div></div>`;
+  const el=$('#dice');const f=FAST?.3:UI.spd;const n=spec.dice.length;
+  /* 骰子大小隨顆數縮小，讓連射六顆也放得下 */
+  const st=$('#stage'),W=el.clientWidth||800,big=st&&st.classList.contains('short')?66:78;
+  const ds=Math.max(36,Math.min(big,Math.floor((W*.86-(n-1)*12-44)/n)));
+  el.innerHTML=`<div class="tray"><div class="lb">${spec.label}<small>${spec.sub||''}</small></div><div class="drow">${spec.dice.map(d=>`<div class="dsl"><div class="die d20 ${d.foe?'enemy':''}" style="width:${ds}px;height:${ds}px">${D20SVG}<b style="font-size:${Math.round(ds*.34)}px">?</b></div><div class="dcap">${d.cap||'&nbsp;'}</div><div class="dbadge">${d.t||'&nbsp;'}</div><div class="deq">${d.eq||'&nbsp;'}</div></div>`).join('')}</div><div class="res">${spec.result||''}</div></div>`;
   el.hidden=false;el.classList.remove('out');
-  const dies=[...el.querySelectorAll('.die')];
-  let skipped=false;const sk=new Promise(r=>{skipDice=()=>{skipped=true;r()}});
-  sfx('rattle',spec.quick?.6:1);
-  const stopRoll=dieRoll(el,dies,spec,dur);
-  await Promise.race([wait(dur+spec.dice.length*90),sk]);
-  stopRoll();
-  dies.forEach((d,i)=>{d.classList.remove('roll');d.querySelector('b').textContent=spec.dice[i].val;void d.offsetWidth;d.classList.add('land');const c=spec.dice[i].cls||(spec.dice[i].sides>=10?spec.cls:'');if(c)d.classList.add(c)});
-  sfx('land');
-  el.querySelector('.res').innerHTML=spec.result||'';
-  {const tr=el.querySelector('.tray');if(tr&&['crit','fumble','ng'].includes(spec.cls)){void tr.offsetWidth;tr.classList.add('t-'+spec.cls)}}
-  let ms=0;if(spec.cls==='crit')ms=sfx('crit');else if(spec.cls==='fumble')ms=sfx('fumble');else if(spec.cls==='ok')ms=sfx('ok');else if(spec.cls==='ng')ms=sfx('ng');
-  if(!skipped)await Promise.race([wait(Math.max((spec.quick?520:850)*f,ms)),new Promise(r=>{skipDice=r})]);
-  skipDice=null;el.classList.add('out');await wait(180);el.hidden=true;
+  const slots=[...el.querySelectorAll('.dsl')],dies=slots.map(s=>s.querySelector('.die'));
+  const T=dies.map((_,i)=>Math.round((DICE_FIRST+i*DICE_GAP+(i===n-1?DICE_LAST:0))*f));
+  sfx('rattle',Math.min(2.5,Math.max(.6,T[n-1]/900)));
+  await dieSeq(dies,spec,T,i=>{
+    const d=dies[i],dd=spec.dice[i],c=dd.cls!=null?dd.cls:(dd.sides>=10?spec.cls:'');
+    d.querySelector('b').textContent=dd.val;void d.offsetWidth;d.classList.add('land');if(c)d.classList.add(c);
+    /* 單顆骰（檢定、單下攻擊）：算式與成敗寫在下方結果欄（v0.31.2 規則），不在骰下重複；多顆骰才在每顆下面顯示徽章與算式 */
+    const bd=slots[i].querySelector('.dbadge'),eq=slots[i].querySelector('.deq');if(n>1){if(dd.t){bd.classList.add('show');if(c)bd.classList.add(c)}if(dd.eq)eq.classList.add('show')}
+    sfx('land');if(n>1){if(c==='crit')sfx('crit');else if(c==='fumble')sfx('fumble')}});
+  skipDice=null;
+  const tr=el.querySelector('.tray');el.querySelector('.res').classList.add('show');
+  if(tr&&['crit','fumble','ng'].includes(spec.cls)){void tr.offsetWidth;tr.classList.add('t-'+spec.cls)}
+  let ms=0;if(n===1){if(spec.cls==='crit')ms=sfx('crit');else if(spec.cls==='fumble')ms=sfx('fumble');else if(spec.cls==='ok')ms=sfx('ok');else if(spec.cls==='ng')ms=sfx('ng')}
+  else if(spec.cls==='ok')ms=sfx('ok');else if(spec.cls==='ng')ms=sfx('ng');
+  await wait(Math.max(DICE_HOLD*f,ms||0));
+  el.classList.add('out');await wait(FAST?100:DICE_FADE);el.hidden=true;
 }
 /* v0.24.6 主人：擲骰動畫很短，不用略過，點擊和按鍵都不會跳過（skipDice 只留給測試用） */
 /* 會同步給隊友的演出：snd 音效、dice 擲骰、out 文字、card 關卡卡 */
@@ -276,6 +292,8 @@ const eqS=(a,m,tot)=>`<span class="eq">${a} ${sgS(m)} = ${tot}</span>`;
 function judge(R,tot,dc){if(R.a===20)return 'crit';if(R.a===1)return 'fumble';return tot>=dc?'ok':'ng'}
 const JW={crit:'大成功',fumble:'大失敗',ok:'成功',ng:'失敗'};
 const pairDice=(R,cap,foe)=>[{sides:20,val:R.a,cap,foe}];
+/* v0.75.0 序列演出用：單顆骰的結果徽章與算式（cls 是骰面顏色、t 是徽章字、eq 是「骰出 ＋ 加值 ＝ 總和」） */
+const dieOf=(R,m,tot,cls,t,cap,foe)=>({sides:20,val:R.a,cap,foe,cls,t,eq:`${R.a} ${sgS(m)} = ${tot}`});
 /* v0.66.0 背景檢定（主人 2026-11-25 ZEROCASE_QTE_COMBAT_PHASE2_FINAL 第 2 節）：o.bg＝'豁免'／'抵抗' 時不跳骰子畫面，
    骰源、能力、加值、自然 1／20、結果都和可見的檢定相同；事件紀錄只寫能力與成敗，不寫骰值、難度。 */
 const bgTag=(p,st,kind,j)=>`【${MP()?esc(p.name)+'・':''}${STN[st]}${kind}・<span class="${j==='crit'||j==='ok'?'s':'f'}">${JW[j]}</span>】`;
@@ -288,7 +306,7 @@ async function check(p,st,dc,label,extra,o){
   const j=judge(R,tot,dc);const ok=j==='crit'||j==='ok';
   const who=MP()?esc(p.name)+'・':'';
   if(o&&o.bg){reportEffects();out(bgTag(p,st,o.bg,j),'roll',true);LASTJ=j;return {ok,r:R.s,tot,crit:j==='crit',fumble:j==='fumble'}}
-  await dice({label,sub:`${who}${STN[st]}檢定　d20 ${sgn(m)}${DF().num?`　難度 ${dc}`:''}`,dice:pairDice(R,MP()?esc(p.name):''),result:`${eqS(R.a,m,tot)}<span class="${ok?'s':'f'}">${JW[j]}</span>`,cls:j});
+  await dice({label,sub:`${who}${STN[st]}檢定　d20 ${sgn(m)}${DF().num?`　難度 ${dc}`:''}`,dice:[dieOf(R,m,tot,j,JW[j],MP()?esc(p.name):'')],result:`${eqS(R.a,m,tot)}<span class="${ok?'s':'f'}">${JW[j]}</span>`,cls:j});
   out(`擲骰｜${MP()?esc(p.name)+' ':''}${STN[st]} d20(<b>${R.a}</b>)${m>=0?'+':'−'}${Math.abs(m)}＝<b>${tot}</b>${DF().num?` 對 ${dc}`:''}　<span class="${ok?'s':'f'}">${JW[j]}</span>`,'roll',true);
   LASTJ=j;
   return {ok,r:R.s,tot,crit:j==='crit',fumble:j==='fumble'};

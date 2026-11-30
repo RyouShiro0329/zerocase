@@ -7,13 +7,14 @@ const {load}=require('./helpers/game-vm.cjs');
 const {analyzeRepo}=require('../tools/audit_deps.cjs');
 
 // v0.73.0 麥琪重製：含麥琪的 4 組基準因規則改變而更新（dar、liao＋guard 不含麥琪，保持原值）
+// v0.75.0：連打鎖定目標、敵人連擊一次擲完，會改變亂數順序，full-maggie-s3／full-trio-s2／arena-v025-s9／arena-acru-hum-s11 四組基準更新（full-dar-s5、arena-inf-mix-s7 不變）
 const GOLDEN={
-  'full-maggie-s3':{status:'PASS',actions:120,result:'action-cap',node:'Z3',clock:3408,kills:10,taken:31,wounds:1,rounds:30,traceSha:'d2b0c658b94af721'},/* v0.73.1 趁勝追擊改四下、v0.74.0 困獸之鬥：含麥琪的整局軌跡因此改變；其他角色、其他情境基準不變 */
+  'full-maggie-s3':{status:'PASS',actions:120,result:'action-cap',node:'O0',clock:3612,kills:10,taken:31,wounds:1,rounds:27,traceSha:'67ac5eed4451b753'},/* v0.75.0 骰子序列演出：單體連打鎖定目標（死了繼續打）、敵人連擊一次擲完（亂數順序改變），基準依主人 2026-11-30 新規則更新 */
   'full-dar-s5':{status:'PASS',actions:57,result:'death',node:'ED3',clock:642,kills:5,taken:16,wounds:0,rounds:13,traceSha:'596816ef065af05c'},
-  'full-trio-s2':{status:'PASS',actions:23,result:'death',node:'A3',clock:141,kills:5,taken:66,wounds:1,rounds:11,traceSha:'ac8f9a1d4135611c'},
+  'full-trio-s2':{status:'PASS',actions:120,result:'action-cap',node:'GD2',clock:1408,kills:17,taken:104,wounds:2,rounds:27,traceSha:'c9257559b99a91e9'},/* v0.75.0 骰子序列演出：單體連打鎖定目標（死了繼續打）、敵人連擊一次擲完（亂數順序改變），基準依主人 2026-11-30 新規則更新 */
   'arena-inf-mix-s7':{status:'PASS',actions:13,result:'arena-victory',node:'A4',clock:20,kills:3,taken:11,wounds:1,rounds:7,traceSha:'07ce284b0507379f'},
-  'arena-v025-s9':{status:'PASS',actions:12,result:'arena-victory',node:'OE11',clock:20,kills:6,taken:39,wounds:1,rounds:12,traceSha:'1ef31a98f059d9d2'},
-  'arena-acru-hum-s11':{status:'PASS',actions:10,result:'arena-victory',node:'CA1',clock:20,kills:5,taken:28,wounds:1,rounds:5,traceSha:'ddea9808034364c9'}/* v0.73.1：含麥琪，趁勝追擊改四下 */
+  'arena-v025-s9':{status:'PASS',actions:4,result:'death',node:'OE11',clock:20,kills:2,taken:38,wounds:1,rounds:4,traceSha:'2e637dfa1f553e90'},/* v0.75.0 骰子序列演出：單體連打鎖定目標（死了繼續打）、敵人連擊一次擲完（亂數順序改變），基準依主人 2026-11-30 新規則更新 */
+  'arena-acru-hum-s11':{status:'PASS',actions:13,result:'arena-victory',node:'CA1',clock:20,kills:5,taken:30,wounds:1,rounds:7,traceSha:'cc0b0c4d564a4df0'}/* v0.75.0 骰子序列演出：單體連打鎖定目標（死了繼續打）、敵人連擊一次擲完（亂數順序改變），基準依主人 2026-11-30 新規則更新 */
 };
 
 const CASES=[

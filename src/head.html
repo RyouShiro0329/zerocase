@@ -103,12 +103,13 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .chips em{font-style:normal;color:var(--ink)}.chips .bad{color:#d9918b}
 
 /* 擲骰 */
-#dice{position:absolute;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);transition:opacity .25s}
+#dice{position:absolute;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);transition:opacity .35s}
 #dice.out{opacity:0}
 .tray{min-width:min(360px,80%);padding:12px 22px 14px;text-align:center;background:linear-gradient(145deg,rgba(22,22,19,.97),rgba(5,6,5,.98));border:1px solid #686257;border-radius:4px;box-shadow:0 20px 60px #000,inset 0 0 30px #000}
 .tray .lb{font-size:.9rem;color:var(--gold);letter-spacing:.06em}
 .tray .lb small{display:block;font:11px var(--label);color:var(--muted);letter-spacing:1px;margin-top:2px}
-.drow{display:flex;justify-content:center;align-items:center;gap:12px;height:96px;margin:6px 0 2px}
+.drow{display:flex;justify-content:center;align-items:flex-start;gap:12px;margin:8px 0 2px}
+.dsl{display:flex;flex-direction:column;align-items:center;min-width:0}
 .die{position:relative;width:78px;height:78px;display:grid;place-items:center}
 .die svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .die b{position:relative;font:900 26px/1 var(--label);color:#efe6cf;text-shadow:0 2px 3px #000}
@@ -185,7 +186,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #stage.short .ch{padding:6px 9px}
 #stage.short .ch .cs{font-size:.74em}
 #stage.short .me{padding:4px 10px 5px}
-#stage.short .drow{height:80px}
+#stage.short .drow{height:auto}
 #stage.short .die{width:66px;height:66px}
 #stage.narrow .mid small .nz{display:inline}
 #stage.tall .cols{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,auto)}
@@ -235,8 +236,20 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #log p.rule{color:#b9a7d6;font-size:.84em;border-left:2px solid #6b5a8a;padding-left:8px}
 #log .pk{display:inline-flex;align-items:center;gap:5px;margin:2px 8px 2px 0;padding:2px 8px 2px 3px;border:1px solid #6b5c3a;border-radius:3px;background:rgba(40,34,22,.7);color:#eadbb0;font-size:.86em;vertical-align:middle}
 .mid small b.nz{color:#d9918b;font-weight:600}
-.die .cap{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font:10px var(--label);color:var(--muted);white-space:nowrap;font-style:normal}
-.drow{margin-bottom:14px}
+.dsl .dcap{margin-top:5px;font:10px var(--label);color:var(--muted);white-space:nowrap;min-height:13px}
+/* v0.75.0 骰子序列演出：每顆骰停下時顯示的結果徽章與算式 */
+.dsl .dbadge{margin-top:3px;padding:0 9px;font:700 12px/20px var(--label);border:1px solid #5a5548;border-radius:2px;color:#9a968a;visibility:hidden;white-space:nowrap}
+.dsl .dbadge.show{visibility:visible;animation:bdin .28s ease-out}
+.dsl .dbadge.ok{color:var(--gold);border-color:var(--gold);background:rgba(200,173,112,.08)}
+.dsl .dbadge.ng{color:var(--redhi);border-color:#8a413b;background:rgba(157,63,59,.1)}
+.dsl .dbadge.crit{color:#f8e2a8;border-color:#f3d996;background:rgba(243,217,150,.14)}
+.dsl .dbadge.fumble{color:#ff8f82;border-color:#d3574a;background:rgba(210,80,70,.16)}
+.dsl .deq{margin-top:2px;font:10px var(--label);color:#7d7a70;min-height:13px;visibility:hidden;white-space:nowrap}
+.dsl .deq.show{visibility:visible}
+@keyframes bdin{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+.tray .res{opacity:0;transition:opacity .25s}.tray .res.show{opacity:1}
+@media (max-height:420px){.tray{padding:8px 18px 10px}.tray .lb{font-size:.82rem}.drow{margin:5px 0 0}}
+.drow{margin-bottom:10px}
 #lvcard{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#050505;text-align:center;padding:20px;cursor:pointer}
 #lvcard .k{letter-spacing:5px}
 #lvcard b{font-size:2.2rem;letter-spacing:.3em;font-weight:900;color:var(--ink);text-shadow:0 0 18px rgba(200,173,112,.25)}
@@ -267,8 +280,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @keyframes lvout{0%{opacity:0}10%{opacity:1}85%{opacity:1}100%{opacity:0}}
 
 /* v5：選單、建立角色、房間、投票頭像、隊伍 */
-.drow{flex-wrap:wrap;height:auto;min-height:96px;row-gap:22px}
-#stage.short .drow{min-height:80px}
+.drow{flex-wrap:wrap;height:auto;min-height:0;row-gap:14px}
+#stage.short .drow{min-height:0}
 .av{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font:700 11px/1 var(--label);color:#111;flex:none;box-shadow:0 0 0 1px #000}
 .av.big{width:30px;height:30px;font-size:14px}
 .av.pic{background:#111!important;overflow:hidden}.av.pic img{width:100%;height:100%;object-fit:cover;display:block}

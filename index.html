@@ -104,12 +104,13 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .chips em{font-style:normal;color:var(--ink)}.chips .bad{color:#d9918b}
 
 /* 擲骰 */
-#dice{position:absolute;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);transition:opacity .25s}
+#dice{position:absolute;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);transition:opacity .35s}
 #dice.out{opacity:0}
 .tray{min-width:min(360px,80%);padding:12px 22px 14px;text-align:center;background:linear-gradient(145deg,rgba(22,22,19,.97),rgba(5,6,5,.98));border:1px solid #686257;border-radius:4px;box-shadow:0 20px 60px #000,inset 0 0 30px #000}
 .tray .lb{font-size:.9rem;color:var(--gold);letter-spacing:.06em}
 .tray .lb small{display:block;font:11px var(--label);color:var(--muted);letter-spacing:1px;margin-top:2px}
-.drow{display:flex;justify-content:center;align-items:center;gap:12px;height:96px;margin:6px 0 2px}
+.drow{display:flex;justify-content:center;align-items:flex-start;gap:12px;margin:8px 0 2px}
+.dsl{display:flex;flex-direction:column;align-items:center;min-width:0}
 .die{position:relative;width:78px;height:78px;display:grid;place-items:center}
 .die svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .die b{position:relative;font:900 26px/1 var(--label);color:#efe6cf;text-shadow:0 2px 3px #000}
@@ -186,7 +187,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #stage.short .ch{padding:6px 9px}
 #stage.short .ch .cs{font-size:.74em}
 #stage.short .me{padding:4px 10px 5px}
-#stage.short .drow{height:80px}
+#stage.short .drow{height:auto}
 #stage.short .die{width:66px;height:66px}
 #stage.narrow .mid small .nz{display:inline}
 #stage.tall .cols{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,auto)}
@@ -236,8 +237,20 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #log p.rule{color:#b9a7d6;font-size:.84em;border-left:2px solid #6b5a8a;padding-left:8px}
 #log .pk{display:inline-flex;align-items:center;gap:5px;margin:2px 8px 2px 0;padding:2px 8px 2px 3px;border:1px solid #6b5c3a;border-radius:3px;background:rgba(40,34,22,.7);color:#eadbb0;font-size:.86em;vertical-align:middle}
 .mid small b.nz{color:#d9918b;font-weight:600}
-.die .cap{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font:10px var(--label);color:var(--muted);white-space:nowrap;font-style:normal}
-.drow{margin-bottom:14px}
+.dsl .dcap{margin-top:5px;font:10px var(--label);color:var(--muted);white-space:nowrap;min-height:13px}
+/* v0.75.0 骰子序列演出：每顆骰停下時顯示的結果徽章與算式 */
+.dsl .dbadge{margin-top:3px;padding:0 9px;font:700 12px/20px var(--label);border:1px solid #5a5548;border-radius:2px;color:#9a968a;visibility:hidden;white-space:nowrap}
+.dsl .dbadge.show{visibility:visible;animation:bdin .28s ease-out}
+.dsl .dbadge.ok{color:var(--gold);border-color:var(--gold);background:rgba(200,173,112,.08)}
+.dsl .dbadge.ng{color:var(--redhi);border-color:#8a413b;background:rgba(157,63,59,.1)}
+.dsl .dbadge.crit{color:#f8e2a8;border-color:#f3d996;background:rgba(243,217,150,.14)}
+.dsl .dbadge.fumble{color:#ff8f82;border-color:#d3574a;background:rgba(210,80,70,.16)}
+.dsl .deq{margin-top:2px;font:10px var(--label);color:#7d7a70;min-height:13px;visibility:hidden;white-space:nowrap}
+.dsl .deq.show{visibility:visible}
+@keyframes bdin{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+.tray .res{opacity:0;transition:opacity .25s}.tray .res.show{opacity:1}
+@media (max-height:420px){.tray{padding:8px 18px 10px}.tray .lb{font-size:.82rem}.drow{margin:5px 0 0}}
+.drow{margin-bottom:10px}
 #lvcard{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#050505;text-align:center;padding:20px;cursor:pointer}
 #lvcard .k{letter-spacing:5px}
 #lvcard b{font-size:2.2rem;letter-spacing:.3em;font-weight:900;color:var(--ink);text-shadow:0 0 18px rgba(200,173,112,.25)}
@@ -268,8 +281,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @keyframes lvout{0%{opacity:0}10%{opacity:1}85%{opacity:1}100%{opacity:0}}
 
 /* v5：選單、建立角色、房間、投票頭像、隊伍 */
-.drow{flex-wrap:wrap;height:auto;min-height:96px;row-gap:22px}
-#stage.short .drow{min-height:80px}
+.drow{flex-wrap:wrap;height:auto;min-height:0;row-gap:14px}
+#stage.short .drow{min-height:0}
 .av{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font:700 11px/1 var(--label);color:#111;flex:none;box-shadow:0 0 0 1px #000}
 .av.big{width:30px;height:30px;font-size:14px}
 .av.pic{background:#111!important;overflow:hidden}.av.pic img{width:100%;height:100%;object-fit:cover;display:block}
@@ -741,7 +754,7 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 <div id="gate"><div class="in"><div class="mark">ZC</div><span class="k">ZeroCase · Chapter One</span><h1>零號病例</h1><p class="note">2038 年。你在一間陌生的旅館房間裡醒來，床頭的手機顯示 20:00。</p><button class="btn go" id="gateGo"><b>進入遊戲</b></button><p class="note">會切換成橫向全螢幕並開啟音效。<br>若裝置不支援全螢幕，畫面仍會自動轉成橫向。</p><button class="ghost" id="gateNo">不要全螢幕，直接進入</button><div id="gacct" hidden></div></div></div>
 </div>
 <script>
-const ZC_VER={"v": "0.74.1", "b": 159, "t": "2026-11-30T18:36:52+08:00"};
+const ZC_VER={"v": "0.75.0", "b": 160, "t": "2026-11-30T21:27:35+08:00"};
 const ITEMS={
  // 醫療
  bandage:{n:'繃帶',t:'med',d:'止住流血，感染 −3，生命 +3。',stop:1,inf:3,hp:3,snd:'heal'},
@@ -945,13 +958,13 @@ const SKILL={
  // v0.73.0 麥琪專武技能：rhy＝消耗的格鬥節奏層數（不夠就不能用）；rhyMiss＝完全落空時額外失去的層數；weak＝命中後敵人下一次攻擊的命中減值
  m_flurry:{n:'趁勝追擊',shots:4,hit:-2,rhy:2,rhyMiss:1,d:'限冠軍指虎。消耗 2 層格鬥節奏，對同一個敵人連打四下，各命中 −2；每下各耗 1 點耐久。四下都落空時，再失去 1 層節奏。這一招不會增加節奏。'},
  m_break:{n:'破勢重擊',hit:1,dmg:-2,rhy:1,rhyMiss:1,weak:4,d:'限冠軍指虎。消耗 1 層格鬥節奏：命中 +1、傷害 −2；命中時敵人下一次攻擊命中 −4，不會讓牠暈眩或倒地。落空時再失去 1 層節奏。這一招不會增加節奏。'},
- combo:{n:'連打',shots:2,hit:-2,d:'攻擊兩次，各命中 −2。'},
- double:{n:'二連擊',shots:2,hit:-2,d:'攻擊兩次，各命中 −2。'},
+ combo:{n:'連打',shots:2,hit:-2,d:'對同一個敵人攻擊兩次，各命中 −2。'},
+ double:{n:'二連擊',shots:2,hit:-2,d:'對同一個敵人攻擊兩次，各命中 −2。'},
  throat:{n:'割喉',hit:-2,d:'命中 −2；命中時重度流血（每回合 −2）。'},
  stab:{n:'刺眼',hit:-3,dmg:3,d:'命中 −3；傷害 +3。'},
  pierce:{n:'貫穿',hit:-1,d:'命中 −1；無視抗性。槍和弩可以再打穿後面一個敵人。'},
  chop:{n:'劈砍',hit:-1,d:'命中 −1；命中必定流血。'},
- frenzy:{n:'亂刺',shots:2,hit:-1,dur:1,d:'攻擊兩次，各命中 −1；每下多耗 1 耐久。'},
+ frenzy:{n:'亂刺',shots:2,hit:-1,dur:1,d:'對同一個敵人攻擊兩次，各命中 −1；每下多耗 1 耐久。'},
  // v0.33.0 訪客妲爾的手提箱：uses＝每場可用次數（沒寫就是一次）；dd、dt 是這個技能自己的傷害骰與傷害類型
  dclaw:{n:'箱中靈・利爪',per:'fight',uses:2,dd:[1,10],dt:['slash'],dar:1,d:'打開手提箱，伸出一隻黑色的巨爪：單體斬擊 1d10＋感知÷2。每場兩次。'},
  dbite:{n:'箱中靈・撕咬',per:'fight',uses:1,dd:[1,10],dt:['pierce'],dar:1,d:'打開手提箱，露出一排鋒利的牙齒：單體穿刺 1d10＋感知÷2；這一擊打倒敵人時，箱中靈的護盾回復一半（已經被打破的話，重新給感知×1）。每場一次。'},
@@ -966,11 +979,11 @@ const SKILL={
  hook:{n:'勾倒',hit:-1,per:'fight',d:'控制。命中 −1；命中時把對方勾倒，跳過下次行動；對大體型的敵人無效。每場戰鬥一次。'},
  aimed:{n:'瞄準射擊',hit:3,dmg:1,d:'命中 +3、傷害 +1。'},
  precise:{n:'精準射擊',hit:3,dmg:1,d:'命中 +3、傷害 +1。'},
- double2:{n:'二連射',shots:2,hit:-2,d:'射兩次，各命中 −2。'},
- burst:{n:'連射',shots:2,hit:-3,noise:2,d:'開兩槍，各命中 −3；警戒再 +2。'},
- fan:{n:'扇擊',shots:3,hit:-4,d:'開三槍，各命中 −4。'},
- auto5:{n:'五連發',shots:5,hit:-3,noise:2,d:'開五槍，各命中 −3。'},
- burst3:{n:'三連發',shots:3,hit:-2,noise:1,d:'開三槍，各命中 −2。'},
+ double2:{n:'二連射',shots:2,hit:-2,d:'對同一個敵人射兩次，各命中 −2。'},
+ burst:{n:'連射',shots:2,hit:-3,noise:2,d:'對同一個敵人開兩槍，各命中 −3；警戒再 +2。'},
+ fan:{n:'扇擊',shots:3,hit:-4,d:'對同一個敵人開三槍，各命中 −4。'},
+ auto5:{n:'五連發',shots:5,hit:-3,noise:2,d:'對同一個敵人開五槍，各命中 −3。'},
+ burst3:{n:'三連發',shots:3,hit:-2,noise:1,d:'對同一個敵人開三槍，各命中 −2。'},
  scatter:{n:'散射',d:'目標全額，另一個敵人受一半傷害。'},
  aim:{n:'瞄準',prep:1,d:'花這一回合瞄準；下一槍命中 +5。'}
 };
@@ -1042,7 +1055,7 @@ const TRAITS=TALENT;
 const CSKILL={
  steady:{n:'精準點射',per:'fight',atk:1,need:'gun',hit:2,ap:1,d:'限槍械。命中 +2、無視槍擊抗性；命中時壓制目標，下一次攻擊命中 −2。'},
  vital:{n:'瞄準要害',per:'fight',atk:1,need:'bow',hit:-2,dmg:4,d:'限弓弩。命中 −2；命中時傷害 +4，並造成流血。'},
- quick:{n:'連斬',per:'fight',atk:1,need:'blade',shots:2,hit:-1,d:'限刀類。連續攻擊兩次，各命中 −1。'},
+ quick:{n:'連斬',per:'fight',atk:1,need:'blade',shots:2,hit:-1,d:'限刀類。對同一個敵人連續攻擊兩次，各命中 −1。'},
  smash:{n:'破防重擊',per:'fight',atk:1,need:'blunt',dmg:3,d:'限近戰鈍器（不含空手）。傷害 +3；命中時目標防禦 −2、下次攻擊命中 −2，若有硬化層額外敲裂一層。'},
  flank:{n:'伺機背刺',per:'fight',atk:1,need:'melee',hit:2,dmg:1,d:'限近戰。命中 +2、傷害 +1；若目標正處於倒地、暈眩、降防、目眩、破綻或腿傷狀態，傷害加值改為 +4。'},
  legsweep:{n:'破勢',per:'fight',ctl:1,atk:1,need:'melee',d:'控制。近戰命中時，令單一非大體型敵人倒地並跳過下次行動。'},
@@ -1069,7 +1082,7 @@ const JTAL={
 const JSKILL={
  j_triage:{n:'臨床處置',per:'area',d:'每區域一次（戰內耗行動）：替自己或一名隊友解除失控或大幅降壓，同時止血並穩定一處未包紮的部位開放傷。'},
  j_patrol:{n:'防暴壓制',per:'free',d:'消耗行動。對隊友用：替其接下單體攻擊並獲強化格擋；對自己用：格擋減傷 +1、抗控 +3，第一個近戰攻向你的敵人被封擋，下次命中 −3。'},
- j_cleave:{n:'快刀斬亂',per:'fight',atk:1,need:'blade',shots:2,hit:-1,d:'限刀類。連續劈砍兩次，各命中 −1；至少命中一刀必定造成流血，且本次最多只扣 1 點武器耐久。'},
+ j_cleave:{n:'快刀斬亂',per:'fight',atk:1,need:'blade',shots:2,hit:-1,d:'限刀類。對同一個敵人連續劈砍兩次，各命中 −1；至少命中一刀必定造成流血，且本次最多只扣 1 點武器耐久。'},
  j_hamstring:{n:'斷筋射擊',per:'fight',atk:1,need:'bow',hit:-1,dmg:3,d:'限弓弩。命中 −1；命中時傷害 +3，同時造成流血與腿傷（目標命中 −2，全場腿傷時逃跑 +4）。'},
  j_synth:{n:'化學調配',per:'area',d:'每區域一次（在背包使用）：用酒精／威士忌／燃料做燃燒瓶，或用酒精／威士忌做兩捲消毒繃帶，或用繃帶配優碘／止痛藥做成急救敷料包。'}
 };
@@ -6767,40 +6780,56 @@ let skipDice=null;
 /* v0.24.4 擲骰（主人）：不丟進來、不彈跳，骰子在原地轉。不能略過（v0.24.6）。只在本機演出（隊友那邊各自播）。
    v0.31.2（主人 2026-11-18 02:32）：要看起來是整顆骰子在原地翻滾（不是只有平面打轉）——骰子本體（svg）同時繞三個軸轉，越轉越慢；
    數字保持正的、不跟著轉，一直快速亂跳，到落地音效響起的那一刻才換成骰出來的點數（showDice 停止時才寫入結果）。 */
-function dieRoll(el,dies,spec,dur){
-  const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;const now=()=>performance.now();const T0=now();let raf=0,stop=false;
+/* v0.75.0 骰子序列演出（主人 2026-11-30 預覽核可）：全部一起轉，由左到右一顆一顆停；每顆停下當下顯示結果徽章與算式。
+   第一顆 0.9 秒後停、之後每 0.45 秒停一顆，最後一顆多拖 0.3 秒；全部停下後停留 1.2 秒再淡出（皆乘遊戲速度）。
+   骰子仍不能略過；單顆檢定、先攻、連打、連射、橫掃、敵人連擊全部走這一套。 */
+const DICE_FIRST=900,DICE_GAP=450,DICE_LAST=300,DICE_HOLD=1200,DICE_FADE=350;
+function dieSeq(dies,spec,T,onStop){
+  const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;const now=()=>performance.now();const T0=now();let raf=0,stop=false,tk=0;
   const rs=()=>(Math.random()<.5?1:-1);
   const P=dies.map((d,i)=>({d,parts:[...d.children].filter(c=>c.tagName==='svg'||c.tagName==='SVG'),
-    fx:(24+Math.random()*8)*rs(),fy:(20+Math.random()*8)*rs(),p:Math.random()*6,az:(540+Math.random()*360)*rs(),last:0,D:dur+i*70}));
+    fx:(24+Math.random()*8)*rs(),fy:(20+Math.random()*8)*rs(),p:Math.random()*6,az:(540+Math.random()*360)*rs(),last:0,T:T[i],done:false}));
   const ease=t=>1-Math.pow(1-t,2.2);
-  const step=()=>{if(stop)return;const t1=now();
-    for(const [i,q] of P.entries()){const t=Math.min(1,(t1-T0)/q.D);const k=1-ease(t);
-      /* 翻到側面最多 55 度，避免整顆變成一條線看不見 */
-      const tf=RM?'':`perspective(160px) rotateX(${(55*Math.sin(t*q.fx+q.p)*k).toFixed(1)}deg) rotateY(${(55*Math.cos(t*q.fy+q.p)*k).toFixed(1)}deg) rotateZ(${(q.az*k).toFixed(1)}deg)`;
-      for(const c of q.parts)c.style.transform=tf;
-      if(t1-q.last>45){q.last=t1;const S=spec.dice[i].sides;q.d.querySelector('b').textContent=S===10?urnd(0,9):urnd(1,S)}}
-    raf=requestAnimationFrame(step)};/* 轉停了數字也繼續亂跳，直到 showDice 喊停（落地音效）才寫入點數 */
-  raf=requestAnimationFrame(step);
-  return ()=>{stop=true;cancelAnimationFrame(raf);for(const q of P)for(const c of q.parts)c.style.transform=''};
+  return new Promise(res=>{
+    const finish=()=>{for(const [i,q] of P.entries())if(!q.done){q.done=true;for(const c of q.parts)c.style.transform='';onStop(i)}};
+    const step=()=>{if(stop)return;const t1=now()-T0;
+      for(const [i,q] of P.entries()){if(q.done)continue;
+        if(t1>=q.T){q.done=true;for(const c of q.parts)c.style.transform='';onStop(i);continue}
+        const t=t1/q.T,k=1-ease(t);
+        /* 翻到側面最多 55 度，避免整顆變成一條線看不見；越接近各自的停止時間轉得越慢 */
+        const tf=RM?'':`perspective(160px) rotateX(${(55*Math.sin(t*q.fx+q.p)*k).toFixed(1)}deg) rotateY(${(55*Math.cos(t*q.fy+q.p)*k).toFixed(1)}deg) rotateZ(${(q.az*k).toFixed(1)}deg)`;
+        for(const c of q.parts)c.style.transform=tf;
+        if(t1-q.last>45){q.last=t1;const S=spec.dice[i].sides;q.d.querySelector('b').textContent=S===10?urnd(0,9):urnd(1,S||20)}}
+      if(P.every(q=>q.done)){res();return}
+      raf=requestAnimationFrame(step)};
+    raf=requestAnimationFrame(step);
+    skipDice=()=>{stop=true;cancelAnimationFrame(raf);finish();res()};
+  });
 }
 async function showDice(spec){
   await flush();
-  const el=$('#dice');const f=FAST?.3:UI.spd;const dur=Math.round((spec.quick?560:900)*f);
-  el.innerHTML=`<div class="tray"><div class="lb">${spec.label}<small>${spec.sub||''}</small></div><div class="drow ${spec.dice.length>8?'many':''}">${spec.dice.map((d,i)=>`<div class="die d20 ${d.foe?'enemy':''} ${d.pair?'pr':''}" style="--dur:${dur+i*70}ms">${D20SVG}<b>?</b>${d.cap?`<i class="cap">${d.cap}</i>`:''}</div>`).join('')}</div><div class="res"></div></div>`;
+  const el=$('#dice');const f=FAST?.3:UI.spd;const n=spec.dice.length;
+  /* 骰子大小隨顆數縮小，讓連射六顆也放得下 */
+  const st=$('#stage'),W=el.clientWidth||800,big=st&&st.classList.contains('short')?66:78;
+  const ds=Math.max(36,Math.min(big,Math.floor((W*.86-(n-1)*12-44)/n)));
+  el.innerHTML=`<div class="tray"><div class="lb">${spec.label}<small>${spec.sub||''}</small></div><div class="drow">${spec.dice.map(d=>`<div class="dsl"><div class="die d20 ${d.foe?'enemy':''}" style="width:${ds}px;height:${ds}px">${D20SVG}<b style="font-size:${Math.round(ds*.34)}px">?</b></div><div class="dcap">${d.cap||'&nbsp;'}</div><div class="dbadge">${d.t||'&nbsp;'}</div><div class="deq">${d.eq||'&nbsp;'}</div></div>`).join('')}</div><div class="res">${spec.result||''}</div></div>`;
   el.hidden=false;el.classList.remove('out');
-  const dies=[...el.querySelectorAll('.die')];
-  let skipped=false;const sk=new Promise(r=>{skipDice=()=>{skipped=true;r()}});
-  sfx('rattle',spec.quick?.6:1);
-  const stopRoll=dieRoll(el,dies,spec,dur);
-  await Promise.race([wait(dur+spec.dice.length*90),sk]);
-  stopRoll();
-  dies.forEach((d,i)=>{d.classList.remove('roll');d.querySelector('b').textContent=spec.dice[i].val;void d.offsetWidth;d.classList.add('land');const c=spec.dice[i].cls||(spec.dice[i].sides>=10?spec.cls:'');if(c)d.classList.add(c)});
-  sfx('land');
-  el.querySelector('.res').innerHTML=spec.result||'';
-  {const tr=el.querySelector('.tray');if(tr&&['crit','fumble','ng'].includes(spec.cls)){void tr.offsetWidth;tr.classList.add('t-'+spec.cls)}}
-  let ms=0;if(spec.cls==='crit')ms=sfx('crit');else if(spec.cls==='fumble')ms=sfx('fumble');else if(spec.cls==='ok')ms=sfx('ok');else if(spec.cls==='ng')ms=sfx('ng');
-  if(!skipped)await Promise.race([wait(Math.max((spec.quick?520:850)*f,ms)),new Promise(r=>{skipDice=r})]);
-  skipDice=null;el.classList.add('out');await wait(180);el.hidden=true;
+  const slots=[...el.querySelectorAll('.dsl')],dies=slots.map(s=>s.querySelector('.die'));
+  const T=dies.map((_,i)=>Math.round((DICE_FIRST+i*DICE_GAP+(i===n-1?DICE_LAST:0))*f));
+  sfx('rattle',Math.min(2.5,Math.max(.6,T[n-1]/900)));
+  await dieSeq(dies,spec,T,i=>{
+    const d=dies[i],dd=spec.dice[i],c=dd.cls!=null?dd.cls:(dd.sides>=10?spec.cls:'');
+    d.querySelector('b').textContent=dd.val;void d.offsetWidth;d.classList.add('land');if(c)d.classList.add(c);
+    /* 單顆骰（檢定、單下攻擊）：算式與成敗寫在下方結果欄（v0.31.2 規則），不在骰下重複；多顆骰才在每顆下面顯示徽章與算式 */
+    const bd=slots[i].querySelector('.dbadge'),eq=slots[i].querySelector('.deq');if(n>1){if(dd.t){bd.classList.add('show');if(c)bd.classList.add(c)}if(dd.eq)eq.classList.add('show')}
+    sfx('land');if(n>1){if(c==='crit')sfx('crit');else if(c==='fumble')sfx('fumble')}});
+  skipDice=null;
+  const tr=el.querySelector('.tray');el.querySelector('.res').classList.add('show');
+  if(tr&&['crit','fumble','ng'].includes(spec.cls)){void tr.offsetWidth;tr.classList.add('t-'+spec.cls)}
+  let ms=0;if(n===1){if(spec.cls==='crit')ms=sfx('crit');else if(spec.cls==='fumble')ms=sfx('fumble');else if(spec.cls==='ok')ms=sfx('ok');else if(spec.cls==='ng')ms=sfx('ng')}
+  else if(spec.cls==='ok')ms=sfx('ok');else if(spec.cls==='ng')ms=sfx('ng');
+  await wait(Math.max(DICE_HOLD*f,ms||0));
+  el.classList.add('out');await wait(FAST?100:DICE_FADE);el.hidden=true;
 }
 /* v0.24.6 主人：擲骰動畫很短，不用略過，點擊和按鍵都不會跳過（skipDice 只留給測試用） */
 /* 會同步給隊友的演出：snd 音效、dice 擲骰、out 文字、card 關卡卡 */
@@ -6816,6 +6845,8 @@ const eqS=(a,m,tot)=>`<span class="eq">${a} ${sgS(m)} = ${tot}</span>`;
 function judge(R,tot,dc){if(R.a===20)return 'crit';if(R.a===1)return 'fumble';return tot>=dc?'ok':'ng'}
 const JW={crit:'大成功',fumble:'大失敗',ok:'成功',ng:'失敗'};
 const pairDice=(R,cap,foe)=>[{sides:20,val:R.a,cap,foe}];
+/* v0.75.0 序列演出用：單顆骰的結果徽章與算式（cls 是骰面顏色、t 是徽章字、eq 是「骰出 ＋ 加值 ＝ 總和」） */
+const dieOf=(R,m,tot,cls,t,cap,foe)=>({sides:20,val:R.a,cap,foe,cls,t,eq:`${R.a} ${sgS(m)} = ${tot}`});
 /* v0.66.0 背景檢定（主人 2026-11-25 ZEROCASE_QTE_COMBAT_PHASE2_FINAL 第 2 節）：o.bg＝'豁免'／'抵抗' 時不跳骰子畫面，
    骰源、能力、加值、自然 1／20、結果都和可見的檢定相同；事件紀錄只寫能力與成敗，不寫骰值、難度。 */
 const bgTag=(p,st,kind,j)=>`【${MP()?esc(p.name)+'・':''}${STN[st]}${kind}・<span class="${j==='crit'||j==='ok'?'s':'f'}">${JW[j]}</span>】`;
@@ -6828,7 +6859,7 @@ async function check(p,st,dc,label,extra,o){
   const j=judge(R,tot,dc);const ok=j==='crit'||j==='ok';
   const who=MP()?esc(p.name)+'・':'';
   if(o&&o.bg){reportEffects();out(bgTag(p,st,o.bg,j),'roll',true);LASTJ=j;return {ok,r:R.s,tot,crit:j==='crit',fumble:j==='fumble'}}
-  await dice({label,sub:`${who}${STN[st]}檢定　d20 ${sgn(m)}${DF().num?`　難度 ${dc}`:''}`,dice:pairDice(R,MP()?esc(p.name):''),result:`${eqS(R.a,m,tot)}<span class="${ok?'s':'f'}">${JW[j]}</span>`,cls:j});
+  await dice({label,sub:`${who}${STN[st]}檢定　d20 ${sgn(m)}${DF().num?`　難度 ${dc}`:''}`,dice:[dieOf(R,m,tot,j,JW[j],MP()?esc(p.name):'')],result:`${eqS(R.a,m,tot)}<span class="${ok?'s':'f'}">${JW[j]}</span>`,cls:j});
   out(`擲骰｜${MP()?esc(p.name)+' ':''}${STN[st]} d20(<b>${R.a}</b>)${m>=0?'+':'−'}${Math.abs(m)}＝<b>${tot}</b>${DF().num?` 對 ${dc}`:''}　<span class="${ok?'s':'f'}">${JW[j]}</span>`,'roll',true);
   LASTJ=j;
   return {ok,r:R.s,tot,crit:j==='crit',fumble:j==='fumble'};
@@ -8106,8 +8137,8 @@ async function rollInit(mode){
   const fs=liveF().map(f=>({f,r:rnd(1,20),m:FT(f).init+(isNight()&&FT(f).fac==='inf'?2:0)+(affIs(f,'lame')?-4:0)+(affIs(f,'veteran')?2:0)-(affIs(f,'heavy')?2:0)}));
   if(!fs.length)return;
   await dice({label:'擲先攻',sub:'敏捷 d20',quick:true,
-    dice:[...ps.map(x=>({sides:20,val:x.r,cap:esc(x.p.name).slice(0,4),cls:'ok'})),...fs.map(x=>({sides:20,val:x.r,foe:1,cap:x.f.n}))],
-    result:[...ps.map(x=>[esc(x.p.name),x]),...fs.map(x=>[x.f.n,x])].map(([n,x])=>`<small class="ln">${n}　${x.r} ${sgS(x.m)} = ${x.r+x.m}</small>`).join('')});
+    dice:[...ps.map(x=>({sides:20,val:x.r,cap:esc(x.p.name).slice(0,4),cls:'ok',t:`先攻 ${x.r+x.m}`,eq:`${x.r} ${sgS(x.m)} = ${x.r+x.m}`})),...fs.map(x=>({sides:20,val:x.r,foe:1,cap:x.f.n,cls:'',t:`先攻 ${x.r+x.m}`,eq:`${x.r} ${sgS(x.m)} = ${x.r+x.m}`}))],
+    result:''});
   // v0.30.0（主人 2026-11-17）：同分時玩家先於敵人；玩家之間同分先比敏捷，再隨機（不再永遠房主先）
   const order=[...ps.map(x=>({k:'p',id:x.p.pid,init:x.r+x.m,ag:x.m,tb:RNG()})),...fs.map(x=>({k:'f',id:fInitOf(x),init:x.r+x.m,ag:0,tb:RNG()}))].sort((a,b)=>b.init-a.init||(a.k==='p'?0:1)-(b.k==='p'?0:1)||(a.k==='p'?b.ag-a.ag:0)||a.tb-b.tb).map(({ag,tb,...o})=>o);
   // v0.21.3：玩家與敵人按先攻總值交錯，平手時玩家優先；連續玩家仍可同時選行動
@@ -8415,32 +8446,35 @@ async function attackCore(p,h,sk,ti,counter,csk){
   const spread=(S&&S.all)||w.kind==='spray';
   if((t&&!t.dead&&t.hp>0||aliveF().length)&&!(w.kind==='gun'&&!g.mag)&&!(w.kind==='ranged'&&!hasI(p,w.ammo)))beginBattleBgmOnce();
   /* 槍擊（v0.48.0）：槍械連射只擲一次骰面板、合併成一行紀錄；每一發的命中與傷害仍照原規則分開判定（骰值事先依序擲好）。 */
-  const gunBurst=w.kind==='gun'&&shots>1&&!spread&&!A.bash&&g&&GUN_VFX_CFG[g.id];let preR=null;
-  if(gunBurst){preR=[];for(let i=0;i<shots;i++)preR.push(r2());
-    const t0=(!t||t.dead||t.hp<=0)?aliveF()[0]:t;
-    if(t0){const def=fDef(t0,true),pm=sm+hb;let pr=!!t0.prone;
-      const J=preR.map(R=>{const tot=R.s+pm,j=judge(R,tot,def),hit=j==='crit'||(j!=='fumble'&&(pr||tot>=def));if(hit)pr=false;return {R,tot,j,hit}});
-      const jwJ=x=>x.j==='crit'?'爆擊':x.j==='fumble'?'大失敗':x.hit?'命中':'落空',nH=J.filter(x=>x.hit).length,anyC=J.some(x=>x.j==='crit');
-      await dice({label:`${counter?'反擊・':''}${w.n}（${shots} 連發）　→　${t0.n}`,sub:`${STN[st]}　d20 ${sgn(pm)}`,
-        dice:J.map((x,i)=>({sides:20,val:x.R.a,cap:`第${i+1}發`})),
-        result:`<span class="${nH?'s':'f'}">${nH?`命中 ${nH}／${shots}${anyC?'・爆擊':''}`:'落空'}</span>${J.map((x,i)=>`<small class="ln">第${i+1}發　${x.R.a} ${sgS(pm)} = ${x.tot}　${jwJ(x)}</small>`).join('')}`,cls:anyC?'crit':nH?'ok':'ng'});
-      out(`擲骰｜${MP()?esc(p.name)+' ':''}${w.n}（${shots} 連發） ${J.map((x,i)=>`第${i+1}發 d20(<b>${x.R.a}</b>)${pm>=0?'+':'−'}${Math.abs(pm)}＝<b>${x.tot}</b> <span class="${x.hit?'s':'f'}">${jwJ(x)}</span>`).join('；')}`,'roll',true)}}
+  /* v0.75.0（主人 2026-11-30）單體連打（一招打同一個敵人好幾下）：鎖定同一隻，目標中途倒下也不轉移、不中止，剩下的攻擊照樣打在牠身上
+     （照樣造成傷害、照樣算格鬥節奏，血量照實扣成負數）；彈藥、耐久照扣，所以要自己斟酌值不值得用。
+     N 顆骰一次擲完、放在同一個面板由左到右揭曉，面板上的命中與落空就是接下來實際的結果；骰完才依序播每一下攻擊。
+     武器脫手、壞掉這類物理上做不到的情況仍會中斷。橫掃（打全部敵人）與單下攻擊不走這一段。 */
+  const locked=shots>1&&!spread&&!A.bash;let preJ=null;
+  if(locked){const t0=(!t||t.dead||t.hp<=0)?aliveF()[0]:t;
+    if(t0){t=t0;const def=fDef(t0,w.kind!=='melee'),pm=sm+hb,unit=w.kind==='gun'?'發':'下',word=w.kind==='gun'?'連發':'連擊',nm0=w.kind!=='gun'&&(S||C)?(S||C).n:w.n;let pr=!!t0.prone;
+      preJ=[];for(let i=0;i<shots;i++){const R=r2(),tot=R.s+pm,j=judge(R,tot,def),hit=j==='crit'||(j!=='fumble'&&(pr||tot>=def));if(hit)pr=false;preJ.push({R,tot,j,hit})}
+      const jwJ=x=>x.j==='crit'?'爆擊':x.j==='fumble'?'大失敗':x.hit?'命中':'落空',nH=preJ.filter(x=>x.hit).length,anyC=preJ.some(x=>x.j==='crit');
+      await dice({label:`${counter?'反擊・':''}${nm0}（${shots} ${word}）　→　${t0.n}`,sub:`${STN[st]}　d20 ${sgn(pm)}`,
+        dice:preJ.map((x,i)=>dieOf(x.R,pm,x.tot,x.j==='crit'?'crit':x.j==='fumble'?'fumble':x.hit?'ok':'ng',jwJ(x),`第${i+1}${unit}`)),
+        result:`<span class="${nH?'s':'f'}">${nH?`命中 ${nH}／${shots}${anyC?'・爆擊':''}`:'落空'}</span>`,cls:anyC?'crit':nH?'ok':'ng'});
+      out(`擲骰｜${MP()?esc(p.name)+' ':''}${w.n}（${shots} ${word}） ${preJ.map((x,i)=>`第${i+1}${unit} d20(<b>${x.R.a}</b>)${pm>=0?'+':'−'}${Math.abs(pm)}＝<b>${x.tot}</b> <span class="${x.hit?'s':'f'}">${jwJ(x)}</span>`).join('；')}`,'roll',true)}}
   for(let s=0;s<shots;s++){
-    if(!t||t.dead||t.hp<=0)t=aliveF()[0];if(!t)break;
+    if(!locked&&(!t||t.dead||t.hp<=0))t=aliveF()[0];if(!t)break;
     if(w.kind==='gun'&&!g.mag){snd('dryfire',1,350);out('扳機扣下去，只剩空響。彈匣空了。','sys');break}
     if(w.kind==='ranged'&&!hasI(p,w.ammo))break;
     const targets=spread?aliveF():[t];
     const rgA=w.kind!=='melee';
     const hbS=hbNoCook+(w.blade&&tr(p,'j_cook')&&t&&t.bleed>0?2:0);
     // v0.30.0（主人 2026-11-17）：橫掃、噴火器對每個目標各擲一次命中，各自算爆擊、大失敗（脫手最多一次）
-    const lines=targets.map(x=>{const R=preR?preR[s]:r2(),tot=R.s+sm+hbS,j=judge(R,tot,fDef(x,rgA));return {x,R,tot,crit:j==='crit',fum:j==='fumble',hit:j==='crit'||(j!=='fumble'&&(!!x.prone||tot>=fDef(x,rgA)))}});
+    const lines=targets.map(x=>{if(preJ){const J=preJ[s];return {x,R:J.R,tot:J.tot,crit:J.j==='crit',fum:J.j==='fumble',hit:J.hit}}const R=r2(),tot=R.s+sm+hbS,j=judge(R,tot,fDef(x,rgA));return {x,R,tot,crit:j==='crit',fum:j==='fumble',hit:j==='crit'||(j!=='fumble'&&(!!x.prone||tot>=fDef(x,rgA)))}});
     const anyH=lines.some(l=>l.hit),fum=lines.some(l=>l.fum),anyC=lines.some(l=>l.crit),L0=lines[0],nH=lines.filter(l=>l.hit).length;
     const jw=l=>l.crit?'爆擊':l.fum?'大失敗':l.hit?'命中':'落空',multi=lines.length>1;
     rhyExec++;if(anyH)rhyHit++;
     for(const l of lines)if(!l.hit)l.x.mc=(l.x.mc||0)+1; // v0.30.0 敵人卡浮字：未命中
-    if(!preR){await dice({label:`${counter?'反擊・':''}${w.n}${shots>1?`（${s+1}／${shots}）`:''}　→　${spread?'所有敵人':t.n}`,sub:`${STN[st]}　d20 ${sgn(sm+hbS)}`,
-      dice:multi?lines.map(l=>({sides:20,val:l.R.a,cap:l.x.n})):pairDice(L0.R,MP()?esc(p.name):''),
-      result:multi?`<span class="${anyH?'s':'f'}">${nH?`命中 ${nH}／${lines.length}${anyC?'・爆擊':''}`:fum?'大失敗':'落空'}</span>${lines.map(l=>`<small class="ln">${l.x.n}　${l.R.a} ${sgS(sm+hbS)} = ${l.tot}　${jw(l)}</small>`).join('')}`:`${eqS(L0.R.a,sm+hbS,L0.tot)}<span class="${anyH?'s':'f'}">${jw(L0)}</span>`,cls:anyC?'crit':(!anyH&&fum)?'fumble':anyH?'ok':'ng'});
+    if(!preJ){await dice({label:`${counter?'反擊・':''}${w.n}${shots>1?`（${s+1}／${shots}）`:''}　→　${spread?'所有敵人':t.n}`,sub:`${STN[st]}　d20 ${sgn(sm+hbS)}`,
+      dice:multi?lines.map(l=>dieOf(l.R,sm+hbS,l.tot,l.crit?'crit':l.fum?'fumble':l.hit?'ok':'ng',jw(l),l.x.n)):[dieOf(L0.R,sm+hbS,L0.tot,L0.crit?'crit':L0.fum?'fumble':L0.hit?'ok':'ng',jw(L0),MP()?esc(p.name):'')],
+      result:multi?`<span class="${anyH?'s':'f'}">${nH?`命中 ${nH}／${lines.length}${anyC?'・爆擊':''}`:fum?'大失敗':'落空'}</span>`:`${eqS(L0.R.a,sm+hbS,L0.tot)}<span class="${anyH?'s':'f'}">${jw(L0)}</span>`,cls:anyC?'crit':(!anyH&&fum)?'fumble':anyH?'ok':'ng'});
     out(`擲骰｜${MP()?esc(p.name)+' ':''}${w.n} ${lines.map(l=>`${multi?l.x.n+' ':''}d20(<b>${l.R.a}</b>)${sm+hbS>=0?'+':'−'}${Math.abs(sm+hbS)}＝<b>${l.tot}</b>　<span class="${l.hit?'s':'f'}">${jw(l)}</span>`).join('；')}`,'roll',true)}
     const useGunVfx=w.kind==='gun'&&g&&GUN_VFX_CFG[g.id]&&!A.bash;
     if(w.kind==='gun'){g.mag--;if(gasZone()){await explode();if(G.over||!G.fight)return true}
@@ -8645,7 +8679,7 @@ async function execAct(p,a){
     if(c.ok&&FT(h).lurk){snd('step',.7);await revealLurk(h,()=>out(`${nm(p)}循著那陣窸窣聲看過去：一個四肢著地的東西貼在暗處，正盯著你們。<b>${h.n}</b>現在可以被攻擊了。`,'good'))}
     else if(c.ok){h.hid=0;snd('step',.7);out(`${nm(p)}盯著遠處那點反光，終於看清楚了：對面樓頂的水塔旁邊，有個披著披肩的人影趴在那裡。<b>${h.n}</b>現在可以被攻擊了。`,'good')}
     else out(FT(h).lurk?`${nm(p)}盯著暗處看了很久，只聽得到喘氣聲，看不出是從哪裡來的。`:`${nm(p)}掃過一扇扇窗戶和樓頂，還是找不到那點紅光是從哪裡來的。`,'sys')}
-  else if(a.a==='dual'){if(!canDual(p))return false;p.dual=1;out(`${nm(p)}：<b>雙持攻擊</b>`,'act',true);try{await attack(p,'R',null,ti);if(G.fight&&!G.over&&aliveF().length&&canDual(p)){const t2=F.foes[ti]&&!F.foes[ti].dead?ti:(aliveF()[0]||{}).id;await attack(p,'L',null,t2)}}finally{p.dual=0;rhySettle(p)}}
+  else if(a.a==='dual'){if(!canDual(p))return false;p.dual=1;out(`${nm(p)}：<b>雙持攻擊</b>`,'act',true);try{await attack(p,'R',null,ti);if(G.fight&&!G.over&&aliveF().length&&canDual(p)){const t2=F.foes[ti]&&!F.foes[ti].dead&&F.foes[ti].hp>0?ti:pick(aliveF()).id;await attack(p,'L',null,t2)}/* v0.75.0 雙持是兩次各自判定的攻擊：第一下打倒目標，第二下隨機轉打其他活著的敵人，沒有活著的就停 */}finally{p.dual=0;rhySettle(p)}}
   else if(a.a==='calm'){const t=P(a.to);if(!t||!t.mad||t.dead||t.down||p.calmUsed)return false;p.calmUsed=1;const c=await check(p,'CHA',14,'安撫',tr(p,'anchor')?3:0);if(c.ok){t.mad=0;setFear(t,75);out(`${nm(p)}抓住${nm(t)}的肩膀，一直叫他的名字。笑聲慢慢停了下來。${nm(t)}恢復了意識，但還在「${fstgN(t)}」。`,'good')}else out(`${nm(t)}一把推開${nm(p)}，又開始笑了。`,'dmg')}
   else if(a.a==='subdue'){const t=P(a.to);if(!t||!t.mad||t.dead||t.down)return false;used=await subdue(p,t)}
   else if(a.a==='use'){used=await useItem(p,a.k,a.to,a.part)}
@@ -8820,12 +8854,19 @@ async function hzHit(f,mv,t,H){const r=await hzRoll(f,mv,t,H);if(!G.fight||t.dea
 async function foeHit(f,mv,t,hits){const F=G.fight,T=FT(f);if(!F||!t||t.dead||t.down||t.hp<=0||hits<=0)return;beginBattleBgmOnce();let firstHit=1;const wx={damage:0,crit:false,shield:false,control:false};
   if(mv.qte||mv.cover){const H=hzOf(f,mv);if(!(await (H?hzHit(f,mv,t,H):qteHit(f,mv,t))))return}
   const isMel=!mv.rng&&!mv.gun&&!mv.shot&&!mv.flame;
+  /* v0.75.0 敵人連擊：hits 發的骰一次擲完、放在同一個面板由左到右揭曉，之後才依序結算每一發（玩家倒下就停，後面的骰不再結算） */
+  const RD=[];{let ws=f.weak||0,rf=!!t.reflexUsed;
+    for(let k=0;k<hits;k++){const far=f.type==='incubator'&&f.away?3:0,rb=isMel&&tr(t,'reflex')&&!rf?(rf=true,2):0;
+      const R=r2(),m=(mv.h??T.hit)+foeHitMod(f)-far-ws-(f.contact&&(mv.gun||mv.shot)&&f.type!=='quickdraw'?2:0)+(f.type==='harvester'&&t.bleed>0?1:0)+DF().hit;ws=0;
+      const tot=R.s+m,SB=stanceOf(t,f,mv),def=baseDef(t)+SB.def+rb-(t.unbal?2:0)-(t.held?2:0),j=judge(R,tot,def);RD.push({R,m,tot,def,j,hit:j==='ok'||j==='crit',rb})}}
+  {const nH=RD.filter(x=>x.hit).length,jwF=x=>x.j==='crit'?'爆擊':x.hit?'命中':'落空';
+    if(mv.gun&&mv.snd)snd(mv.snd,1,1400);
+    await dice({label:`${f.n}・${mv.n}${hits>1?`（${hits} 連擊）`:''}　→　${esc(t.name)}`,sub:`命中 d20 ${sgn(RD[0].m)}${DF().num?`　防禦 ${RD[0].def}`:''}`,quick:true,
+      dice:RD.map((x,k)=>dieOf(x.R,x.m,x.tot,x.hit?'ng':'ok',jwF(x),hits>1?`第${k+1}擊`:'',1)),
+      result:hits>1?`<span class="${nH?'f':'s'}">${nH?`命中 ${nH}／${hits}`:'落空'}</span>`:`${eqS(RD[0].R.a,RD[0].m,RD[0].tot)}<span class="${nH?'f':'s'}">${jwF(RD[0])}</span>`,cls:nH?'ng':'ok'})}
   for(let k=0;k<hits;k++){if(t.dead||t.down||t.hp<=0)break;
-  const far=f.type==='incubator'&&f.away?3:0,refB=isMel&&tr(t,'reflex')&&!t.reflexUsed?(t.reflexUsed=1,2):0;
-  const R=r2(),m=(mv.h??T.hit)+foeHitMod(f)-far-(f.weak||0)-(f.contact&&(mv.gun||mv.shot)&&f.type!=='quickdraw'?2:0)+(f.type==='harvester'&&t.bleed>0?1:0)+DF().hit,tot=R.s+m,SB=stanceOf(t,f,mv),def=baseDef(t)+SB.def+refB-(t.unbal?2:0)-(t.held?2:0);const j=judge(R,tot,def);const hit=j==='ok'||j==='crit';f.weak=0;
-  if(mv.gun&&mv.snd&&(k===0||mv.each))snd(mv.snd,1,1400);
-  await dice({label:`${f.n}・${mv.n}${hits>1?`（${k+1}／${hits}）`:''}　→　${esc(t.name)}`,sub:`命中 d20 ${sgn(m)}${DF().num?`　防禦 ${def}`:''}`,dice:pairDice(R,'',1),quick:true,
-    result:`${eqS(R.a,m,tot)}<span class="${hit?'f':'s'}">${j==='crit'?'爆擊':hit?'命中':'落空'}</span>`,cls:hit?'ng':'ok'});
+  const {R,m,tot,def,j,hit,rb}=RD[k];if(rb)t.reflexUsed=1;const SB=stanceOf(t,f,mv);f.weak=0;
+  if(mv.gun&&mv.snd&&k>0&&mv.each)snd(mv.snd,1,1400);
   out(`擲骰｜${f.n}・${mv.n} d20(<b>${R.a}</b>)${m>=0?'+':'−'}${Math.abs(m)}＝<b>${tot}</b>　<span class="${hit?'f':'s'}">${j==='crit'?'爆擊':hit?'命中':'落空'}</span>`,'roll',true);
   if(mv.shot){snd('shotgun',1,1600);addAlarm(2,null)}
   if(hit){const raw=await foeDmg(f,mv,`${f.n}・${mv.n}　→　${esc(t.name)}`,j==='crit'?critX(f,mv):1);let d=raw*DF().dmg*(j==='crit'?critX(f,mv):1);if(SB.half)d=d/2;const ar=mv.ap?0:armorOf(t);const bk=!mv.rng&&!mv.flame?strBlock(t):0;d=Math.max(1,Math.floor(d+1e-9)-SB.cut-ar-bk);if(t.grit)d=Math.max(1,d-3);
@@ -8993,7 +9034,7 @@ async function ohAct(f){const mv=MOVES.oldhunter[0];
 async function foeVsFoe(f,mv,x){const F=G.fight,T=FT(f),X=FT(x);beginBattleBgmOnce();F.cur='f'+f.id;push();draw();
   if(mv.gun&&mv.snd)snd(mv.snd,1,1400);if(mv.shot){snd('shotgun',1,1600)}if(mv.pre)await sndW(mv.pre,.9,1800,.65);
   const R=r2(),m=(mv.h??T.hit)+(mv.qte?0:0),tot=R.s+m,def=fDef(x,mv.gun||mv.rng);const j=judge(R,tot,def);const hit=j==='ok'||j==='crit';
-  await dice({label:`${f.n}・${mv.n}　→　${x.n}`,sub:`命中 d20 ${sgn(m)}${DF().num?`　防禦 ${def}`:''}`,dice:pairDice(R,'',1),quick:true,result:`${eqS(R.a,m,tot)}<span class="${hit?'s':'f'}">${j==='crit'?'爆擊':hit?'命中':'落空'}</span>`,cls:hit?'ok':'ng'});
+  await dice({label:`${f.n}・${mv.n}　→　${x.n}`,sub:`命中 d20 ${sgn(m)}${DF().num?`　防禦 ${def}`:''}`,dice:[dieOf(R,m,tot,hit?'ok':'ng',j==='crit'?'爆擊':hit?'命中':'落空','',1)],quick:true,result:`${eqS(R.a,m,tot)}<span class="${hit?'s':'f'}">${j==='crit'?'爆擊':hit?'命中':'落空'}</span>`,cls:hit?'ok':'ng'});
   out(`擲骰｜${f.n}・${mv.n}　→　${x.n}　d20(<b>${R.a}</b>)${m>=0?'+':'−'}${Math.abs(m)}＝<b>${tot}</b>　${j==='crit'?'爆擊':hit?'命中':'落空'}`,'roll',true);
   if(hit){const raw=await foeDmg(f,mv,`${f.n}・${mv.n}　→　${x.n}`,j==='crit'?critX(f,mv):1);let d=Math.max(1,Math.floor(raw*(j==='crit'?critX(f,mv):1)));snd(mv.gun||mv.shot?'bhit':(mv.hs||'claw'),.9,1500);
     const dd=applyDmg(x,d,[mv.dt||(mv.flame?'fire':mv.gun||mv.shot?'ballistic':T.human?'slash':'blunt')],null,true);
@@ -9009,7 +9050,7 @@ function foeLoot(L){const got=[];
   if(got.length){snd('pickup',.8);out(`從他們身上搜到：${got.map(itemTag).join('、')}`,'good')}}
 async function kill(f,p,melee,nox){if(f.dead)return;
   for(const q of G.players)if(q.held===f.id+1)releaseHold(q);
-  f.dead=1;f.hp=0;f.charge=null;G.kills++;
+  f.dead=1;f.hp=Math.min(0,f.hp);f.charge=null;G.kills++;/* v0.75.0 超過的傷害照實留成負血量（敵人卡顯示 −N），連打補在屍體上的傷害也繼續累積 */
   if(p)p.kills++;
   if(p&&melee)maggieSay(p,'kill');
   if(!nox)teamXP(FT(f).xp||1);
@@ -9197,7 +9238,7 @@ async function madAct(p){const F=G.fight;F.cur='p'+p.pid;push();draw();
 async function hitAlly(p,t,lab){beginBattleBgmOnce();const A=handAtk(p,'R');const {g,w}=A;const st=bestSt(p,w.st);const sm=statMod(p,st)+hitBonus(p,'R',w,null);
   const rng=w.kind!=='melee',S0=stanceOf(t,null,{rng});const R=r2(),tot=R.s+sm,def=baseDef(t)+S0.def;const j=judge(R,tot,def);const hit=j==='ok'||j==='crit';
   if(w.kind==='gun'&&g&&!A.bash){g.mag--;addAlarm(w.noise||2,p);snd(w.snd,1,1600)}else if(w.kind==='ranged'&&!A.bash)takeI(p,w.ammo);
-  await dice({label:`${lab||''}${esc(p.name)}・${w.n}　→　${esc(t.name)}`,sub:`${STN[st]}　d20 ${sgn(sm)}${DF().num?`　防禦 ${def}`:''}`,dice:pairDice(R,'',1),quick:true,result:`${eqS(R.a,sm,tot)}<span class="${hit?'f':'s'}">${j==='crit'?'爆擊':hit?'命中':'落空'}</span>`,cls:hit?'ng':'ok'});
+  await dice({label:`${lab||''}${esc(p.name)}・${w.n}　→　${esc(t.name)}`,sub:`${STN[st]}　d20 ${sgn(sm)}${DF().num?`　防禦 ${def}`:''}`,dice:[dieOf(R,sm,tot,hit?'ng':'ok',j==='crit'?'爆擊':hit?'命中':'落空','',1)],quick:true,result:`${eqS(R.a,sm,tot)}<span class="${hit?'f':'s'}">${j==='crit'?'爆擊':hit?'命中':'落空'}</span>`,cls:hit?'ng':'ok'});
   out(`擲骰｜${esc(p.name)}・${w.n} d20(<b>${R.a}</b>)${sm>=0?'+':'−'}${Math.abs(sm)}＝<b>${tot}</b>　<span class="${hit?'f':'s'}">${j==='crit'?'爆擊':hit?'命中':'落空'}</span>`,'roll',true);
   if(isBow(w)&&!A.bash)await bowAttackAudio(hit,w.ammo==='bolt'?'crossbow':'bow');
   if(g&&g.dur!=null&&w.kind==='melee'&&!A.bash){g.dur--;if(g.dur<=0){out(`<b>${WEAP[g.id].n}</b>壞了。`,'dmg',true);rmGear(p,g.u)}}
@@ -10342,8 +10383,8 @@ function draw(){
   if(F){cb.hidden=false;const pend=PEND&&myTurn();
     for(const f of F.foes)hpSet(foeHk(f),(f.dead?0:Math.max(0,f.hp))/f.max);
     fltScan(F);
-    $('#foes').innerHTML=F.foes.map(f=>{const dead=f.dead||f.hp<=0;const st=dead?[]:foeBadges(f);const hp=dead?0:f.hp;
-      return `<div class="foe ${pend&&!dead?'pick':''} ${!dead&&F.cur==='f'+f.id?'tg':''} ${dead?'dead':''}" data-id="${f.id}" ${pend&&!dead?`data-tgt="${f.id}"`:''}><div class="fpic">${f.img&&!lurkHid(f)?`<img data-zc-src="${foeImg(f)}" alt="">`:'<i>?</i>'}</div><div class="fin"><div class="fh"><b>${f.n}</b></div><div class="fhp"><div class="hpb" data-hk="${foeHk(f)}"><s style="width:${Math.max(0,hp)/f.max*100}%"></s><u style="width:${Math.max(0,hp)/f.max*100}%"></u></div><span>${lurkHid(f)?'？':`${hp}/${f.max}`}</span></div><div class="fk">${DF().num===0||lurkHid(f)?'':`<em>防禦 ${fDef(f)}${f.hcov?`（遠程 ${fDef(f,1)}）`:''}</em>`}${f.defDown?'護甲破損':''}</div><div class="fk fk2">${(lurkHid(f)?'弱點：？':knowTxt(f)).split('　').map(x=>`<span>${x}</span>`).join('')}</div>${dead?(f.fled?'<div class="fst"><span class="bd">離開</span></div>':''):st.length?`<div class="fst">${st.join('')}</div>`:''}</div></div>`}).join('');
+    $('#foes').innerHTML=F.foes.map(f=>{const dead=f.dead||f.hp<=0;const st=dead?[]:foeBadges(f);const hp=dead?0:f.hp,hpTxt=f.hp<0?f.hp:hp;
+      return `<div class="foe ${pend&&!dead?'pick':''} ${!dead&&F.cur==='f'+f.id?'tg':''} ${dead?'dead':''}" data-id="${f.id}" ${pend&&!dead?`data-tgt="${f.id}"`:''}><div class="fpic">${f.img&&!lurkHid(f)?`<img data-zc-src="${foeImg(f)}" alt="">`:'<i>?</i>'}</div><div class="fin"><div class="fh"><b>${f.n}</b></div><div class="fhp"><div class="hpb" data-hk="${foeHk(f)}"><s style="width:${Math.max(0,hp)/f.max*100}%"></s><u style="width:${Math.max(0,hp)/f.max*100}%"></u></div><span>${lurkHid(f)?'？':`${hpTxt}/${f.max}`}</span></div><div class="fk">${DF().num===0||lurkHid(f)?'':`<em>防禦 ${fDef(f)}${f.hcov?`（遠程 ${fDef(f,1)}）`:''}</em>`}${f.defDown?'護甲破損':''}</div><div class="fk fk2">${(lurkHid(f)?'弱點：？':knowTxt(f)).split('　').map(x=>`<span>${x}</span>`).join('')}</div>${dead?(f.fled?'<div class="fst"><span class="bd">離開</span></div>':''):st.length?`<div class="fst">${st.join('')}</div>`:''}</div></div>`}).join('');
     $('#order').innerHTML=`<span class="rd">${battleState()}</span>`+(F.order.length?`<span class="rd">${F.sneak?'搶先行動':`第 ${F.round} 回合`}</span>`+F.order.map((o,i)=>{if(o.k==='p'){const p=P(o.id);return `<span class="pl ${o.id===MYPID?'me':''} ${(F.group&&!F.resolving?F.group.includes(o.id):i===F.turn)?'now':''} ${p.dead||p.down||p.away||!teamHere(p)?'gone':''}" style="${MP()?`color:${p.col}`:''}">${esc(p.name)}<em>${o.init}</em></span>`}const f=F.foes[o.id];return `<span class="fo ${i===F.turn?'now':''} ${f.dead||f.hp<=0?'gone':''}">${f.n}<em>${o.init}</em></span>`}).join(''):'<span class="rd">擲骰中</span>');
     hpRun($('#foes'));fltRun($('#foes'));
   }else{cb.hidden=true;for(const k in HPA)if(k[0]==='f')delete HPA[k];fltReset()}
@@ -10422,7 +10463,7 @@ function cskBtns(m,hs){const k=m.skill,C=cskDef(k),left=skLeft(m,k);const tag=C.
   return chBtn(`data-fa="csk" data-id="${k}"`,C.n,C.d,tag,'t-x',!left)}
 function fightMenu(m){
   const hs=atkHands(m);
-  if(FTAB==='atk'){return (canDual(m)?chBtn('data-fa="dual"','雙持攻擊',`左右手各普通攻擊一次（${hs.map(x=>x.w.n).join('、')}）；每下命中 −1、傷害 −1，耐久與子彈照扣`,'','t-ck'):'')+hs.map(x=>{const blocked=(x.base.kind==='gun'&&x.g&&x.g.jam&&!x.bash)||(x.base.cock&&x.g&&!x.g.cocked&&!x.bash);
+  if(FTAB==='atk'){return (canDual(m)?chBtn('data-fa="dual"','雙持攻擊',`左右手各普通攻擊一次（${hs.map(x=>x.w.n).join('、')}）；每下命中 −1、傷害 −1，耐久與子彈照扣；第一下打倒目標時，第二下隨機轉打其他敵人`,'','t-ck'):'')+hs.map(x=>{const blocked=(x.base.kind==='gun'&&x.g&&x.g.jam&&!x.bash)||(x.base.cock&&x.g&&!x.g.cocked&&!x.bash);
       return chBtn(`data-fa="atk" data-h="${x.h}"`,`${x.lab}・${x.w.n}`,wLine(m,x.w,x.bash?null:x.g,x.h)+(blocked?'　（要先處理）':''),hitTag(m,x.w,x.h,null),'t-ck',blocked)}).join('')+backBtn()}
   if(FTAB==='skill'){let h='<p class="note">武器技能</p>';let any=false;
     for(const x of hs){if(x.bash)continue;for(const sk of x.w.sk){any=true;const S=SKILL[sk];const un=S.uses||1,uc=(m.skUsed&&m.skUsed[sk])||0;const usd=S.per&&uc>=un;const rb=S.rhy?rhyBlock(m,S):'';h+=chBtn(`data-fa="atk" data-h="${x.h}" data-sk="${sk}"`,`${x.lab}・${S.n}`,`${x.w.n}：${S.d}`,S.rhy?(rb||'消耗節奏'):S.per?(usd?'已用完':un>1?`剩 ${un-uc} 次`:'每場一次'):S.prep?'':hitTag(m,x.w,x.h,sk),S.per||S.rhy?'t-x':'t-ck',!!rb||usd||(x.base.kind==='gun'&&(x.g.jam||(S.shots||1)>x.g.mag))||(x.base.kind==='ranged'&&(S.shots||1)>(m.items[x.base.ammo]||0)))}}

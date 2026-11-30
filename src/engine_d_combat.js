@@ -139,8 +139,8 @@ async function rollInit(mode){
   const fs=liveF().map(f=>({f,r:rnd(1,20),m:FT(f).init+(isNight()&&FT(f).fac==='inf'?2:0)+(affIs(f,'lame')?-4:0)+(affIs(f,'veteran')?2:0)-(affIs(f,'heavy')?2:0)}));
   if(!fs.length)return;
   await dice({label:'擲先攻',sub:'敏捷 d20',quick:true,
-    dice:[...ps.map(x=>({sides:20,val:x.r,cap:esc(x.p.name).slice(0,4),cls:'ok'})),...fs.map(x=>({sides:20,val:x.r,foe:1,cap:x.f.n}))],
-    result:[...ps.map(x=>[esc(x.p.name),x]),...fs.map(x=>[x.f.n,x])].map(([n,x])=>`<small class="ln">${n}　${x.r} ${sgS(x.m)} = ${x.r+x.m}</small>`).join('')});
+    dice:[...ps.map(x=>({sides:20,val:x.r,cap:esc(x.p.name).slice(0,4),cls:'ok',t:`先攻 ${x.r+x.m}`,eq:`${x.r} ${sgS(x.m)} = ${x.r+x.m}`})),...fs.map(x=>({sides:20,val:x.r,foe:1,cap:x.f.n,cls:'',t:`先攻 ${x.r+x.m}`,eq:`${x.r} ${sgS(x.m)} = ${x.r+x.m}`}))],
+    result:''});
   // v0.30.0（主人 2026-11-17）：同分時玩家先於敵人；玩家之間同分先比敏捷，再隨機（不再永遠房主先）
   const order=[...ps.map(x=>({k:'p',id:x.p.pid,init:x.r+x.m,ag:x.m,tb:RNG()})),...fs.map(x=>({k:'f',id:fInitOf(x),init:x.r+x.m,ag:0,tb:RNG()}))].sort((a,b)=>b.init-a.init||(a.k==='p'?0:1)-(b.k==='p'?0:1)||(a.k==='p'?b.ag-a.ag:0)||a.tb-b.tb).map(({ag,tb,...o})=>o);
   // v0.21.3：玩家與敵人按先攻總值交錯，平手時玩家優先；連續玩家仍可同時選行動
@@ -448,32 +448,35 @@ async function attackCore(p,h,sk,ti,counter,csk){
   const spread=(S&&S.all)||w.kind==='spray';
   if((t&&!t.dead&&t.hp>0||aliveF().length)&&!(w.kind==='gun'&&!g.mag)&&!(w.kind==='ranged'&&!hasI(p,w.ammo)))beginBattleBgmOnce();
   /* 槍擊（v0.48.0）：槍械連射只擲一次骰面板、合併成一行紀錄；每一發的命中與傷害仍照原規則分開判定（骰值事先依序擲好）。 */
-  const gunBurst=w.kind==='gun'&&shots>1&&!spread&&!A.bash&&g&&GUN_VFX_CFG[g.id];let preR=null;
-  if(gunBurst){preR=[];for(let i=0;i<shots;i++)preR.push(r2());
-    const t0=(!t||t.dead||t.hp<=0)?aliveF()[0]:t;
-    if(t0){const def=fDef(t0,true),pm=sm+hb;let pr=!!t0.prone;
-      const J=preR.map(R=>{const tot=R.s+pm,j=judge(R,tot,def),hit=j==='crit'||(j!=='fumble'&&(pr||tot>=def));if(hit)pr=false;return {R,tot,j,hit}});
-      const jwJ=x=>x.j==='crit'?'爆擊':x.j==='fumble'?'大失敗':x.hit?'命中':'落空',nH=J.filter(x=>x.hit).length,anyC=J.some(x=>x.j==='crit');
-      await dice({label:`${counter?'反擊・':''}${w.n}（${shots} 連發）　→　${t0.n}`,sub:`${STN[st]}　d20 ${sgn(pm)}`,
-        dice:J.map((x,i)=>({sides:20,val:x.R.a,cap:`第${i+1}發`})),
-        result:`<span class="${nH?'s':'f'}">${nH?`命中 ${nH}／${shots}${anyC?'・爆擊':''}`:'落空'}</span>${J.map((x,i)=>`<small class="ln">第${i+1}發　${x.R.a} ${sgS(pm)} = ${x.tot}　${jwJ(x)}</small>`).join('')}`,cls:anyC?'crit':nH?'ok':'ng'});
-      out(`擲骰｜${MP()?esc(p.name)+' ':''}${w.n}（${shots} 連發） ${J.map((x,i)=>`第${i+1}發 d20(<b>${x.R.a}</b>)${pm>=0?'+':'−'}${Math.abs(pm)}＝<b>${x.tot}</b> <span class="${x.hit?'s':'f'}">${jwJ(x)}</span>`).join('；')}`,'roll',true)}}
+  /* v0.75.0（主人 2026-11-30）單體連打（一招打同一個敵人好幾下）：鎖定同一隻，目標中途倒下也不轉移、不中止，剩下的攻擊照樣打在牠身上
+     （照樣造成傷害、照樣算格鬥節奏，血量照實扣成負數）；彈藥、耐久照扣，所以要自己斟酌值不值得用。
+     N 顆骰一次擲完、放在同一個面板由左到右揭曉，面板上的命中與落空就是接下來實際的結果；骰完才依序播每一下攻擊。
+     武器脫手、壞掉這類物理上做不到的情況仍會中斷。橫掃（打全部敵人）與單下攻擊不走這一段。 */
+  const locked=shots>1&&!spread&&!A.bash;let preJ=null;
+  if(locked){const t0=(!t||t.dead||t.hp<=0)?aliveF()[0]:t;
+    if(t0){t=t0;const def=fDef(t0,w.kind!=='melee'),pm=sm+hb,unit=w.kind==='gun'?'發':'下',word=w.kind==='gun'?'連發':'連擊',nm0=w.kind!=='gun'&&(S||C)?(S||C).n:w.n;let pr=!!t0.prone;
+      preJ=[];for(let i=0;i<shots;i++){const R=r2(),tot=R.s+pm,j=judge(R,tot,def),hit=j==='crit'||(j!=='fumble'&&(pr||tot>=def));if(hit)pr=false;preJ.push({R,tot,j,hit})}
+      const jwJ=x=>x.j==='crit'?'爆擊':x.j==='fumble'?'大失敗':x.hit?'命中':'落空',nH=preJ.filter(x=>x.hit).length,anyC=preJ.some(x=>x.j==='crit');
+      await dice({label:`${counter?'反擊・':''}${nm0}（${shots} ${word}）　→　${t0.n}`,sub:`${STN[st]}　d20 ${sgn(pm)}`,
+        dice:preJ.map((x,i)=>dieOf(x.R,pm,x.tot,x.j==='crit'?'crit':x.j==='fumble'?'fumble':x.hit?'ok':'ng',jwJ(x),`第${i+1}${unit}`)),
+        result:`<span class="${nH?'s':'f'}">${nH?`命中 ${nH}／${shots}${anyC?'・爆擊':''}`:'落空'}</span>`,cls:anyC?'crit':nH?'ok':'ng'});
+      out(`擲骰｜${MP()?esc(p.name)+' ':''}${w.n}（${shots} ${word}） ${preJ.map((x,i)=>`第${i+1}${unit} d20(<b>${x.R.a}</b>)${pm>=0?'+':'−'}${Math.abs(pm)}＝<b>${x.tot}</b> <span class="${x.hit?'s':'f'}">${jwJ(x)}</span>`).join('；')}`,'roll',true)}}
   for(let s=0;s<shots;s++){
-    if(!t||t.dead||t.hp<=0)t=aliveF()[0];if(!t)break;
+    if(!locked&&(!t||t.dead||t.hp<=0))t=aliveF()[0];if(!t)break;
     if(w.kind==='gun'&&!g.mag){snd('dryfire',1,350);out('扳機扣下去，只剩空響。彈匣空了。','sys');break}
     if(w.kind==='ranged'&&!hasI(p,w.ammo))break;
     const targets=spread?aliveF():[t];
     const rgA=w.kind!=='melee';
     const hbS=hbNoCook+(w.blade&&tr(p,'j_cook')&&t&&t.bleed>0?2:0);
     // v0.30.0（主人 2026-11-17）：橫掃、噴火器對每個目標各擲一次命中，各自算爆擊、大失敗（脫手最多一次）
-    const lines=targets.map(x=>{const R=preR?preR[s]:r2(),tot=R.s+sm+hbS,j=judge(R,tot,fDef(x,rgA));return {x,R,tot,crit:j==='crit',fum:j==='fumble',hit:j==='crit'||(j!=='fumble'&&(!!x.prone||tot>=fDef(x,rgA)))}});
+    const lines=targets.map(x=>{if(preJ){const J=preJ[s];return {x,R:J.R,tot:J.tot,crit:J.j==='crit',fum:J.j==='fumble',hit:J.hit}}const R=r2(),tot=R.s+sm+hbS,j=judge(R,tot,fDef(x,rgA));return {x,R,tot,crit:j==='crit',fum:j==='fumble',hit:j==='crit'||(j!=='fumble'&&(!!x.prone||tot>=fDef(x,rgA)))}});
     const anyH=lines.some(l=>l.hit),fum=lines.some(l=>l.fum),anyC=lines.some(l=>l.crit),L0=lines[0],nH=lines.filter(l=>l.hit).length;
     const jw=l=>l.crit?'爆擊':l.fum?'大失敗':l.hit?'命中':'落空',multi=lines.length>1;
     rhyExec++;if(anyH)rhyHit++;
     for(const l of lines)if(!l.hit)l.x.mc=(l.x.mc||0)+1; // v0.30.0 敵人卡浮字：未命中
-    if(!preR){await dice({label:`${counter?'反擊・':''}${w.n}${shots>1?`（${s+1}／${shots}）`:''}　→　${spread?'所有敵人':t.n}`,sub:`${STN[st]}　d20 ${sgn(sm+hbS)}`,
-      dice:multi?lines.map(l=>({sides:20,val:l.R.a,cap:l.x.n})):pairDice(L0.R,MP()?esc(p.name):''),
-      result:multi?`<span class="${anyH?'s':'f'}">${nH?`命中 ${nH}／${lines.length}${anyC?'・爆擊':''}`:fum?'大失敗':'落空'}</span>${lines.map(l=>`<small class="ln">${l.x.n}　${l.R.a} ${sgS(sm+hbS)} = ${l.tot}　${jw(l)}</small>`).join('')}`:`${eqS(L0.R.a,sm+hbS,L0.tot)}<span class="${anyH?'s':'f'}">${jw(L0)}</span>`,cls:anyC?'crit':(!anyH&&fum)?'fumble':anyH?'ok':'ng'});
+    if(!preJ){await dice({label:`${counter?'反擊・':''}${w.n}${shots>1?`（${s+1}／${shots}）`:''}　→　${spread?'所有敵人':t.n}`,sub:`${STN[st]}　d20 ${sgn(sm+hbS)}`,
+      dice:multi?lines.map(l=>dieOf(l.R,sm+hbS,l.tot,l.crit?'crit':l.fum?'fumble':l.hit?'ok':'ng',jw(l),l.x.n)):[dieOf(L0.R,sm+hbS,L0.tot,L0.crit?'crit':L0.fum?'fumble':L0.hit?'ok':'ng',jw(L0),MP()?esc(p.name):'')],
+      result:multi?`<span class="${anyH?'s':'f'}">${nH?`命中 ${nH}／${lines.length}${anyC?'・爆擊':''}`:fum?'大失敗':'落空'}</span>`:`${eqS(L0.R.a,sm+hbS,L0.tot)}<span class="${anyH?'s':'f'}">${jw(L0)}</span>`,cls:anyC?'crit':(!anyH&&fum)?'fumble':anyH?'ok':'ng'});
     out(`擲骰｜${MP()?esc(p.name)+' ':''}${w.n} ${lines.map(l=>`${multi?l.x.n+' ':''}d20(<b>${l.R.a}</b>)${sm+hbS>=0?'+':'−'}${Math.abs(sm+hbS)}＝<b>${l.tot}</b>　<span class="${l.hit?'s':'f'}">${jw(l)}</span>`).join('；')}`,'roll',true)}
     const useGunVfx=w.kind==='gun'&&g&&GUN_VFX_CFG[g.id]&&!A.bash;
     if(w.kind==='gun'){g.mag--;if(gasZone()){await explode();if(G.over||!G.fight)return true}
@@ -678,7 +681,7 @@ async function execAct(p,a){
     if(c.ok&&FT(h).lurk){snd('step',.7);await revealLurk(h,()=>out(`${nm(p)}循著那陣窸窣聲看過去：一個四肢著地的東西貼在暗處，正盯著你們。<b>${h.n}</b>現在可以被攻擊了。`,'good'))}
     else if(c.ok){h.hid=0;snd('step',.7);out(`${nm(p)}盯著遠處那點反光，終於看清楚了：對面樓頂的水塔旁邊，有個披著披肩的人影趴在那裡。<b>${h.n}</b>現在可以被攻擊了。`,'good')}
     else out(FT(h).lurk?`${nm(p)}盯著暗處看了很久，只聽得到喘氣聲，看不出是從哪裡來的。`:`${nm(p)}掃過一扇扇窗戶和樓頂，還是找不到那點紅光是從哪裡來的。`,'sys')}
-  else if(a.a==='dual'){if(!canDual(p))return false;p.dual=1;out(`${nm(p)}：<b>雙持攻擊</b>`,'act',true);try{await attack(p,'R',null,ti);if(G.fight&&!G.over&&aliveF().length&&canDual(p)){const t2=F.foes[ti]&&!F.foes[ti].dead?ti:(aliveF()[0]||{}).id;await attack(p,'L',null,t2)}}finally{p.dual=0;rhySettle(p)}}
+  else if(a.a==='dual'){if(!canDual(p))return false;p.dual=1;out(`${nm(p)}：<b>雙持攻擊</b>`,'act',true);try{await attack(p,'R',null,ti);if(G.fight&&!G.over&&aliveF().length&&canDual(p)){const t2=F.foes[ti]&&!F.foes[ti].dead&&F.foes[ti].hp>0?ti:pick(aliveF()).id;await attack(p,'L',null,t2)}/* v0.75.0 雙持是兩次各自判定的攻擊：第一下打倒目標，第二下隨機轉打其他活著的敵人，沒有活著的就停 */}finally{p.dual=0;rhySettle(p)}}
   else if(a.a==='calm'){const t=P(a.to);if(!t||!t.mad||t.dead||t.down||p.calmUsed)return false;p.calmUsed=1;const c=await check(p,'CHA',14,'安撫',tr(p,'anchor')?3:0);if(c.ok){t.mad=0;setFear(t,75);out(`${nm(p)}抓住${nm(t)}的肩膀，一直叫他的名字。笑聲慢慢停了下來。${nm(t)}恢復了意識，但還在「${fstgN(t)}」。`,'good')}else out(`${nm(t)}一把推開${nm(p)}，又開始笑了。`,'dmg')}
   else if(a.a==='subdue'){const t=P(a.to);if(!t||!t.mad||t.dead||t.down)return false;used=await subdue(p,t)}
   else if(a.a==='use'){used=await useItem(p,a.k,a.to,a.part)}

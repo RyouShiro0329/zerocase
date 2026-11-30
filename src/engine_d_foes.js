@@ -104,12 +104,19 @@ async function hzHit(f,mv,t,H){const r=await hzRoll(f,mv,t,H);if(!G.fight||t.dea
 async function foeHit(f,mv,t,hits){const F=G.fight,T=FT(f);if(!F||!t||t.dead||t.down||t.hp<=0||hits<=0)return;beginBattleBgmOnce();let firstHit=1;const wx={damage:0,crit:false,shield:false,control:false};
   if(mv.qte||mv.cover){const H=hzOf(f,mv);if(!(await (H?hzHit(f,mv,t,H):qteHit(f,mv,t))))return}
   const isMel=!mv.rng&&!mv.gun&&!mv.shot&&!mv.flame;
+  /* v0.75.0 敵人連擊：hits 發的骰一次擲完、放在同一個面板由左到右揭曉，之後才依序結算每一發（玩家倒下就停，後面的骰不再結算） */
+  const RD=[];{let ws=f.weak||0,rf=!!t.reflexUsed;
+    for(let k=0;k<hits;k++){const far=f.type==='incubator'&&f.away?3:0,rb=isMel&&tr(t,'reflex')&&!rf?(rf=true,2):0;
+      const R=r2(),m=(mv.h??T.hit)+foeHitMod(f)-far-ws-(f.contact&&(mv.gun||mv.shot)&&f.type!=='quickdraw'?2:0)+(f.type==='harvester'&&t.bleed>0?1:0)+DF().hit;ws=0;
+      const tot=R.s+m,SB=stanceOf(t,f,mv),def=baseDef(t)+SB.def+rb-(t.unbal?2:0)-(t.held?2:0),j=judge(R,tot,def);RD.push({R,m,tot,def,j,hit:j==='ok'||j==='crit',rb})}}
+  {const nH=RD.filter(x=>x.hit).length,jwF=x=>x.j==='crit'?'爆擊':x.hit?'命中':'落空';
+    if(mv.gun&&mv.snd)snd(mv.snd,1,1400);
+    await dice({label:`${f.n}・${mv.n}${hits>1?`（${hits} 連擊）`:''}　→　${esc(t.name)}`,sub:`命中 d20 ${sgn(RD[0].m)}${DF().num?`　防禦 ${RD[0].def}`:''}`,quick:true,
+      dice:RD.map((x,k)=>dieOf(x.R,x.m,x.tot,x.hit?'ng':'ok',jwF(x),hits>1?`第${k+1}擊`:'',1)),
+      result:hits>1?`<span class="${nH?'f':'s'}">${nH?`命中 ${nH}／${hits}`:'落空'}</span>`:`${eqS(RD[0].R.a,RD[0].m,RD[0].tot)}<span class="${nH?'f':'s'}">${jwF(RD[0])}</span>`,cls:nH?'ng':'ok'})}
   for(let k=0;k<hits;k++){if(t.dead||t.down||t.hp<=0)break;
-  const far=f.type==='incubator'&&f.away?3:0,refB=isMel&&tr(t,'reflex')&&!t.reflexUsed?(t.reflexUsed=1,2):0;
-  const R=r2(),m=(mv.h??T.hit)+foeHitMod(f)-far-(f.weak||0)-(f.contact&&(mv.gun||mv.shot)&&f.type!=='quickdraw'?2:0)+(f.type==='harvester'&&t.bleed>0?1:0)+DF().hit,tot=R.s+m,SB=stanceOf(t,f,mv),def=baseDef(t)+SB.def+refB-(t.unbal?2:0)-(t.held?2:0);const j=judge(R,tot,def);const hit=j==='ok'||j==='crit';f.weak=0;
-  if(mv.gun&&mv.snd&&(k===0||mv.each))snd(mv.snd,1,1400);
-  await dice({label:`${f.n}・${mv.n}${hits>1?`（${k+1}／${hits}）`:''}　→　${esc(t.name)}`,sub:`命中 d20 ${sgn(m)}${DF().num?`　防禦 ${def}`:''}`,dice:pairDice(R,'',1),quick:true,
-    result:`${eqS(R.a,m,tot)}<span class="${hit?'f':'s'}">${j==='crit'?'爆擊':hit?'命中':'落空'}</span>`,cls:hit?'ng':'ok'});
+  const {R,m,tot,def,j,hit,rb}=RD[k];if(rb)t.reflexUsed=1;const SB=stanceOf(t,f,mv);f.weak=0;
+  if(mv.gun&&mv.snd&&k>0&&mv.each)snd(mv.snd,1,1400);
   out(`擲骰｜${f.n}・${mv.n} d20(<b>${R.a}</b>)${m>=0?'+':'−'}${Math.abs(m)}＝<b>${tot}</b>　<span class="${hit?'f':'s'}">${j==='crit'?'爆擊':hit?'命中':'落空'}</span>`,'roll',true);
   if(mv.shot){snd('shotgun',1,1600);addAlarm(2,null)}
   if(hit){const raw=await foeDmg(f,mv,`${f.n}・${mv.n}　→　${esc(t.name)}`,j==='crit'?critX(f,mv):1);let d=raw*DF().dmg*(j==='crit'?critX(f,mv):1);if(SB.half)d=d/2;const ar=mv.ap?0:armorOf(t);const bk=!mv.rng&&!mv.flame?strBlock(t):0;d=Math.max(1,Math.floor(d+1e-9)-SB.cut-ar-bk);if(t.grit)d=Math.max(1,d-3);
@@ -277,7 +284,7 @@ async function ohAct(f){const mv=MOVES.oldhunter[0];
 async function foeVsFoe(f,mv,x){const F=G.fight,T=FT(f),X=FT(x);beginBattleBgmOnce();F.cur='f'+f.id;push();draw();
   if(mv.gun&&mv.snd)snd(mv.snd,1,1400);if(mv.shot){snd('shotgun',1,1600)}if(mv.pre)await sndW(mv.pre,.9,1800,.65);
   const R=r2(),m=(mv.h??T.hit)+(mv.qte?0:0),tot=R.s+m,def=fDef(x,mv.gun||mv.rng);const j=judge(R,tot,def);const hit=j==='ok'||j==='crit';
-  await dice({label:`${f.n}・${mv.n}　→　${x.n}`,sub:`命中 d20 ${sgn(m)}${DF().num?`　防禦 ${def}`:''}`,dice:pairDice(R,'',1),quick:true,result:`${eqS(R.a,m,tot)}<span class="${hit?'s':'f'}">${j==='crit'?'爆擊':hit?'命中':'落空'}</span>`,cls:hit?'ok':'ng'});
+  await dice({label:`${f.n}・${mv.n}　→　${x.n}`,sub:`命中 d20 ${sgn(m)}${DF().num?`　防禦 ${def}`:''}`,dice:[dieOf(R,m,tot,hit?'ok':'ng',j==='crit'?'爆擊':hit?'命中':'落空','',1)],quick:true,result:`${eqS(R.a,m,tot)}<span class="${hit?'s':'f'}">${j==='crit'?'爆擊':hit?'命中':'落空'}</span>`,cls:hit?'ok':'ng'});
   out(`擲骰｜${f.n}・${mv.n}　→　${x.n}　d20(<b>${R.a}</b>)${m>=0?'+':'−'}${Math.abs(m)}＝<b>${tot}</b>　${j==='crit'?'爆擊':hit?'命中':'落空'}`,'roll',true);
   if(hit){const raw=await foeDmg(f,mv,`${f.n}・${mv.n}　→　${x.n}`,j==='crit'?critX(f,mv):1);let d=Math.max(1,Math.floor(raw*(j==='crit'?critX(f,mv):1)));snd(mv.gun||mv.shot?'bhit':(mv.hs||'claw'),.9,1500);
     const dd=applyDmg(x,d,[mv.dt||(mv.flame?'fire':mv.gun||mv.shot?'ballistic':T.human?'slash':'blunt')],null,true);
@@ -293,7 +300,7 @@ function foeLoot(L){const got=[];
   if(got.length){snd('pickup',.8);out(`從他們身上搜到：${got.map(itemTag).join('、')}`,'good')}}
 async function kill(f,p,melee,nox){if(f.dead)return;
   for(const q of G.players)if(q.held===f.id+1)releaseHold(q);
-  f.dead=1;f.hp=0;f.charge=null;G.kills++;
+  f.dead=1;f.hp=Math.min(0,f.hp);f.charge=null;G.kills++;/* v0.75.0 超過的傷害照實留成負血量（敵人卡顯示 −N），連打補在屍體上的傷害也繼續累積 */
   if(p)p.kills++;
   if(p&&melee)maggieSay(p,'kill');
   if(!nox)teamXP(FT(f).xp||1);
