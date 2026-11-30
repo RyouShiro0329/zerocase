@@ -126,7 +126,7 @@ Object.assign(LV,{
 });
 Object.assign(LV_POOL,{WP:['infected','incubator']});
 ITEMS.diesel={n:'柴油桶',t:'mat',d:'二十公升的鐵桶，裝滿柴油，很重。'};PRICE.diesel=10;
-ITEMS.tapraw={n:'沒消毒的自來水',t:'food',thi:4,inf:4,d:'口渴 +4。從水龍頭裝的，淨水廠沒有加氯，是直接從河裡打上來的水。喝下去感染 +4。'};PRICE.tapraw=0;
+ITEMS.tapraw={n:'沒消毒的自來水',t:'food',thi:4,inf:4,s:'口渴 +4，但喝下去感染 +4',d:'口渴 +4。從水龍頭裝的，淨水廠沒有加氯，是直接從河裡打上來的水。喝下去感染 +4。'};PRICE.tapraw=0;
 const wpGang=()=>{const F=G.flags;return !F.acru&&!F.wpclr};
 // 線索：消防局（停電之後消防栓沒水壓）、街上賣水的人、電廠送電之後的饋線牌
 N.T0.c.splice(N.T0.c.findIndex(c=>c.l==='跟歐文談')+1,0,{t:'q',l:'問歐文消防栓的事',need:'blackout',hide:'wpknown',stay:1,ok:{t:`「停電之後，消防栓的水壓一天比一天低。」歐文把一根消防水帶甩上肩膀，「東岸的淨水廠停了。備用發電機的油大概用完了吧。聽說現在是一群拿槍的人佔著那裡，把清水池的水裝瓶拿出來賣。」\n\n他看了一眼雲梯車：「水箱只剩一半了。再燒起來，我們就只能看著。」`,r:{flag:'wpknown'}}});

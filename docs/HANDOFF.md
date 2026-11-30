@@ -1,9 +1,9 @@
 # 《零號病例》現況與交接（2026-11-30，Asia/Taipei）
 
-- **目前正式版本**：`v0.74.4／Build 162`（上一版 `v0.74.3／Build 161`）
+- **目前正式版本**：`v0.75.0／Build 163`（上一版 `v0.74.4／Build 162`）
 - **架構與角色體系現況（方案 B+、第二階段工程改善、QA-10 可信度結案與三層角色能力體系第一階段皆已完成）**：
   - 唯一可編輯原始碼正本在 `src/`（`version.json`、`manifest.json`、`head.html` 與 **26 個語法獨立完整且職責對齊的 `.js` 模組，全專案單檔皆 ≤ 93 KB、平均約 50 KB、零重複頂層宣告**），43 KB 素材雜湊改由建置時自動注入。
-  - 唯一建置指令：`node tools/build.cjs`（檢查一致性：`node tools/build.cjs --check`）；根目錄 `index.html`（`v0.74.4` SHA-256 `284ec6fe286264eb1127a6170ac5482012425cdab16aa68b8891fbcb14beac25`）維持隨 PR 提交以直接服務 GitHub Pages 與既有瀏覽器測試。
+  - 唯一建置指令：`node tools/build.cjs`（檢查一致性：`node tools/build.cjs --check`）；根目錄 `index.html`（`v0.75.0` SHA-256 `bd757b0e45dc868a1c0acebe4f43017fa3bd6a7ab60a37173ea98e99cda7d571`）維持隨 PR 提交以直接服務 GitHub Pages 與既有瀏覽器測試。
   - **三層角色能力體系已上線（`v0.72.0`）**：第一層自訂倖存者（21 個通用天賦 `TALENT` × 17 個通用主動技能 `CSKILL`）、第二層七位具名劇情角色（`PRESETS`：麥琪・雷爾戈、奈勒爾・克勞德；`JOBS` 專屬 `JTAL／JSKILL`：艾琳・貝內特、漢克・霍爾、盧卡・貝里尼、艾德加・貝克、文森特・韋伯）、第三層訪客角色（`GUESTS`：妲爾）。劇情角色立繪（`v0.72.2` 起規格同妲爾）：奈勒爾、麥琪已有（`PRESETS.*.img`，選角頁詳細資料與戰鬥隊員卡片都會顯示，檔名 `img/s_<代號>.webp`、高 560 px 透明 webp）；其餘五位職業角色尚無立繪（`JOBS` 的 `charDetail` 目前有 `!J` 條件不吃 img，做職業立繪時要一併處理）。9,600 局 QA-10 配對與橫向驗證報告收錄於 `docs/BALANCE_THREE_LAYER_V0720.md`。
   - **麥琪・雷爾戈已完整重製（`v0.73.0`，`v0.73.1` 招式改名：破綻判讀、趁勝追擊［連打四下］、破勢重擊；`v0.74.0` 加「困獸之鬥」：低血量多擋 1 點傷害、破綻判讀成功回 2 點生命），是其他六位劇情角色的範本**：規格、逐條核對與「範本檢查表」在 `docs/MAGGIE_SPEC.md`；程式集中在 `src/engine_d_maggie.js`（格鬥節奏、本能反制、交涉加成、據理力爭、台詞、舊存檔遷移）。其餘六位（奈勒爾、五位職業角色）尚未比照：專屬初始裝備、屬性滿配一項、天賦力量類 +1、初始資金 $5 輪到時再做（除非主人說七位一起改）。道具圖示 `knuckles`、`lawid`、`mcoat` 已換成主人核定的正式圖（冠軍指虎、律師證、腰間外套）。質詢、「辨識供詞矛盾」、律師證 NPC 加成等地圖重製後再做。
   - 開發規則統一為 `docs/RULES.md` 與 `docs/MODULE_MAP.md`；相依與測試工具見 `tools/audit_deps.cjs`、`docs/ENGINE_DEPS.md`、`tests/data-schema.test.cjs`、`tests/talent-skill-three-layer.test.cjs` 與 `tests/balance.cjs`（`docs/QA10_RELIABILITY.md`）。
@@ -24,6 +24,6 @@
   - 早期雙人醫院 OE11 戰鬥偶發一次 `reading 'w'` 未重現（看到時記 `e.stack`）。
 - **待主人實機確認**：網站版 Google 帳號登入（手機、電腦各按一次）與 Android 實機體驗；合成音（`ng`、`fumble`、`miss`）與強光 `click` 等主人試聽後再調。
 
-- **待辦（主人 2026-12-01 已定案、尚未做）：第二版「詳情」視窗**：裝備、背包、合成、戰鬥中的道具與技能旁都加「詳情」，列表只留名稱與一行短效果，完整說明、武器技能放詳情；技能頁文字縮短；其他角色一併套用。
+- **詳情視窗已上線（`v0.75.0`）**：`src/ui_detail.js`；列表用資料的 `s`（短說明，沒有就用 `d`），完整說明在「詳情」。新增超過 40 字的技能或道具時，要補 `s`（≤32 字），`tests/item-detail.test.cjs` 會檢查。合成頁材料格尚未加詳情。
 
 - **基準截圖快速檢查（`.github/workflows/ui-baseline.yml`）**：改到畫面後，推 `feat/`、`fix/`、`ci/` 分支會自動跑「固定版面與基準截圖」約 1～2 分鐘；失敗時到 Actions 下載 `ui-actual`（實際截圖＋報告），確認畫面正確再換進 `tests/baselines/ui/`、更新 `manifest.json` 的 `indexSha256`，之後才等完整測試，避免整輪完整測試（約 25 分鐘）因基準失敗而重跑。不取代完整測試。

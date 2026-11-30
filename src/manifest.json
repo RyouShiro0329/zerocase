@@ -29,6 +29,7 @@
     "net.js",
     "ui.js",
     "ui_panels.js",
+    "ui_detail.js",
     "scr.js"
   ]
 }

@@ -446,22 +446,22 @@ function hitTag(m,w,h,sk){return ''}
 const talN=p=>{const t=(p.traits||[]).find(x=>talDef(x));return t?talDef(t).n:'倖存者'};
 // 角色技能按鈕（戰鬥中）
 function cskBtns(m,hs){const k=m.skill,C=cskDef(k),left=skLeft(m,k);const tag=C.per==='fight'?(left?'每場一次':'已使用'):C.per==='area'?(left?'每區域一次':'已使用'):'不限次數';
-  if(['brew','j_synth','search'].includes(k))return `<p class="note">${C.n}：${C.d}</p>`;
-  if(C.atk){const ok=hs.filter(x=>cskOk(C,x));if(!ok.length)return `<p class="note">${C.n}：${C.d}（手上的武器不能用）</p>`;return ok.map(x=>chBtn(`data-fa="atk" data-h="${x.h}" data-csk="${k}"`,`${x.lab}・${C.n}`,`${x.w.n}：${C.d}`,tag,'t-x',!left||(x.base.kind==='gun'&&(x.g.jam||(C.shots||1)>x.g.mag))||(x.base.kind==='ranged'&&(C.shots||1)>(m.items[x.base.ammo]||0))||(x.base.cock&&x.g&&!x.g.cocked))).join('')}
-  if(k==='retreat'||k==='evacroute')return G.fight.noflee?`<p class="note">${C.n}：懸在外牆上，無處可逃。</p>`:chBtn(`data-fa="flee" data-csk="${k}"`,C.n,C.d,tag+(left?'・'+checkTag(k==='evacroute'?'CHA':'AGI',12):''),'t-dg',!left||(k==='evacroute'?G.players.some(q=>!q.dead&&!q.away&&teamHere(q)&&q.held):false));
+  if(['brew','j_synth','search'].includes(k))return `<p class="note">${C.n}：${shT(C)}</p>`;
+  if(C.atk){const ok=hs.filter(x=>cskOk(C,x));if(!ok.length)return `<p class="note">${C.n}：${shT(C)}（手上的武器不能用）</p>`;return ok.map(x=>chBtn(`data-fa="atk" data-h="${x.h}" data-csk="${k}"`,`${x.lab}・${C.n}`,`${x.w.n}：${shT(C)}`,tag,'t-x',!left||(x.base.kind==='gun'&&(x.g.jam||(C.shots||1)>x.g.mag))||(x.base.kind==='ranged'&&(C.shots||1)>(m.items[x.base.ammo]||0))||(x.base.cock&&x.g&&!x.g.cocked))).join('')}
+  if(k==='retreat'||k==='evacroute')return G.fight.noflee?`<p class="note">${C.n}：懸在外牆上，無處可逃。</p>`:chBtn(`data-fa="flee" data-csk="${k}"`,C.n,shT(C),tag+(left?'・'+checkTag(k==='evacroute'?'CHA':'AGI',12):''),'t-dg',!left||(k==='evacroute'?G.players.some(q=>!q.dead&&!q.away&&teamHere(q)&&q.held):false));
   if(k==='aid')return able().map(t=>chBtn(`data-fa="csk" data-id="aid" data-to="${t.pid}"`,t===m?`${C.n}（自己）`:`${C.n}：${esc(t.name)}`,`生命 ${Math.max(0,t.hp)}／${t.max}${t.bleed?'，流血中':''}`,tag,'t-x',!left)).join('');
-  if(k==='guardian'||k==='j_patrol'){const selfBtn=chBtn(`data-fa="csk" data-id="${k}"`,`${C.n}（自己・戒備）`,C.d,tag,'t-x');const ts=able().filter(t=>t!==m);return selfBtn+ts.map(t=>chBtn(`data-fa="csk" data-id="${k}" data-to="${t.pid}"`,`${C.n}：${esc(t.name)}`,C.d,tag,'t-x')).join('')}
+  if(k==='guardian'||k==='j_patrol'){const selfBtn=chBtn(`data-fa="csk" data-id="${k}"`,`${C.n}（自己・戒備）`,shT(C),tag,'t-x');const ts=able().filter(t=>t!==m);return selfBtn+ts.map(t=>chBtn(`data-fa="csk" data-id="${k}" data-to="${t.pid}"`,`${C.n}：${esc(t.name)}`,shT(C),tag,'t-x')).join('')}
   if(k==='soothe'||k==='j_triage'){const ts=able().filter(t=>t!==m||!m.mad);return ts.length?ts.map(t=>chBtn(`data-fa="csk" data-id="${k}" data-to="${t.pid}"`,t===m?`${C.n}（自己）`:`${C.n}：${esc(t.name)}`,`${fstgN(t)}${k==='j_triage'&&t.bleed?'・流血中':''}`,tag,'t-x',!left)).join(''):`<p class="note">${C.n}：目前沒有對象可用。</p>`}
-  if(k==='grit')return chBtn('data-fa="csk" data-id="grit"',C.n,C.d,tag,'t-x',!left||(m.hp>=m.max&&!woundEntries(m).length));
-  return chBtn(`data-fa="csk" data-id="${k}"`,C.n,C.d,tag,'t-x',!left)}
+  if(k==='grit')return chBtn('data-fa="csk" data-id="grit"',C.n,shT(C),tag,'t-x',!left||(m.hp>=m.max&&!woundEntries(m).length));
+  return chBtn(`data-fa="csk" data-id="${k}"`,C.n,shT(C),tag,'t-x',!left)}
 function fightMenu(m){
   const hs=atkHands(m);
   if(FTAB==='atk'){return (canDual(m)?chBtn('data-fa="dual"','左右開弓',`左右手各普通攻擊一次（${hs.map(x=>x.w.n).join('、')}）；每下命中 −1、傷害 −1，耐久與子彈照扣`,'','t-ck'):'')+hs.map(x=>{const blocked=(x.base.kind==='gun'&&x.g&&x.g.jam&&!x.bash)||(x.base.cock&&x.g&&!x.g.cocked&&!x.bash);
-      return chBtn(`data-fa="atk" data-h="${x.h}"`,`${x.lab}・${x.w.n}`,wLine(m,x.w,x.bash?null:x.g,x.h)+(blocked?'　（要先處理）':''),hitTag(m,x.w,x.h,null),'t-ck',blocked)}).join('')+backBtn()}
-  if(FTAB==='skill'){let h='<p class="note">武器技能</p>';let any=false;
-    for(const x of hs){if(x.bash)continue;for(const sk of x.w.sk){any=true;const S=SKILL[sk];const un=S.uses||1,uc=(m.skUsed&&m.skUsed[sk])||0;const usd=S.per&&uc>=un;const rb=S.rhy?rhyBlock(m,S):'';h+=chBtn(`data-fa="atk" data-h="${x.h}" data-sk="${sk}"`,`${x.lab}・${S.n}`,`${x.w.n}：${S.d}`,S.rhy?(rb||'消耗節奏'):S.per?(usd?'已用完':un>1?`剩 ${un-uc} 次`:'每場一次'):S.prep?'':hitTag(m,x.w,x.h,sk),S.per||S.rhy?'t-x':'t-ck',!!rb||usd||(x.base.kind==='gun'&&(x.g.jam||(S.shots||1)>x.g.mag))||(x.base.kind==='ranged'&&(S.shots||1)>(m.items[x.base.ammo]||0)))}}
+      return chBtn(`data-fa="atk" data-h="${x.h}"`,`${x.lab}・${x.w.n}`,wLine(m,x.w,x.bash?null:x.g,x.h)+(blocked?'　（要先處理）':''),hitTag(m,x.w,x.h,null),'t-ck',blocked)}).join('')+`<p class="note">${dtBtn('hw')}　看武器與技能的完整說明</p>`+backBtn()}
+  if(FTAB==='skill'){let h='<p class="note">武器技能　'+dtBtn('hw')+'</p>';let any=false;
+    for(const x of hs){if(x.bash)continue;for(const sk of x.w.sk){any=true;const S=SKILL[sk];const un=S.uses||1,uc=(m.skUsed&&m.skUsed[sk])||0;const usd=S.per&&uc>=un;const rb=S.rhy?rhyBlock(m,S):'';h+=chBtn(`data-fa="atk" data-h="${x.h}" data-sk="${sk}"`,`${x.lab}・${S.n}`,`${x.w.n}：${shT(S)}`,S.rhy?(rb||'消耗節奏'):S.per?(usd?'已用完':un>1?`剩 ${un-uc} 次`:'每場一次'):S.prep?'':hitTag(m,x.w,x.h,sk),S.per||S.rhy?'t-x':'t-ck',!!rb||usd||(x.base.kind==='gun'&&(x.g.jam||(S.shots||1)>x.g.mag))||(x.base.kind==='ranged'&&(S.shots||1)>(m.items[x.base.ammo]||0)))}}
     if(!any)h+='<p class="note">手上的武器沒有技能。</p>';
-    const pr=PRESETS[m.kind];if(pr&&pr.act){const mg=isMaggie(m),cb=mg?(m.counter?'已經擺好架勢':rhyOf(m)<1?'格鬥節奏不足':''):'';h+=(mg?rhyMarkup(m):'')+'<p class="note">角色技能</p>'+chBtn(`data-fa="${pr.act}"`,pr.actn,pr.actd,mg?(cb||'消耗節奏・不用掉回合'):m.actUsed?'已使用':'每場一次','t-x',mg?!!cb:m.actUsed)}
+    const pr=PRESETS[m.kind];if(pr&&pr.act){const mg=isMaggie(m),cb=mg?(m.counter?'已經擺好架勢':rhyOf(m)<1?'格鬥節奏不足':''):'';h+=(mg?rhyMarkup(m):'')+'<p class="note">角色技能</p>'+chBtn(`data-fa="${pr.act}"`,pr.actn,pr.acts||pr.actd,mg?(cb||'消耗節奏・不用掉回合'):m.actUsed?'已使用':'每場一次','t-x',mg?!!cb:m.actUsed)}
     else if(m.skill&&cskDef(m.skill))h+='<p class="note">角色技能</p>'+cskBtns(m,hs);
     let it='';
     if(hasI(m,'molotov'))it+=chBtn('data-fa="molotov"','丟燃燒瓶',hasI(m,'lighter')?`所有敵人 2d6 火焰，燃燒 2 回合　剩 ${m.items.molotov}`:'丟的人身上要有打火機（可以先跟隊友拿）','','t-dg',!hasI(m,'lighter'));
