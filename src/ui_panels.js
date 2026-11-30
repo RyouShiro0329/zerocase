@@ -47,7 +47,7 @@ function eqCol(m,inF,can){
   if(both)h+=wrow('雙手',R,'R');else{h+=wrow('右手',R,'R');h+=wrow('左手',L,'L')}
   for(const s of EQS){const e=m.eq&&m.eq[s];const it=e&&ITEMS[e.k];
     h+=`<div class="erow ${e?'on':''}"><span class="sl">${SLOTN[s]}</span>${itemIco(e&&e.k)}<div class="in"><b>${it?it.n:'—'}</b><small>${it?(e.k==='gasmask'?mfTxt(m)+`｜背包濾罐 ${m.items.filter||0}`:`減傷 ${it.armor}${it.dur?`｜耐久 ${e.dur}／${it.dur}`:''}`):'沒有穿東西'}</small></div>${e&&!inF?ibt(`data-unwear="${s}"`,'脫下',0,can):''}</div>`}
-  if(canDual(m))h+='<p class="note">左右手都拿著單手武器：戰鬥中可以雙持攻擊。</p>';
+  if(canDual(m))h+='<p class="note">左右手都拿著單手武器：戰鬥中可以左右開弓。</p>';
   return h}
 // v0.27.0 裝備頁右欄：道具欄兩格（v0.29.0 改名特殊欄位）＋能裝的道具＋還沒穿的防具、沒拿在手上的武器
 function toolCol(m,inF,can){if(!Array.isArray(m.tl))m.tl=[null,null];

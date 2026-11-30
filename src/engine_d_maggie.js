@@ -12,14 +12,14 @@ const rhyOf=p=>rhyLive(p)?clamp(p.rhy|0,0,RHY_MAX):0;
 function rhyBonus(p,w){if(!w||w.kind!=='melee'||w.bash)return {hit:0,dmg:0};const r=rhyOf(p);return {hit:r>=2?2:r,dmg:r>=3?1:0}}
 /* 一次攻擊行動開始時拍下的快照（趁勝追擊（原連環重拳）各下共用，不因第一下受傷而重算）；沒有快照就看當下的節奏 */
 const rhyDmgOf=(p,w)=>p&&p.rbSnap?p.rbSnap.dmg:rhyBonus(p,w).dmg;
-function rhyNote(p,from,to){if(to>from)out(`${nm(p)}的格鬥節奏：${RHY_GET[to]}。`,'good',true);else out(`${nm(p)}的格鬥節奏被打亂了，${to?`剩下「${RHY_NAME[to]}」`:'回到「尚未進入節奏」'}。`,'dmg',true)}
+function rhyNote(p,from,to){const d=to-from;outMe([p],`節奏 ${d>0?'+':'−'}${Math.abs(d)}`,d>0?'good':'dmg')}/* v0.74.4 只給本人看的短字（隊友不用看到） */
 function rhyAdd(p,n,why){if(!rhyLive(p)||!n)return 0;const b=clamp(p.rhy|0,0,RHY_MAX),a=clamp(b+n,0,RHY_MAX);p.rhy=a;if(a!==b&&why!=='cost'){rhyNote(p,b,a);if(a===RHY_MAX&&b<RHY_MAX)maggieSay(p,'full')}return a-b}
 function rhyClear(p){if(!p)return;p.rhy=0;p.counter=0;p.rhyKey=null;p.rhyAcc=null;p.rbSnap=null;p.cFist=0;p.corn=0}
-/* 實際受傷：節奏 −2。同一個敵方行動（多段、連續命中）只扣一次；戰內持續傷害（流血、燃燒）、反傷與危險檢定各自算獨立事件 */
+/* 實際受傷：節奏 −1。同一個敵方行動（多段、連續命中）只扣一次；戰內持續傷害（流血、燃燒）、反傷與危險檢定各自算獨立事件 */
 function rhyHurt(p){const F=G&&G.fight;if(!F||!rhyLive(p))return;
   const key=F.rhyKey||('x'+(F.rhyN=(F.rhyN||0)+1));if(p.rhyKey===key)return;p.rhyKey=key;
   if(p.hp<=0){rhyClear(p);return}
-  if(clamp(p.rhy|0,0,RHY_MAX)>0)rhyAdd(p,-2);
+  if(clamp(p.rhy|0,0,RHY_MAX)>0)rhyAdd(p,-1);
   if(p.hp<=p.max*.4)maggieSay(p,'low');else maggieSay(p,'hurt');
   if(corneredOn(p)&&!p.corn){p.corn=1;out(`【困獸之鬥】${nm(p)}被逼到絕境，擋下的傷害變多了；破綻判讀成功時，還能借力喘口氣。`,'good',true)}}/* v0.74.1 啟動提示：每場戰鬥一次，緊接在低血量台詞之後 */
 /* 一次行動（普通攻擊、技能、雙持）的節奏帳：attack 只記錄，整次行動做完才由 execAct 結算一次 */
