@@ -282,3 +282,21 @@ test('困獸之鬥：畫面標籤只在低血量出現；角色頁有說明',()=
   g.run('p.hp=Math.floor(p.max*.4)');assert.ok(g.run('rhyMarkup(p)').includes('困獸之鬥'));
   assert.match(g.run("maggieAbilityRows(PRESETS.maggie).join('')"),/困獸之鬥/);
 });
+
+// v0.74.1 困獸之鬥：啟動提示與被動說明
+test('困獸之鬥：第一次掉到 40% 以下時跳一行提示，同一場只跳一次；血量夠不跳；戰鬥結束後重置',async()=>{
+  const g=setup({h:15});g.run("Math.random=()=>.5;p.rhy=0;globalThis.hit=async()=>{await foeHit(G.fight.foes[0],{n:'抓',d:12,t:'抓',h:20},p,1)}");
+  g.run('p.hp=p.max;M.length=0');await g.run('hit()');
+  assert.ok(g.run('p.hp')>g.run('p.max')*.4,'前提：這一下還沒降到 40%');
+  assert.ok(!g.run('M.join("")').includes('【困獸之鬥】'),'血量夠不提示');
+  g.run('p.hp=Math.floor(p.max*.4)+3;M.length=0');await g.run('hit()');
+  const first=(g.run('M.join("")').match(/【困獸之鬥】/g)||[]).length;assert.equal(first,1,'降到 40% 以下的那一下提示一次');
+  g.run('p.hp=p.max*.4;M.length=0;p.rhyKey=null;G.fight.rhyKey=null');await g.run('hit()');
+  assert.equal((g.run('M.join("")').match(/【困獸之鬥】/g)||[]).length,0,'同一場不重複');
+  g.run('rhyClear(p)');assert.equal(g.run('p.corn'),0,'戰鬥結束重置');
+});
+test('困獸之鬥：角色詳細頁有獨立的「被動」說明，其他角色沒有',()=>{
+  const g=setup();
+  assert.match(g.run("maggieAbilityRows(PRESETS.maggie).join('')"),/被動・困獸之鬥/);
+  assert.equal(g.run("PRESETS.liao.cnn===undefined"),true);
+});

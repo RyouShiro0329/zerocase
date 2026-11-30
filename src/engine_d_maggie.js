@@ -14,13 +14,14 @@ function rhyBonus(p,w){if(!w||w.kind!=='melee'||w.bash)return {hit:0,dmg:0};cons
 const rhyDmgOf=(p,w)=>p&&p.rbSnap?p.rbSnap.dmg:rhyBonus(p,w).dmg;
 function rhyNote(p,from,to){if(to>from)out(`${nm(p)}的格鬥節奏：${RHY_GET[to]}。`,'good',true);else out(`${nm(p)}的格鬥節奏被打亂了，${to?`剩下「${RHY_NAME[to]}」`:'回到「尚未進入節奏」'}。`,'dmg',true)}
 function rhyAdd(p,n,why){if(!rhyLive(p)||!n)return 0;const b=clamp(p.rhy|0,0,RHY_MAX),a=clamp(b+n,0,RHY_MAX);p.rhy=a;if(a!==b&&why!=='cost'){rhyNote(p,b,a);if(a===RHY_MAX&&b<RHY_MAX)maggieSay(p,'full')}return a-b}
-function rhyClear(p){if(!p)return;p.rhy=0;p.counter=0;p.rhyKey=null;p.rhyAcc=null;p.rbSnap=null;p.cFist=0}
+function rhyClear(p){if(!p)return;p.rhy=0;p.counter=0;p.rhyKey=null;p.rhyAcc=null;p.rbSnap=null;p.cFist=0;p.corn=0}
 /* 實際受傷：節奏 −2。同一個敵方行動（多段、連續命中）只扣一次；戰內持續傷害（流血、燃燒）、反傷與危險檢定各自算獨立事件 */
 function rhyHurt(p){const F=G&&G.fight;if(!F||!rhyLive(p))return;
   const key=F.rhyKey||('x'+(F.rhyN=(F.rhyN||0)+1));if(p.rhyKey===key)return;p.rhyKey=key;
   if(p.hp<=0){rhyClear(p);return}
   if(clamp(p.rhy|0,0,RHY_MAX)>0)rhyAdd(p,-2);
-  if(p.hp<=p.max*.4)maggieSay(p,'low');else maggieSay(p,'hurt')}
+  if(p.hp<=p.max*.4)maggieSay(p,'low');else maggieSay(p,'hurt');
+  if(corneredOn(p)&&!p.corn){p.corn=1;out(`【困獸之鬥】${nm(p)}被逼到絕境，擋下的傷害變多了；破綻判讀成功時，還能借力喘口氣。`,'good',true)}}/* v0.74.1 啟動提示：每場戰鬥一次，緊接在低血量台詞之後 */
 /* 一次行動（普通攻擊、技能、雙持）的節奏帳：attack 只記錄，整次行動做完才由 execAct 結算一次 */
 function rhyAcc(p,add){const A=p.rhyAcc=p.rhyAcc||{exec:0,hit:0,dealt:0,cost:0,miss:1};A.exec+=add.exec||0;A.hit+=add.hit||0;A.dealt+=add.dealt||0;if(add.cost){A.cost=1;A.miss=Math.max(A.miss||1,add.miss||1)}}
 function rhySettle(p,counter){const A=p&&p.rhyAcc;if(p)p.rhyAcc=null;if(!A||!A.exec||!rhyLive(p))return;
@@ -82,7 +83,7 @@ function argueUse(p){p.argZ=p.argZ||[];p.argZ.push(String(G.lv))}
 function rhyMarkup(p){if(!isMaggie(p)||!G||!G.fight)return '';const r=rhyOf(p);
   return `<div class="rhy" data-rhy="${r}" aria-label="格鬥節奏：${RHY_NAME[r]}"><small>節奏</small><span class="rhc">${[1,2,3].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</span><b>${RHY_NAME[r]}</b>${p.counter?'<em>反制架勢</em>':''}${corneredOn(p)?'<em>困獸之鬥</em>':''}</div>`}
 /* 角色頁與選角頁共用的完整能力說明（核心機制、天賦、主動技能、專屬武器與專武技能、專屬道具、探索專長、弱點與代價） */
-function maggieAbilityRows(pr){const rows=[`<b>核心機制・${pr.core}</b>　${pr.cored}`,`<b>天賦・${pr.p}</b>　${pr.pd}`,`<b>主動技能・${pr.actn}</b>　${pr.actd}`];
+function maggieAbilityRows(pr){const rows=[`<b>核心機制・${pr.core}</b>　${pr.cored}`,`<b>天賦・${pr.p}</b>　${pr.pd}`,`<b>主動技能・${pr.actn}</b>　${pr.actd}`,...(pr.cnn?[`<b>被動・${pr.cnn}</b>　${pr.cnnd}`]:[])];
   for(const [id] of pr.gear||[]){const w=WEAP[id];if(!w||!w.sig)continue;rows.push(`<b>專屬武器・${w.n}</b>　${pr.wd||w.d}（耐久上限 ${w.dur}）`);for(const k of w.sk)if(SKILL[k]&&SKILL[k].rhy)rows.push(`<b>專武技能・${SKILL[k].n}</b>　${SKILL[k].d}`)}
   rows.push(`<b>專屬道具・${ITEMS.lawid.n}、${ITEMS.mcoat.n}</b>　${pr.idesc}`,`<b>探索專長・${pr.ex}</b>　${pr.exd}`,`<b>弱點與代價</b>　${pr.weak}`);return rows}
 /* 技能為什麼不能用（回傳空字串＝可以用） */
