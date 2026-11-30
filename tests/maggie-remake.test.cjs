@@ -181,7 +181,7 @@ test('顯示：節奏狀態文字不出現數字；角色頁說明完整；耐�
   const html=r=>g.run(`p.rhy=${r};rhyMarkup(p)`);
   for(const [r,n] of [[0,'尚未進入節奏'],[1,'找到節奏'],[2,'掌握節奏'],[3,'格鬥優勢']]){const h=html(r);assert.match(h,new RegExp(n));assert.doesNotMatch(h.replace(/aria-label="[^"]*"|data-rhy="\d"|class="[^"]*"/g,''),/[0-9]\s*[\/／]\s*3/)}
   const rows=g.run('maggieAbilityRows(PRESETS.maggie).join("|")');
-  for(const k of ['格鬥節奏','纏鬥','破綻判讀','冠軍指虎','趁勝追擊','破勢重擊','律師證','交涉與談判','弱點與代價','耐久上限 50'])assert.match(rows,new RegExp(k));
+  for(const k of ['格鬥節奏','纏鬥','破綻判讀','冠軍指虎','趁勝追擊','破勢重擊','律師證','交涉與談判','耐久上限 50'])assert.match(rows,new RegExp(k));assert.doesNotMatch(rows,/弱點與代價|節奏很脆/,'v0.74.3 主人要求拿掉弱點說明文字');
   assert.equal(g.run('durState(50,50)'),'完好');assert.equal(g.run('durState(0,50)'),'永久損毀');assert.equal(g.run('durState(5,50)'),'瀕臨損毀');
 });
 
@@ -281,4 +281,22 @@ test('困獸之鬥：畫面標籤只在低血量出現；角色頁有說明',()=
   assert.ok(!g.run('rhyMarkup(p)').includes('困獸之鬥'));
   g.run('p.hp=Math.floor(p.max*.4)');assert.ok(g.run('rhyMarkup(p)').includes('困獸之鬥'));
   assert.match(g.run("maggieAbilityRows(PRESETS.maggie).join('')"),/困獸之鬥/);
+});
+
+// v0.74.1 困獸之鬥：啟動提示與被動說明
+test('困獸之鬥：第一次掉到 40% 以下時跳一行提示，同一場只跳一次；血量夠不跳；戰鬥結束後重置',async()=>{
+  const g=setup({h:15});g.run("Math.random=()=>.5;p.rhy=0;globalThis.hit=async()=>{await foeHit(G.fight.foes[0],{n:'抓',d:12,t:'抓',h:20},p,1)}");
+  g.run('p.hp=p.max;M.length=0');await g.run('hit()');
+  assert.ok(g.run('p.hp')>g.run('p.max')*.4,'前提：這一下還沒降到 40%');
+  assert.ok(!g.run('M.join("")').includes('【困獸之鬥】'),'血量夠不提示');
+  g.run('p.hp=Math.floor(p.max*.4)+3;M.length=0');await g.run('hit()');
+  const first=(g.run('M.join("")').match(/【困獸之鬥】/g)||[]).length;assert.equal(first,1,'降到 40% 以下的那一下提示一次');
+  g.run('p.hp=p.max*.4;M.length=0;p.rhyKey=null;G.fight.rhyKey=null');await g.run('hit()');
+  assert.equal((g.run('M.join("")').match(/【困獸之鬥】/g)||[]).length,0,'同一場不重複');
+  g.run('rhyClear(p)');assert.equal(g.run('p.corn'),0,'戰鬥結束重置');
+});
+test('困獸之鬥：角色詳細頁有獨立的「被動」說明，其他角色沒有',()=>{
+  const g=setup();
+  assert.match(g.run("maggieAbilityRows(PRESETS.maggie).join('')"),/被動・困獸之鬥/);
+  assert.equal(g.run("PRESETS.liao.cnn===undefined"),true);
 });

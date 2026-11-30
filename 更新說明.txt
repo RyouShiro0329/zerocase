@@ -1,3 +1,22 @@
+零號病例 v0.74.3・Build161（Claude）
+Build時間：2026-11-30T23:43:40+08:00（Asia/Taipei）。上一版：v0.74.2・Build160（同一個 PR #102，未單獨合併），main b654232。index.html SHA-256：3b7fa356d14348f470b740e7e1aad238bcbce5ad956133ab7e4d576f12f6f355。
+- 依主人要求，拿掉麥琪角色頁與選角頁的「弱點與代價」說明文字（「節奏很脆：受傷就掉兩層……」）。遊戲內不再顯示這一段；規則本身（受傷掉兩層、指虎損毀失去專武技能）沒有改。
+- 程式：src/chars.js 刪除 PRESETS.maggie.weak；src/engine_d_maggie.js 的 maggieAbilityRows 不再產生該列。
+- 更新的舊測試：tests/maggie-remake.test.cjs 的能力說明檢查，由「必須有弱點與代價」改成「不得出現弱點與代價」（規格改變）。guard.test.cjs 沒改；存檔格式沒動。
+- 未測試：Android 實機（待主人實機驗收）；其餘交給 GitHub 完整測試。
+
+零號病例 v0.74.2・Build160（Claude）
+Build時間：2026-11-30T23:36:49+08:00（Asia/Taipei）。上一版：v0.74.1・Build159（道具正式圖），main b654232。index.html SHA-256：75efd5e795f640b38d0f375f6015273b86b293931b3e17fe24cee94c98466217。
+- 麥琪「困獸之鬥」補上顯示（只改顯示與文字，數值不變）：依主人決定，條件觸發且影響決策的被動用「標籤＋啟動提示」。
+- 角色詳細頁新增一行「被動・困獸之鬥」說明（條件、效果）。
+- 戰鬥中生命第一次降到上限 40% 以下時，在低血量台詞（「這只是一點擦傷罷了。」）之後多一行系統提示「【困獸之鬥】…」；每場戰鬥只提示一次，戰鬥結束後重置。沒有新增台詞（主人選方案 A）。
+- 標籤維持原樣：戰鬥中低血量時節奏列顯示「困獸之鬥」。
+- 程式：src/chars.js 新增 cnn／cnnd 欄位（只有麥琪有）；src/engine_d_maggie.js 的 rhyHurt 加提示與 p.corn 旗標（rhyClear 重置）、maggieAbilityRows 加被動列。
+- 碰到主人原本的規則：沒有衝突。guard.test.cjs 沒改；沒有改任何舊測試；存檔格式沒動（p.corn 是戰鬥內暫存，沒有也不影響）。
+- 新增測試 2 項（maggie-remake 33→35）：提示只跳一次、血量夠不跳、戰鬥結束重置；詳細頁有被動說明、其他角色沒有。
+- 未測試：Android 實機（待主人實機驗收）；瀏覽器冒煙、固定版面基準截圖等交給 GitHub 完整測試。
+- 範本規則（寫進 MAGGIE_SPEC 檢查表）：條件觸發且影響決策的被動＝標籤＋啟動提示＋詳細頁說明；一直都有的被動只寫在說明。
+
 零號病例 v0.74.1・Build159
 Build時間：2026-11-30T18:36:52+08:00（Asia/Taipei）。上一版：v0.74.0・Build158，main 4c1ddaf。index.html SHA-256：7f0f8ea770d2edabe5c4ac6d0b6219a97abe3f350ab62d56f52aeaeb291ae4bf。
 - 麥琪三張道具圖示換成主人核定的正式圖：冠軍指虎（knuckles）、律師證（lawid，白色上衣證件照＋右下角印章）、腰間外套（mcoat，立繪上那件綁在腰間的外套）。
