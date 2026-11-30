@@ -136,7 +136,7 @@ function handle(pid,a){
   if(!G||!a)return;const p=P(pid);if(p&&!teamHere(p))return;
   if(a.a==='qte')return qteAns(pid,a);
   if(stgOn())return;/* v0.65.0 演出期間：會改變遊戲的指令一律作廢、不排隊 */
-  if(a.a==='vote'){if(a.s!=null&&G.stp!=null&&a.s!==G.stp)return;/* v0.63.0 舊畫面的按鈕（上一張卡）不算 */return vote(pid,a.i)}
+  if(a.a==='vote'){if(a.s!=null&&G.stp!=null&&a.s!==G.stp)return;/* v0.63.0 舊畫面的按鈕（上一張卡）不算 */return vote(pid,a.k!=null?chIdx(a.k):a.i)}/* 技術債第 2 步：送出的是選項代號 k，房主換成自己畫面上的位置 */
   if(a.a==='rv')return rvote(pid,a.t);
   if(a.a==='cdgo'){if(pid===G.host&&G.opts.cd==='host'&&(G.phase==='node'||G.phase==='roller')&&!G.cd){startCd(true);push();draw()}return}
   if(!p||p.dead)return;

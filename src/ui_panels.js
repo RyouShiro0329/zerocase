@@ -151,6 +151,8 @@ function autoSave(){if(!G||G.over||ROLE==='client')return;G.stp=(G.stp||0)+1;res
 // 全員死亡、結局跑完：刪掉這一格（帳號同步那邊 LS.del 會跟著刪雲端的）
 function dropSave(){if(ROLE==='client')return;LS.del(saveKey())}
 // v0.16.0 休息、過夜要先確認（只在自己的畫面，不影響別人投票）
+// 技術債第 2 步：投票送出的是選項代號（k），不是選項排第幾個；房主用 chIdx 換回自己清單上的位置
+const voteMsg=i=>{const c=G&&choices()[i];return {a:'vote',k:c?chId(c):undefined,s:G&&G.stp}};
 function longAsk(i){const c=G&&choices()[i];if(!c||!visible(c)||!choiceOk(c))return false;const r=(c.ok&&c.ok.r)||{};const sl=c.t==='sleep'||!!r.sleep,np=!!r.nap;if(!sl&&!np&&!r.rest)return false;
   const low=live().some(p=>p.hun<=3||p.thi<=3);sfx('click',.4);
   $('#cfm').innerHTML=`<div class="cf"><b>${sl?'要睡一覺嗎？':np?'要小睡一下嗎？':'要停下來休息嗎？'}</b><p>${sl||np?`會睡 ${sl?8:4} 小時。這段時間城市裡發生的事，你們都不會知道。`:'休息要很久。外面的時間照樣在走。'}${low?'<br><span class="f">有人肚子餓或口渴，最好先吃點東西、喝點水。</span>':''}</p><div class="cfb"><button class="btn" data-cfno>先不要</button><button class="btn on" data-cfok="${i}">${sl||np?'睡吧':'休息'}</button></div></div>`;
@@ -161,11 +163,11 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-tgt]');if(!b){if(DD&&!e.target.closest('#tdd')){DD=false;$('#tdd').hidden=true}return}const d=b.dataset;
   if(b.closest('#scr'))return onScr(b,d);
   if(b.hasAttribute('data-dd')){DD=!DD;if(DD)drawDD();else $('#tdd').hidden=true;sfx('click',.5);return}
-  if(d.cfok!=null){$('#cfm').hidden=true;act({a:'vote',i:+d.cfok,s:G&&G.stp});return}
+  if(d.cfok!=null){$('#cfm').hidden=true;act(voteMsg(+d.cfok));return}
   if(b.hasAttribute('data-cfno')){$('#cfm').hidden=true;sfx('click',.4);return}
   if(d.tell!=null)act({a:'tell',i:+d.tell});
   else if(d.lock!=null)zLockClick(+d.lock);
-  else if(d.ch!=null){if(G&&G.votes&&G.votes[MYPID]===+d.ch)act({a:'vote',i:+d.ch,s:G.stp});else if(!longAsk(+d.ch))act({a:'vote',i:+d.ch,s:G&&G.stp})}
+  else if(d.ch!=null){if(G&&G.votes&&G.votes[MYPID]===+d.ch)act(voteMsg(+d.ch));else if(!longAsk(+d.ch))act(voteMsg(+d.ch))}
   else if(d.rv)act({a:'rv',t:d.rv});
   else if(b.hasAttribute('data-cdgo'))act({a:'cdgo'});
   else if(d.ftab!=null){FTAB=d.ftab||null;sfx('click',.4);draw()}

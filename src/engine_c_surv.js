@@ -303,29 +303,33 @@ function searchChoices(n){
   const cs=n.c.map((c,i)=>{
     if(!canSearch(c))return c;
     const {k,d,ng,...q}=c;
-    extra.push({...c,sign:undefined,l:deepLabel(c),k:c.k||'PER',d:c.d||11,s:undefined,once:1,_searchBase:500+i,_deepOf:i,_searchMode:'careful',ng:c.ng||{t:'你又翻了很久，沒有再找到別的東西。'}});
-    return {...q,l:c.l.replace(/^仔細/,''),s:undefined,once:1,_searchBase:i,_searchMode:'quick'};
+    extra.push({...c,sign:undefined,l:deepLabel(c),k:c.k||'PER',d:c.d||11,s:undefined,once:1,_searchBase:500+i,_deepOf:i,id:chId(c)+'+',_deepId:chId(c),_searchMode:'careful',ng:c.ng||{t:'你又翻了很久，沒有再找到別的東西。'}});
+    return {...q,l:c.l.replace(/^仔細/,''),s:undefined,once:1,_searchBase:i,id:chId(c),_searchMode:'quick'};
   });
   const result=cs.concat(extra);SEARCH_CACHE.set(n.c,result);return result;
 }
 // 快速翻：拿一樣明顯的東西，記下拿了什麼，繼續仔細翻的時候扣掉
-const sqKey=b=>G.node+(G.ev!=null?'e'+G.ev:'')+'|'+b;
+/* 技術債整理第 2 步（主人 2026-12-01 定案）：「做過了」、快速翻拿了什麼、搜索點選過的，一律記選項代號（id），不再記選項排第幾個。
+   隨機事件記事件代號（EVPOOL 的 id）。舊格式（結尾是數字）的紀錄由 migrateG 直接清掉。 */
+const chId=c=>c.id!=null?String(c.id):'?'+c.l;
+const evTag=()=>G.ev!=null?'~'+((EVPOOL[G.ev]||{}).id||G.ev):'';
+const sqKey=id=>G.node+evTag()+'|'+id;
 function quickSearchRes(res,c){
   const r=res.r||{},keys=Object.keys(r.items||{}).filter(k=>r.items[k]>0);
   if(!keys.length)return res;
   const k=pick(keys),loot={...r,items:{[k]:1}};
   delete loot.gear;delete loot.mag;delete loot.usd;delete loot.usdAll;
-  if(c){G.sq=G.sq||{};G.sq[sqKey(c._searchBase)]=k}
+  if(c){G.sq=G.sq||{};G.sq[sqKey(chId(c))]=k}
   return {...res,t:'你很快翻了一下，先拿走最明顯的那一樣。',r:loot};
 }
 function deepSearchRes(res,c){
-  const r=res.r||{};const k=G.sq&&G.sq[sqKey(c._deepOf)];if(!k||!r.items||!r.items[k])return res;
+  const r=res.r||{};const k=G.sq&&G.sq[sqKey(c._deepId)];if(!k||!r.items||!r.items[k])return res;
   const items={...r.items};items[k]--;if(items[k]<=0)delete items[k];
   const loot={...r,items};if(!Object.keys(items).length)delete loot.items;
   return {...res,r:loot};
 }
 // 這個搜索點快速翻過了沒（繼續仔細翻要在快速翻之後才出現）
-function sqDone(c){const b=c._deepOf;const st=G.ev==null&&N[G.node]&&N[G.node].sr&&G.rs&&G.rs[G.node];if(st&&st.u[b])return true;return !!(G.used&&G.used[sqKey(b)])}
+function sqDone(c){const b=c._deepId;const st=G.ev==null&&N[G.node]&&N[G.node].sr&&G.rs&&G.rs[G.node];if(st&&st.u[b])return true;return !!(G.used&&G.used[sqKey(b)])}
 function reqList(c){return c.req?(Array.isArray(c.req)?c.req:[c.req]):[]}
 // v0.29.0（主人 2026-11-17）：劇情選項要的道具要在同一個人身上（兩樣的也是），由身上有的人來做；可以先用互給物品拿過來
 function reqHolders(c){const rs=reqList(c);return able().filter(p=>c.reqAny?rs.some(k=>hasI(p,k)):rs.every(k=>hasI(p,k)))}
@@ -336,7 +340,9 @@ function teamCount(k){return able().reduce((a,p)=>a+(p.items[k]||0),0)}
 // 美金：每個人身上各自帶，付錢時從帶頭的人開始扣，不夠再扣其他人
 const teamUsd=()=>able().reduce((a,p)=>a+(p.usd||0),0);
 function payUsd(n,first){for(const p of [first,...able().filter(q=>q!==first)]){if(!p||n<=0)continue;const x=Math.min(n,p.usd||0);p.usd-=x;n-=x}}
-function usedKey(c){const i=c._searchBase!=null?c._searchBase:choices().indexOf(c);return G.node+(G.ev!=null?'e'+G.ev:'')+'|'+i}
+function usedKey(c){return sqKey(chId(c))}
+// 投票送出的選項代號換回目前清單的位置（同代號有看得到的優先）；找不到回 -1（vote 會略過）
+function chIdx(k){const cs=choices();let j=-1;for(let i=0;i<cs.length;i++)if(chId(cs[i])===String(k)){if(visible(cs[i]))return i;if(j<0)j=i}return j}
 function choiceOk(c){
   if(c._hid||c._dup||zUsed(c))return false;
   if(c.reqN&&Object.entries(c.reqN).some(([k,q])=>teamCount(k)<q))return false;
@@ -561,7 +567,7 @@ async function applyRes(c,res,actor,bad){CURC=c;if(c.darGo)G.guided=1;
   if(xpOn()&&!c.go&&!(res&&res.go))nextId=xpNext(c,res);/* v0.63.0 三樓情境探索：原卡關閉，進下一個情境 */
   // v0.39.0 搜索點：記下選過的（之後消失）；就地翻找的選項做完留在原地，次數用完才往前
   const sr=G.ev==null&&N[G.node].sr&&!c.srOut?G.node:null,srIn=!!sr&&!c.go&&!(res&&res.go);
-  if(sr){const st=srSt(sr);st.u[c._searchBase!=null?c._searchBase:choices().indexOf(c)]=1;if(c._deepOf==null&&!c.quiet)st.n++;if(srIn)nextId=sr}
+  if(sr){const st=srSt(sr);st.u[chId(c)]=1;if(c._deepOf==null&&!c.quiet)st.n++;if(srIn)nextId=sr}
   if(!res){if(zs&&!c.go)return zStayHere(c);if(srIn&&srMore(sr))return zStayHere(c);if(await groundWait(nextId))return;if(await alarmCheck(nextId))return;return enterNode(nextId)}
   resultAudio(res);
   if(res.t)out(res.t,bad?'bad':'');recordCodexChoice(c,res,bad);
