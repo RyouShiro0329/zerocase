@@ -24,8 +24,8 @@ function getCompiled(htmlPath){
  return hit;
 }
 
-function load(htmlPath=path.join(ROOT,'index.html'),opts={}){
- const {html,sha256,script:s,compiled,globalsList}=getCompiled(htmlPath);
+// 建立和遊戲載入時相同的假瀏覽器環境（tests/helpers/content-vm.cjs 逐檔載入也用這個）
+function makeContext(){
  const param=()=>({value:0,setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}});
  const output=()=>({connect(){},disconnect(){}});
  class Context{constructor(){this.currentTime=0;this.sampleRate=1000;this.state='running';this.destination={}}resume(){return Promise.resolve()}createBuffer(){return {duration:.1,getChannelData:()=>new Float32Array(1000)}}createGain(){return {...output(),gain:param()}}createDynamicsCompressor(){return {...output(),threshold:param(),knee:param(),ratio:param(),attack:param(),release:param()}}createBufferSource(){return {...output(),start(){},stop(){}}}createOscillator(){const o=this.createBufferSource();o.frequency=param();return o}createBiquadFilter(){return {...output(),type:'',frequency:param(),Q:param()}}decodeAudioData(ab,ok){ok({duration:.2})}}
@@ -34,6 +34,12 @@ function load(htmlPath=path.join(ROOT,'index.html'),opts={}){
   Audio:class{canPlayType(){return ''}play(){return Promise.resolve()}pause(){}},location:{protocol:'https:'},localStorage:{getItem(){return null},setItem(){},removeItem(){}},
   window:{AudioContext:Context,addEventListener(){}},document:{hidden:false,querySelector:s=>s==='#log'?null:node,querySelectorAll:()=>[],addEventListener(){},createElement:()=>({...node})},
   fetch:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(1)})});
+ return c;
+}
+
+function load(htmlPath=path.join(ROOT,'index.html'),opts={}){
+ const {html,sha256,script:s,compiled,globalsList}=getCompiled(htmlPath);
+ const c=makeContext();
  if(opts&&typeof opts.beforeRun==='function')opts.beforeRun(c);
  compiled.runInContext(c);
  if(opts&&typeof opts.afterCompile==='function')opts.afterCompile(c);
@@ -42,4 +48,4 @@ function load(htmlPath=path.join(ROOT,'index.html'),opts={}){
  const globals=()=>globalsList.slice();
  return {c,run,html,sha256,script:s,globals};
 }
-module.exports={load,ROOT};
+module.exports={load,makeContext,ROOT};
