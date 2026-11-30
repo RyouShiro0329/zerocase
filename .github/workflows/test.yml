@@ -1,9 +1,12 @@
 # 完整測試（2026-11-23 起取代原本 9 個單一功能的驗收流程，舊的在 docs/archive/workflows/）
-# 每個開到 main 的 PR 自動跑 tests/run_all.sh full：防弱化檢查＋Node 測試＋瀏覽器冒煙（三種尺寸）＋長路線。
-# 2026-11-25 QA 升級 PR-A：結果分六種狀態、沒跑到的不算通過；產生 test-results/report.json（版本、Build、commit、SHA-256、秒數）
-#   和失敗截圖，整包上傳成「test-results」（Actions 頁面下載，保留 14 天）；摘要顯示在這次執行的 Summary。
-#   另外跑測試工具自我驗收（tests/qa-selfcheck.sh），確認工具本身不會把失敗寫成通過。
-# 本機只要跑 FAST（bash tests/run_all.sh fast）；瀏覽器的兩項交給這裡跑，看結果就好。
+# 每個開到 main 的 PR 自動跑。2026-12-01 主人同意拆成三個工作（檢查內容一項都沒少，只是兩台機器同時跑）：
+#   run_all（主體）：建置一致性＋tests/run_all.sh full：防弱化檢查＋Node 測試＋瀏覽器冒煙（三種尺寸）＋長路線＋生存＋QTE＋音訊＋固定版面＋多人
+#   selfcheck（自我驗收）：tests/qa-selfcheck.sh，確認測試工具本身不會把失敗寫成通過；和主體同時跑
+#   summary（總結）：兩個都跑完（不管成功失敗）才跑，把結果合成一份報告。任何工作失敗、被略過、被取消，
+#     少一個必要階段、少一份結果、commit 或 index.html SHA-256 對不上、步數被調低，總結都會失敗（見 docs/QA_SYSTEM.md「CI 三個工作與總結」）。
+#   看結果只要看「總結」：它是綠的才算完整測試通過。報告整包上傳成「test-results」（Actions 頁面下載，保留 14 天）。
+# 必要階段與工作清單在 tests/stages.json；tests/ci-workflow.test.cjs 會核對這份設定沒有少工作、總結有等每一個工作。
+# 本機只要跑 FAST（bash tests/run_all.sh fast）；瀏覽器各項交給這裡跑，看結果就好。
 name: 完整測試
 on:
   pull_request:
@@ -13,6 +16,7 @@ permissions:
   contents: read
 jobs:
   run_all:
+    name: 主體（run_all.sh full）
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -29,14 +33,67 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: 完整測試（冒煙 40 步、長路線 480 動作）
         run: NODE_PATH=$(npm root -g) QA_BASE="origin/${{ github.base_ref || 'main' }}" bash tests/run_all.sh full 40 480
-      - name: 測試工具自我驗收
+      - name: 上傳主體報告與失敗截圖
         if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: part-run_all
+          path: test-results/
+          retention-days: 14
+          if-no-files-found: warn
+          overwrite: true
+  selfcheck:
+    name: 測試工具自我驗收
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix tests --ignore-scripts
+      - run: npm install --global playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - name: 測試工具自我驗收
         run: NODE_PATH=$(npm root -g) bash tests/qa-selfcheck.sh
-      - name: 上傳報告與失敗截圖
+      - name: 上傳自我驗收結果
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: part-selfcheck
+          path: test-results/
+          retention-days: 14
+          if-no-files-found: warn
+          overwrite: true
+  summary:
+    name: 總結
+    needs: [run_all, selfcheck]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 下載各工作的結果
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: parts/
+      - name: 合併報告並核對（少一個工作、階段、結果都算失敗）
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: node tests/helpers/test-reporter.cjs merge parts/part-run_all parts/part-selfcheck
+      - name: 上傳合併報告
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: test-results/
+          path: |
+            test-results/
+            parts/
           retention-days: 14
           if-no-files-found: warn
+          overwrite: true

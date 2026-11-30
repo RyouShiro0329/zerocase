@@ -21,11 +21,15 @@
 #   （PR-D）V18 真實瀏覽器音訊（真的開瀏覽器）：暫存複本把 sfx/thud.mp3 換成無聲檔、sfx/bite.mp3 換成壞檔 → 解碼檢查要抓到兩個、還要有載入失敗警告；
 #             另一份讓打完仗配樂停在戰鬥、切到背景時遊戲收不到通知 → 配樂、背景兩項都要失敗
 #   （PR-D）V19 音效對應表：暫存複本多一個沒寫說明的合成音名稱 → 要失敗並列出名稱
+#   （2026-12-01）V26 CI 總結合併：真的跑 test-reporter.cjs merge，少一個階段、重複、失敗、略過、沒有主體或自我驗收結果、
+#             FAST、長路線調低、commit／SHA-256 對不上、工作失敗／略過／取消／沒等到，每一種都要讓總結失敗；完整的對照組要通過（tests/merge-selfcheck.cjs）
+#   （2026-12-01）V27 run_all.sh 少跑一個必要階段（暫存複本拿掉 QTE）→ 報告補成「未測試」、總結不是全部通過、exit≠0
+#   （2026-12-01）V28 CI 設定被改壞（總結少等工作、拿掉 if: always()、步數調低、工作加條件或 continue-on-error、刪工作、run_all.sh 少跑階段）都要被抓到
 #   （PR-C）V16 戰鬥完整性（真的開瀏覽器）：暫存複本分別故意做成 戰利品給兩次、一下扣兩次血、打完配樂停在戰鬥、
 #             同一回合出手兩次、打完卡在忙碌狀態 → 生存路線的對應檢查要失敗；沒改的複本要通過
 # 用法：bash tests/qa-selfcheck.sh　結果：每個情境 通過／失敗／未測試，另存 test-results/selfcheck.json
 cd "$(dirname "$0")/.." || exit 1
-REPO=$(pwd); OUTD=${QA_OUT:-test-results}; mkdir -p "$OUTD"
+REPO=$(pwd); OUTD=${QA_OUT:-test-results}; mkdir -p "$OUTD"; T_START=$(date +%s)
 NP=${NODE_PATH:-$(pwd)/tests/node_modules:$(npm root -g 2>/dev/null)}
 WORK=$(mktemp -d)
 finish_selfcheck(){
@@ -44,7 +48,7 @@ J(){ node -e "const r=require(process.argv[1]);console.log(eval(process.argv[2])
 # 建一個最小的假倉庫：真的 run_all.sh、helpers、index.html，假的 Node 測試；main 分支當基準
 mk(){ local d="$WORK/$1"; mkdir -p "$d/tests/helpers"
   cp "$REPO/tests/run_all.sh" "$REPO/tests/browser-smoke.cjs" "$REPO/tests/long-route.cjs" "$d/tests/"
-  cp "$REPO"/tests/helpers/*.cjs "$d/tests/helpers/"; cp "$REPO/index.html" "$d/"
+  cp "$REPO"/tests/helpers/*.cjs "$d/tests/helpers/"; cp "$REPO/tests/stages.json" "$d/tests/"; cp "$REPO/index.html" "$d/"
   cat > "$d/tests/a.test.cjs" <<'EOF'
 const {test}=require('node:test');
 test('第一項',()=>{});test('第二項',()=>{});test('暫緩的一項',{todo:true},()=>{});
@@ -103,6 +107,14 @@ D=$(mk v12); rm "$D/tests/b.test.cjs"; printf "const {test}=require('node:test')
 MODE_ARGS="fast" run "$D" CI=; R="$D/out/report.json"
 A=$(J $R 'const s=r.stages.find(s=>s.id==="integrity");[s.status,s.warnings.some(w=>/b\.test\.cjs/.test(w)),s.warnings.some(w=>/a\.test\.cjs 的 test 從 3 個變成 1 個/.test(w)),r.summary.warnings.length>0].join(",")')
 if [ "$A" = "PASS,true,true,true" ] && grep -q "警告" "$D/out/report.md"; then ok V12 通過 "刪測試檔、test 變少都有警告，寫進報告"; else ok V12 失敗 "$A"; fi
+
+# V27：run_all.sh 少跑一個必要階段（暫存複本刪掉所有 QTE 階段的記錄行）
+D=$(mk v27); sed -i '/\$REP stage qte /d' "$D/tests/run_all.sh"; MODE_ARGS="full 1 1" run "$D" NODE_PATH="$EMPTY" CI=
+E=$(cat "$D/out.exit"); A=$(J "$D/out/report.json" '(s=>s&&s.status+","+/沒有這個階段/.test(s.note))(r.stages.find(s=>s.id==="qte"))+","+r.summary.overall')
+if ! grep -q 'stage qte' "$D/tests/run_all.sh" && [ "$A" = "NOT_RUN,true,NOT_RUN" ] && [ "$E" != 0 ] && ! grep -q 全部通過 "$D/out.log"; then ok V27 通過 "少跑 QTE：報告補成未測試、總結未測試、exit $E"; else ok V27 失敗 "判定 $A、exit $E"; fi
+
+# V26／V28（不用瀏覽器）：CI 總結合併、CI 設定核對
+while IFS='|' read -r ID STATUS NOTE; do [ -n "$ID" ] && ok "$ID" "$STATUS" "$NOTE"; done < <(node tests/merge-selfcheck.cjs; echo "V26-exit|$([ $? = 0 ] && echo 通過 || echo 失敗)|merge-selfcheck.cjs 結束")
 
 # V13（真的開瀏覽器）
 if NODE_PATH=$NP node -e "require('playwright')" 2>/dev/null; then
@@ -212,6 +224,7 @@ if node -e "require('./tests/node_modules/playwright')" 2>/dev/null; then
   if [ "$PE" != 0 ]; then ok PR-E-exit 失敗 "自我驗收 exit $PE"; fi
 else ok PR-E 未測試 "請先 npm ci --prefix tests --ignore-scripts"; fi
 
-printf '%s\n' "${RES[@]}" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=s.trim().split('\n').map(l=>{const [id,status,note]=l.split('|');return {id,status,note}});require('fs').writeFileSync(process.argv[1],JSON.stringify({checks:r},null,1))})" "$OUTD/selfcheck.json"
+# 結果檔附上 commit、index.html SHA-256、秒數：CI 總結工作用它確認自我驗收測的是同一版（2026-12-01）
+printf '%s\n' "${RES[@]}" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=s.trim().split('\n').map(l=>{const [id,status,note]=l.split('|');return {id,status,note}});const fs=require('fs');const sha=require('crypto').createHash('sha256').update(fs.readFileSync(process.argv[2])).digest('hex');fs.writeFileSync(process.argv[1],JSON.stringify({commit:process.argv[3]||null,sha256:sha,seconds:+process.argv[4],checks:r},null,1))})" "$OUTD/selfcheck.json" "$REPO/index.html" "$(git -C "$REPO" rev-parse HEAD 2>/dev/null)" "$(( $(date +%s) - T_START ))"
 echo "== 自我驗收：${#RES[@]} 項，失敗 $FAILN 項（結果存在 $OUTD/selfcheck.json）"
 [ $FAILN -eq 0 ]

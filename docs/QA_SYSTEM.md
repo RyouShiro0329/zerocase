@@ -20,7 +20,7 @@
 ## 報告（`test-results/`，不進 git；CI 上傳成「test-results」，保留 14 天）
 - `report.json`：模式、參數、開始／結束時間（台北）、總秒數、遊戲版本／Build／版本時間、index.html SHA-256 與大小、commit、分支、有沒有未提交修改、Node 與 playwright 版本、每個階段的狀態／秒數／說明／失敗項目／暫緩項目／警告／細節、總結。
 - `report.md`：同樣內容的表格（CI 會放在那次執行的 Summary）。
-- `node-tap.txt`（Node 原始輸出）、`integrity.json`、`browser-smoke.json`、`long-route.json`（每個尺寸的錯誤分類、步數、節點數）、`screenshots/`（失敗時的截圖）、`selfcheck.json`（自我驗收）。
+- `node-tap.txt`（Node 原始輸出）、`integrity.json`、`browser-smoke.json`、`long-route.json`（每個尺寸的錯誤分類、步數、節點數）、`screenshots/`（失敗時的截圖）、`selfcheck.json`（自我驗收）。CI 上「test-results」的最上層是總結合併後的報告，`parts/part-run_all/`、`parts/part-selfcheck/` 是兩個工作各自的原始結果與截圖。
 
 ## 防弱化檢查（`tests/helpers/integrity.cjs`）
 和基準（`QA_BASE`，預設 `origin/main`；CI 是 PR 要合進去的分支）比：
@@ -69,8 +69,23 @@
 - 新名稱沒寫說明、表裡有遊戲已經不用的名稱、文件少列名稱 → 失敗。缺口（意外沒有聲音、沒有備援、沒用到的名稱等）**只列成暫緩，不換音效**。
 - 素材掃描順便補上敵人招式的 `pre` 欄位（出手前的聲音，例如 spit）。
 
-## 自我驗收（`tests/qa-selfcheck.sh`，CI 每次都跑，約 5 分鐘）
+## CI 三個工作與總結（2026-12-01 主人同意）
+完整測試（`.github/workflows/test.yml`）拆成三個工作，檢查內容一項都沒少，只是兩台機器同時跑（一輪約 25 分 → 約 19 分）：
+- `run_all`（主體）：建置一致性＋`bash tests/run_all.sh full 40 480`，上傳 `part-run_all`。
+- `selfcheck`（自我驗收）：`bash tests/qa-selfcheck.sh`，和主體同時跑，上傳 `part-selfcheck`。`selfcheck.json` 會記 commit、index.html SHA-256、秒數。
+- `summary`（總結）：`needs` 兩個工作、`if: always()`（前面失敗也會跑），用 `node tests/helpers/test-reporter.cjs merge` 合成一份 `report.json`／`report.md`（Summary 頁面也有），整包上傳成「test-results」。**看結果只看「總結」**。
+
+總結會失敗的情況（三層，任何一層不對都不能寫全部通過）：
+1. 工作層：`tests/stages.json` 的 `ci.jobs` 任何一個失敗（失敗）、被略過或取消（未測試）、總結沒等到它（出錯）。重跑過（第 2 次以上執行）會寫警告。
+2. 結果層：沒有主體報告或自我驗收結果、主體不是完整模式、冒煙步數或長路線動作數低於 `ci.minArgs`、commit 或 index.html SHA-256 和總結工作自己 checkout 的不一樣（出錯）。
+3. 階段層：主體的階段照 `runAll` 清單核對，缺＝未測試、重複＝出錯；自我驗收有一項失敗＝失敗、未測試＝未測試、一項都沒有＝出錯。
+
+必要階段清單 `tests/stages.json`：`run_all.sh` 的 `finish` 也照它核對（以前只看有記錄到的階段，少跑一段照樣寫全部通過，這是 2026-12-01 補上的漏洞）。拿掉階段等於讓檢查變弱，要主人同意。
+`tests/ci-workflow.test.cjs`（Node 測試，FAST 就跑）用 `tests/helpers/ci-contract.cjs` 核對 test.yml：工作都在、總結有等每個工作且是 `if: always()`、步數不低於規定、工作沒有 `if:` 或 `continue-on-error`、`run_all.sh` 每個必要階段都有跑。
+
+## 自我驗收（`tests/qa-selfcheck.sh`，CI 獨立一個工作，約 7～8 分鐘）
 在暫存目錄故意製造失敗，確認工具不會說謊：V01 沒有 playwright、V02 SKIP_LONG、V03 Node 測試失敗／壞檔／沒有總結、V04 報告欄位與實際相符、V11 guard 被改、V12 測試被刪或變少、V13 必要圖片 404；PR-B 加 V05 同種子兩次操作紀錄相同、V06 遊戲一直忙（逾時要記錄、超過上限失敗）、V10 點了沒反應（無效動作、卡死）。PR-C 加 V14 素材（拿掉動態音效檔、敵人立繪、放不存在的音效名稱）、V15 環境相容（客房抽到烏鴉、地鐵抽到街上事件、沒分類的新事件）、V16 戰鬥（戰利品給兩次、一下扣兩次血、配樂停在戰鬥、一回合出手兩次、打完卡住，各要被抓到；沒改的對照組要通過）。PR-D 加 V17 QTE（qte() 永遠成功 → 不點、點錯、按錯、太慢、撲倒沒躲開都要抓到；吞掉 WASD → 鍵盤情境失敗）、V18 音訊（無聲檔、壞檔、載入警告；配樂停在戰鬥、背景收不到通知）、V19 音效對應表（沒寫說明的新名稱）。V06、V10 用暫存複本的 index.html 製造故障，倉庫的遊戲不動。
+2026-12-01 加：V26 CI 總結合併（`tests/merge-selfcheck.cjs` 真的跑 `test-reporter.cjs merge`：少一個階段、重複、失敗、CI 略過、沒有主體或自我驗收結果、FAST、長路線調低、commit／SHA-256 不符、工作失敗／略過／取消／沒等到、沒收到工作結果，每一種都要讓總結失敗，而且是預期的那一層抓到；完整的對照組要通過）、V27 run_all.sh 少跑 QTE → 報告補成未測試、exit≠0、V28 test.yml 或 run_all.sh 被改壞（總結少等工作、拿掉 if: always()、步數調低、工作加條件或 continue-on-error、刪工作、少跑階段）都要被抓到。
 自我驗收的情境由 Claude 依 PR-A 範圍定義（規格書原文的 V 編號細節不在這次對話可讀的文件裡）；之後有出入照規格書調整。
 
 ## PR-E：固定版面、基準截圖與樣式防護
