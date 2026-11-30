@@ -1,3 +1,11 @@
+測試工具（Claude，2026-12-01，主人定案「技術債整理」第 1 步；遊戲不升版，仍是 v0.75.0・Build163，index.html 沒動）
+- 新增最終內容快照：載入遊戲後把所有資料表（節點、選項、事件、地點規則、路線、結局、物品、武器、技能、敵人、角色等 24 張）的最終內容存成基準 tests/baselines/content/snapshot.json；依旗標換的文字在開局、旗標全開、第 8 天停電三組狀態各算一次。之後整理補丁，玩家看到的東西必須一字不差。
+- 新增棘輪：跨檔案修改（A 檔案定義、B 檔案回頭改）目前 398 處，只能減少、不能增加（tests/baselines/content/patch-layers.json）。比盤點的 386 多 12：算法不同（這次連刪除、只改函式的地方都算；盤點腳本沒留下，無法逐筆對照），以 398 為準。
+- 新增工具：tools/content-snapshot.cjs（檢查、更新基準、列清單）、tools/show-node.cjs（印出節點最終樣子，和每個欄位、選項在哪個檔案哪一行定義或修改）。
+- 新增測試：tests/content-snapshot.test.cjs（5 項，含「改一個字、換選項順序、換節點順序都抓得到」）。tests/helpers/game-vm.cjs 把建立假瀏覽器環境抽成 makeContext()，行為不變；新增 tests/helpers/content-vm.cjs、content-snapshot.cjs。沒有改任何舊測試，guard.test.cjs 沒改。
+- 測試：FAST 606 項通過 603、暫緩 3（原本就暫緩）；自己故意改一個字、加一處跨檔案修改，檢查都會失敗，已還原。
+- 碰到的舊規則：無。docs/HANDOFF.md 新增「技術債整理進度」。
+
 測試工具（Claude，2026-12-01，主人要求；遊戲不升版，仍是 v0.75.0・Build163）
 - 修正總結報告「CI 工作結果」的說明：同時有工作失敗和被略過時，以前只寫失敗的那個，現在每一類都寫出來（故障演練 #107 發現）。判定本來就正確，沒有變。
 - 新增測試：tests/ci-workflow.test.cjs 多一項（失敗＋略過時兩個都要寫出來）。

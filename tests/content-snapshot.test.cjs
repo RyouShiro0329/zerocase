@@ -1,0 +1,61 @@
+// 最終內容快照＋跨檔案修改棘輪（Claude 2026-12-01，技術債整理第 1 步，主人定案 zerocase/PROPOSAL_TECH_DEBT.md）
+// 1. 所有資料表的最終內容必須和 tests/baselines/content/snapshot.json 一字不差（整理補丁時證明玩家看到的東西沒變）。
+// 2. 跨檔案修改（A 檔案定義、B 檔案回頭改）只能減少、不能增加；減少了要更新基準，把棘輪往下鎖。
+// 3. 逐檔載入（用來判斷出處）的最終結果必須和 index.html 整份載入完全相同，證明出處判斷可信。
+// 改內容是刻意的：node tools/content-snapshot.cjs --update-snapshot，並在 PR 寫原因。
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {execFileSync}=require('node:child_process');
+const path=require('node:path');
+const {checkSnapshot,checkLayers}=require('../tools/content-snapshot.cjs');
+const {load}=require('./helpers/game-vm.cjs');
+const {loadStaged,fp,TABLES}=require('./helpers/content-vm.cjs');
+const S=require('./helpers/content-snapshot.cjs');
+
+// 第 1 步開始時（v0.75.0）的跨檔案修改數；之後只能比這個少，基準檔也不能被改回更多
+const CEILING=398;
+
+test('最終內容和基準一字不差',()=>{
+  const r=checkSnapshot();
+  assert.ok(r.ok,r.msgs.join('\n'));
+});
+
+test('跨檔案修改沒有增加（棘輪）',()=>{
+  const r=checkLayers();
+  assert.ok(r.ok,r.msgs.join('\n'));
+  assert.ok(r.base.總數<=CEILING,`棘輪基準 ${r.base.總數} 超過第 1 步的上限 ${CEILING}：基準只能往下改`);
+  assert.equal(r.base.清單.length,r.base.總數,'棘輪基準的總數和清單筆數不一致（不要手改基準）');
+});
+
+test('逐檔載入的最終結果和 index.html 整份載入完全相同',()=>{
+  const st=loadStaged();
+  const g=load();
+  const diffs=[];
+  for(const name of TABLES){
+    const a=g.run(`typeof ${name}==='undefined'?undefined:${name}`);
+    const b=require('node:vm').runInContext(`typeof ${name}==='undefined'?undefined:${name}`,st.c);
+    if(fp(a)!==fp(b))diffs.push(name);
+  }
+  assert.deepEqual(diffs,[],'這些資料表逐檔載入和整份載入結果不同：'+diffs.join('、'));
+});
+
+test('快照會抓到內容改動：改一個字、換選項順序、改 getter 都會被發現',()=>{
+  const base=S.snapshot();
+  const clone=()=>JSON.parse(JSON.stringify(base));
+  const a=clone();a.表.N.A1.t=a.表.N.A1.t+'。';
+  assert.ok(S.diff(base,a).some(d=>d.路徑==='表.N.A1.t'));
+  const b=clone();const c=b.表.N.A1.c;[c[0],c[1]]=[c[1],c[0]];
+  assert.ok(S.diff(base,b).length>0);
+  const k=Object.keys(base.表.N);const e=clone();const n={};for(const x of [k[1],k[0],...k.slice(2)])n[x]=e.表.N[x];e.表.N=n;
+  assert.ok(S.diff(base,e).some(d=>/欄位順序/.test(d.基準)),'節點順序變了要被發現（抽牌順序會跟著變）');
+  // getter 在三組固定狀態都有算出結果
+  assert.deepEqual(Object.keys(base.表.EVPOOL.find(x=>x.id==='atm').t.值),S.STATES.map(s=>s[0]));
+  assert.ok(!JSON.stringify(base).includes('"錯誤"'),'有 getter 在固定狀態下算不出來');
+});
+
+test('show-node 列出節點的定義與修改出處',()=>{
+  const out=execFileSync(process.execPath,[path.join(__dirname,'../tools/show-node.cjs'),'A1','--brief'],{encoding:'utf8'});
+  assert.match(out,/定義：src\/story\.js:\d+/);
+  assert.match(out,/src\/story4_hotel_xpl\.js/);
+  assert.match(out,/選項（c）：/);
+});
