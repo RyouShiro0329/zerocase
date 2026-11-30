@@ -131,7 +131,7 @@ async function strike(f,mv,ts){const F=G.fight,T=FT(f);if(!G.fight)return;
   if((!mv.gun||!T.mag||f.mag>0))beginBattleBgmOnce();
   if(mv.pre)await sndW(mv.pre,.9,1800,.65);
   for(const t of ts){if(!G.fight||G.over)break;
-    if(t.counter&&await counterTry(f,mv,t))continue;/* v0.73.0 本能反制：只反制單體普通近戰，細節在 engine_d_maggie.js */
+    if(t.counter&&await counterTry(f,mv,t))continue;/* v0.73.0 破綻判讀（原本能反制）：只反制單體普通近戰，細節在 engine_d_maggie.js */
     let h=mv.hits||1;if(mv.gun&&T.mag){h=Math.min(h,f.mag);f.mag-=h;if(h<=0){out(`${f.n}的彈匣打空了。`,'sys',true);break}}
     F.rhyKey=f.id+'@'+(F.rhyN=(F.rhyN||0)+1);try{await foeHit(f,mv,t,h)}finally{F.rhyKey=null}}/* 同一個敵方行動多段命中只算一次受傷 */
   if(mv.after==='open'){f.open=1;out(`${f.n}這一下貼得太近，自己也露出了破綻：到${pn(f)}下次行動前防禦 −2。`,'good',true)}
