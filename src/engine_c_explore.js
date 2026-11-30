@@ -152,7 +152,7 @@ const darLoc=L=>ZONES[L]?'z:'+ZONES[L].loc:'l:'+L;
 // v0.40.0 惡值太高：需要信任的選項多一關統帥檢定（本來就要檢定的難度 +3）。複本要固定，usedKey 才找得到
 const TRUSTC=new WeakMap();
 function trustCh(cs){if(!G||!evilTeam())return cs;return cs.map(c=>{if(!c.trust)return c;let x=TRUSTC.get(c);if(x)return x;
-  x=c.k?Object.assign({},c,{d:c.d+3}):Object.assign({},c,{k:'CHA',d:14,s:'統帥檢定',ng:{t:'對方看了你們很久，最後搖了搖頭。「我聽說過你們。」',stay:1}});
+  x=c.k?Object.assign({},c,{d:c.d+3}):Object.assign({},c,{k:'CHA',neg:1,d:14,s:'統帥檢定',ng:{t:'對方看了你們很久，最後搖了搖頭。「我聽說過你們。」',stay:1}});
   TRUSTC.set(c,x);return x})}
 function darCh(cs){if(!G||!G.dar||G.dar.node!==G.node||G.ev!=null||!N[G.dar.to])return cs;
   return cs.concat([{l:'跟著「祂」的指引走',s:`……往${N[G.dar.to].n}……`,go:G.dar.to,t:'q',tf:()=>rnd(30,60),kind:'移動',darGo:1}])}

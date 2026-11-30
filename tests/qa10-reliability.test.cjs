@@ -225,7 +225,7 @@ test('階段 B-1（承傷拆解、lockGear 與 CLI --ab 配對比較）：真實
   assert.equal(unlocked.status,'PASS');
   const gCheck=load();
   await gCheck.run(`(async()=>{
-   newRun([{kind:'maggie',pid:'p1',name:'甲'}],{diff:'normal'},'solo');
+   newRun([{kind:'liao',pid:'p1',name:'甲'}],{diff:'normal'},'solo');
    const p=G.players[0];addIForce(p,'riotvest',1);
    globalThis.__arBefore=armorOf(p);
    await useItem(p,'riotvest');
@@ -238,7 +238,7 @@ test('階段 B-1（承傷拆解、lockGear 與 CLI --ab 配對比較）：真實
 
   // 驗證模擬器內 lockGear=true 時背包給防爆背心也不會穿上
   const lockedArena=await simulate(5,{
-   mode:'arena',policy:'tactical',maxActions:35,builds:[{kind:'maggie'}],
+   mode:'arena',policy:'tactical',maxActions:35,builds:[{kind:'liao'}],
    arenaSpec:{n:1,types:['infected']},arenaSetup:{items:{riotvest:1}},lockGear:true
   });
   assert.equal(lockedArena.status,'PASS');

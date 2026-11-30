@@ -23,7 +23,7 @@ function craftMsg(t,ok){CMSG=t;if(ok)SLOTS=[];if(OVK==='craft')panel('craft');el
 // 左欄：角色資料
 function sheet(m){
   const pr=PRESETS[m.kind]||GUESTS[m.kind];const nx=XPT[m.lv-1];
-  const ab=[];if(pr){ab.push(`<b>${pr.p}</b>　${pr.pd}`,`<b>${pr.actn}</b>　${pr.actd}`)}for(const t of m.traits){const td=talDef(t);if(td)ab.push(`<b>天賦・${td.n}</b>　${td.d}`)}
+  const ab=[];if(pr&&pr.core){ab.push(...maggieAbilityRows(pr))}else if(pr){ab.push(`<b>${pr.p}</b>　${pr.pd}`,`<b>${pr.actn}</b>　${pr.actd}`)}for(const t of m.traits){const td=talDef(t);if(td)ab.push(`<b>天賦・${td.n}</b>　${td.d}`)}
   if(m.skill&&cskDef(m.skill)){const C=cskDef(m.skill);const left=skLeft(m,m.skill);ab.push(`<b>技能・${C.n}</b>　${C.d}${C.per!=='free'?`　<small>${{fight:'每場一次',area:'每區域一次'}[C.per]}${left?'':'（已使用）'}</small>`:''}`);
     const can=teamHere(m)&&G.phase!=='fight'&&!G.busy&&!m.down&&!m.dead&&!m.mad,canEx=can&&G.phase==='node'&&G.ev==null;
     if(!G.fight&&(m.skill==='brew'||m.skill==='j_synth'))ab.push(ibt('data-brew="molotov"',`${C.n}：做一個燃燒瓶`,!left,can)+ibt('data-brew="sbandage"',`${C.n}：做消毒繃帶 ×2`,!left,can)+(m.skill==='j_synth'?ibt('data-brew="med"',`${C.n}：做急救敷料包`,!left,can):''));

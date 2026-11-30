@@ -23,6 +23,7 @@
     "engine_c_explore.js",
     "engine_d_combat.js",
     "engine_d_foes.js",
+    "engine_d_maggie.js",
     "engine_d_items.js",
     "qte.js",
     "net.js",

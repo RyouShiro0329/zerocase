@@ -29,7 +29,7 @@ function rosterOf(cat){return cat==='guest'?Object.entries(GUESTS).map(([k,g])=>
 function charDetail(k){const J=JOBS[k],pr=PRESETS[k]||GUESTS[k];const st=J?Object.assign({},J.st):pr.st;const td=J?talDef(J.tal):null,skd=J?cskDef(J.sk):null,tb=td?td.st:(pr.bon||{});
   const R=rulerR(Object.keys(STN).map(s=>st[s]+(tb[s]||0)));const rows=Object.keys(STN).map(s=>`<div class="cstat"><b>${STN[s]}</b>${ruler(st[s],tb[s]||0,R)}<span>${st[s]}${tb[s]?` +${tb[s]}＝${st[s]+tb[s]}`:''}</span></div>`).join('');
   const gear=(J?J.gear:pr.gear).map(([id])=>WEAP[id].n),items=Object.entries((J?J.items:pr.items)||{}).map(([i,q])=>ITEMS[i].n+(q>1?'×'+q:''));
-  const ab=J?`<b>天賦・${td.n}</b>：${td.d}<br><b>技能・${skd.n}</b>：${skd.d}`:`<b>${pr.p}</b>：${pr.pd}<br><b>${pr.actn}</b>：${pr.actd}`;
+  const ab=J?`<b>天賦・${td.n}</b>：${td.d}<br><b>技能・${skd.n}</b>：${skd.d}`:pr.core?maggieAbilityRows(pr).join('<br>'):`<b>${pr.p}</b>：${pr.pd}<br><b>${pr.actn}</b>：${pr.actd}`;
   // v0.33.0 訪客：專武技能、代價、立繪
   const wsk=!J&&pr.img&&GUESTS[k]?(pr.gear||[]).flatMap(([id])=>WEAP[id].sk.map(x=>`<br><b>${SKILL[x].n}</b>：${SKILL[x].d}`)).join('')+(pr.xd?`<br>${pr.xd}`:''):'';
   const tx=`<b>${J?J.n+'・'+J.role:pr.n+'・'+pr.role}</b><small>${J?J.d:pr.d}</small>${rows}<small>${ab}${wsk}<br>初始物品：${[...gear,...items].join('、')||'無'}${(J||pr).usd?`；現金 $${(J||pr).usd}`:''}。另外可以帶 ${FIXED_LOAD+packs()} 點物品。</small>`;

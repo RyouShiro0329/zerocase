@@ -17,8 +17,8 @@
       "type": "font",
       "priority": 0,
       "required": true,
-      "hash": "249455e5376047d4a77f4e4dde65ede206e30418d741b0e9d13b0a4278000940",
-      "size": 1432396
+      "hash": "c00fbabe08e399b8afc00a3848fd56701b1e6c76cefdcbd1bcd637922e115d33",
+      "size": 1435804
     },
     {
       "id": "fx/arrow-12.webp",
@@ -750,6 +750,15 @@
       "size": 2540
     },
     {
+      "id": "img/item/lawid.webp",
+      "url": "img/item/lawid.webp",
+      "type": "image",
+      "priority": 2,
+      "required": false,
+      "hash": "2f544ab60c7824c799e48e523fb2a48946331cbd3bc5eb7ce2e36d362edb711b",
+      "size": 1256
+    },
+    {
       "id": "img/item/lighter.webp",
       "url": "img/item/lighter.webp",
       "type": "image",
@@ -766,6 +775,15 @@
       "required": false,
       "hash": "245249c63456353bec5137e5df90b9031fc12915104beaeaa3aa79928bd8fc6d",
       "size": 1860
+    },
+    {
+      "id": "img/item/mcoat.webp",
+      "url": "img/item/mcoat.webp",
+      "type": "image",
+      "priority": 2,
+      "required": false,
+      "hash": "bfc848591346af52718c87344702cb1c7b0a24882fb112d9b0b6c4278abe37e6",
+      "size": 2300
     },
     {
       "id": "img/item/med.webp",
