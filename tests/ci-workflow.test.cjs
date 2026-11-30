@@ -25,3 +25,9 @@ test('合併：全部齊全才通過，自我驗收沒有結果就不算通過',
  assert(ok.stages.every(s=>s.status==='PASS'),JSON.stringify(ok.stages));
  assert.equal(merge({runAll,selfcheck:null,needs,expect,cfg}).stages.find(s=>s.id==='selfcheck').status,'ERROR');
 });
+test('合併：工作同時有失敗和被略過時，狀態是失敗，說明兩個都寫出來',()=>{
+ const runAll={mode:'full',commit:'c1',game:{sha256:'s1'},args:{smokeSteps:40,longSteps:480},stages:cfg.runAll.map(s=>({id:s.id,name:s.name,status:'PASS',seconds:1}))};
+ const j=merge({runAll,selfcheck:null,needs:{run_all:{result:'failure'},selfcheck:{result:'skipped'}},expect:{commit:'c1',sha256:'s1'},cfg}).stages.find(s=>s.id==='jobs');
+ assert.equal(j.status,'FAIL');
+ assert.match(j.note,/工作失敗：run_all/);assert.match(j.note,/工作沒有跑完：selfcheck（skipped）/);
+});
