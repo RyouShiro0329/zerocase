@@ -741,7 +741,7 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 <div id="gate"><div class="in"><div class="mark">ZC</div><span class="k">ZeroCase · Chapter One</span><h1>零號病例</h1><p class="note">2038 年。你在一間陌生的旅館房間裡醒來，床頭的手機顯示 20:00。</p><button class="btn go" id="gateGo"><b>進入遊戲</b></button><p class="note">會切換成橫向全螢幕並開啟音效。<br>若裝置不支援全螢幕，畫面仍會自動轉成橫向。</p><button class="ghost" id="gateNo">不要全螢幕，直接進入</button><div id="gacct" hidden></div></div></div>
 </div>
 <script>
-const ZC_VER={"v": "0.73.1", "b": 157, "t": "2026-11-30T16:49:04+08:00"};
+const ZC_VER={"v": "0.74.0", "b": 158, "t": "2026-11-30T17:32:11+08:00"};
 const ITEMS={
  // 醫療
  bandage:{n:'繃帶',t:'med',d:'止住流血，感染 −3，生命 +3。',stop:1,inf:3,hp:3,snd:'heal'},
@@ -1096,7 +1096,7 @@ const PRESETS={
  maggie:{n:'麥琪・雷爾戈',role:'律師',img:'s_maggie',lock:75,st:{STR:5,AGI:1,CON:2,PER:0,INT:0,CHA:0},bon:{STR:1},
   core:'格鬥節奏',cored:'戰鬥中連續打中會「找到節奏」，最多三層：找到節奏、掌握節奏、格鬥優勢。近戰或徒手打中並造成傷害 +1 層；近戰完全落空 −1 層；只要實際受傷就一口氣 −2 層。只在戰鬥中有效，每場新戰鬥從零開始，不會自己衰減。用槍、用道具、格擋、閃避都不會增減。',
   p:'纏鬥',pd:'力量 +1（可超過上限 5）。依格鬥節奏加成近戰與徒手：一層命中 +1、兩層命中 +2、三層命中 +2 且傷害 +1。槍械、遠程、投擲與噴火器不吃加成。受傷會立刻掉兩層，滿節奏也不會讓你免疫任何傷害或異常。',
-  act:'counter',actn:'破綻判讀',actd:'消耗 1 層節奏，不用掉回合：擺出反制架勢，到你下次行動前，第一次被單體近戰普通攻擊時有 70% 閃開並用近戰或空手反擊一次。反擊不增加節奏、不能再反制；槍擊、弓弩、火焰、範圍、蓄力與要靠反應的攻擊無效。沒被攻擊或失敗，節奏不退；失敗而受傷，照樣掉兩層。',
+  act:'counter',actn:'破綻判讀',actd:'消耗 1 層節奏，不用掉回合：擺出反制架勢，到你下次行動前，第一次被單體近戰普通攻擊時有 70% 閃開並用近戰或空手反擊一次。反擊不增加節奏、不能再反制；槍擊、弓弩、火焰、範圍、蓄力與要靠反應的攻擊無效。沒被攻擊或失敗，節奏不退；失敗而受傷，照樣掉兩層。困獸之鬥：戰鬥中生命降到上限 40% 以下時，多擋 1 點傷害（像護甲，穿透護甲的攻擊擋不掉），而且反制成功時恢復 2 點生命。',
   wd:'冠軍指虎只有麥琪能用，耐久上限 50，壞了就永久消失，修不回來也買不到；可以用膠帶、強力膠或修理工具組維修。專屬技能「趁勝追擊」「破勢重擊」要花節奏，用的人也要承擔落空與耐久的代價。',
   idesc:'律師證：只有麥琪能用，不會用掉。帶著它，每個區域第一次交涉檢定失敗時可以「據理力爭」，重擲一次。外套：腰間那件，受到的傷害 −1。',
   ex:'交涉與談判',exd:'律師的專長。與人說理、說服、談條件、請求協助這類非戰鬥的人際交涉，魅力檢定 +4，只有麥琪本人擲骰時有效，不保證成功，也不減免價錢或代價。',
@@ -6346,7 +6346,7 @@ const TOOLK=['flashlight','extinguisher'];const TOOLN=2;
 const toolOn=(p,k)=>!!(p&&p.tl&&p.tl.includes(k)&&hasI(p,k));
 const itemReady=(p,k)=>TOOLK.includes(k)?toolOn(p,k):hasI(p,k);
 function autoTools(p){if(!Array.isArray(p.tl))p.tl=[];while(p.tl.length<TOOLN)p.tl.push(null);for(let i=0;i<TOOLN;i++)if(p.tl[i]&&!hasI(p,p.tl[i]))p.tl[i]=null;for(const k of TOOLK)if(hasI(p,k)&&!p.tl.includes(k)){const i=p.tl.indexOf(null);if(i<0)break;p.tl[i]=k}}
-function armorOf(p){let a=0;for(const s of EQS){const e=p.eq&&p.eq[s];if(e&&ITEMS[e.k])a+=ITEMS[e.k].armor||0}return a}
+function armorOf(p){let a=0;for(const s of EQS){const e=p.eq&&p.eq[s];if(e&&ITEMS[e.k])a+=ITEMS[e.k].armor||0}return a+(corneredOn(p)?1:0)}/* v0.74.0 困獸之鬥：麥琪低血量時多擋 1 點，細節在 engine_d_maggie.js */
 // 計算、面板與事件共用來源；有效屬性與「僅限檢定」分開，保留原有數值。
 function statEffects(p){const a=[],L=G&&LV[G.lv]||{},fx=L.fx||{},dark=!toolOn(p,'flashlight')&&!hasNightowl(p);
   const add=(id,label,why,mods,check)=>a.push({id,label,why,mods,check:!!check});
@@ -9064,6 +9064,8 @@ function maggieSay(p,k){if(!isMaggie(p)||p.dead||p.down||p.mad||p.away)return;co
   if(d[2]!=null&&RNG()>=d[2])return;if(bag)bag[k]=(bag[k]||0)+1;
   out(`${nm(p)}：「${d[0]}」`,'sys',true)}
 const maggieAllySay=down=>{for(const q of (G.players||[]))if(q!==down&&isMaggie(q))maggieSay(q,'ally')};
+/* ---- 困獸之鬥（v0.74.0，破綻判讀的低血量延伸）：戰鬥中生命在上限 40% 以下，多擋 1 點傷害（像護甲，穿透護甲的攻擊擋不掉），破綻判讀成功時再恢復 2 點生命 ---- */
+const corneredOn=p=>!!(p&&G&&G.fight&&isMaggie(p)&&p.hp>0&&p.hp<=p.max*.4);
 /* ---- 破綻判讀（原本能反制） ---- */
 const counterCan=p=>rhyLive(p)&&!p.skip&&!p.dazed;
 /* 符合條件的敵方攻擊：單體、普通、近戰。排除槍擊、弓弩、投擲、火焰、範圍、蓄力預告、QTE、危險檢定 */
@@ -9079,7 +9081,9 @@ async function counterTry(f,mv,t){if(!t.counter)return false;
   if(!counterCan(t)){t.counter=0;return false}
   if(!counterElig(f,mv))return false;
   t.counter=0;/* 第一次符合條件的攻擊就用掉架勢，成功或失敗都一樣 */
-  if(RNG()<.7){snd('whoosh');out(`${f.n}撲向${nm(t)}——身體比腦袋先動，側身讓開，順勢反擊。`,'good');maggieSay(t,'counter');await counterHit(t,f);return true}
+  if(RNG()<.7){snd('whoosh');out(`${f.n}撲向${nm(t)}——身體比腦袋先動，側身讓開，順勢反擊。`,'good');maggieSay(t,'counter');
+    if(corneredOn(t)){const b=t.hp;t.hp=Math.min(t.max,t.hp+2);if(t.hp>b)out(`借力反擊——${nm(t)}撐著最後一口氣，生命 +${t.hp-b}。`,'good')}/* 困獸之鬥 */
+    await counterHit(t,f);return true}
   out(`${nm(t)}想要反制，但慢了半拍。`,'sys',true);return false}
 /* 反擊用手上能用的近戰武器；右手、左手都沒有近戰武器就改用空手，不會自動開槍 */
 async function counterHit(p,f){const F=G.fight;F.actTok=(F.actTok||0)+1;p.rhyAcc=null;
@@ -9105,7 +9109,7 @@ function argueUse(p){p.argZ=p.argZ||[];p.argZ.push(String(G.lv))}
 /* ---- 介面 ---- */
 /* 三格節奏指示：用文字與小格呈現，不顯示 0／3 這種數字 */
 function rhyMarkup(p){if(!isMaggie(p)||!G||!G.fight)return '';const r=rhyOf(p);
-  return `<div class="rhy" data-rhy="${r}" aria-label="格鬥節奏：${RHY_NAME[r]}"><small>節奏</small><span class="rhc">${[1,2,3].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</span><b>${RHY_NAME[r]}</b>${p.counter?'<em>反制架勢</em>':''}</div>`}
+  return `<div class="rhy" data-rhy="${r}" aria-label="格鬥節奏：${RHY_NAME[r]}"><small>節奏</small><span class="rhc">${[1,2,3].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</span><b>${RHY_NAME[r]}</b>${p.counter?'<em>反制架勢</em>':''}${corneredOn(p)?'<em>困獸之鬥</em>':''}</div>`}
 /* 角色頁與選角頁共用的完整能力說明（核心機制、天賦、主動技能、專屬武器與專武技能、專屬道具、探索專長、弱點與代價） */
 function maggieAbilityRows(pr){const rows=[`<b>核心機制・${pr.core}</b>　${pr.cored}`,`<b>天賦・${pr.p}</b>　${pr.pd}`,`<b>主動技能・${pr.actn}</b>　${pr.actd}`];
   for(const [id] of pr.gear||[]){const w=WEAP[id];if(!w||!w.sig)continue;rows.push(`<b>專屬武器・${w.n}</b>　${pr.wd||w.d}（耐久上限 ${w.dur}）`);for(const k of w.sk)if(SKILL[k]&&SKILL[k].rhy)rows.push(`<b>專武技能・${SKILL[k].n}</b>　${SKILL[k].d}`)}
