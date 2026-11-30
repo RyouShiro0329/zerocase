@@ -35,6 +35,8 @@ function maggieSay(p,k){if(!isMaggie(p)||p.dead||p.down||p.mad||p.away)return;co
   if(d[2]!=null&&RNG()>=d[2])return;if(bag)bag[k]=(bag[k]||0)+1;
   out(`${nm(p)}：「${d[0]}」`,'sys',true)}
 const maggieAllySay=down=>{for(const q of (G.players||[]))if(q!==down&&isMaggie(q))maggieSay(q,'ally')};
+/* ---- 困獸之鬥（v0.74.0，破綻判讀的低血量延伸）：戰鬥中生命在上限 40% 以下，多擋 1 點傷害（像護甲，穿透護甲的攻擊擋不掉），破綻判讀成功時再恢復 2 點生命 ---- */
+const corneredOn=p=>!!(p&&G&&G.fight&&isMaggie(p)&&p.hp>0&&p.hp<=p.max*.4);
 /* ---- 破綻判讀（原本能反制） ---- */
 const counterCan=p=>rhyLive(p)&&!p.skip&&!p.dazed;
 /* 符合條件的敵方攻擊：單體、普通、近戰。排除槍擊、弓弩、投擲、火焰、範圍、蓄力預告、QTE、危險檢定 */
@@ -50,7 +52,9 @@ async function counterTry(f,mv,t){if(!t.counter)return false;
   if(!counterCan(t)){t.counter=0;return false}
   if(!counterElig(f,mv))return false;
   t.counter=0;/* 第一次符合條件的攻擊就用掉架勢，成功或失敗都一樣 */
-  if(RNG()<.7){snd('whoosh');out(`${f.n}撲向${nm(t)}——身體比腦袋先動，側身讓開，順勢反擊。`,'good');maggieSay(t,'counter');await counterHit(t,f);return true}
+  if(RNG()<.7){snd('whoosh');out(`${f.n}撲向${nm(t)}——身體比腦袋先動，側身讓開，順勢反擊。`,'good');maggieSay(t,'counter');
+    if(corneredOn(t)){const b=t.hp;t.hp=Math.min(t.max,t.hp+2);if(t.hp>b)out(`借力反擊——${nm(t)}撐著最後一口氣，生命 +${t.hp-b}。`,'good')}/* 困獸之鬥 */
+    await counterHit(t,f);return true}
   out(`${nm(t)}想要反制，但慢了半拍。`,'sys',true);return false}
 /* 反擊用手上能用的近戰武器；右手、左手都沒有近戰武器就改用空手，不會自動開槍 */
 async function counterHit(p,f){const F=G.fight;F.actTok=(F.actTok||0)+1;p.rhyAcc=null;
@@ -76,7 +80,7 @@ function argueUse(p){p.argZ=p.argZ||[];p.argZ.push(String(G.lv))}
 /* ---- 介面 ---- */
 /* 三格節奏指示：用文字與小格呈現，不顯示 0／3 這種數字 */
 function rhyMarkup(p){if(!isMaggie(p)||!G||!G.fight)return '';const r=rhyOf(p);
-  return `<div class="rhy" data-rhy="${r}" aria-label="格鬥節奏：${RHY_NAME[r]}"><small>節奏</small><span class="rhc">${[1,2,3].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</span><b>${RHY_NAME[r]}</b>${p.counter?'<em>反制架勢</em>':''}</div>`}
+  return `<div class="rhy" data-rhy="${r}" aria-label="格鬥節奏：${RHY_NAME[r]}"><small>節奏</small><span class="rhc">${[1,2,3].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</span><b>${RHY_NAME[r]}</b>${p.counter?'<em>反制架勢</em>':''}${corneredOn(p)?'<em>困獸之鬥</em>':''}</div>`}
 /* 角色頁與選角頁共用的完整能力說明（核心機制、天賦、主動技能、專屬武器與專武技能、專屬道具、探索專長、弱點與代價） */
 function maggieAbilityRows(pr){const rows=[`<b>核心機制・${pr.core}</b>　${pr.cored}`,`<b>天賦・${pr.p}</b>　${pr.pd}`,`<b>主動技能・${pr.actn}</b>　${pr.actd}`];
   for(const [id] of pr.gear||[]){const w=WEAP[id];if(!w||!w.sig)continue;rows.push(`<b>專屬武器・${w.n}</b>　${pr.wd||w.d}（耐久上限 ${w.dur}）`);for(const k of w.sk)if(SKILL[k]&&SKILL[k].rhy)rows.push(`<b>專武技能・${SKILL[k].n}</b>　${SKILL[k].d}`)}

@@ -8,7 +8,7 @@ const {analyzeRepo}=require('../tools/audit_deps.cjs');
 
 // v0.73.0 麥琪重製：含麥琪的 4 組基準因規則改變而更新（dar、liao＋guard 不含麥琪，保持原值）
 const GOLDEN={
-  'full-maggie-s3':{status:'PASS',actions:120,result:'action-cap',node:'L0',clock:3603,kills:10,taken:32,wounds:1,rounds:28,traceSha:'054664ef58cfcb85'},/* v0.73.1：趁勝追擊改為連打四下（主人指定），含麥琪的整局軌跡因此改變；其他角色、其他情境基準不變 */
+  'full-maggie-s3':{status:'PASS',actions:120,result:'action-cap',node:'Z3',clock:3408,kills:10,taken:31,wounds:1,rounds:30,traceSha:'d2b0c658b94af721'},/* v0.73.1 趁勝追擊改四下、v0.74.0 困獸之鬥：含麥琪的整局軌跡因此改變；其他角色、其他情境基準不變 */
   'full-dar-s5':{status:'PASS',actions:57,result:'death',node:'ED3',clock:642,kills:5,taken:16,wounds:0,rounds:13,traceSha:'596816ef065af05c'},
   'full-trio-s2':{status:'PASS',actions:23,result:'death',node:'A3',clock:141,kills:5,taken:66,wounds:1,rounds:11,traceSha:'ac8f9a1d4135611c'},
   'arena-inf-mix-s7':{status:'PASS',actions:13,result:'arena-victory',node:'A4',clock:20,kills:3,taken:11,wounds:1,rounds:7,traceSha:'07ce284b0507379f'},

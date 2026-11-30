@@ -170,7 +170,7 @@ const TOOLK=['flashlight','extinguisher'];const TOOLN=2;
 const toolOn=(p,k)=>!!(p&&p.tl&&p.tl.includes(k)&&hasI(p,k));
 const itemReady=(p,k)=>TOOLK.includes(k)?toolOn(p,k):hasI(p,k);
 function autoTools(p){if(!Array.isArray(p.tl))p.tl=[];while(p.tl.length<TOOLN)p.tl.push(null);for(let i=0;i<TOOLN;i++)if(p.tl[i]&&!hasI(p,p.tl[i]))p.tl[i]=null;for(const k of TOOLK)if(hasI(p,k)&&!p.tl.includes(k)){const i=p.tl.indexOf(null);if(i<0)break;p.tl[i]=k}}
-function armorOf(p){let a=0;for(const s of EQS){const e=p.eq&&p.eq[s];if(e&&ITEMS[e.k])a+=ITEMS[e.k].armor||0}return a}
+function armorOf(p){let a=0;for(const s of EQS){const e=p.eq&&p.eq[s];if(e&&ITEMS[e.k])a+=ITEMS[e.k].armor||0}return a+(corneredOn(p)?1:0)}/* v0.74.0 困獸之鬥：麥琪低血量時多擋 1 點，細節在 engine_d_maggie.js */
 // 計算、面板與事件共用來源；有效屬性與「僅限檢定」分開，保留原有數值。
 function statEffects(p){const a=[],L=G&&LV[G.lv]||{},fx=L.fx||{},dark=!toolOn(p,'flashlight')&&!hasNightowl(p);
   const add=(id,label,why,mods,check)=>a.push({id,label,why,mods,check:!!check});

@@ -248,3 +248,37 @@ test('台詞：主人定稿的句子、每場同一句有次數上限、只有�
   g.run("M.length=0;G.fight.say={};p.rhy=2;roll=15;Math.random=()=>.5;G.fight.foes[0].hp=100");await atk(g);assert.match(said(),/我找到節奏了。/,'升到三層');
   g.run("M.length=0;Math.random=()=>.9;maggieSay(p,'atk');maggieSay(p,'kill');maggieSay(p,'hurt')");assert.equal(said(),'','機率句 RNG 太大就不說');
 });
+
+// v0.74.0 困獸之鬥：破綻判讀的低血量延伸
+test('困獸之鬥：戰鬥中生命在上限 40% 以下才多擋 1 點；戰鬥外、血量夠、別的角色都不會',async()=>{
+  const g=setup();const max=g.run('p.max');
+  assert.equal(g.run('armorOf(p)'),1,'滿血只有外套的 1 點');
+  g.run(`p.hp=Math.floor(p.max*.4)`);assert.equal(g.run('armorOf(p)'),2,'40% 以下多擋 1 點');
+  g.run(`p.hp=Math.floor(p.max*.4)+1`);assert.equal(g.run('armorOf(p)'),1,'剛好超過 40% 就不算');
+  g.run('p.hp=1;G.fight=null');assert.equal(g.run('armorOf(p)'),1,'戰鬥外不啟動');
+  const n=setup({kind:'liao'});n.run('p.hp=1');assert.equal(n.run('armorOf(p)'),0,'奈勒爾不受影響');
+  assert.ok(max>=8);
+});
+test('困獸之鬥：敵人真的打中時，低血量比滿血少受 1 點，最低仍受 1 點；穿透護甲的攻擊擋不掉',async()=>{
+  const g=setup({h:15});g.run("p.rhy=0;Math.random=()=>.5;globalThis.hit=async(mv)=>{const b=p.hp;await foeHit(G.fight.foes[0],mv,p,1);return b-p.hp}");
+  const mv="{n:'抓',d:12,t:'抓',h:20}";
+  g.run('p.hp=p.max');const full=await g.run(`hit(${mv})`);
+  g.run('p.hp=Math.floor(p.max*.4)');const low=await g.run(`hit(${mv})`);
+  assert.ok(full>=2,'滿血時被打中：'+full);assert.equal(low,full-1,'低血量少受 1 點');
+  g.run("p.hp=Math.floor(p.max*.4)");const ap=await g.run("hit({n:'穿',d:12,t:'穿',ap:1,h:20})");
+  assert.ok(ap>=full+1,'穿透護甲：外套和困獸之鬥都擋不掉，比一般攻擊多受傷：'+ap+' vs '+full);
+});
+test('困獸之鬥：低血量時破綻判讀成功恢復 2 點生命；血量夠、反制失敗都不回',async()=>{
+  const g=setup();g.run('p.rhy=2;p.counter=1;Math.random=()=>.5;p.hp=Math.floor(p.max*.4)');const h0=g.run('p.hp');
+  assert.equal(await g.run("counterTry(G.fight.foes[0],{n:'抓',d:[1,4]},p)"),true);assert.equal(g.run('p.hp'),h0+2);
+  assert.match(g.run('M.join("")'),/借力反擊/);
+  g.run('p.rhy=2;p.counter=1;p.hp=p.max;M.length=0');await g.run("counterTry(G.fight.foes[0],{n:'抓',d:[1,4]},p)");assert.equal(g.run('p.hp'),g.run('p.max'),'滿血不回');
+  g.run('p.rhy=2;p.counter=1;p.hp=Math.floor(p.max*.4);Math.random=()=>.9');const h1=g.run('p.hp');
+  await g.run("counterTry(G.fight.foes[0],{n:'抓',d:[1,4]},p)");assert.equal(g.run('p.hp'),h1,'反制失敗不回血');
+});
+test('困獸之鬥：畫面標籤只在低血量出現；角色頁有說明',()=>{
+  const g=setup();
+  assert.ok(!g.run('rhyMarkup(p)').includes('困獸之鬥'));
+  g.run('p.hp=Math.floor(p.max*.4)');assert.ok(g.run('rhyMarkup(p)').includes('困獸之鬥'));
+  assert.match(g.run("maggieAbilityRows(PRESETS.maggie).join('')"),/困獸之鬥/);
+});
