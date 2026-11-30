@@ -1,6 +1,6 @@
 {
-  "playwright": "1.63.0",
-  "chromium": "158.0.8127.36",
+  "playwright": "1.58.2",
+  "chromium": "145.0.7632.6",
   "platform": "linux",
   "indexSha256": "0ac7d00fbf86cd64edf5ccfdb67a9b08103e19d686e7c006652d03b166976c4f"
 }
