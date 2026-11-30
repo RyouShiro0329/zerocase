@@ -25,3 +25,5 @@
 - **待主人實機確認**：網站版 Google 帳號登入（手機、電腦各按一次）與 Android 實機體驗；合成音（`ng`、`fumble`、`miss`）與強光 `click` 等主人試聽後再調。
 
 - **詳情視窗已上線（`v0.75.0`）**：`src/ui_detail.js`；列表用資料的 `s`（短說明，沒有就用 `d`），完整說明在「詳情」。新增超過 40 字的技能或道具時，要補 `s`（≤32 字），`tests/item-detail.test.cjs` 會檢查。合成頁材料格尚未加詳情。
+
+- **基準截圖快速檢查（`.github/workflows/ui-baseline.yml`）**：改到畫面後，推 `feat/`、`fix/`、`ci/` 分支會自動跑「固定版面與基準截圖」約 1～2 分鐘；失敗時到 Actions 下載 `ui-actual`（實際截圖＋報告），確認畫面正確再換進 `tests/baselines/ui/`、更新 `manifest.json` 的 `indexSha256`，之後才等完整測試，避免整輪完整測試（約 25 分鐘）因基準失敗而重跑。不取代完整測試。
