@@ -1,0 +1,19 @@
+{
+ "說明": "完整測試的必要階段清單（2026-12-01 主人同意：補上「少跑一個階段也會寫全部通過」的漏洞）。run_all.sh 的報告、CI 總結工作都照這份核對：清單上的階段沒有結果＝未測試（不算通過），重複＝測試工具出錯。要新增或拿掉階段，改這份並在 PR 寫明；拿掉階段等於讓檢查變弱，要主人同意。",
+ "runAll": [
+  {"id": "integrity", "name": "防弱化檢查"},
+  {"id": "node", "name": "Node 邏輯測試"},
+  {"id": "smoke", "name": "瀏覽器冒煙"},
+  {"id": "long", "name": "長路線"},
+  {"id": "survival", "name": "生存路線與戰鬥完整性"},
+  {"id": "qte", "name": "QTE 固定情境"},
+  {"id": "audio", "name": "真實瀏覽器音訊"},
+  {"id": "ui", "name": "固定版面與基準截圖"},
+  {"id": "multiplayer", "name": "多人演出與房主交接模擬"}
+ ],
+ "ci": {
+  "jobs": ["run_all", "selfcheck"],
+  "selfcheck": {"id": "selfcheck", "name": "測試工具自我驗收"},
+  "minArgs": {"smokeSteps": 40, "longSteps": 480}
+ }
+}

@@ -31,7 +31,7 @@
 - **本機必跑 FAST**：`bash tests/run_all.sh fast`（約 1 分鐘：防弱化檢查＋建置一致性＋全部 Node 測試，報告在 `test-results/report.json`，說明見 `docs/QA_SYSTEM.md`）。新功能或修正補 1～3 個聚焦測試放在 `tests/`。
 - **資料對照表同步**：新增地點、事件節點、隨機事件、意外種類時，要在 `tests/helpers/env-compat.cjs` 分類；新音效名稱要有檔案或合成音，並在 `tests/helpers/sfx-map.cjs` 的 `DESC` 補說明，執行 `node tests/helpers/sfx-map.cjs --md docs/audio/SFX_MAP.md` 更新（若有新增／移除音效檔或合成音鍵名，再跑 `python3 tools/build_audio_library.py`）。新音檔須先檢查解碼、響度、頭尾空白與頻譜圖。
 - **改到畫面或攻擊特效**：截改到的畫面親眼檢查文字清楚沒被擋（844×390；動到版面加拍 1280×720、393×690）。攻擊特效照 `docs/DESIGN.md`「攻擊特效的展示、確認與整合」先預覽再整合。
-- **雲端完整測試**：開 PR 後 GitHub Actions「完整測試」（`.github/workflows/test.yml`）自動跑瀏覽器冒煙、480 動作長路線、生存、QTE、真實音訊與自我驗收；本機不重複跑，查 check-runs 即可。
+- **雲端完整測試**：開 PR 後 GitHub Actions「完整測試」（`.github/workflows/test.yml`）自動跑瀏覽器冒煙、480 動作長路線、生存、QTE、真實音訊與自我驗收（主體、自我驗收兩個工作同時跑，最後由「總結」工作合併核對）；本機不重複跑，查 check-runs 即可，**以「總結」為準**。
 - **誠實回報**：報告裡 `SKIP`、`NOT_RUN`、`ERROR` 一律寫成「**未測試（原因）**」，絕不能寫通過。Android／手機實機一律寫「**待主人實機驗收**」；正式 Firebase 多人連線未實測就寫未測試。
 
 ## 五、發布流程（照順序）

@@ -30,6 +30,18 @@ function pwVersion(){try{return require('playwright/package.json').version}catch
 function load(){if(!fs.existsSync(RUN))throw new Error('還沒有 init：'+RUN);return JSON.parse(fs.readFileSync(RUN,'utf8'))}
 function save(r){fs.writeFileSync(RUN,JSON.stringify(r,null,1))}
 
+// 必要階段清單（tests/stages.json，2026-12-01）：清單上的階段沒有結果＝未測試，重複＝測試工具出錯。
+// 以前只看「有記錄到的階段」，run_all.sh 少跑一段照樣寫全部通過；現在 finish、merge 都要核對。
+function stagesCfg(root=ROOT){try{return JSON.parse(fs.readFileSync(path.join(root,'tests','stages.json'),'utf8'))}catch(e){return null}}
+function complete(stages,required){
+ const out=stages.slice();
+ if(!Array.isArray(required)||!required.length){out.push({id:'stages',name:'必要階段清單',status:'ERROR',seconds:0,note:'找不到或讀不出 tests/stages.json，無法核對階段是否齊全'});return out}
+ const ids=stages.map(s=>s.id);
+ for(const id of new Set(ids)){const n=ids.filter(x=>x===id).length;if(n>1)out.push({id:'dup-'+id,name:'重複的階段結果',status:'ERROR',seconds:0,note:`「${id}」有 ${n} 份結果，不知道哪一份才對`})}
+ for(const r of required)if(!ids.includes(r.id))out.push({id:r.id,name:r.name,status:'NOT_RUN',seconds:0,note:'沒有這個階段的結果（沒有跑到）'});
+ return out;
+}
+
 // 解析 node --test 的 TAP 輸出。沒有總結行＝工具出錯，不能當通過。
 function parseTap(txt,exit){
  const num=k=>{const m=txt.match(new RegExp('^# '+k+' (\\d+)','m'));return m?+m[1]:null};
@@ -82,6 +94,75 @@ function md(rep){
  return L.join('\n')+'\n';
 }
 
+// CI 總結工作（2026-12-01）：把各工作交上來的結果合成一份報告。任何一層不對都不能寫全部通過：
+//   1. 工作層：tests/stages.json 的 ci.jobs 每個都要在 needs 裡、結果是 success（skipped／cancelled＝未測試，failure＝失敗，沒列到＝出錯）
+//   2. 結果層：主體報告、自我驗收結果都要在；commit、index.html SHA-256 要和總結工作自己 checkout 的一致；
+//      主體要是完整模式、冒煙步數與長路線動作數不能低於 ci.minArgs
+//   3. 階段層：主體的階段照 runAll 清單核對（缺＝未測試、重複＝出錯），自我驗收另成一個階段
+// 參數：runAll＝主體 report.json 內容（null＝沒有），selfcheck＝selfcheck.json 內容，needs＝toJSON(needs)，expect＝{commit,sha256}
+function merge({runAll,selfcheck,needs,expect,cfg,attempt}){
+ const stages=[],warn=[];
+ const C=cfg&&cfg.ci;
+ if(!C||!Array.isArray(C.jobs)||!C.selfcheck||!C.minArgs){stages.push({id:'stages',name:'必要階段清單',status:'ERROR',seconds:0,note:'tests/stages.json 沒有 ci 設定，無法核對'});return {stages,warnings:warn}}
+ // 1. 工作層
+ {const s={id:'jobs',name:'CI 工作結果',seconds:0};const miss=[],bad=[],skip=[];
+  if(!needs||typeof needs!=='object'){s.status='ERROR';s.note='沒有收到各工作的結果（NEEDS_JSON）'}
+  else{for(const j of C.jobs){const n=needs[j];if(!n||!n.result)miss.push(j);else if(n.result==='failure')bad.push(j);else if(n.result!=='success')skip.push(j+'（'+n.result+'）')}
+   const extra=Object.keys(needs).filter(j=>!C.jobs.includes(j));if(extra.length)warn.push('總結工作多等了不在清單上的工作：'+extra.join('、'));
+   s.status=miss.length?'ERROR':bad.length?'FAIL':skip.length?'NOT_RUN':'PASS';
+   s.note=miss.length?'總結工作沒有等到：'+miss.join('、'):bad.length?'工作失敗：'+bad.join('、'):skip.length?'工作沒有跑完：'+skip.join('、'):C.jobs.join('、')+' 都成功'}
+  if(attempt>1)warn.push(`這是第 ${attempt} 次執行（有重跑過），之前的失敗可能是不穩定的測試`);
+  if(warn.length)s.warnings=warn.slice();
+  stages.push(s)}
+ // 2、3. 主體
+ const same=(o,what)=>{const p=[];if(!o)return p;
+  if(o.commit!==expect.commit)p.push(`${what}的 commit ${String(o.commit).slice(0,7)} 和這次 ${String(expect.commit).slice(0,7)} 不同`);
+  if(o.sha!==expect.sha256)p.push(`${what}的 index.html SHA-256 和這次不同`);return p};
+ if(!runAll||!Array.isArray(runAll.stages)){stages.push({id:'run_all',name:'主體報告',status:'ERROR',seconds:0,note:'沒有主體報告（report.json），沒有結果可以判斷'});stages.push(...complete([],cfg.runAll).filter(x=>x.id!=='stages'))}
+ else{const p=same({commit:runAll.commit,sha:runAll.game&&runAll.game.sha256},'主體報告');
+  if(runAll.mode!=='full')p.push('主體不是完整模式（'+runAll.mode+'）');
+  const ar=runAll.args||{};for(const k of Object.keys(C.minArgs))if(!(+ar[k]>=C.minArgs[k]))p.push(`${k} 是 ${ar[k]}，少於規定的 ${C.minArgs[k]}`);
+  if(p.length)stages.push({id:'run_all',name:'主體報告核對',status:'ERROR',seconds:0,note:p.join('；')});
+  stages.push(...complete(runAll.stages,cfg.runAll))}
+ // 自我驗收
+ {const S=C.selfcheck,s={id:S.id,name:S.name,seconds:0};
+  if(!selfcheck||!Array.isArray(selfcheck.checks)){s.status='ERROR';s.note='沒有自我驗收結果（selfcheck.json）'}
+  else{const ck=selfcheck.checks,f=ck.filter(c=>c.status==='失敗'),nr=ck.filter(c=>c.status!=='失敗'&&c.status!=='通過');
+   s.seconds=+(+selfcheck.seconds||0).toFixed(1);const p=same({commit:selfcheck.commit,sha:selfcheck.sha256},'自我驗收');
+   if(p.length){s.status='ERROR';s.note=p.join('；')}
+   else if(!ck.length){s.status='ERROR';s.note='自我驗收一項都沒有跑到'}
+   else if(f.length){s.status='FAIL';s.note=`${ck.length} 項：失敗 ${f.length}`;s.failed=f.map(c=>c.id+(c.note?'：'+c.note:''))}
+   else if(nr.length){s.status='NOT_RUN';s.note=`${ck.length} 項：未測試 ${nr.length}（${nr.map(c=>c.id).join('、')}）`}
+   else{s.status='PASS';s.note=`${ck.length} 項全部通過`}}
+  stages.push(s)}
+ return {stages,warnings:warn};
+}
+function mergeCli(runDir,scDir){
+ fs.mkdirSync(OUT,{recursive:true});
+ const rd=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch(e){return null}};
+ const runAll=runDir?rd(path.join(runDir,'report.json')):null,selfcheck=scDir?rd(path.join(scDir,'selfcheck.json')):null;
+ let needs=null;try{needs=process.env.NEEDS_JSON?JSON.parse(process.env.NEEDS_JSON):null}catch(e){}
+ const game=gameMeta(),commit=git('rev-parse HEAD')||process.env.GITHUB_SHA||null,attempt=+(process.env.GITHUB_RUN_ATTEMPT||1);
+ const m=merge({runAll,selfcheck,needs,expect:{commit,sha256:game.sha256},cfg:stagesCfg(),attempt});
+ const r={mode:'full',stages:m.stages};
+ const rep={schema:1,tool:'CI 總結工作（test-reporter merge）',mode:'full',args:runAll&&runAll.args||null,started:runAll&&runAll.started||null,finished:taipei(),
+  seconds:Math.max(+(runAll&&runAll.seconds)||0,+(selfcheck&&selfcheck.seconds)||0),
+  parts:{run_all:runAll?{seconds:runAll.seconds,started:runAll.started,finished:runAll.finished}:null,selfcheck:selfcheck?{seconds:selfcheck.seconds,count:(selfcheck.checks||[]).length}:null},
+  game,commit,branch:process.env.GITHUB_HEAD_REF||null,dirty:false,
+  ci:process.env.GITHUB_ACTIONS?{run:process.env.GITHUB_RUN_ID,attempt,event:process.env.GITHUB_EVENT_NAME,base:process.env.GITHUB_BASE_REF||null}:null,
+  env:runAll&&runAll.env||null,stages:m.stages};
+ rep.summary=summarize(r);
+ fs.writeFileSync(path.join(OUT,'report.json'),JSON.stringify(rep,null,1));
+ let txt=md(rep);
+ txt=txt.replace(/(- 開始 .*\n)/,`$1- 各工作實際時間：主體 ${rep.parts.run_all?rep.parts.run_all.seconds+' 秒':'沒有結果'}、自我驗收 ${rep.parts.selfcheck&&rep.parts.selfcheck.seconds!=null?rep.parts.selfcheck.seconds+' 秒':'沒有結果'}（兩個同時跑）\n`);
+ fs.writeFileSync(path.join(OUT,'report.md'),txt);
+ if(process.env.GITHUB_STEP_SUMMARY)try{fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,txt)}catch(e){}
+ for(const s of rep.stages)console.log(`[${s.status}] ${s.name}${s.note?'：'+s.note:''}`);
+ console.log(`== 總結（CI 合併）：${rep.summary.text}`);
+ console.log(`   v${game.version}／Build ${game.build}　SHA-256 ${game.sha256}`);
+ process.exit(rep.summary.exit);
+}
+
 function cli(cmd,a){
 if(cmd==='init'){
  fs.mkdirSync(OUT,{recursive:true});
@@ -101,8 +182,11 @@ if(cmd==='init'){
  if(detailFile&&fs.existsSync(detailFile)){try{const d=JSON.parse(fs.readFileSync(detailFile,'utf8'));s.detail=d;if(d.warnings)s.warnings=d.warnings;if(d.failed)s.failed=d.failed}catch(e){s.status='ERROR';s.note+='（細節檔讀不出來：'+e.message+'）'}}
  else if(detailFile&&(status==='PASS'||status==='FAIL')){s.status='ERROR';s.note+='（沒有產生細節檔 '+path.basename(detailFile)+'）'}
  r.stages.push(s);save(r);console.log(`[${s.status}] ${name}${s.note?'：'+s.note:''}`);for(const w of s.warnings||[])console.log('  警告：'+w);
+}else if(cmd==='merge'){
+ mergeCli(a[0],a[1]);
 }else if(cmd==='finish'){
  const r=load();
+ r.stages=complete(r.stages,(stagesCfg()||{}).runAll);
  const rep={schema:1,tool:'tests/run_all.sh',mode:r.mode,args:r.args,started:r.started,finished:taipei(),seconds:Math.round((Date.now()-r.t0)/100)/10,
   game:gameMeta(),commit:git('rev-parse HEAD')||process.env.GITHUB_SHA||null,branch:process.env.GITHUB_HEAD_REF||git('rev-parse --abbrev-ref HEAD'),dirty:!!git('status --porcelain'),
   ci:process.env.GITHUB_ACTIONS?{run:process.env.GITHUB_RUN_ID,event:process.env.GITHUB_EVENT_NAME,base:process.env.GITHUB_BASE_REF||null}:null,
@@ -117,4 +201,4 @@ if(cmd==='init'){
 }else{console.error('用法見檔案開頭');process.exit(2)}
 }
 if(require.main===module)cli(process.argv[2],process.argv.slice(3));
-module.exports={parseTap,summarize};
+module.exports={parseTap,summarize,complete,merge,stagesCfg};
