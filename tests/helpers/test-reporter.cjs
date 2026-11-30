@@ -110,7 +110,9 @@ function merge({runAll,selfcheck,needs,expect,cfg,attempt}){
   else{for(const j of C.jobs){const n=needs[j];if(!n||!n.result)miss.push(j);else if(n.result==='failure')bad.push(j);else if(n.result!=='success')skip.push(j+'（'+n.result+'）')}
    const extra=Object.keys(needs).filter(j=>!C.jobs.includes(j));if(extra.length)warn.push('總結工作多等了不在清單上的工作：'+extra.join('、'));
    s.status=miss.length?'ERROR':bad.length?'FAIL':skip.length?'NOT_RUN':'PASS';
-   s.note=miss.length?'總結工作沒有等到：'+miss.join('、'):bad.length?'工作失敗：'+bad.join('、'):skip.length?'工作沒有跑完：'+skip.join('、'):C.jobs.join('、')+' 都成功'}
+   // 狀態取最嚴重的一種，說明把每一類都寫出來（2026-12-01：以前只寫最嚴重那類，失敗＋略過時看不到略過）
+   const parts=[miss.length&&'總結工作沒有等到：'+miss.join('、'),bad.length&&'工作失敗：'+bad.join('、'),skip.length&&'工作沒有跑完：'+skip.join('、')].filter(Boolean);
+   s.note=parts.length?parts.join('；'):C.jobs.join('、')+' 都成功'}
   if(attempt>1)warn.push(`這是第 ${attempt} 次執行（有重跑過），之前的失敗可能是不穩定的測試`);
   if(warn.length)s.warnings=warn.slice();
   stages.push(s)}
