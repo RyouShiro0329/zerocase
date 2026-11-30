@@ -44,6 +44,7 @@ jobs:
           overwrite: true
   selfcheck:
     name: 測試工具自我驗收
+    if: false   # 故障演練：故意讓自我驗收被略過，總結必須變紅。這個 PR 不合併。
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
