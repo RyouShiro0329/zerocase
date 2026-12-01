@@ -13,7 +13,7 @@ function showMenu(){
   scr(`<div class="home"><div class="hhead"><div class="ttl"><span class="k">ZeroCase · 2038</span><h1>零號病例</h1></div><div class="hinfo"><span class="shard">碎片 ${META.shards}</span><span class="note">遊玩 ${META.runs} 次　通關 ${META.clears} 次</span><span class="note ver">v${ZC_VER.v}・Build ${ZC_VER.b}</span></div></div>
   <div class="hcats">${CATS.map(([k,n,d])=>`<button class="hcat" data-cat="${k}"><span class="hico" data-icon="${k}"></span><b>${n}</b><small>${d}</small></button>`).join('')}</div>
   <div class="hfoot"><span class="avrow">${avH(MYPID,'玩家','#c8ad70','')}<span class="avbt"><button class="btn" data-m="avpick">頭像</button>${avOk(AVS[MYPID])?'<button class="btn" data-m="avdel">移除</button>':''}</span><input type="file" id="avfile" accept="image/*" hidden></span><div class="hmain">
-  ${saved&&saved.G&&!saved.G.over?(saved.G.v9&&saved.G.dl===DAYS?`<button class="btn" data-m="resume">讀取存檔<small>${esc(saved.G.players[0].name)}・${LV[saved.G.lv]?LV[saved.G.lv].n:''}</small></button>`:`<button class="btn" disabled>讀取存檔<small>舊版本的存檔，請重新開一局</small></button>`):''}<button class="btn" data-m="host" ${NET.room?'':'disabled'}>開房間<small>用上次的角色，大廳裡可以改</small></button><button class="btn" data-m="join" ${NET.room?'':'disabled'}>加入房間<small>輸入房號</small></button><button class="btn" data-m="unlock">收藏與解鎖</button><button class="btn" data-m="settings">設定</button></div></div></div>`);
+  ${saved&&saved.G&&!saved.G.over?(saved.G.v9&&saved.G.dl===DAYS&&!saveGone(saved.G)?`<button class="btn" data-m="resume">讀取存檔<small>${esc(saved.G.players[0].name)}・${LV[saved.G.lv]?LV[saved.G.lv].n:''}</small></button>`:`<button class="btn" disabled>讀取存檔<small>舊版本的存檔，請重新開一局</small></button>`):''}<button class="btn" data-m="host" ${NET.room?'':'disabled'}>開房間<small>用上次的角色，大廳裡可以改</small></button><button class="btn" data-m="join" ${NET.room?'':'disabled'}>加入房間<small>輸入房號</small></button><button class="btn" data-m="unlock">收藏與解鎖</button><button class="btn" data-m="settings">設定</button></div></div></div>`);
   {const hm=$('.hmain');if(hm)hm.style.setProperty('--n',hm.children.length)}
   bindAvatar()}
 // v0.29.0（主人 2026-11-17 02:48）：帳號放在開始畫面，進遊戲前就登入、拿到雲端進度，讀存檔才不會讀到舊的；設定裡也可以打開帳號頁
@@ -157,7 +157,7 @@ function showDiff(){SCR='diff';
   scr(`<div class="sh"><h2>選擇難度</h2><span class="shard">進去之後就不能改</span><button class="btn" data-m="playback">返回</button></div><div class="sbody"><div class="cards dcards">${diffCards(UI.diff,'dif')}</div><p class="note">碎片倍率：困難 ×1.3、真實 ×1.7。</p><div class="seg" style="justify-content:center"><button class="btn big" data-m="go">開始調查（${DIFF[UI.diff].n}）</button></div></div>`)}
 function diffCards(cur,attr,dis){return Object.entries(DIFF).map(([k,d])=>`<button class="card ${cur===k?'on':''}" data-${attr}="${k}" ${dis?'disabled':''}><b>${d.n}</b><small>${d.d}</small></button>`).join('')}
 function startSolo(){ROLE='solo';newRun([buildOut()],{diff:UI.diff},'solo');showGame();run(()=>enterNode('A1'))}
-function resumeSolo(){const d=LS.get('zc7-save',null);if(!d||!d.G)return showMenu();if(!d.G.v9){toast('這是舊版本（還有章節時）的存檔，沒辦法接著玩，請重新開始。');return showMenu()}if(d.G.dl!==DAYS){toast('這是舊版本的存檔，請重新開一局。');return showMenu()}ROLE='solo';G=migrateG(d.G);fltReset();LOG=d.LOG||[];G.busy=0;G.cd=null;busy=false;showGame();
+function resumeSolo(){const d=LS.get('zc7-save',null);if(!d||!d.G)return showMenu();if(!d.G.v9){toast('這是舊版本（還有章節時）的存檔，沒辦法接著玩，請重新開始。');return showMenu()}if(d.G.dl!==DAYS){toast('這是舊版本的存檔，請重新開一局。');return showMenu()}if(saveGone(d.G)){toast(SAVE_GONE_MSG);return showMenu()}ROLE='solo';G=migrateG(d.G);fltReset();LOG=d.LOG||[];G.busy=0;G.cd=null;busy=false;showGame();
   out('—— 冒險繼續 ——','hd',true);reportEffects(true);reportGround();if(G.fight&&!G.fight.group)run(advance);zRelocate();}
 function onScr(b,d){
   sfx('click',.5);
@@ -187,7 +187,7 @@ function onScr(b,d){
   else if(d.m==='rdy'){if(!NET.build)return;NET.ready=!NET.ready;setPres();sfx('click',.5);showLobby()}
   else if(d.m==='editc'){if(ROLE!=='host'&&NET.ready){NET.ready=false;setPres()}CMODE=ROLE==='host'?'host':'client';CTAB='who';showCreate()}
   else if(d.m==='start'){if(ROLE==='host'){enterFull(true);startMP()}}
-  else if(d.m==='loadmp'){const sv=LS.get('zc7-mpsave',null);if(!LOBBY.load&&sv&&sv.G&&!sv.G.v9){toast('這是舊版本（還有章節時）的多人存檔，沒辦法接著玩，請重新開始。');return}if(!LOBBY.load&&sv&&sv.G&&sv.G.dl!==DAYS){toast('這是舊版本的多人存檔，請重新開一局。');return}LOBBY.load=LOBBY.load?null:sv;setPres();showLobby()}
+  else if(d.m==='loadmp'){const sv=LS.get('zc7-mpsave',null);if(!LOBBY.load&&sv&&sv.G&&!sv.G.v9){toast('這是舊版本（還有章節時）的多人存檔，沒辦法接著玩，請重新開始。');return}if(!LOBBY.load&&sv&&sv.G&&sv.G.dl!==DAYS){toast('這是舊版本的多人存檔，請重新開一局。');return}if(!LOBBY.load&&sv&&sv.G&&saveGone(sv.G)){toast(SAVE_GONE_MSG);return}LOBBY.load=LOBBY.load?null:sv;setPres();showLobby()}
   else if(d.m==='go'){enterFull(true);startSolo()}
   else if(d.dif){UI.diff=d.dif;saveUI();showDiff()}
   else if(d.ldif){LOBBY.opts.diff=d.ldif;UI.diff=d.ldif;saveUI();setPres();showLobby()}

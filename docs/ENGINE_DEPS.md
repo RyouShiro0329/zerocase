@@ -26,7 +26,7 @@ flowchart TD
 
 - **載入期暫時死區（TDZ）鐵律**：`let G = null` 在 `src/engine_a.js:41` 才宣告。排在它前面的 `story*.js` 若在頂層立即執行區直接讀 `G` 會觸發 `ReferenceError`；劇情模組內的動態文字或屬性必須寫在函式／getter 內（如旅館各檔開頭區塊的 `GG()` 防護）。同理，排在前面的模組不可在頂層立即執行區改寫後載模組的 `const`／`let`（`v0.71.5` 已將原 `engine_c_surv.js` 載入期寫入的 `RESIST_EFFECTS.exhaust` 直接收斂進 `engine_d_combat.js` 的 `RESIST_EFFECTS` 常數定義）。
 - **跨模組載入期修補鏈（技術債整理第 3c-2 步起已歸零：沒有任何模組在載入期改寫別的檔案定義的 `N`／`EVPOOL`／`LV`／`ROUTE`／`END`，棘輪 0）**：
-  - `story_hotel.js` 宣告 `LV`、`N`、`ROUTE`、`XPL`、`EVPOOL`、`END`。**技術債整理第 3a、3b 步（2026-12-01）起**：城市、設施、中樞、醫院、事件、地點規則（3a）與旅館（3b：`story_hotel_3f.js`、`story_hotel_3f_scenes.js`、`story_hotel_2f.js`、`story_hotel_1f.js`、`story_hotel_b1.js`、`story_hotel_shaft_roof.js`）已依地點分檔，一個地點的完整定義只在一個檔案；第 3c-1 步：`engine_a.js` 的音效與結果標記、`rules_sleep.js` 的睡覺轉換、`story_hotel_h2_after_sleep.js` 都已直接寫回各地點檔（`rules_sleep.js` 只剩睡覺、小睡的共用寫法，排在地點檔之前）。第 3c-2 步：`engine_c_explore.js` 的路線接線（`ROUTE` 的先後＝各節點的 `next`、搜索點 `sr`、搜索點的房間選項與房間的 `next`、上鎖選項的 `lock`／`lockT`／`door`／`nomemo`）也直接寫回各地點檔；`buildRoute` 只建 `RN`（節點 → 路線地點）對照表，`ROUTE.lock` 不再套用、只留紀錄。和 `ROUTE` 的一致性由 `tests/route-wiring.test.cjs` 檢查。檢查新增的跨檔案修改：`node tools/content-snapshot.cjs --layers`。
+  - `story_hotel.js` 宣告 `LV`、`N`、`ROUTE`、`XPL`、`EVPOOL`、`END`。**技術債整理第 3a、3b 步（2026-12-01）起**：城市、設施、中樞、醫院、事件、地點規則（3a）與旅館（3b：`story_hotel_3f.js`、`story_hotel_3f_scenes.js`、`story_hotel_2f.js`、`story_hotel_1f.js`、`story_hotel_b1.js`、`story_hotel_shaft_roof.js`）已依地點分檔，一個地點的完整定義只在一個檔案；第 3c-1 步：`engine_a.js` 的音效與結果標記、`rules_sleep.js` 的睡覺轉換、`story_hotel_h2_after_sleep.js` 都已直接寫回各地點檔（`rules_sleep.js` 只剩睡覺、小睡的共用寫法，排在地點檔之前）。第 3c-2 步：`engine_c_explore.js` 的路線接線（`ROUTE` 的先後＝各節點的 `next`、搜索點 `sr`、搜索點的房間選項與房間的 `next`、上鎖選項的 `lock`／`lockT`／`door`／`nomemo`）也直接寫回各地點檔；`buildRoute` 只建 `RN`（節點 → 路線地點）對照表，`ROUTE.lock` 不再套用（技術債第 4 步已拿掉，鎖只寫在選項上，`tests/route-wiring.test.cjs` 檢查每個上鎖選項都有 `lock`、`lockT`、`door:1`）。和 `ROUTE` 的一致性由 `tests/route-wiring.test.cjs` 檢查。檢查新增的跨檔案修改：`node tools/content-snapshot.cjs --layers`。
   - 劇情的 `audio`、`audioFlag`、`audioStop`、`hs`、`resist` 標記：第 3c-1 步起直接寫在各地點檔的節點、選項、結果裡（原本 `engine_a.js` 的 `ZAUD` 表在載入期用路徑與選項文字找物件補上，已拆掉；欄位說明留在 `engine_a.js:19`）。
   - `net.js:204` 在載入期掃描 `ZONES` 登記移動路線；`N.T0`、`N.PP6` 的 NPC 請託任務欄位（`quest`／`questDone`）第 3a 步起直接寫在 `story_city.js`、`story_infra.js` 的選項裡。
 - **頂層重複宣告清零**：`v0.71.5` 已移除 `engine_d_items.js` 內歷史重複的 `function msgTo`，目前全專案 25 個模組共 1,074 個頂層符號**零重複宣告**（由 `tests/combat-characterization.test.cjs` 鎖定）。
@@ -68,7 +68,7 @@ flowchart TD
 5. **多人權威同步與房主交接**：
    隊友操作經 `act()`（`net.js:85`）寫入 presence 指令序號 → 房主 `onPeers`（`net.js:125`）去重後交由 `handle()`（`engine_d_items.js:131`）執行 → 房主透過 `push()`（節流送 `st`）與 `E()`（送文字 `o`、骰子 `d`、特效、QTE `q`）分片（≤ 4096 bytes）廣播 → 隊友 `onEv` 重組後排入 `pump()`（`net.js:173`）依序播放。房主斷線時 `hostLost` 依序位由下一名隊友接手 `G`，並由 `sneakResume`／`advance` 無縫續跑戰鬥。
 6. **存檔與跨版本遷移**：
-   離開戰鬥回到 `node` 階段時由 `autoSave()`（`ui_panels.js:145`）寫入 `localStorage`（登入帳號另由 `net.js` 同步雲端摘要）。讀檔時必經 `migrateG`（`engine_d_combat.js:9`）補齊舊版欄位、轉換舊旅館／醫院節點與部位傷勢結構，再由 `zRelocate` 安全放回入口。
+   離開戰鬥回到 `node` 階段時由 `autoSave()`（`ui_panels.js:145`）寫入 `localStorage`（登入帳號另由 `net.js` 同步雲端摘要）。讀檔、多人開房讀存檔前先用 `saveGone`（`engine_d_combat.js:11`）擋下停在已刪除節點的舊存檔（提示開新局，技術債第 4 步）；讀檔時必經 `migrateG`（`engine_d_combat.js:12`）補齊舊版欄位、轉換舊旅館／醫院節點與部位傷勢結構，再由 `zRelocate` 安全放回入口。
 
 ---
 
@@ -77,4 +77,6 @@ flowchart TD
 1. **已完成（`v0.71.5`・檔案職責歸位）**：`engine_b.js` 專職音效／骰子／敘事輸出；傷勢（`WOUND_*`／`wound*`）、抵抗（`RESIST_EFFECTS`／`resist*`）與玩家戰鬥（`attack`／`tactic`／`charSkill`／`fightAct`／`evacuatePlayer`／`endFight`）歸入 `engine_d_combat.js`；三陣營敵人 AI 與命中結算（`foeAct`／`strike`／`foeHit`／`hzHit`／`qteHit`／`hurt`／`hitFx`／`acruAct`／`collectorAct`）歸入 `engine_d_foes.js`，並由 `tests/combat-characterization.test.cjs` 鎖定固定種子行為雜湊。
 2. **候選 2（低風險・武器與配裝純計算收斂）**：在推進「天賦與技能第一階段」時，將新天賦／技能的命中、傷害、減傷加成集中成純計算輔助函式（輸入 `(p, ctx)` 回傳數值修正），方便直接由 Node 測試與 `balance.cjs` 對照驗證。
 3. **候選 3（中高風險・暫不建議）**：拆分戰鬥 `attack`／`foeHit` 的非同步演出與狀態寫入。因牽涉 `snap()` 多人快照時序與 `RNG()` 呼叫順序，除非未來要做無頭伺服器運算，否則維持現有測試環境替換邊界（`game-vm.cjs`）成本最低、最穩定。
-4. **技術債第 4 步量測（2026-12-01，`tools/reach-measure.cjs`）**：3,060 局實測與靜態參照確認走不到、等主人決定刪除的引擎路徑——`engine_c_explore.js` 的選擇卡／選路翻牌（`dkDraw`、`dkFork`、`dkForkN`、`forkCs`、`forkTake`、`forkPick`，以及 `engine_c_surv.js` `enterNode` 裡的抽牌格分支）、v0.62 走廊行動（`exNext`、`exDraw`、`exSt`，`applyRes` 的 `hub` 分支）、停用的區域系統（`buildZones` 與 `z*` 系列，`ZONES` 是空表；上鎖提示 `zLockClick`／`zWhy`／`zPlace`／`zLockNote` 單向路線還在用，要留）。三樓 `XPL.A.draw` 會寫 `N[id].L='A'`（值不變）。清單與影響見 Claude 專案 `zerocase/MEASURE_UNUSED.md`。
+4. **技術債第 4 步（2026-12-01，`tools/reach-measure.cjs` 量測；清單與影響見 Claude 專案 `zerocase/MEASURE_UNUSED.md`）**：
+   - **刪除 PR（一）已完成**：`engine_c_explore.js` 的抽牌格與選路翻牌（`dkDraw`、`dkFork`、`dkForkN`、`forkCs`、`forkTake`、`forkPick`、`FKC`、`dkOn`）、v0.62 走廊行動（`exNext`、`exDraw`、`exSt`、`EXS`、`EXANC`），`engine_c_surv.js` 的 `enterNode` 抽牌格分支與 `applyRes` 的選路、`hub` 分支、`G.dk.ret` 接回；三樓 `XPL.A.draw` 的通用牌補牌與 `N[id].L='A'`（遊戲進行中不再有任何地方寫共用劇情資料 `N`）；`migrateG` 的 v0.59～v0.63 三樓舊存檔轉換。`dkPrep` 只剩路況（照種子先抽掉原本決定開格的那一個亂數，路況和刪除前一樣；`G.dk` 的 `seen`／`cc`／`ret` 欄位照舊留在存檔裡，存檔格式不變）。停在已刪除節點的舊存檔由 `saveGone`（`engine_d_combat.js`）在讀檔、開房前擋下來，提示開新局。
+   - 待做：PR（二）隨機事件改記代號並刪掉第一章 36 張旅館事件；PR（三）停用的區域系統（`buildZones` 與 `z*` 系列，`ZONES` 是空表；上鎖提示 `zLockClick`／`zWhy`／`zPlace`／`zLockNote` 單向路線還在用，要留）。

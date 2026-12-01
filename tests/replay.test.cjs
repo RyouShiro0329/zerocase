@@ -2,6 +2,8 @@
 // 30 組固定種子讓測試機器人照同樣的策略走，每一步的「動作＋遊戲狀態（存檔內容）＋全部敘事文字＋畫面選項」都要和基準相同；
 // 每個節點的 onEnter／tx 在 24 組固定狀態下執行的結果也要和基準相同。
 // 基準是在整理補丁之前記的（tests/baselines/replay/）。內容是刻意改的時候才重記：node tools/replay-compare.cjs --record，PR 寫原因。
+// 主人 2026-12-01 定案：重記只限差異已逐項解釋清楚的情況；舊基準封存在 tests/baselines/replay/archive/（不覆蓋），差異說明用 tools/replay-diff.cjs 產生，
+// 記在 archive/chain.json，這裡檢查舊基準 → 差異說明 → 新基準的總雜湊接得上。函式效果基準（fn-effects.json）沒有重記過。
 const test=require('node:test'),assert=require('node:assert');
 const fs=require('node:fs');
 const R=require('../tools/replay-compare.cjs');
@@ -14,6 +16,22 @@ test('重播比對：30 組固定種子，每一步都和基準相同',async()=>
  const msgs=R.compare(base,cur);
  assert.deepEqual(msgs,[],msgs.join('\n'));
  assert.ok(cur.reduce((s,r)=>s+r.steps.length,0)>=3000,'步數太少，比對沒有意義');
+});
+
+test('重記過的重播基準接得上舊基準：每一段的差異都有逐步說明，沒有解釋不了的差異',()=>{
+ const path=require('node:path'),dir=path.dirname(R.BASELINE);
+ const chain=JSON.parse(fs.readFileSync(path.join(dir,'archive/chain.json'),'utf8')).紀錄;
+ assert.ok(chain.length>=1);
+ for(const c of chain){
+  const rd=p=>JSON.parse(fs.readFileSync(path.join(dir,p),'utf8'));
+  const old=rd(c.舊基準).紀錄,nu=rd(c.新基準).紀錄,d=rd(c.差異);
+  assert.deepEqual(d.沒有解釋的差異,[],c.差異+' 有沒有解釋的差異');
+  assert.equal(d.組.length,30);assert.equal(old.length,30);assert.equal(nu.length,30);
+  for(const r of d.組){const o=old.find(x=>x.id===r.id),n=nu.find(x=>x.id===r.id);
+   assert.equal(r.刪除前總雜湊,o.all,c.差異+' 第 '+r.id+' 組接不上舊基準');assert.equal(r.刪除後總雜湊,n.all,c.差異+' 第 '+r.id+' 組接不上新基準');
+   assert.deepEqual(r.刪除前逐步雜湊,o.steps);assert.deepEqual(r.刪除後逐步雜湊,n.steps);
+   assert.equal(r.相同步數+r.差異步驟.length,o.steps.length,'第 '+r.id+' 組步數對不上');
+   for(const s of r.差異步驟){assert.ok(s.一致,'第 '+r.id+' 組第 '+s.步+' 步拿掉後仍不同');assert.ok(s.拿掉看不到的選項.length>0)}}}
 });
 
 test('函式效果比對：每個節點的 onEnter／tx 執行結果和基準相同',()=>{

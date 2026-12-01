@@ -113,8 +113,7 @@ test('存讀檔、種子：二樓走到一半存檔讀回來，下一個情境�
  const h=setup();const old=JSON.parse(h.run('JSON.stringify(G)'));Object.assign(old,{sd:44,lv:'B',node:'B2m',route:['A','B'],xp:{k:9,seg:'e',ne:2,seen:['A3','A6'],rooms:{},cc:0,q:['@w','A3','A6']}});
  Object.assign(old.flags,{v_B1:1,v_B2:1,v_B1w:1,v_B2p:1,v_B2m:1});h.run(`G=migrateG(JSON.parse(${JSON.stringify(JSON.stringify(old))}))`);
  await pickL(h,'看門口的立牌');const id=h.run('G.node');assert.ok(!['B1','B2','B1w','B2p','B2m'].includes(id),'不會從二樓開頭重來：'+id);assert.equal(h.run('G.xp.L'),'B');
- // 舊存檔停在原本的隨機事件格：做完接回情境探索
- assert.equal(h.run('N.B3.next+N.E3.next+N.G3.next'),'BXNEXNGXN');
+ // （原本這裡檢查舊的隨機事件格 B3／E3／G3 接回情境探索；這些格子在技術債第 4 步刪掉了）
 });
 
 test('戰鬥後續：二樓打完照當下的狀態接下一個情境；一樓開槍點燃瓦斯之後也是',async()=>{

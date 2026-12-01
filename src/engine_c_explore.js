@@ -39,8 +39,8 @@ buildZones();
    - ROUTE.seq 的先後＝每個節點自己的 next（最後一張沒有）；
    - ROUTE.search 的搜索點寫 sr:1，搜索點的房間寫 next:搜索點，搜索點的 c 最後面有往各房間的選項（代號 '>房間'）；
    - 上鎖的選項直接寫 lock（說明）、lockT（備忘錄標題）、door:1、nomemo（不記進備忘錄）。
-   ROUTE.lock 已經不再套用，只留著當紀錄（第 4 步量測後再決定）；新的鎖直接寫在選項上。
-   seq／search 和各節點的 next、sr、房間選項是否一致，ROUTE.lock 和選項上的鎖是否一致，由 tests/route-wiring.test.cjs 檢查。 */
+   原本只留紀錄的 ROUTE.lock 在技術債第 4 步拿掉了（主人 2026-12-01 定案）；鎖只寫在選項上。
+   seq／search 和各節點的 next、sr、房間選項是否一致，以及每個上鎖選項都有 lockT、door:1，由 tests/route-wiring.test.cjs 檢查。 */
 const RN={};
 function buildRoute(){
   for(const [L,R] of Object.entries(ROUTE)){
@@ -57,7 +57,7 @@ function srLeft(id){const st=(G.rs||{})[id]||{n:0,u:{}};return searchChoices(N[i
 const srDeep=id=>{const st=(G.rs||{})[id];if(!st)return false;return searchChoices(N[id]).some(c=>c._deepOf!=null&&st.u[c._deepId]&&!st.u[chId(c)]&&choiceOk(c))};
 const srMore=id=>((G.rs||{})[id]||{n:0}).n<srMax(id)&&srLeft(id)||srDeep(id);
 // 這張卡要不要跳過：沒有合適隨機事件的地方、條件不符合的卡、已經翻完的搜索點
-function rtSkip(id){const nd=N[id];if(!nd||!nd.next)return false;if(nd.slot)return !dkOn(id);if(nd.ev)return !evCands(nd).length;if(nd.cond&&!flagOk(nd.cond))return true;return !!(nd.sr&&G.flags['v_'+id]&&!srMore(id))}
+function rtSkip(id){const nd=N[id];if(!nd||!nd.next)return false;if(nd.ev)return !evCands(nd).length;if(nd.cond&&!flagOk(nd.cond))return true;return !!(nd.sr&&G.flags['v_'+id]&&!srMore(id))}
 // 單向路線的選項：走過的地點從出口消失；搜索點選過的消失，最後加「不再找了」
 function rtView(cs){if(!G||G.ev!=null)return cs;const nd=N[G.node];if(!nd||!(RN[G.node]||XPL[nd.L]))return cs;/* v0.64.0 情境探索的地點：每一張卡都算在路線上 */
   const gone=new Set((G.route||[]).filter(L=>L!==nd.L)),dest=c=>c.go||(c.ok&&c.ok.go);
@@ -187,8 +187,8 @@ function darArrive(id){const d=G.dar;G.dar=null;if(!d||d.to!==id)return;const p=
    tb：選項的結果表 [{g:'good'|'mid'|'bad',w:權重,t,r,p,go,fight,win…}]，格式和 ok 一樣，取代 ok／ng。
    blu：藍色選項 {job,tr,item,need,any}，同一個人要全部符合；不符合看不到；多人只讓符合的人擲。
    sign.w：有人告知這個徵兆時，結果表權重照它調整（例 {bad:.5}）。luck:1＝純看運氣（測試檢查每層最多 2 個）。
-   抽牌格：ROUTE.seq 裡 slot:1 的節點；ROUTE.slots:[最少,最多] 這一局開幾格（種子決定，G.dk.on）。
-   牌庫：節點寫 deck:'A'（本層）或 deck:'hotel'（通用）、w 權重（可以是函式）、dcond 條件 {need,hide,d0,d1,stg,fn}、cc:1＝條件牌。
+   牌庫：節點寫 deck:'地點'、w 權重（可以是函式）、dcond 條件 {need,hide,d0,d1,stg,fn}、cc:1＝條件牌；由情境探索（xpDraw、XPL.*.draw）抽。
+   v0.59～v0.62 的抽牌格、選路翻牌、三樓走廊行動卡（dkDraw、dkFork、forkTake、exNext 等）和旅館通用牌，技術債第 4 步確認走不到後刪掉（主人 2026-12-01 定案）。
    路況：ROUTE.road:[{id,p}]，進這個地點時照種子寫成旗標 rd_<id>（1／0）。LV.x.tbMul：地點或世界狀態的權重修正。 */
 const isV2=L=>!!(L&&ROUTE[L]&&ROUTE[L].v2);
 const CKIND={cross:'十字路口',nightmare:'惡夢',clue:'線索',rest:'喘息'};
@@ -207,26 +207,18 @@ function pickRes(c,j,i){const tb=c.tb,w=tbW(c,i);const ids=tb.map((r,k)=>k).filt
   if(j==='ok'){pool=ids.filter(k=>tb[k].g!=='bad');if(!pool.length)pool=ids}
   else if(j==='fail'){pool=ids.filter(k=>tb[k].g!=='good');if(!pool.length)pool=ids}
   let x=pool.reduce((a,k)=>a+w[k],0)*RNG();for(const k of pool){x-=w[k];if(x<0)return tb[k]}return tb[pool[pool.length-1]]}
-// 開局種子決定的東西（開哪幾格、路況）用另一條亂數，跟按選項的順序無關
+// 開局種子決定的東西（路況、情境探索的路線表）用另一條亂數，跟按選項的順序無關
 function subRng(s){s=s>>>0;return ()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}}
 function dkSt(){const D=G.dk||(G.dk={});D.on=D.on||{};D.seen=D.seen||[];D.cc=D.cc||{};if(D.ret===undefined)D.ret=null;return D}
-function dkPrep(L){const R=L&&ROUTE[L];if(!G||!R||(!R.slots&&!R.road))return;const D=dkSt();if(D.on[L])return;
-  const rg=subRng(seedKey(G.sd||0,'prep',L));const sl=R.seq.filter(id=>N[id]&&N[id].slot);let on=sl.slice();
-  if(R.slots){const [a,b]=R.slots;const k=Math.min(sl.length,a+Math.floor(rg()*(b-a+1)));while(on.length>k)on.splice(Math.floor(rg()*on.length),1)}
-  D.on[L]=on;for(const x of R.road||[])if(G.flags['rd_'+x.id]==null)G.flags['rd_'+x.id]=rg()<x.p?1:0}
-function dkOn(id){const nd=N[id];if(!nd||!nd.slot||!G)return false;dkPrep(nd.L);return (dkSt().on[nd.L]||[]).includes(id)}
+// 路況：第一次進這個地點時照種子決定（D.on[L] 記「這個地點處理過了」；原本記開了哪幾個抽牌格，現在一律是空陣列，存檔內容和刪除前一樣）。
+// 第一個亂數原本是決定開幾格用的，拿掉開格後照樣先抽掉一個，路況和刪除前同一個種子結果一樣（重播比對 tests/replay.test.cjs）。
+function dkPrep(L){const R=L&&ROUTE[L];if(!G||!R||!R.road)return;const D=dkSt();if(D.on[L])return;
+  const rg=subRng(seedKey(G.sd||0,'prep',L));rg();
+  D.on[L]=[];for(const x of R.road)if(G.flags['rd_'+x.id]==null)G.flags['rd_'+x.id]=rg()<x.p?1:0}
 let DKL=null;const dkList=k=>((DKL||(DKL=Object.keys(N).reduce((o,id)=>{const d=N[id].deck;if(d)(o[d]=o[d]||[]).push(id);return o},{})))[k]||[]);
 function dkOk(n){const c=n.dcond;if(!c)return true;if(c.need&&!flagOk(c.need))return false;if(c.hide&&flagOk(c.hide))return false;
   if(c.d0&&dayN()<c.d0)return false;if(c.d1&&dayN()>c.d1)return false;if(c.stg&&!c.stg.includes(hotelStage()))return false;if(c.fn&&!c.fn())return false;return true}
 const dkW=id=>{const w=N[id].w;const v=typeof w==='function'?w():w;return v==null?(N[id].cc?3:1):v};
-// 抽法：本層「條件成立、這一局沒出過」的先抽，本層一般牌抽乾才從通用補；條件牌成立才插進來，一層最多 2 張
-function dkDraw(sid){const L=N[sid].L,D=dkSt();const R=ROUTE[L]||{};
-  const ok=id=>!D.seen.includes(id)&&dkOk(N[id]);
-  const loc=dkList(L).filter(ok),norm=loc.filter(id=>!N[id].cc),cond=(D.cc[L]||0)<2?loc.filter(id=>N[id].cc):[];
-  let pool=norm.concat(cond);if(!norm.length&&R.deck)pool=dkList(R.deck).filter(id=>ok(id)&&!N[id].cc).concat(cond);
-  if(!pool.length)return null;
-  const ws=pool.map(dkW),tot=ws.reduce((a,b)=>a+b,0);let x=tot*RNG(),id=pool[pool.length-1];for(let k=0;k<pool.length;k++){x-=ws[k];if(x<0){id=pool[k];break}}
-  D.seen.push(id);if(N[id].cc)D.cc[L]=(D.cc[L]||0)+1;N[id].L=L;/* 通用牌跟著抽到它的地點 */return id}
 function exploreSense(p){
   if(!p||!teamHere(p)||p.dead||p.down||p.mad||G.fight||G.over||!skLeft(p,'sense'))return false;
   skUse(p,'sense');const b=G.alarm||0;if(b>0){G.alarm=b-1;if(G.alarm<3)ALV().w3=0}
@@ -241,53 +233,9 @@ async function exploreSearch(p){
   if(RNG()<.55){if(RNG()<.5){const v=rnd(2,4);p.usd=(p.usd||0)+v;got.push(itemTag(`$${v}`))}else{const k2=pick(mats);addI(p,k2,1);got.push(itemTag(ITEMS[k2].n))}}
   snd('rummage',.7,1100);out(`${MP()?nm(p):'你'}：<b>翻箱倒櫃</b>　翻開角落的雜物與夾層，找出了　${got.join('')}。`,'good',true);
   push();draw();return true}
-/* ---- v0.60.0 選路翻牌（主人 2026-11-24 選 A，Claude 專案 zerocase/PROPOSAL_FORK_CARDS.md 第二節） ----
-   抽牌格標 fork:1：先翻 2～5 張牌庫卡給玩家選路（線索＝卡的 peek，感知夠多看到 peek2），選了才進那張卡。
-   張數：基本 3～4（這一格的子種子）；有手電筒、夜貓子或被動感知 14 以上 +1；警戒 6 以上 −1。
-   分段：格子和牌庫卡標 seg（w／m／e），只翻同一段的卡，沒標的通用卡哪一段都能出現。
-   沒被選的放回牌庫，下一格不出現（G.dk.skip）；條件牌一格最多 1 張、一層最多出現 2 張；翻出來的記在 G.dk.fk，讀檔回來一樣。 */
-/* v0.61.0（主人 2026-11-24 05:15 選 A：分支再收束）：只有路口（fork:1）讓玩家選，2～3 條路；其他格子照順序自動抽一張（同一段），不用選 */
-function dkForkN(){let k=2+Math.floor(subRng(seedKey(G.sd||0,'forkn',G.dk&&G.dk.fkn||0))()*2);
-  if(able().some(p=>hasI(p,'flashlight')||hasNightowl(p)||passPer(p)>=14))k++;if((G.alarm||0)>=6)k--;return Math.max(2,Math.min(3,k))}
-function dkFork(sid,n,salt){const S=N[sid],L=S.L,D=dkSt(),R=ROUTE[L]||{};D.skip=D.skip||[];D.fc=D.fc||{};
-  const rg=subRng(seedKey(G.sd||0,'fork',sid+(salt||'')));D.fkn=sid;const k=n||dkForkN();
-  const ok=id=>!D.seen.includes(id)&&!D.skip.includes(id)&&(!N[id].seg||N[id].seg===S.seg)&&dkOk(N[id]);
-  const pick=(pool,n)=>{pool=pool.slice();const o=[];while(o.length<n&&pool.length){const ws=pool.map(dkW),tot=ws.reduce((a,b)=>a+b,0);let x=tot*rg(),j=pool.length-1;for(let q=0;q<pool.length;q++){x-=ws[q];if(x<0){j=q;break}}o.push(pool.splice(j,1)[0])}return o};
-  const loc=dkList(L).filter(ok),cond=(D.cc[L]||0)<2?loc.filter(id=>N[id].cc):[];
-  if(n===1){const o=pick(loc.filter(id=>!N[id].cc).concat(cond),1);const p2=o.length?o:R.deck?pick(dkList(R.deck).filter(id=>ok(id)&&!N[id].cc),1):[];if(p2[0]&&N[p2[0]].cc)D.cc[L]=(D.cc[L]||0)+1;D.fc[L]=(D.fc[L]||0)+1;return p2}/* 照順序自動抽：一般牌、條件牌一起照權重抽一張 */
-  let cc=[];if(cond.length){const c=pick(cond,1)[0];if(rg()<Math.min(1,dkW(c)/3))cc=[c]}
-  let got=pick(loc.filter(id=>!N[id].cc),k-cc.length);
-  if(got.length+cc.length<k&&R.deck)got=got.concat(pick(dkList(R.deck).filter(id=>ok(id)&&!N[id].cc&&!got.includes(id)),k-cc.length-got.length));
-  if(cc.length){got.splice(Math.floor(rg()*(got.length+1)),0,cc[0]);D.cc[L]=(D.cc[L]||0)+1}
-  D.fc[L]=(D.fc[L]||0)+1;if(!n)D.fk=got.length?{id:sid,o:got}:null;return got}
-// 選路卡的選項：每條路一個，【選路】，時間算移動；同一組翻牌回傳同一個陣列（「做過了」、投票靠索引）
-const FKC={};
-function forkCs(sid){const F=G&&G.dk&&G.dk.fk;if(!F||F.id!==sid)return [];const key=sid+'|'+F.o.join();if(FKC[key])return FKC[key];
-  return FKC[key]=F.o.map(id=>{const n=N[id],pk=typeof n.peek==='function'?n.peek():n.peek;const c={t:'mv',kind:'選路',l:pk||n.n,go:id,fork:1,id:'>'+id};if(n.peek2)c.sign={t:n.peek2.t,dc:n.peek2.dc||12};return c})}
-function forkTake(sid,id,others){const D=dkSt();D.seen.push(id);D.skip=others||[];D.ret=N[sid].next;N[id].L=N[sid].L;D.fk=null}
-function forkPick(c){const F=dkSt().fk;forkTake(G.node,c.go,F?F.o.filter(x=>x!==c.go):[])}
 /* ---- v0.60.0 開場不固定（PROPOSAL_FORK_CARDS 第八節）：301 房間卡最多 3 張，開場事件什麼時候來、來哪一張照種子 ----
    房間卡（op:1）的動作標 opk，做完記 op_<opk>、換下一張房間卡；開門出去（opout）從第 2 張起才看得到；第 3 件做完一定出去。
    G.op＝{n 做了幾件, ev 第幾件之後來（0＝不來）, k 哪一張, done}；開場事件卡標 opev:1，做完回房間（或出門）。 */
-/* ---- v0.62.0 四個基本行動（主人 2026-11-24 11:29「開始做」；參考狐霖的後室 RPG；Claude 專案 zerocase/PROPOSAL_BASIC_ACTIONS.md） ----
-   三樓走廊是一張常駐的行動卡（hub:1）：往前走／觀察四周／搜索這裡／找空房休息。只有往前走會推進（G.ex.p，玩家看不到數字）。
-   往前走：從這一段的牌庫抽一張事件（有時一段很安靜）；p＝6 是 310 老夫妻、8 是轉角的馬可、12 是出口。事件、錨點做完回到走廊。
-   觀察四周（感知 11，手電筒或夜貓子不用擲）：先看到下一張的線索；看到了可以「繞開，從另一邊走」，換一張不知道的。
-   觀察、搜索、休息每個位置各一次，往前走之後重來；都會花時間。 */
-const EXS=p=>p<=3?'w':p<=7?'m':'e',EXANC={6:'A4f',8:'A6d',12:'A6'};
-function exSt(){if(!G.ex)G.ex={p:0,fresh:1,nx:null,quiet:0};return G.ex}
-function exDraw(seg){const X=exSt();return dkFork('AX'+seg,1,'#'+X.p+'.'+(X.d||0))[0]||null}
-function exNext(c,res){const X=exSt(),D=dkSt(),a=c.exa,okd=!c.k||res===c.ok;
-  if(a==='look'){G.flags.ex_look=1;X.fresh=0;if(okd){if(EXANC[X.p+1])G.flags.ex_anc=1;else{X.nx=X.nx||exDraw(EXS(X.p+1));if(X.nx)G.flags.ex_seen=1}}return 'AH'}
-  if(a==='search'){G.flags.ex_srch=1;X.fresh=0;return 'AS'+EXS(X.p)}
-  if(a==='rest'){G.flags.ex_rest=1;X.fresh=0;return 'AH'}
-  let skip=[];if(a==='detour'&&X.nx){skip=[X.nx];X.nx=null;X.d=(X.d||0)+1}
-  for(const k of ['ex_look','ex_seen','ex_srch','ex_rest','ex_anc'])delete G.flags[k];
-  X.p++;X.fresh=1;X.quiet=0;if(EXANC[X.p]){X.nx=null;return EXANC[X.p]}
-  let id=X.nx;X.nx=null;
-  if(!id){if(X.p>1&&!skip.length&&subRng(seedKey(G.sd||0,'quiet',X.p))()<.2){X.quiet=1;return 'AH'}D.skip=skip;id=exDraw(EXS(X.p))}
-  if(!id){X.quiet=1;return 'AH'}
-  forkTake('AX'+EXS(X.p),id,skip);D.ret='AH';return id}
 const OPEV=['A2','AO2','AO3','AO4','AO5'];
 function opSt(){if(!G.op){const rg=subRng(seedKey(G.sd||0,'open','A'));const a=rg(),b=rg();G.op={n:0,ev:a<.3?1:a<.65?2:a<.85?3:0,k:Math.min(4,Math.floor(b*5)),done:0}}return G.op}
 /* v0.63.1（主人 2026-11-24 17:46）：301 也改成情境探索。房間是一串會變的情境：醒來（A1）→ 窗邊（A1w）／書桌旁（A1m）／門邊（A1d）→ 準備出去（A1z）；
@@ -357,7 +305,7 @@ function xpNext(c,res){const X=xpSt();const C=XPL[X.L||'A'];const a=c.xpa;if(c.x
   if(c.t==='sq'&&res&&!res.fight&&!res.go&&res.g!=='bad'&&!XP_SOLO){const d=xpDeepSrc(G.node);if(d.length){X.dq={from:G.node,took:xpTook(res)};return C.aq}}
   if(G.node===C.aq)X.dq=null;
   return C.mark}
-function xpCh(cs){if(!xpOn()||!G.xp||!G.xp.q||(G.xp.L||'A')!==G.lv||N[G.node].hub)return cs;const C=XPL[G.lv];const o=C.ch?C.ch(G.xp):[];
+function xpCh(cs){if(!xpOn()||!G.xp||!G.xp.q||(G.xp.L||'A')!==G.lv)return cs;const C=XPL[G.lv];const o=C.ch?C.ch(G.xp):[];
   return o.length?cs.concat(o):cs}
 function xpRun(){const X=xpSt(),C=XPL[X.L||'A'];const to=C.run||C.last;const i=X.q.indexOf(to);if(i>=0)X.k=i}
 /* ---- 多人：同一個場景裡分頭做（spec 第 9 節）。卡片標 split:1，選項標 solo:1（各自做）與 spot（同一個地方只能一個人）。

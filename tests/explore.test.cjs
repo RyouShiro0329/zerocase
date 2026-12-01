@@ -29,7 +29,7 @@ async function walk(seed,mode,rd){const g=setup();g.run(`G.sd=${seed};G.dk={on:{
 
 test('E01／E02：選了一個選項，原卡的選項全部關閉、直接出現新的情境；沒有常駐的四個基本行動，也不會回到走廊卡',async()=>{
  for(let s=1;s<=20;s++){const w=await walk(s*977,'stairs');assert.equal(w.lv,'B',`種子 ${s} 沒走出三樓：${w.seen.join('→')}`);
-  assert.ok(!w.seen.includes('AH'),'不回到 v0.62.0 的走廊行動卡');assert.ok(!w.seen.includes('AN'),'AN 只是記號，不會停在上面');
+  assert.ok(!w.seen.includes('AN'),'AN 只是記號，不會停在上面');
   const ids=w.seen.filter(id=>!['AU','AUl','AUe','AUs'].includes(id));/* 未知客房一段一間，用同一張卡 */const dup=ids.filter((x,i)=>ids.indexOf(x)!==i);assert.deepEqual(dup,[],'一張卡只出現一次：'+w.seen.join('→'))}
  const g=setup();g.run("G.lv='A';G.sd=3;G.op={n:0,ev:0,k:0,done:0}");await g.run("enterNode('A1')");await pickL(g,'摸黑走到門邊');await pickL(g,'用手機的光看門背後的逃生路線圖');await pickL(g,'開門出去');
  assert.equal(g.run('G.node'),'A3','開門出去就是走廊上的第一個情境');for(const l of ['往前走','停下來觀察四周','搜索這裡','找一間空房躲起來休息'])assert.ok(!labels(g).includes(l),'沒有常駐的「'+l+'」');
@@ -71,7 +71,7 @@ test('E04／E05：快速翻完換一張新的卡（繼續仔細翻／帶著東�
  await pickL(h,'把置物袋整個倒出來翻','good');assert.equal(h.run('G.players[0].items.water||0'),1,'水只拿到一次');assert.notEqual(h.run('G.node'),'AW2');
  const k=setup();k.run("G.lv='A';G.sd=5;delete G.xp;xpSt();G.xp.seg='w';G.xp.k=3;G.node='AW2'");await pickL(k,'不碰');assert.notEqual(k.run('G.node'),'AQ','不碰就直接走');
  // 休息只在能躲的地方（309、兩頭夾擊時閃進空房）；三樓其他卡沒有休息、睡覺
- const rest=JSON.parse(g.run("JSON.stringify(Object.keys(N).filter(id=>N[id].L==='A'&&id!=='AH'&&!/^AS[wme]$/.test(id)).flatMap(id=>{let cs=[];try{cs=N[id].c||[]}catch(e){}return cs.filter(c=>!c._hid&&(c.quiet||c.t==='sleep'||c.t==='nap'||/休息/.test(c.l))).map(c=>id)}))"));
+ const rest=JSON.parse(g.run("JSON.stringify(Object.keys(N).filter(id=>N[id].L==='A').flatMap(id=>{let cs=[];try{cs=N[id].c||[]}catch(e){}return cs.filter(c=>!c._hid&&(c.quiet||c.t==='sleep'||c.t==='nap'||/休息/.test(c.l))).map(c=>id)}))"));
  assert.deepEqual([...new Set(rest)].sort(),['A4h','AUe'],'三樓能休息的地方（309、門閂扣得上的空房）：'+rest.join());
 });
 test('E06／E08：310 的老夫妻、轉角的馬可不保證遇到；錯過不扣善惡值；自己敲 310 的門一定見到',async()=>{
@@ -90,19 +90,14 @@ test('E07：西段知道窗外有消防梯才看得到退回 301；窗戶卡住�
 test('E10：牌庫抽乾、條件都不成立時，照地理走到下一段和出口，不會卡住、不會回到常駐選單',async()=>{
  const g=setup();g.run("G.lv='A';G.sd=11;G.flags={};delete G.xp;xpSt();G.xp.seen=Object.keys(N).filter(id=>N[id].deck);G.xp.rooms={m:'x',e:'x'};G.xp.k=G.xp.q.indexOf('@m')");
  const got=[];for(let n=0;n<10;n++){const id=g.run('xpGen()');got.push(id);if(id==='A6')break}
- assert.equal(got[got.length-1],'A6','走到出口：'+got.join());assert.ok(!got.includes('AH'));
+ assert.equal(got[got.length-1],'A6','走到出口：'+got.join());
 });
 test('E12：同一個種子存讀檔，下一個情境、未知客房的內容、結果都一樣；戰鬥後才決定下一張',async()=>{
  const g=setup();g.run("G.lv='A';G.sd=77;delete G.xp;xpSt();G.node='A3';G.stp=4;globalThis.S1=JSON.stringify(G)");
  const go=async()=>{g.run('G=migrateG(JSON.parse(S1))');await g.run('doChoice(choices().findIndex(c=>c.l===\'站穩，正面迎戰\'),G.players[0])');return g.run('G.after')};
  assert.equal(await go(),'AN','打起來的時候還沒抽下一張');await g.run('enterNode(G.after)');const a=g.run('G.node');await go();await g.run('enterNode(G.after)');assert.equal(g.run('G.node'),a);
 });
-test('E13：舊存檔（v0.62.0 走廊、搜索卡、牌庫卡做到一半）轉到新流程，物品旗標不動',async()=>{
- const g=setup();const old=JSON.parse(g.run("JSON.stringify(G)"));Object.assign(old,{lv:'A',node:'AH',ex:{p:6,fresh:0},flags:{mkey:1,elders:1}});old.dk.seen=['AM1','AW2'];old.players[0].items={water:2};
- g.run(`G=migrateG(${JSON.stringify(JSON.stringify(old))}.length?JSON.parse(${JSON.stringify(JSON.stringify(old))}):null)`);assert.equal(g.run('G.node'),'AH');assert.equal(g.run('G.flags.mkey'),1);assert.equal(g.run('G.players[0].items.water'),2);
- assert.deepEqual(labels(g),['沿著牆繼續往前']);await pickL(g,'沿著牆繼續往前');const id=g.run('G.node');assert.notEqual(id,'AH');assert.equal(g.run('G.xp.seg'),'m','走到第 6 步的人接在中段');assert.ok(!['AM1','AW2'].includes(id));
- const h=setup();const o2=JSON.parse(h.run("JSON.stringify(G)"));Object.assign(o2,{lv:'A',node:'ASm',ex:{p:5}});o2.dk.ret='AH';h.run(`G=migrateG(JSON.parse(${JSON.stringify(JSON.stringify(o2))}))`);await pickL(h,'算了，不翻了');assert.ok(!['AH','ASm'].includes(h.run('G.node')));
-});
+/* E13（v0.62.0 走廊、搜索卡舊存檔轉到新流程）：技術債第 4 步（主人 2026-12-01 定案）連同 AH、ASw～ASe 和 migrateG 的轉換一起刪掉；停在已刪除節點的舊存檔由 tests/save-fixtures.test.cjs 檢查會被擋下來 */
 test('E14／E15：多人分頭翻同一間房：各自的動作各自結算、時間只算最長那一件、同一個地方只能一個人；舊畫面的按鈕不算',async()=>{
  const two=[{kind:'custom',pid:'p1',name:'甲',st:ST,load:{}},{kind:'custom',pid:'p2',name:'乙',st:ST,load:{}}];
  const g=setup(two,'mp');g.run("G.lv='A';G.sd=21;delete G.xp;xpSt();G.xp.seg='w';G.xp.k=4;G.node='A4b';G.phase='node';G.votes={};G.players.forEach(p=>p.items={})");
@@ -128,7 +123,6 @@ test('301 號房（v0.63.1 主人 17:46）：每個選擇都換一張新的情�
  const g=setup();g.run("G.lv='A';G.op={n:0,ev:0,k:0,done:0}");await g.run("enterNode('A1')");await pickL(g,'摸黑翻迷你吧和抽屜');assert.equal(g.run('G.node'),'A1m');
  await pickL(g,'翻到服務手冊的最後一頁');assert.equal(g.run('G.flags.map'),1,'書桌上的服務手冊也印著逃生路線圖');assert.equal(g.run('G.node'),'A1z');
  const b=setup();b.run("G.lv='A';G.op={n:0,ev:0,k:0,done:0};G.node='A1m'");await pickL(b,'把書桌拖過去頂住門');assert.ok(labels(b).includes('把書桌挪開一截，側身出去'));assert.ok(!labels(b).includes('開門出去'),'頂著書桌就要先挪開');
- const o=JSON.parse(g.run("JSON.stringify(migrateG({players:[],flags:{},sd:5,stp:2,lv:'A',node:'A1r',op:{n:1,ev:0,k:0,done:0}}))"));assert.equal(o.node,'A1z','舊存檔停在 A1r 接到門後');
 });
 test('三樓沒有回到同一張卡的停留選項：徒手扳電梯門失敗後選項消失、文字更新；空房能閂上門才可以安靜躲（一個區域一次）',async()=>{
  const g=setup();g.run("G.lv='A';G.node='A6';G.flags={}");await pickL(g,'徒手扳開電梯門','bad');assert.equal(g.run('G.node'),'A6');assert.ok(!labels(g).includes('徒手扳開電梯門'));assert.match(g.run('N.A6.t'),/扳不開了/);

@@ -25,8 +25,7 @@ test('畫面上的選項清單（含快速翻／繼續仔細翻、路線、依�
   // 繼續翻：從每一張有仔細翻的卡過來
   const aq=Object.keys(N).filter(id=>/^(AQ|[BEGCDR]XQ)$/.test(id)),from=Object.keys(N).filter(id=>(N[id].c||[]).some(c=>c.t==='sd'));
   for(const q of aq)for(const f of from){G.xp=Object.assign(G.xp||{},{dq:{from:f,took:{items:{}}}});at(q,q+'←'+f)}
-  // 選路格
-  G.dk=G.dk||{on:{},seen:[],cc:{},ret:null};for(const s of ['AK4','AK8']){G.dk.fk={id:s,o:['AD1','AD2','AD3']};at(s,s+'/fork')}G.dk.fk=null;
+  // （選路格 AK4、AK8 在技術債第 4 步刪掉了，原本這裡檢查它們翻牌產生的選路選項）
   // 隨機事件
   EVPOOL.forEach((e,i)=>{G.node='A1';G.lv='A';G.ev=i;chk('事件 '+e.id)});G.ev=null;
   // 情境探索依地理多出來的移動（窗戶、不再停留）

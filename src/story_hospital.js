@@ -581,7 +581,6 @@ Orv:{L:'O',n:'聖瑪莉醫院・救護車道',
    離開醫院（hspout）之後再來只剩救護車後門（Orv），地下室沒去過才進得去。 */
 Object.assign(ROUTE,{
  O:{loc:'聖瑪莉醫院',az:'hospital',d:1,am:2,seq:['O0','O1','OE1b','OE2','OE3','OE4','OE5','OE6','OE7','OE8','OE9','OE10','OE11','OE12','OE12n','OE13']},
- OF:{loc:'聖瑪莉醫院',az:'hospital',d:1,sn:2,seq:['O2','OF1','OF2','OFs','OF3','OF4','OF4b','OF5','OF6','OF7','OF8','OF9'],search:{OF2:['OF2a','OF2b','OF2c']},
-  lock:{'OF4|輸入管制藥品櫃的密碼':{t:'4 West 的管制藥品櫃',why:'電子密碼鎖要四位數，你們不知道密碼。',nomemo:1}}},
+ OF:{loc:'聖瑪莉醫院',az:'hospital',d:1,sn:2,seq:['O2','OF1','OF2','OFs','OF3','OF4','OF4b','OF5','OF6','OF7','OF8','OF9'],search:{OF2:['OF2a','OF2b','OF2c']}},
  OB:{loc:'聖瑪莉醫院',az:'hospital',d:2,seq:['O3','OBa','OBk','OB1','OB2','OBw','OB3','OB4','OB4b','OB5','OB6','OB7']}
 });

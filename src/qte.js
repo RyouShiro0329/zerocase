@@ -92,15 +92,15 @@ for(const [ch,dcs] of [[1,[11,11,12,12,12]],[2,[12,13,12,12,11]]])HAZ[ch].forEac
    sign 有店家招牌的街道、truck 有車會開過來的路邊、ac 樓上有窗型冷氣、pipe 臨時搭的鷹架、crow 戶外。
    301 出生客房（還在房裡的開場）一律不出通用意外（HZBAN）。同一個地方同一種意外只發生一次（G.hzDone，舊存檔沒有就當作空的）。
    機率、冷卻、DC、傷害都沒動；抽人、抽意外照舊走 RNG（種子）。 */
-const HZBAN=['A1','A2','A1r','A1w','A1m','A1d','A1z','AO2','AO3','AO4','AO5'];
+const HZBAN=['A1','A2','A1w','A1m','A1d','A1z','AO2','AO3','AO4','AO5'];
 const HZL={A:['cart'],B:['cart'],C:[],D:['ac','crow','window'],E:['tube','cart'],G:['tube','vent'],I:['cart'],R:['crow'],Y:['cart'],
  J:['sign','truck','ac','crow'],K:['ac','crow'],M:['tube'],Q:['crow','pipe'],BQ:['crow','pipe'],U:['tube','vent'],V:['sign','truck','ac','crow'],Z:['sign','truck','ac','crow'],X:['crow'],
  T:['tube'],O:['tube','cart'],OF:['tube','cart'],OB:['tube','cart','vent'],L:['tube'],S:['tube','cart'],N:['tube'],CA:['crow','pipe'],BA:['crow'],PP:['tube'],WP:['crow'],W:['crow'],BM:['crow'],
  SA:['tube','vent'],SB:['tube','vent'],SC:['tube','vent']};
 const HZN={
  /* 三樓：客房、樓梯、小隔間沒有推車；靠窗的地方才有窗 */
- A3x:[],A4b:[],A4c:[],A4h:[],AUe:[],AUs:[],A6e:[],AT3:[],ASw:[],ASe:[],AQ:[],
- ASm:['window'],AT2:['window'],A6b:['window','cart'],AD1:['tube','floor','cart'],HG3:['floor','cart'],
+ A3x:[],A4b:[],A4c:[],A4h:[],AUe:[],AUs:[],A6e:[],AT3:[],AQ:[],
+ AT2:['window'],A6b:['window','cart'],AD1:['tube','floor','cart'],
  /* 二樓：窗邊的槍擊都是寫好的劇情，不再疊隨機的窗戶 */
  B2p:[],B2m:[],B2b:[],BD3:[],BD5:[],BXQ:[],
  /* 一樓後場 */

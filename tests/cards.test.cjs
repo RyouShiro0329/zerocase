@@ -52,22 +52,12 @@ test('藍色選項：條件不成立看不到；職業、天賦、道具、旗�
  const m=setup([{kind:'custom',pid:'p1',name:'甲',st:ST,load:{}},{kind:'guard',pid:'p2',name:'乙',load:{}}]);m.run("G.lv='A';G.node='A3c'");
  assert.deepEqual(JSON.parse(m.run(`JSON.stringify(rollEl(choices()[${idx(m,'房務員都把萬用卡和房務單夾在一起')}]).map(p=>p.pid))`)),['p2']);
 });
-test('牌庫：同一局不重複、本層抽乾才用通用；條件牌只在成立時出現、一層最多 2 張；一般牌至少 9 張',()=>{const g=setup();g.run("G.lv='A';G.flags={};G.dk={on:{},seen:[],cc:{},ret:null}");
+/* 技術債第 4 步（主人 2026-12-01 定案刪除 v0.59 抽牌格 dkDraw 與旅館通用牌 HG）：原本這裡用 dkDraw 測抽牌順序、通用牌補牌，跟著刪掉；
+   牌庫的張數留著檢查（情境探索 XPL.A.draw 抽的是同一個牌庫）。 */
+test('三樓牌庫：一般牌至少 30 張、條件牌至少 5 張',()=>{const g=setup();
  const norm=JSON.parse(g.run("JSON.stringify(dkList('A').filter(id=>!N[id].cc))"));assert.ok(norm.length>=30,'三樓一般牌只有 '+norm.length+' 張');/* v0.60.0 補到 30 張 */
- assert.ok(JSON.parse(g.run("JSON.stringify(dkList('A').filter(id=>N[id].cc))")).length>=5);assert.ok(g.run("dkList('hotel').length")>=3);
- // 條件都不成立（有房卡、警戒低、沒有老夫妻、沒人驚恐）：只會抽到一般牌；被咬的住客是無條件的條件牌
- g.run("G.flags.mkey=1;G.alarm=0;G.players[0].fe=0");const got=[];for(let k=0;k<norm.length+4;k++){const d=g.run("dkDraw('AK1')");got.push(d)}
- assert.equal(new Set(got.filter(Boolean)).size,got.filter(Boolean).length,'不重複');
- const loc=got.filter(d=>d&&N_L(g,d)==='A');assert.ok(!got.some(d=>['AE1','AE2','AE3','AE4'].includes(d)),'條件不成立的條件牌不出現');
- const firstHotel=got.findIndex(d=>/^HG/.test(d||''));assert.ok(firstHotel>=0&&norm.every(id=>got.slice(0,firstHotel).includes(id)),'本層一般牌抽乾之後才用通用牌：'+got.join());
- assert.ok(g.run("G.dk.cc.A||0")<=2);
- // 條件牌：沒有房卡時伊蓮娜會出現；一層最多 2 張
- const h=setup();h.run("G.lv='A';G.flags={};G.alarm=5;G.players[0].fe=60;G.dk={on:{},seen:[],cc:{},ret:null}");const c=[];for(let k=0;k<14;k++)c.push(h.run("dkDraw('AK1')"));
- assert.ok(c.filter(d=>/^AE/.test(d||'')).length<=2,'條件牌最多 2 張：'+c.join());
- let seen=0;for(let s=1;s<=40;s++){const k=setup();k.run(`G.sd=${s};G.lv='A';G.flags={};G.dk={on:{},seen:[],cc:{},ret:null};reseed(${s},'t')`);for(let n=0;n<5;n++)if(k.run("dkDraw('AK1')")==='AE1')seen++}
- assert.ok(seen>0,'沒有房卡的局，伊蓮娜會出現');
+ assert.ok(JSON.parse(g.run("JSON.stringify(dkList('A').filter(id=>N[id].cc))")).length>=5);
 });
-function N_L(g,id){return g.run(`N[${JSON.stringify(id)}].L`)}
 test('路況照種子決定，四種都會出現；三樓路線是 301 房間 → 情境探索 → 出口（v0.63.0 主人改了決定：取消四個基本行動）',()=>{const g=setup();const rd={r302:0,rlift:0,rwin:0,rbar:0};
  for(let s=1;s<=100;s++){g.run(`G.sd=${s*31337};G.flags={};G.dk={on:{},seen:[],cc:{},ret:null};dkPrep('A')`);for(const k of Object.keys(rd))rd[k]+=g.run(`G.flags.rd_${k}`)}
  for(const k of Object.keys(rd))assert.ok(rd[k]>10&&rd[k]<90,k+' '+rd[k]);
@@ -98,12 +88,9 @@ test('選擇卡地點（v2）：沒有停留選項、沒有繼續仔細翻；純
  return g.run(`(async()=>{const c=choices().find(c=>c.l==='從窗簾縫看街上');await applyRes(c,c.ok,G.players[0])})()`).then(()=>assert.notEqual(g.run('G.node'),before,'看完窗外就往前走'));
 });
 const pickL=(g,l)=>g.run(`(async()=>{const c=choices().find(c=>visible(c)&&c.l===${JSON.stringify(l)});if(!c)throw new Error('沒有選項 ${l}');await applyRes(c,c.ok,G.players[0])})()`);
-const AH0=(g,x)=>g.run(`G.lv='A';G.route=['A'];G.sd=${x||7};G.flags={};G.alarm=0;G.dk={on:{},seen:[],cc:{},ret:null};G.ex={p:0,fresh:1,nx:null,quiet:0}`);
-/* v0.63.0（主人 2026-11-24 改了決定：取消 v0.62.0 的常駐四個基本行動）：原本這裡測走廊行動卡 AH，改成測舊存檔停在 AH 接得回來；
-   新流程的驗收在 tests/explore.test.cjs。 */
-test('舊存檔停在 v0.62.0 的走廊行動卡（AH）或選路格：接回新的情境探索，不再有四個基本行動',async()=>{
- const g=setup();AH0(g);g.run("G.node='AH'");assert.deepEqual(labels(g),['沿著牆繼續往前']);
- const o=JSON.parse(g.run("JSON.stringify(migrateG({players:[],flags:{},sd:5,stp:2,lv:'A',node:'AK7',dk:{on:{},seen:[],cc:{},ret:null}}))"));assert.equal(o.node,'AH');assert.ok(o.xp&&o.xp.mig>=5);
+/* 技術債第 4 步（主人 2026-12-01 定案）：v0.62.0 的走廊行動卡 AH、選路格 AK* 和舊存檔轉換都刪掉了；停在那些節點的舊存檔由 tests/save-fixtures.test.cjs 檢查會被擋下來。
+   這裡只留「沒有牌庫紀錄的存檔補上預設值」。 */
+test('舊存檔沒有牌庫紀錄（G.dk）時補上預設值',()=>{const g=setup();
  const m2=JSON.parse(g.run("JSON.stringify(migrateG({players:[],flags:{},sd:5,stp:2}))"));assert.deepEqual(m2.dk,{on:{},seen:[],cc:{},ret:null});
 });
 test('劇情卡結果固定：303 開門、310 老夫妻、轉角的馬可沒有結果表；瓊的藥袋不動善惡值',()=>{const g=setup();
@@ -122,13 +109,8 @@ test('二樓窗邊：退伍軍人數過探照燈（swcount），可以直接走�
 test('藍色選項在畫面上是藍色（.ch.blu）',()=>{const g=setup();assert.match(g.run("document.querySelector?String(chBtn('x','y','','','',false,'','blu')):''"),/class="ch blu"/)});
 
 /* ---- v0.60.0 選路翻牌＋開場不固定（主人 2026-11-24 選 A，Claude 專案 zerocase/PROPOSAL_FORK_CARDS.md、FORK_CARDS_CONTENT.md） ---- */
-const fork=(g,sid)=>JSON.parse(g.run(`JSON.stringify(dkFork('${sid}'))`));
-test('分段：西段的格子只翻西段和通用卡，中段、東段一樣；條件牌一格最多 1 張、一層最多 2 張',()=>{
- for(let s=1;s<=40;s++){const g=setup();g.run(`G.lv='A';G.sd=${s*131};G.flags={};G.alarm=5;G.players[0].fe=60;G.players[0].bleed=1;G.flags.elders=1;G.dk={on:{},seen:[],cc:{},ret:null}`);
-  for(const [sid,seg] of [['AK1','w'],['AK2','w'],['AK4','m'],['AK7','m'],['AK8','e'],['AK10','e']]){const o=fork(g,sid);
-   for(const id of o){const sg=g.run(`N.${id}.seg||''`);assert.ok(sg===''||sg===seg,`${sid} 翻到別段的卡 ${id}（${sg}）`)}
-   assert.ok(o.filter(id=>g.run(`!!N.${id}.cc`)).length<=1,'一格最多 1 張條件牌');g.run(`G.dk.skip=[]`)}
-  assert.ok(g.run('G.dk.cc.A||0')<=2,'一層最多 2 張條件牌')}
+/* 技術債第 4 步（主人 2026-12-01 定案）：選路格 AK* 與 dkFork 刪掉了，原本用 dkFork 翻牌檢查分段的部分跟著刪；牌庫的分段張數、線索留著檢查 */
+test('三樓牌庫分段：西 10、中 9、東 8 張一般牌；每張都有線索',()=>{
  const g=setup();const seg=JSON.parse(g.run("JSON.stringify(['w','m','e'].map(s=>dkList('A').filter(id=>N[id].seg===s&&!N[id].cc).length))"));
  assert.deepEqual(seg,[10,9,8],'西 10、中 9、東 8（＋通用；v0.63.0 318 改回東段）');
  assert.ok(g.run("dkList('A').every(id=>!!N[id].peek)"),'每張牌庫卡都有線索');

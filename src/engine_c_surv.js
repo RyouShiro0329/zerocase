@@ -357,11 +357,10 @@ async function enterNode(id){
   if(await groundWait(id))return;
   id=hotelDecision(id);
   // 這個地方沒有合適的隨機事件就直接過去，不硬抽不合理的
-  // v0.59.0 抽牌格：這一局有開的格子從牌庫抽一張卡（做完接回 G.dk.ret），沒開的、抽不到的跳過
+  // 路況：第一次進這個地點時照種子決定（v0.59.0 的抽牌格在技術債第 4 步刪掉了）
   dkPrep(N[id]&&N[id].L);
   if(N[id]&&N[id].xpm)id=xpGen(N[id].L);/* v0.63.0 起：真的走進去才決定下一個情境（v0.64.0 每一層各有一個記號節點） */
-  for(let n=0;n<16;n++){const s=N[id];if(s&&s.slot){if(dkOn(id)){if(s.fork){const D=dkSt();if(!(D.fk&&D.fk.id===id))dkFork(id);if(D.fk)break}else if(s.seg){const d=dkFork(id,1)[0];if(d){if(s.intro&&!G.flags['in_'+id]){G.flags['in_'+id]=1;out(s.intro,'',true)}forkTake(id,d,[]);id=d;break}}else{const d=dkDraw(id);if(d){G.dk.ret=s.next;id=d;break}}}id=s.next;continue}
-    if(!rtSkip(id))break;if(N[id].sr&&srLeft(id))out('時間不多了，沒辦法每一間都翻。該往前走了。','rule');id=N[id].next}
+  for(let n=0;n<16;n++){if(!rtSkip(id))break;if(N[id].sr&&srLeft(id))out('時間不多了，沒辦法每一間都翻。該往前走了。','rule');id=N[id].next}
   AUDIO_MOVING=true;stopAmbience();
   // v0.24.1：離開區域前先跑完那一層還沒發生的隨機事件；事件結束（走到原本的出口節點）時接回原本要去的地方
   if(G.zevGo){const zr0=ZN[id];if(zr0&&zr0.z===G.zevGo.z&&zr0.role==='join'){id=G.zevGo.to;G.zevGo=null}else if(!zr0||zr0.z!==G.zevGo.z)G.zevGo=null}
@@ -559,10 +558,8 @@ async function applyRes(c,res,actor,bad){CURC=c;if(c.darGo)G.guided=1;
   const zs=zStay();if(zs&&!c.zback)zCount();
   if(res&&!bad&&c._searchMode==='quick')res=quickSearchRes(res,c);
   if(res&&!bad&&c._deepOf!=null)res=deepSearchRes(res,c);
-  if(c.fork&&G.ev==null)forkPick(c);
-  let nextId=c.go||((N[G.node].deck||N[G.node].dsub)&&G.ev==null&&G.dk&&G.dk.ret)||N[G.node].next;
+  let nextId=c.go||N[G.node].next;
   if(N[G.node].op&&G.ev==null&&!c.go&&!(res&&res.go))nextId=opNext(c);/* v0.60.0 301 房間、開場事件 */
-  if(N[G.node].hub&&G.ev==null&&!c.go&&!(res&&res.go))nextId=exNext(c,res);/* v0.62.0 三樓走廊的基本行動（v0.63.0 起不再用） */
   if(c._xpDeep&&res)res=xpDeepRes(res);
   if(xpOn()&&!c.go&&!(res&&res.go))nextId=xpNext(c,res);/* v0.63.0 三樓情境探索：原卡關閉，進下一個情境 */
   // v0.39.0 搜索點：記下選過的（之後消失）；就地翻找的選項做完留在原地，次數用完才往前
