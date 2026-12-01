@@ -6,7 +6,7 @@
 ## 兩種模式
 | 指令 | 跑什麼 | 誰用 |
 |---|---|---|
-| `bash tests/run_all.sh fast` | 防弱化檢查＋Node 邏輯測試（約 1 分鐘） | 本機平常用 |
+| `bash tests/run_all.sh fast` | 防弱化檢查＋Node 邏輯測試（約 1.5 分鐘） | 本機平常用 |
 | `bash tests/run_all.sh full 40 480 [120]` | 再加瀏覽器冒煙（三種尺寸）＋長路線＋生存路線與戰鬥完整性（第三個數字＝生存路線動作數，預設 120）＋QTE 固定情境＋真實瀏覽器音訊 | GitHub「完整測試」 |
 
 舊寫法 `bash tests/run_all.sh 40 480` 等於 `full 40 480`。本機不能開埠時加 `QA_SERVE=route`（playwright 直接讀檔回應）。

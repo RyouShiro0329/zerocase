@@ -1,6 +1,6 @@
-# 《零號病例》共用開發規則（2026-11-29 主人定案：統一 `src/` 正本與跨 AI 流程）
+# 《零號病例》共用開發規則（2026-11-29 主人定案：統一 `src/` 正本與跨 AI 流程；2026-12-02 改版：寫進技術債整理學到的規則）
 
-這是所有 AI（Claude、GPT／Codex、Antigravity）唯一要從頭讀完的規則。接著看 `docs/HANDOFF.md`（現況）與 `docs/MODULE_MAP.md`（模組位置）。主人的設計決定在 `docs/DESIGN.md`，**只用關鍵字搜尋這次要改的那一塊，不要整份讀**。
+這是所有 AI（Claude、GPT、Gemini、Copilot 等）唯一要從頭讀完的規則。接著看 `docs/HANDOFF.md`（現況）與 `docs/MODULE_MAP.md`（模組位置）。主人的設計決定在 `docs/DESIGN.md`，**只用關鍵字搜尋這次要改的那一塊，不要整份讀**。
 
 ## 一、開工與決策原則
 1. `git fetch origin` 並從最新 `origin/main` 開新分支（`feat/…`、`fix/…`、`chore/…`），一個任務一個分支。看 `git log --oneline -5`、讀 `src/version.json` 與 `更新說明.txt` 最上面 **30 行**（不要讀整份 `更新說明.txt`）。
@@ -12,23 +12,38 @@
 - **用語與舞台**：一律用**台灣繁體中文**用語，禁簡體字與中國大陸用語（常見誤用：視頻→影片、激活→啟用、默認→預設、信息→資訊／訊息、菜單→選單／價目表、用戶→玩家／使用者、點擊→點／按、質量→品質、反饋→回饋、屏幕→螢幕、暴擊→爆擊、優化→改善、項目→專案、鼠標→滑鼠）。舞台是 **2038 年美國城市**，不放台灣在地事物；不自創新角色、新陣營、新地名。**長篇新劇情文本由 Claude 撰寫為主**。
 - **世界觀與敘事**：敵人統稱**感染者**（禁寫喪屍、殭屍）；腐殖的菌絲一律寫成**鮮紅色、像血管在跳**；A.C.R.U. 在一般文字只寫「穿黑色制服的人」。事件沒有靈異（聲音與動靜必有物理或生物原因，只寫看得到、聽得到的具體東西）。
 - **核心機制底線**：敵人立繪只用主人原本的美術；QTE 只靠玩家反應（不做擲骰替代）；不做跨局記憶、不做配方記錄；只有橫向畫面。**選項小字**只寫需要什麼、用掉什麼、付多少錢、檢定能力，**不寫後果、數字、去處、時間、隱藏數值**（噪音、警戒、善惡值）。狀態盡量不顯示數字（壓力紀錄只顯示實際增減 `±N`，不顯示總值／上限）。
-- **保密與測試守則**：訪客兌換碼明文只在私有紀錄，**程式只放雜湊，絕不能進倉庫**。`tests/guard.test.cjs` **永遠不改**；舊測試只有在主人這次明確改了決定時才能改，並在 PR 寫明。
+- **保密與測試守則**：訪客兌換碼明文只在私有紀錄，**程式只放雜湊，絕不能進倉庫**。`tests/guard.test.cjs` **永遠不改**；舊測試只有在主人這次明確改了決定時才能改，並在 PR 寫明；刪內容時的測試改動見三之二第 10 條。
 
 ## 三、原始碼架構與改碼規範（省額度必看）
 - **唯一可編輯正本在 `src/`**：
   - `src/version.json`：唯一版本號、Build 與時間來源。
   - `src/manifest.json`：外殼與模組串接順序清單。
-  - `src/head.html` 與 `src/*.js`（25 個模組，全數 ≤ 93 KB）：各模組依 `src/manifest.json` 串接進同一個 `<script>` 共用全域範圍（非 ES Modules）。
+  - `src/head.html` 與 `src/*.js`（33 個模組，以 `src/manifest.json` 為準，每個 ≤ 93 KB）：各模組依 `src/manifest.json` 串接進同一個 `<script>` 共用全域範圍（非 ES Modules）。
   - **禁止直接手改根目錄 `index.html`**，也不要把 `index.html`、`assets-manifest.json`、`audio-library/catalog.json` 整份讀進上下文。
 - **建置與檢查**：改完 `src/` 後執行 `node tools/build.cjs` 重新產生根目錄 `index.html`（若新增／修改了圖片、音檔或字型，改跑 `node tools/build_assets.cjs` 同步更新 `sw.js`、`assets-manifest.json` 與 `index.html`）。`node tools/build.cjs --check` 可檢查來源與成品是否一致。
 - **相容性安全規範**：
   - 全域新增函式、常數、CSS class、節點代號、旗標前先在 `src/` 裡 `grep` 防撞名。
-  - **不要在節點的 `c` 陣列中間插選項**（「做過了」與部分程式靠索引參照），新選項一律 `push` 到最後。
-  - 每個選項必須標時間種類 `t`；`go`／`next` 指到的節點或結局必須存在；改旗標或存檔結構要在 `src/engine_d_combat.js` 的 `migrateG` 加轉換。
+  - **z 開頭的現行名稱不准當成舊區域系統誤刪**（名稱是歷史遺留，定義處都有一行註解）：上鎖提示 `zLockClick`、`zWhy`、`zPlace`、`zLockNote`、`ZLOCKT`、`zUsed`；警戒 `G.zal`、`ALV`、`zSwap`、`zDepth`、`zFac`、`zFoes`、`zBoss`、`ZELITE`、`ZWARN`、`ZSMALL`、`ZBIG`、`ZRAIDW`；搜索點 `zStayHere`；街區文字 `zTx`。
+  - 每個選項必須標時間種類 `t`；`go`／`next` 指到的節點或結局必須存在；改存檔結構才在 `src/engine_d_combat.js` 的 `migrateG` 加轉換（舊存檔見三之二第 11 條）。
   - 目前 `src/*.js` 第一行固定標題仍保留相容 `tools/split_index.py`（供歷史單檔 commit 還原比對）。
 
+## 三之二、改內容、刪內容與基準（2026-12-02 主人定案，避免補丁疊加）
+操作細節（指令、證明鏈怎麼接）在 `docs/BASELINES.md`。
+1. **改現有內容一律改在原本定義的地方。** 補丁（定義完以後再改它）只准用在「執行時才決定」的內容（依旗標換文字的 getter、`hGet`），而且寫在同一個地點的檔案裡。**不准在別的檔案改寫別人定義的 `N`、`EVPOOL`、`LV`、`ROUTE`、`END`**：跨檔案修改棘輪是 0，只能維持 0（`tests/content-snapshot.test.cjs` 擋）。
+2. **遊戲進行中不准寫共用劇情資料**（`N`、`LV`、`ROUTE`、`END`、`XPL`、`EVPOOL`、`ITEMS` 等資料表與裡面的節點、選項）；這一局要記的狀態放存檔 `G`。
+3. **一個地點的完整定義（節點、`LV`、`ROUTE`、`XPL`）只在一個檔案**，依地點分檔，不照年代分。例外：隨機事件全部在 `story_events.js`（順序影響抽事件）。一個地點超過 93 KB 時，可以切成同一前綴、在 `src/manifest.json` 裡相鄰的連續檔案，但**要照地點內的段落切**（例如三樓西段、東段），不能從中間隨意切開；同一個節點的完整定義必須在同一個檔案。
+4. **新增選項一定要有固定代號 `id`**（同一個節點不能重複，`tests/choice-ids.test.cjs` 擋）；刪選項直接刪。**新增隨機事件一定要有 `id`**（不能重複、不能是純數字、不能含 `|`、`~`，`tests/event-ids.test.cjs` 擋）。刪掉的選項、事件代號不再重複使用（舊存檔的「做過了」才不會對到新的）。
+5. **實驗被放棄時，同一個 PR 或下一個 PR 必須拆掉舊做法。**
+6. **改任何節點之前，先跑 `node tools/show-node.cjs <代號>` 看完整定義**（每個欄位、每個選項在哪個檔案哪一行），不只讀局部。
+7. **內容快照基準**：內容是刻意改的才更新，PR 寫原因。純整理時快照只准「函式原文」與「表內順序」兩類差異，要先盤點依順序在跑的程式（`N` 的順序影響抽牌、`EVPOOL` 的順序影響抽事件，`tests/order-lock.test.cjs` 鎖住），並用工具分類證明。刪內容時被刪的路徑逐項列清單，證明沒有其他差異。
+8. **重播與函式效果基準**：重記只限差異已逐項解釋清楚的情況；舊基準先封存、不准覆蓋，差異逐步說明並接進證明鏈（`tests/replay.test.cjs` 檢查接得上）。函式效果基準預設不准重記，主人明確允許才重記（工具見 `docs/BASELINES.md`，不要用會重抓旗標清單的那一個）。固定種子戰鬥基準（`tests/combat-characterization.test.cjs`）要維持。
+9. **刪內容**：先用 `node tools/reach-measure.cjs` 實際量測，列清單給主人逐項同意才刪；要留下來作素材的先封存到 `docs/archive/`。
+10. **刪測試或改測試**：PR 逐項列出刪了哪段、測的是哪個被刪的功能；一段測試裡混著別的檢查時，那部分要留下來改成獨立一段。**不准為了讓測試通過去改基準、快照、重播紀錄，也不准刪測試或放寬檢查**；需要改時 PR 逐項說明原因。`tests/guard.test.cjs` 永遠不改。
+11. **舊存檔**：遊戲還沒公開，不做轉換。會讓遊戲當機或空白的舊存檔用 `saveGone` 擋下（選單不給讀、讀檔與多人開房都擋、提示開新局），`tests/save-fixtures.test.cjs` 補檢查；沒用的舊欄位讀檔時忽略或清掉（有兩種以上做法時先問主人）。改存檔結構才在 `migrateG` 加轉換。
+12. **只為證明舊版行為而存在的工具與基準**（例如 `tools/legacy-ev-seed.cjs`、`LEGACY_SEED_GOLDEN`）：保留到它第一次因為刻意改動而對不上為止，在那個 PR 一起刪掉（工具、測試段落、相關旗標），照第 10 條逐項列；`tests/baselines/replay/archive/` 裡的證明檔永久保留。**不准為了讓它繼續通過去改它的舊基準。**
+
 ## 四、測試（省流量，只跑需要的）
-- **本機必跑 FAST**：`bash tests/run_all.sh fast`（約 1 分鐘：防弱化檢查＋建置一致性＋全部 Node 測試，報告在 `test-results/report.json`，說明見 `docs/QA_SYSTEM.md`）。新功能或修正補 1～3 個聚焦測試放在 `tests/`。
+- **本機必跑 FAST**：`bash tests/run_all.sh fast`（約 1.5 分鐘：防弱化檢查＋建置一致性＋全部 Node 測試，報告在 `test-results/report.json`，說明見 `docs/QA_SYSTEM.md`）。新功能或修正補 1～3 個聚焦測試放在 `tests/`。
 - **資料對照表同步**：新增地點、事件節點、隨機事件、意外種類時，要在 `tests/helpers/env-compat.cjs` 分類；新音效名稱要有檔案或合成音，並在 `tests/helpers/sfx-map.cjs` 的 `DESC` 補說明，執行 `node tests/helpers/sfx-map.cjs --md docs/audio/SFX_MAP.md` 更新（若有新增／移除音效檔或合成音鍵名，再跑 `python3 tools/build_audio_library.py`）。新音檔須先檢查解碼、響度、頭尾空白與頻譜圖。
 - **改到畫面或攻擊特效**：截改到的畫面親眼檢查文字清楚沒被擋（844×390；動到版面加拍 1280×720、393×690）。攻擊特效照 `docs/DESIGN.md`「攻擊特效的展示、確認與整合」先預覽再整合。
 - **雲端完整測試**：開 PR 後 GitHub Actions「完整測試」（`.github/workflows/test.yml`）自動跑瀏覽器冒煙、480 動作長路線、生存、QTE、真實音訊與自我驗收（主體、自我驗收兩個工作同時跑，最後由「總結」工作合併核對）；本機不重複跑，查 check-runs 即可，**以「總結」為準**。

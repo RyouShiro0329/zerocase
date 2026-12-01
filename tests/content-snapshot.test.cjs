@@ -12,8 +12,9 @@ const {load}=require('./helpers/game-vm.cjs');
 const {loadStaged,fp,TABLES}=require('./helpers/content-vm.cjs');
 const S=require('./helpers/content-snapshot.cjs');
 
-// 第 1 步開始時（v0.75.0）的跨檔案修改數；之後只能比這個少，基準檔也不能被改回更多
-const CEILING=398;
+// 跨檔案修改數的上限：第 1 步開始時（v0.75.0）是 398，技術債整理第 3c-2 步歸零；
+// 2026-12-02 主人定案（第 5 步規則改版）上限改成 0，基準檔也不能被改回任何一筆（docs/RULES.md 三之二第 1 條）
+const CEILING=0;
 
 test('最終內容和基準一字不差',()=>{
   const r=checkSnapshot();
@@ -23,7 +24,7 @@ test('最終內容和基準一字不差',()=>{
 test('跨檔案修改沒有增加（棘輪）',()=>{
   const r=checkLayers();
   assert.ok(r.ok,r.msgs.join('\n'));
-  assert.ok(r.base.總數<=CEILING,`棘輪基準 ${r.base.總數} 超過第 1 步的上限 ${CEILING}：基準只能往下改`);
+  assert.ok(r.base.總數<=CEILING,`棘輪基準 ${r.base.總數} 超過上限 ${CEILING}：跨檔案修改只能維持 0`);
   assert.equal(r.base.清單.length,r.base.總數,'棘輪基準的總數和清單筆數不一致（不要手改基準）');
 });
 
