@@ -663,8 +663,8 @@ N.AD3.t=`頭頂的煙霧偵測器突然尖叫起來。旁邊一間房的門縫�
 }
 /* v0.66.0（主人 2026-11-25 ZEROCASE_QTE_COMBAT_PHASE2_FINAL 第 4.1 節，探索方案 B）：劇情裡剩下的 11 筆 QTE 全部改成角色檢定。
    成功＝原本 QTE 成功的結果、失敗＝原本失敗的結果，文字、數值、旗標、去處不變；由實際做這件事的人擲，背景擲（不跳骰子）。
-   OE10「撲過去接住」是玩家自己選要做的事：照樣跳骰子（vis）。槍擊的那幾筆是及時趴下、躲進窗台底下的事，不是徒手躲子彈。 */
-{const T={J2:['AGI',12,'躲開鐵捲門'],OE10:['AGI',12,'接住點滴架',1],PP5:['AGI',13,'躲開電弧'],AD1:['AGI',12,'躲開天花板'],B1w:['AGI',13,'及時趴下'],B2w:['AGI',13,'及時趴下'],BD1:['AGI',13,'及時趴下'],BD2:['AGI',13,'及時趴下'],BD6:['AGI',13,'及時趴下']};
+   OE10「撲過去接住」是玩家自己選要做的事：照樣跳骰子（vis）。
+   技術債第 3a 步：藥局 J2、急診 OE10、電廠 PP5、淨水廠 WP3 已經直接寫在各自的地點檔（story_street.js、story_hospital.js、story_infra.js），這裡只剩旅館的。槍擊的那幾筆是及時趴下、躲進窗台底下的事，不是徒手躲子彈。 */
+{const T={AD1:['AGI',12,'躲開天花板'],B1w:['AGI',13,'及時趴下'],B2w:['AGI',13,'及時趴下'],BD1:['AGI',13,'及時趴下'],BD2:['AGI',13,'及時趴下'],BD6:['AGI',13,'及時趴下']};
  const cv=(r,x)=>{if(!r||typeof r!=='object')return;if(r.qte&&typeof r.qte==='object'){const q=r.qte;r.hz={st:x[0],dc:x[1],l:x[2],t:q.t,ok:q.ok,ng:q.ng};if(x[3])r.hz.vis=1;delete r.qte}};
- for(const [id,x] of Object.entries(T))for(const c of N[id].c){cv(c.ok,x);cv(c.ng,x);for(const r of c.tb||[])cv(r,x)}
- N.WP3.c[0].ok.hz.bk='抵抗';/* 氯氣是身體承受：紀錄寫「體質抵抗」 */}
+ for(const [id,x] of Object.entries(T))for(const c of N[id].c){cv(c.ok,x);cv(c.ng,x);for(const r of c.tb||[])cv(r,x)}}

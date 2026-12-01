@@ -1,3 +1,15 @@
+零號病例 v0.75.2・Build165（Claude，技術債整理第 3a 步：城市、設施、中樞、醫院、事件、地點規則的補丁合併回原處，依地點重新分檔；玩家看到的內容沒有變）
+Build時間：2026-12-01T14:12:28+08:00（Asia/Taipei）。上一版：v0.75.1・Build164，main 4c2bae1。index.html SHA-256：6f9a3fcde97a948d13e19b127d10d2e77a3e24dfd89ee7df239edf0961d99ef0。
+- 依地點重新分檔（一個地點的完整定義只在一個檔案）：story_street.js（前街、後巷、便利商店含傑西的休息室、封鎖線、地鐵站、十字路口＋各段搜索點）、story_city_hub.js（街區中樞、北口檢查站、回訪的旅館＋旅館階段與決定牌）、story_hospital.js（急診、四樓、地下室）、story_city.js（警察局、購物中心、武器店、消防局、配電站）、story_acru.js（營地、基地、結局 B）、story_infra.js（電廠、淨水廠）、story_lab.js（地下研究所）、story_blackmarket.js（黑市）、story_events.js（全部隨機事件，照原本順序）。拆掉 story3.js、story4_hub.js、story4_hospital.js、story4_city.js、story4_infra_lab.js（原本 93.4 KB）、story4_zones.js；現在最大的檔案是旅館的 story4_cards_3f.js 約 89 KB。
+- 合併回原處的補丁：Z0 的 21 個地點入口（原本由 6 個檔案插進來）、休息點的水龍頭、Z0／S2／W2／Y0 的進入動作（包了一到兩層，合成一個）、黑市三任務的另一頭（入口、藏貨車庫、德克的帳本、回醫院的救護車道）、盤問版偽裝選項（原本載入時複製產生）、藥局鐵捲門／點滴架／電弧的檢定（原本先加 QTE 再由旅館檔改成檢定）、加氯室的「體質抵抗」、救人／油槽任務標記（原 net.js）、事件的地點 at 與天數上限 d1、跟蹤廂型車與卡車去向。跨檔案修改棘輪 398 → 340（降 58）。
+- 留給後面的（列在 docs/HANDOFF.md）：從城市檔搬出來的旅館補丁原封不動集中在 story_hotel_patches.js（3b）；睡覺統一轉換搬到 rules_sleep.js（主人定案歸 3c，開頭有工具產生的節點清單）；engine_a.js 音效標記、engine_c_explore.js 路線接線（3c）。
+- 快照基準有更新，只有主人准的兩類差異（tools/snapshot-classify.cjs 分類，其他差異 0）：一、函式原文 4 處：Z0、Y0、S2、W2 的 onEnter（包好幾層合成一個，效果相同）；二、表內順序：N 的節點位置（街道段搜索點、M2t、回訪旅館、醫院、消防局、配電站等搬到所屬地點檔後往前移；同一地點內的前後順序沒變）、LV 的項目位置。EVPOOL 順序、每個項目的欄位與選項順序都沒動。
+- 順序相依盤點（全文搜尋走過 N、LV、EVPOOL、ROUTE、END 的程式）：抽牌牌庫 dkList 只收 deck 節點（這次沒搬任何 deck 節點）；休息點 restNodes／妲爾的指路只在同一地點內照順序（同地點順序沒變）；地圖紀錄 codexState 只在沒有紀錄的舊存檔照 N 順序補，顯示時依地點、樓層分組，組內順序沒變；evCands 照 EVPOOL 順序（沒動）；ROUTE 逐條建路線，各條互不影響；LV、END 沒有任何地方照順序走；其他批次處理（藥局 QTE、盤問、睡覺）每個節點各自處理，跟順序無關。結論：順序改變不影響結果。
+- 新增重播比對 tests/replay.test.cjs（主人要求）：30 組固定種子讓機器人照同樣策略走（起點分散在旅館與城市 20 個地點、單人與三人隊、一半開續命走得更遠），每一步的動作＋遊戲狀態（存檔內容）＋全部敘事文字＋畫面選項都要和整理前一樣：5,742 步全部相同；另外每個節點的 onEnter／tx 在 24 組狀態下執行結果相同（119 個函式）。基準是整理前（v0.75.1）記的。故意改一句文字、改一個 onEnter 都會失敗（測試裡有）。工具 tools/replay-compare.cjs。
+- 新增 tests/rules-sleep.test.cjs、tools/rule-targets.cjs（規則檔開頭的節點清單和實際一致）、tools/snapshot-classify.cjs。tests/helpers/deep-sim.cjs 多兩個參數（指定 index.html、每步回呼），不影響原本的模擬。沒有改任何舊測試的判定，guard.test.cjs 沒改。
+- 測試：FAST 617 項通過 614、暫緩 3（原本就暫緩）；重播比對、函式效果比對通過；舊的 split_index.py 照樣切得開。未測試：本機瀏覽器冒煙（這個環境沒有瀏覽器，交給 GitHub 完整測試）、GitHub 完整測試（待 PR 跑完）、Android 實機（待主人實機驗收）、正式 Firebase 多人連線（未實測）。
+- 碰到的主人原本規則：docs/RULES.md「不要在 c 陣列中間插選項」照主人決定留到第 5 步，這次沒動 RULES.md（裡面「25 個模組」的數字也先不改）。合併時選項代號一個都沒改、沒有新增選項。
+
 零號病例 v0.75.1・Build164（Claude，技術債整理第 2 步：選項改用固定代號；玩家看到的內容沒有變）
 Build時間：2026-12-01T07:24:09+08:00（Asia/Taipei）。上一版：v0.75.0・Build163，main 306ffc0。index.html SHA-256：cc2ee5b18ebd9d55463279efd878e9a1f5462d1e443ea0e887f7557281fab74d。
 - 每個選項加上固定代號 id（例：A4.2＝第一次寫進去時在 A4 排第 2 個；之後插選項、刪選項，代號都不會變）。共 1,248 個選項字面值，用一次性工具照「這個選項最終是哪一段原始碼產生的」機械寫入，寫在原本定義的地方（沒有新增任何跨檔案修改，棘輪仍是 398）。執行時才多出來的選項也有代號：繼續仔細翻＝原代號加「+」、不再找了 $out、跟著祂的指引 $dar、退回 301 從窗戶 $win／$win2、不再停留 $run、選路 >節點、盤問版的偽裝選項＝原代號加 q。
