@@ -4,7 +4,7 @@
 //   一、實際走訪：用測試機器人（tests/helpers/deep-sim.cjs，正式遊戲引擎）跑大量種子——單人與多人、各起點、普通／困難／真實、
 //       一般數值與「續命」（每一步把隊伍補滿、敵人壓到 1 血，同 tests/helpers/godmode.cjs，讓機器人走得更遠）。
 //       記錄：進過的節點、畫面上出現過的選項、實際選過的選項、抽到的隨機事件與事件選項、
-//       以及舊引擎函式（dkDraw、forkTake、dkFork、exNext、buildZones 系列）有沒有被呼叫、N[代號].L 有沒有在遊戲中被改掉。
+//       以及舊引擎函式（dkDraw、forkTake、dkFork、exNext；buildZones 系列在技術債第 4 步刪除 PR（三）連同區域系統刪掉了，不再記）有沒有被呼叫、N[代號].L 有沒有在遊戲中被改掉。
 //   二、靜態參照：原始碼裡有沒有任何地方指到它（go、next、ret、ROUTE.seq、XPL 路線表、牌庫 deck、getter 原文裡的字串…），
 //       用「代號字串在 src/ 裡出現的位置（扣掉定義那一行）」＋資料結構的指標兩種方式找。
 // 用法：
@@ -31,7 +31,7 @@ const HOOK=`(()=>{if(globalThis.__RM)return;const R=globalThis.__RM={nodes:{},sh
  wrapA('doCheck',i=>{const k=key(i);if(k)inc(G.ev!=null?R.evTaken:R.taken,k)});
  wrapA('doPlain',i=>{const k=key(i);if(k)inc(G.ev!=null?R.evTaken:R.taken,k)});
  wrapA('xpSplitResolve',()=>{for(const [pid,i] of Object.entries(G.votes||{})){const k=key(i);if(k)inc(R.taken,k)}});
- for(const n of ['dkDraw','forkTake','forkPick','dkFork','exNext','exDraw','opNext','zLeave','buildZones','zMapHtml','zEff'])wrapS(n);
+ for(const n of ['dkDraw','forkTake','forkPick','dkFork','exNext','exDraw','opNext'])wrapS(n);
  R.snap=()=>{if(!G)return;if(G.ev!=null){inc(R.ev,G.ev)}
   if(G.phase==='node'&&!G.over){try{for(const c of choices())if(visible(c))inc(G.ev!=null?R.evShown:R.shown,(G.ev!=null?'~'+G.ev:G.node)+'|'+chId(c))}catch(e){}}
   for(const id in L0)if(N[id]&&N[id].L!==L0[id])R.Lchg[id]=N[id].L};
@@ -98,7 +98,7 @@ function staticRefs(){
   const decks={};for(const [L,X] of Object.entries(XPL)){if(X.deck)(decks[X.deck]=decks[X.deck]||[]).push('XPL.'+L+'.deck');for(const k of ['mark','aq','last','run'])if(X[k])add(X[k],'XPL.'+L,k);for(const id of X.ex||[])add(id,'XPL.'+L,'ex')}
   for(const [L,R] of Object.entries(ROUTE))if(R.deck)(decks[R.deck]=decks[R.deck]||[]).push('ROUTE.'+L+'.deck');
   const slotL=[...new Set(Object.values(N).filter(n=>n.slot).map(n=>n.L))];for(const L of slotL)(decks[L]=decks[L]||[]).push('抽牌格（slot）所在地點');
-  return {ptr,nodes,decks,ev:EVPOOL.map(e=>({id:e.id,ch:e.ch||1,at:e.at||null,c:(e.c||[]).map(c=>c.id)})),zones:Object.keys(ZONES).length,routeLock:Object.fromEntries(Object.entries(ROUTE).filter(([L,R])=>R.lock).map(([L,R])=>[L,R.lock]))};
+  return {ptr,nodes,decks,ev:EVPOOL.map(e=>({id:e.id,ch:e.ch||1,at:e.at||null,c:(e.c||[]).map(c=>c.id)})),routeLock:Object.fromEntries(Object.entries(ROUTE).filter(([L,R])=>R.lock).map(([L,R])=>[L,R.lock]))};
  })())`));
  // 代號字串在原始碼裡出現的位置（扣掉定義那一行、註解行）
  const textRefs=id=>{const re=new RegExp(`(['"\`>~])${id.replace(/[$]/g,'\\$')}(?![\\w])`);const def=new RegExp(`^\\s*${id.replace(/[$]/g,'\\$')}\\s*:\\s*\\{`);
@@ -120,7 +120,7 @@ function report(dyn,st){
   隨機事件:{總數:evRows.length,抽到過:evRows.filter(r=>r.drawn).length},
   舊引擎函式呼叫次數:dyn.calls,
   遊戲中被改掉的N的L:dyn.Lchg,
-  ZONES數量:st.zones,ROUTE_lock:st.routeLock,
+  ROUTE_lock:st.routeLock,
   沒走到的節點:nodeRows,
   沒出現過的選項_所在節點有走到:choiceRows.filter(r=>r.nodeVisited&&!r.shown),
   標_hid的選項:choiceRows.filter(r=>r.hid),

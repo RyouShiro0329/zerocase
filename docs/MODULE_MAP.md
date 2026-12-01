@@ -10,7 +10,7 @@
 |---|---:|---:|---|
 | `src/version.json` | 5 | 68 B | 唯一版本來源（`v`、`b`、`t`），由 `tools/release.py` 更新 |
 | `src/manifest.json` | 41 | 1129 B | HTML 外殼前後綴與 33 個 JS 模組串接順序（**地點檔的順序有意義**：見下方第三節的說明） |
-| `src/head.html` | 741 | 71 KB | `<title>`、字型設定、全遊戲 CSS 樣式與舞台 DOM 骨架（素材雜湊由 `tools/build.cjs` 建置時注入） |
+| `src/head.html` | 741 | 70 KB | `<title>`、字型設定、全遊戲 CSS 樣式與舞台 DOM 骨架（素材雜湊由 `tools/build.cjs` 建置時注入） |
 
 ## 二、資料與角色模組
 
@@ -30,7 +30,7 @@
 
 | 檔案 | 行數 | 大小 | 主要段落與行號 |
 |---|---:|---:|---|
-| `src/story_hotel.js` | 88 | 11 KB | **旅館共用**（第一行是 split_index.py 認檔的固定標題）：L42 `CHAPTER`、`ZONES`（停用留空）、L46 `XPMRG`（合併選項結果、保留 getter）、L53 資料表宣告（`LV`、`N`、`ROUTE`、`XPL`）、L57 隨機事件表 `EVPOOL` 宣告（空陣列；首次旅館的 8 張在技術債第 4 步刪除 PR（二）刪掉，事件都在 `story_events.js`）、L60 旅館出口結局 `END`（`END_main`～`END_roof`）、L88 `hGet` |
+| `src/story_hotel.js` | 87 | 10 KB | **旅館共用**（第一行是 split_index.py 認檔的固定標題）：L42 `CHAPTER`、L45 `XPMRG`（合併選項結果、保留 getter）、L52 資料表宣告（`LV`、`N`、`ROUTE`、`XPL`）、L56 隨機事件表 `EVPOOL` 宣告（空陣列；首次旅館的 8 張在技術債第 4 步刪除 PR（二）刪掉，事件都在 `story_events.js`）、L59 旅館出口結局 `END`（`END_main`～`END_roof`）、L87 `hGet` |
 | `src/story_hotel_3f.js` | 722 | 68 KB | **旅館三樓 A（前半）**：L23 地點規則 `LV.A`、L28 路線 `ROUTE.A`（`seq` 301 → 情境探索 `AN` → 出口；路況 `road`）、L50 301 `A1`、走廊與房間、L279 製冰機間 `A3x`、L331 四層重製的房務推車 `A3c`／303／307～310、L493 三樓牌庫 `AD*`、L626 條件牌 `AE*`（技術債第 4 步刪掉了選路格 AK1～AK10、旅館通用牌 HG1～HG4、舊事件格 A5／A5x、_hid 選項；三樓卡片不再寫 `next`） |
 | `src/story_hotel_3f_scenes.js` | 596 | 56 KB | **旅館三樓 A（後半，接在前半之後）**：L10 `XPFIX`／`XPSEGT`／`XP_WIN`／`XP_WIN2`／`XP_RUN`、L114 分段新卡 `AW*`／`AM*`／`AT*`、L430 301 開場事件 `AO*`、L519 記號節點 `AN`、L521 繼續翻 `AQ`、L524 未知客房 `AU`／`AUl`／`AUe`／`AUs`、L533 301 開場房間 `A1w`／`A1m`／`A1d`／`A1z`、L568 情境探索設定 `XPL.A`（技術債第 4 步刪掉了 v0.62 的走廊 AH 與搜索卡、別名 A1r） |
 | `src/story_hotel_2f.js` | 245 | 28 KB | **旅館二樓 B**：L12 `LV.B`、L15 `ROUTE.B`、L20 走廊 `B1`～`B4`、L59 宴會廳 `B2x`、L72 窗邊、保全室、楓葉廳、落地窗、吧台（`B1w`、`B2p`、`B2m`、`B2w`、`B2b`）、L168 牌庫 `BD*`、L239 `XPL.B` |
@@ -51,17 +51,17 @@
 
 | 檔案 | 行數 | 大小 | 主要職責與關鍵函式 |
 |---|---:|---:|---|
-| `src/engine_a.js` | 309 | 43 KB | L1 亂數種子（`RNG`、`reseed`）、工具函式、L19 劇情音效與結果標記的欄位說明（標記本身寫在各地點檔）、L41 遊戲狀態 `G` 與 `newRun`、L120 屬性影響 `statEffects`／`statMod`、L154 建角 `makePlayer`、L193 難度 `DIFF`、L210 素材載入器 `ZC_ASSET_LOADER`（`ZC_ASSET_INDEX` 由 `build.cjs` 注入） |
+| `src/engine_a.js` | 309 | 42 KB | L1 亂數種子（`RNG`、`reseed`）、工具函式、L19 劇情音效與結果標記的欄位說明（標記本身寫在各地點檔）、L41 遊戲狀態 `G` 與 `newRun`、L120 屬性影響 `statEffects`／`statMod`、L154 建角 `makePlayer`、L193 難度 `DIFF`、L210 素材載入器 `ZC_ASSET_LOADER`（`ZC_ASSET_INDEX` 由 `build.cjs` 注入） |
 | `src/engine_b.js` | 329 | 35 KB | L1 音效表（`SFILES`、`SFX_OFFSET`、`SYN` 合成音、`SCUE` 組合槍聲）、L118 戰鬥配樂 `beginEncounterBgm`／`BGM_MIX`、L154 `sfx`／`snd`、L216 擲骰動畫 `dice`／`check`、L302 敘事輸出 `out`／`outMe` |
-| `src/engine_c_surv.js` | 724 | 70 KB | L1 生存值與壓力（`loseSan`、`setFear`、`relax`）、L28 `addAlarm`／`alarmRaid`、L74 時間 `passTime`、L156 污染區與廢氣 `toxTime`／`chlorineExposure`／`hspAir`、L207 12 天階段 `STAGES`、L222 **隨機事件 `evById`（用事件代號取事件）／`evCands`（回傳事件代號）**、L289 搜索 `canSearch`／`deepSearchRes`、L315 **選項代號 `chId`／`usedKey`／`chIdx`（「做過了」記代號）、`evTag`**、L359 節點進入 `enterNode`（抽事件：`G.ev`、`G.evSeen` 記事件代號）、L420 察覺徵兆、L489 執行選項 `doChoice`／`doPlain`／`doCheck`／`applyRes`、L520 選項動作音 `optionFoley`、L683 商店 |
-| `src/engine_c_explore.js` | 328 | 34 KB | L1 舊區域（區域表停用留空，`buildZones` 不做事）與單向路線檢視（L45 `buildRoute` 只建對照表 `RN`、不改節點／`rtView`）、L125 區域警戒狀態與波次組態（`ALV`／`smallWave`／`bigWave`）、L163 妲爾靈界橋樑 `darBridge`、L184 選擇卡共用（結果表 `pickRes`、藍色選項 `bluWho`、路況 `dkPrep`、牌庫 `dkList`／`dkOk`／`dkW`；v0.59～v0.62 的抽牌格、選路翻牌、走廊行動卡在技術債第 4 步刪掉了）、L222 探索主動技能 `exploreSense`／`exploreSearch`、L249 **情境探索引擎（`xpDraw`／`xpNext`）與 L314 多人分頭行動 `xpSplitResolve`** |
-| `src/engine_d_combat.js` | 753 | 89 KB | L9 存檔停在已刪除的節點或事件中途的舊格式 `saveGone`（讀檔、開房前擋下來）、L13 舊存檔轉換 **`migrateG`**、L158 開戰與先制 `startFight`／`rollInit`、L270 警戒亂入 `alarmJoin`、L286 回合結束 `roundEnd`、L305 敵人承傷 `applyDmg`、L322 **四部位傷勢 `wound*` 與抵抗 `resistCheck`**、L422 **玩家攻擊 `attack`／對策 `tactic`／技能 `charSkill`**、L611 指令佇列 `fightAct`／`execAct`、L703 撤離與結束 `evacuatePlayer`／`finishEvacuation`／`endFight` |
+| `src/engine_c_surv.js` | 707 | 68 KB | L1 生存值與壓力（`loseSan`、`setFear`、`relax`）、L28 `addAlarm`／`alarmRaid`、L74 時間 `passTime`、L156 污染區與廢氣 `toxTime`／`chlorineExposure`／`hspAir`、L207 12 天階段 `STAGES`、L222 **隨機事件 `evById`（用事件代號取事件）／`evCands`（回傳事件代號）**、L279 搜索 `canSearch`／`deepSearchRes`、L305 **選項代號 `chId`／`usedKey`／`chIdx`（「做過了」記代號）、`evTag`**、L349 節點進入 `enterNode`（抽事件：`G.ev`、`G.evSeen` 記事件代號）、L404 察覺徵兆、L473 執行選項 `doChoice`／`doPlain`／`doCheck`／`applyRes`、L504 選項動作音 `optionFoley`、L666 商店 |
+| `src/engine_c_explore.js` | 272 | 29 KB | L1 單向路線檢視（停用的區域系統在技術債第 4 步刪除 PR（三）刪掉了；留下的 z 開頭名稱是上鎖提示 `zLockClick`／`zWhy`／`zPlace`／`zLockNote`／`ZLOCKT`／`zUsed`、警戒 `zSwap`／`zDepth`／`zFac` 等，名稱是歷史遺留）（L12 `buildRoute` 只建對照表 `RN`、不改節點／`rtView`）、L64 警戒狀態與波次組態（`ALV`／`smallWave`／`bigWave`）、L107 妲爾靈界橋樑 `darBridge`、L129 選擇卡共用（結果表 `pickRes`、藍色選項 `bluWho`、路況 `dkPrep`、牌庫 `dkList`／`dkOk`／`dkW`；v0.59～v0.62 的抽牌格、選路翻牌、走廊行動卡在技術債第 4 步刪掉了）、L166 探索主動技能 `exploreSense`／`exploreSearch`、L193 **情境探索引擎（`xpDraw`／`xpNext`）與 L258 多人分頭行動 `xpSplitResolve`** |
+| `src/engine_d_combat.js` | 746 | 88 KB | L9 存檔停在已刪除的節點或事件中途的舊格式 `saveGone`（讀檔、開房前擋下來）、L13 舊存檔轉換 **`migrateG`**、L151 開戰與先制 `startFight`／`rollInit`、L263 警戒亂入 `alarmJoin`、L279 回合結束 `roundEnd`、L298 敵人承傷 `applyDmg`、L315 **四部位傷勢 `wound*` 與抵抗 `resistCheck`**、L415 **玩家攻擊 `attack`／對策 `tactic`／技能 `charSkill`**、L604 指令佇列 `fightAct`／`execAct`、L696 撤離與結束 `evacuatePlayer`／`finishEvacuation`／`endFight` |
 | `src/engine_d_foes.js` | 313 | 35 KB | L1 **三陣營全部敵人 AI 與招式結算**：選招與軍方名額、L32 `foeDmg`／`hitFx`／`hurt`、L64 **戰鬥 QTE 與危險檢定（`qteHit`／`hzHit`／`foeHit`）**、L140 隊長指令／索命客／軍方與主回合 `foeAct`、L224 v0.25 五種新敵人（`predAct`／`harvAct`／`qdAct`／`arsAct`／`ohAct`）、L276 陣營互打 `foeVsFoe`／擊殺掉落 `kill`／`foeLoot` |
 | `src/engine_d_maggie.js` | 95 | 9 KB | **麥琪專屬機制**：L4 格鬥節奏 `rhyAdd`／`rhyHurt`／`rhySettle`、本能反制 `counterArm`／`counterTry`／`counterHit`、冠軍指虎與外套、律師證專屬鎖 `gearLocked`／`itemLocked`、交涉與談判 `negBonus`、據理力爭 `argueCan`／`argueUse`、介面 `rhyMarkup`／`maggieAbilityRows`、舊存檔 `maggieMigrate` |
 | `src/engine_d_items.js` | 268 | 31 KB | L1 背包物品使用 `useItem`、防具穿脫與武器修理 `repair`、L61 失控亂打 `madAct`／復活 `revive`、L98 合成 `craft`、L132 房主多人指令分派 `handle`、L176 **v0.65.0 戰鬥重拍演出（`stgOpen`／`stgWait`）**、L257 妲爾箱中靈護盾 `darStart` |
 | `src/qte.js` | 178 | 20 KB | L1 QTE 產生序列 `qteSeq`、本機互動 `qteLocal`、多人同步 `qte`、L70 **隨機意外 `HAZ`／`hazard`**、L142 劇情 QTE／危險檢定／密碼輸入 `storyQte`／`storyHz`／`askCode` |
-| `src/net.js` | 493 | 49 KB | L1 Firebase 幽靈／Google 帳號、雲端存檔、多人房間同步 `push`／`pump`、L201 探索紀錄：L204 地圖出口表 `CODEX_ROUTES`（用選項代號）、L306 任務掛載 `acceptCodexQuest`、L311 選項分類 `choiceKind`、L327 舊存檔補地點的固定順序 `CODEX_AREA_ORDER`／`codexFixedOrder`、L334 `codexState`、L388 `syncCodex`、L420 `codexGroup`、L433 地圖 `mapTree` |
-| `src/ui.js` | 502 | 63 KB | L1 **五類武器攻擊特效動畫**（`slashAttack`／`bluntAttack`／`pierceAttack`／`arrowAttack`／`gunAttack`）、L365 舞台繪製 `draw`、頂列、敵人卡與傷害飄字、L443 戰鬥選單 `fightMenu` |
+| `src/net.js` | 471 | 47 KB | L1 Firebase 幽靈／Google 帳號、雲端存檔、多人房間同步 `push`／`pump`、L201 探索紀錄：L204 地圖出口表 `CODEX_ROUTES`（用選項代號）、L304 任務掛載 `acceptCodexQuest`、L309 選項分類 `choiceKind`、L325 舊存檔補地點的固定順序 `CODEX_AREA_ORDER`／`codexFixedOrder`、L332 `codexState`、L386 `syncCodex`、L418 `codexGroup`、L431 地圖 `mapTree` |
+| `src/ui.js` | 502 | 62 KB | L1 **五類武器攻擊特效動畫**（`slashAttack`／`bluntAttack`／`pierceAttack`／`arrowAttack`／`gunAttack`）、L365 舞台繪製 `draw`、頂列、敵人卡與傷害飄字、L443 戰鬥選單 `fightMenu` |
 | `src/ui_panels.js` | 257 | 35 KB | L1 小隊狀態下拉 `drawDD`、L24 背包／裝備修理／商店／合成／探索紀錄面板 `panel`、L148 **自動存檔 `autoSave`／`dropSave`**、L243 鍵盤快捷鍵 |
 | `src/ui_detail.js` | 28 | 3 KB | L1 **詳情視窗**：`shT`（短說明取 `s` 否則 `d`）、`dtBtn`、`showDetail`／`dtBack`、`dtBody`（武器、道具、防具、戰鬥中的武器與角色技能完整說明） |
-| `src/scr.js` | 257 | 37 KB | 主選單、建立角色畫面、多人房間大廳、Credits、L208 強制橫向 `layout` 與啟動入口 |
+| `src/scr.js` | 257 | 36 KB | 主選單、建立角色畫面、多人房間大廳、Credits、L208 強制橫向 `layout` 與啟動入口 |

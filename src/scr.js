@@ -149,7 +149,7 @@ function startMP(){
     out('—— 冒險繼續 ——','hd',true);out('上一次的調查中斷了。大家回到中斷前的那個地方，接著走。','sys',true);
     for(const p of G.players)out(p.away?`【連線通知】${nm(p)}尚未連線，暫停參與行動。`:`${nm(p)}（生命 ${Math.max(0,p.hp)}／${p.max}、${fstgN(p)}）`,'sys',true);
     reportEffects(true);reportGround();fullSync();showGame();if(G.fight&&G.fight.sneak)sneakResume();if(G.fight&&!G.fight.group)run(advance);else{startCd();push();draw()}
-    zRelocate();return}
+    return}
   newRun(ps.map(p=>Object.assign({},p.build,{pid:p.pid})),LOBBY.opts,'mp');
   NET.started=1;setPres();fullSync();showGame();run(()=>enterNode('A1'));
 }
@@ -158,7 +158,7 @@ function showDiff(){SCR='diff';
 function diffCards(cur,attr,dis){return Object.entries(DIFF).map(([k,d])=>`<button class="card ${cur===k?'on':''}" data-${attr}="${k}" ${dis?'disabled':''}><b>${d.n}</b><small>${d.d}</small></button>`).join('')}
 function startSolo(){ROLE='solo';newRun([buildOut()],{diff:UI.diff},'solo');showGame();run(()=>enterNode('A1'))}
 function resumeSolo(){const d=LS.get('zc7-save',null);if(!d||!d.G)return showMenu();if(!d.G.v9){toast('這是舊版本（還有章節時）的存檔，沒辦法接著玩，請重新開始。');return showMenu()}if(d.G.dl!==DAYS){toast('這是舊版本的存檔，請重新開一局。');return showMenu()}if(saveGone(d.G)){toast(SAVE_GONE_MSG);return showMenu()}ROLE='solo';G=migrateG(d.G);fltReset();LOG=d.LOG||[];G.busy=0;G.cd=null;busy=false;showGame();
-  out('—— 冒險繼續 ——','hd',true);reportEffects(true);reportGround();if(G.fight&&!G.fight.group)run(advance);zRelocate();}
+  out('—— 冒險繼續 ——','hd',true);reportEffects(true);reportGround();if(G.fight&&!G.fight.group)run(advance);}
 function onScr(b,d){
   sfx('click',.5);
   if(d.m==='menu'){if(ROLE!=='solo')leaveRoom();showMenu()}

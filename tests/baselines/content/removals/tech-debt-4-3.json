@@ -1,0 +1,7 @@
+{
+ "說明": "技術債第 4 步刪除 PR（三）（主人 2026-12-01 22:54 定案；清單在 Claude 專案 zerocase/MEASURE_UNUSED.md 第三節第 9 項、第六節；2026-12-02 01:18 選 1B／2A／3A／4A／5A）。內容快照基準更新前後的差異，逐項列出被刪的路徑。停用的區域系統只有 ZONES 這一張表進快照（v0.39.0 起就是空表 {}）；其他被刪的都是引擎程式（buildZones、ZN、zRoute、zLeave、zView、zMapHtml 等），不在快照裡。驗證：node tools/snapshot-classify.cjs <刪除前的快照> --removed tests/baselines/content/removals/tech-debt-4-3.json：把這個路徑從刪除前的快照拿掉之後，必須和現在的遊戲完全相同。",
+ "刪除前的快照": "v0.75.8（main 2451ba0）的 tests/baselines/content/snapshot.json",
+ "項目": [
+  {"第幾項": 1, "內容": "停用的區域系統的資料表 ZONES（story_hotel.js，v0.39.0 起是空表 {}）", "路徑": ["表.ZONES"]}
+ ]
+}
