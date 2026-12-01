@@ -1,7 +1,7 @@
 # 《零號病例》原始碼模組與行號索引（`src/`）
 
 修改前先查這張表定位檔案與行號，直接開啟對應單一檔案閱讀，**不要把無關模組或根目錄生成品 `index.html` 讀進上下文**。
-所有 `src/*.js`（共 33 個模組，**全專案單檔皆 ≤ 93 KB**（技術債第 3b 步旅館依地點重新分檔後，最大的是 `engine_d_combat.js` 約 89 KB，劇情檔最大是醫院 `story_hospital.js` 約 74 KB；技術債第 4 步刪掉舊實驗後旅館三樓 `story_hotel_3f.js` 約 68 KB），且各自語法獨立完整）依 `src/manifest.json` 順序串接至單一 `<script>`，共用全域範圍。
+所有 `src/*.js`（模組清單以 `src/manifest.json` 為準，**全專案單檔皆 ≤ 93 KB**（技術債第 3b 步旅館依地點重新分檔後，最大的是 `engine_d_combat.js` 約 89 KB，劇情檔最大是醫院 `story_hospital.js` 約 74 KB；旅館三樓 2026-12-02 照 `N` 順序的段落重切成三個檔，最大的是牌庫 `story_hotel_3f_deck.js` 約 49 KB），且各自語法獨立完整）依 `src/manifest.json` 順序串接至單一 `<script>`，共用全域範圍。
 跨模組相依與狀態流見 `docs/ENGINE_DEPS.md`；單一符號或節點修補鏈可用 `node tools/audit_deps.cjs --symbol <名稱>` 或 `--node <節點代號>` 秒查。哪些節點、選項、隨機事件實際走不到，用 `node tools/reach-measure.cjs` 量（技術債第 4 步；結果清單在 Claude 專案 `zerocase/MEASURE_UNUSED.md`）。第 4 步的刪除：PR（一）刪掉的內容逐項列在 `tests/baselines/content/removals/tech-debt-4-1.json`（`node tools/snapshot-classify.cjs <刪除前的快照> --removed 該檔` 驗證除了這些之外沒有其他差異）；重播比對的差異說明用 `node tools/replay-diff.cjs`。
 
 ## 一、建置設定與介面外殼
@@ -9,7 +9,7 @@
 | 檔案 | 行數 | 大小 | 職責與關鍵符號 |
 |---|---:|---:|---|
 | `src/version.json` | 5 | 68 B | 唯一版本來源（`v`、`b`、`t`），由 `tools/release.py` 更新 |
-| `src/manifest.json` | 41 | 1129 B | HTML 外殼前後綴與 33 個 JS 模組串接順序（**地點檔的順序有意義**：見下方第三節的說明） |
+| `src/manifest.json` | 42 | 1158 B | HTML 外殼前後綴與 JS 模組串接順序（**地點檔的順序有意義**：見下方第三節的說明） |
 | `src/head.html` | 741 | 70 KB | `<title>`、字型設定、全遊戲 CSS 樣式與舞台 DOM 骨架（素材雜湊由 `tools/build.cjs` 建置時注入） |
 
 ## 二、資料與角色模組
@@ -22,7 +22,7 @@
 
 ## 三、劇情與地圖模組（`N` 節點、`EVPOOL` 事件、`XPL` 情境探索）
 
-> **一個地點的完整定義只在一個檔案**（技術債整理第 3a 步：城市、設施、中樞、醫院、事件、地點規則；第 3b 步：旅館。2026-12-01）。旅館三樓太大，照 `N` 的順序切成前後兩個檔（`story_hotel_3f.js`、`story_hotel_3f_scenes.js`）。
+> **一個地點的完整定義只在一個檔案**（技術債整理第 3a 步：城市、設施、中樞、醫院、事件、地點規則；第 3b 步：旅館。2026-12-01）。旅館三樓太大，照 `N` 順序的連續段落切成三個檔（`story_hotel_3f.js` 骨架、`story_hotel_3f_deck.js` 牌庫、`story_hotel_3f_scenes.js` 開場事件與情境探索；2026-12-02 重切，`N` 的先後和切檔前完全相同）。
 > 改節點前先跑 `node tools/show-node.cjs <代號>`，看完整定義與出處；跨檔案修改第 3c-2 步起已歸零（棘輪 0；`node tools/content-snapshot.cjs --layers` 會列出新增的，新增一處測試就失敗）。單向路線的接線（`next`、搜索點 `sr`、搜索點的房間選項、上鎖選項的 `lock`／`lockT`／`door`／`nomemo`）都直接寫在各地點檔的節點裡，和 `ROUTE` 一致由 `tests/route-wiring.test.cjs` 檢查。
 > 第 3c-1 步起，劇情的音效與結果標記（`audio`、`audioFlag`、`audioStop`、`hs`、`resist`）直接寫在各地點檔的節點、選項、結果裡（欄位說明在 `engine_a.js` L19）；睡覺、小睡選項也直接寫好（寫法見 `rules_sleep.js`，`tests/rules-sleep.test.cjs` 檢查）。
 > **manifest 的順序有意義**：`rules_sleep.js` 在所有地點檔之前（`napC` 載入時就要用）；`story_hotel.js` 是第一個地點檔（宣告 `LV`、`N`、`ROUTE`、`XPL`、`EVPOOL`、`END`）；`story_events.js` 照原本的事件順序（影響抽事件）；同一個地點的節點在 `N` 裡的前後順序不能變（休息點、選擇卡牌庫 `dkList`、地圖紀錄照順序走）。
@@ -31,8 +31,9 @@
 | 檔案 | 行數 | 大小 | 主要段落與行號 |
 |---|---:|---:|---|
 | `src/story_hotel.js` | 87 | 10 KB | **旅館共用**（第一行是 split_index.py 認檔的固定標題）：L42 `CHAPTER`、L45 `XPMRG`（合併選項結果、保留 getter）、L52 資料表宣告（`LV`、`N`、`ROUTE`、`XPL`）、L56 隨機事件表 `EVPOOL` 宣告（空陣列；首次旅館的 8 張在技術債第 4 步刪除 PR（二）刪掉，事件都在 `story_events.js`）、L59 旅館出口結局 `END`（`END_main`～`END_roof`）、L87 `hGet` |
-| `src/story_hotel_3f.js` | 722 | 68 KB | **旅館三樓 A（前半）**：L23 地點規則 `LV.A`、L28 路線 `ROUTE.A`（`seq` 301 → 情境探索 `AN` → 出口；路況 `road`）、L50 301 `A1`、走廊與房間、L279 製冰機間 `A3x`、L331 四層重製的房務推車 `A3c`／303／307～310、L493 三樓牌庫 `AD*`、L626 條件牌 `AE*`（技術債第 4 步刪掉了選路格 AK1～AK10、旅館通用牌 HG1～HG4、舊事件格 A5／A5x、_hid 選項；三樓卡片不再寫 `next`） |
-| `src/story_hotel_3f_scenes.js` | 596 | 56 KB | **旅館三樓 A（後半，接在前半之後）**：L10 `XPFIX`／`XPSEGT`／`XP_WIN`／`XP_WIN2`／`XP_RUN`、L114 分段新卡 `AW*`／`AM*`／`AT*`、L430 301 開場事件 `AO*`、L519 記號節點 `AN`、L521 繼續翻 `AQ`、L524 未知客房 `AU`／`AUl`／`AUe`／`AUs`、L533 301 開場房間 `A1w`／`A1m`／`A1d`／`A1z`、L568 情境探索設定 `XPL.A`（技術債第 4 步刪掉了 v0.62 的走廊 AH 與搜索卡、別名 A1r） |
+| `src/story_hotel_3f.js` | 495 | 48 KB | **旅館三樓 A（一）骨架**：L24 地點規則 `LV.A`、L29 路線 `ROUTE.A`（`seq` 301 → 情境探索 `AN` → 出口；路況 `road`）、L51 301 `A1`、走廊與房間、出口、東側樓梯、L280 製冰機間 `A3x`、轉角的馬可、L332 四層重製的房務推車 `A3c`／303／307～310、L451 盡頭的窗戶 `A6b`、L480 `A4h`（技術債第 4 步刪掉了選路格 AK1～AK10、旅館通用牌 HG1～HG4、舊事件格 A5／A5x、_hid 選項；三樓卡片不再寫 `next`） |
+| `src/story_hotel_3f_deck.js` | 558 | 49 KB | **旅館三樓 A（二）牌庫（接在骨架之後）**：L7 AM1 的共用結果常數、L9 三樓牌庫 `AD*`、L142 條件牌 `AE*`、L241 分段新卡 `AW*`（西）、L345 `AM*`（中）、L461 `AT*`（東）。牌庫照節點的載入順序抽，檔內先後不能動（`tests/order-lock.test.cjs`）；沒有用到情境檔的常數 |
+| `src/story_hotel_3f_scenes.js` | 277 | 29 KB | **旅館三樓 A（三）開場事件與情境探索（接在牌庫之後）**：L10 `XPFIX`／`XPSEGT`／`XP_WIN`／`XP_WIN2`／`XP_RUN`、L111 301 開場事件 `AO*`、L200 記號節點 `AN`、L202 繼續翻 `AQ`、L205 未知客房 `AU`／`AUl`／`AUe`／`AUs`、L214 301 開場房間 `A1w`／`A1m`／`A1d`／`A1z`、L249 情境探索設定 `XPL.A`（技術債第 4 步刪掉了 v0.62 的走廊 AH 與搜索卡、別名 A1r） |
 | `src/story_hotel_2f.js` | 245 | 28 KB | **旅館二樓 B**：L12 `LV.B`、L15 `ROUTE.B`、L20 走廊 `B1`～`B4`、L59 宴會廳 `B2x`、L72 窗邊、保全室、楓葉廳、落地窗、吧台（`B1w`、`B2p`、`B2m`、`B2w`、`B2b`）、L168 牌庫 `BD*`、L239 `XPL.B` |
 | `src/story_hotel_1f.js` | 458 | 50 KB | **旅館一樓 E＋接待大廳 I**（舊的廚房 F、洗衣房與員工宿舍 H 的節點 `L` 都是 E）：L16 `LV.E`／`LV.F`／`LV.I`／`LV.H`、L22 `ROUTE.E`／`ROUTE.I`、L28 一樓 `E1`～`E2s`、L70 廚房 `F1`～`F4`、L99 大廳 `I1`／`I2`、L128 行李寄放間 `E2x`、L161 洗衣房與宿舍 `H1`～`H4`（`H2` 的睡覺、小睡選項直接寫好；小睡不留在原地）、L238 員工樓梯底、員工通道（`E1s`、`E1g`、`E5`～`E7`、`F2y`、`H5`）、L336 牌庫 `ED*`、L449 `XPL.E`（一樓出口是 `F4`、`H4`；舊的 E4 在技術債第 4 步刪掉了） |
 | `src/story_hotel_b1.js` | 260 | 30 KB | **旅館地下 G**（舊的停車場 P 的節點 `L` 是 G）：L17 `LV.G`／`LV.P`、L21 `ROUTE.G`、L27 設備層 `G1`～`G4`、L92 停車場 `P1`～`P4`、L189 配電室 `G2g` 等情境卡、L256 `XPL.G` |

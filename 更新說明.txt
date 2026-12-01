@@ -1,3 +1,13 @@
+零號病例 v0.75.10・Build173（Claude，旅館三樓照 N 順序的段落重切成三個檔；只搬檔，玩家看得到的內容沒有變）
+Build時間：2026-12-02T04:25:44+08:00（Asia/Taipei）。上一版：v0.75.9・Build172，main 0c60bea。index.html SHA-256：aef20ecb5912811fbe76ed08eec0e49d2ecf6917107314d73d046bcf6a688ce4。
+- 重切（主人 2026-12-02 選 A）：原本 story_hotel_3f.js（A1～AE5）＋story_hotel_3f_scenes.js（AW1 起）是從 AW1 硬切。三樓 58 個節點在 N 裡是西、中、東交錯排的，同地點順序又被鎖住，所以沒辦法照西段／東段的地理切；改成照 N 順序的連續段落切三個檔：story_hotel_3f.js（LV.A、ROUTE.A、A1～A4h 骨架，約 48 KB）、新檔 story_hotel_3f_deck.js（三樓牌庫 AD1～AE5、AW1～AT5，約 49 KB）、story_hotel_3f_scenes.js（XPFIX 等常數、301 開場事件 AO*、AN、AQ、未知客房 AU*、A1w～A1z、XPL.A，約 29 KB）。每個節點的完整定義在同一個檔，三個檔在 manifest 相鄰。
+- 只搬檔：三個檔的開頭說明改寫、多了包住牌庫的區塊與 Object.assign 的開頭結尾；其他每一行都是原本的行（排序後逐行比對只差這些）。story_hotel.js 第 7 行的分檔說明跟著改。
+- 載入順序依賴（主人要求查）：deck 檔比 scenes 檔先載入。已確認沒有載入順序依賴：deck 檔只用到自己的 $AM1_c_0_tb_2_win（AM1 的結果，跟著 AM1 搬過來），沒有用到 scenes 檔的任何常數（XPFIX、XPSEGT、XP_WIN、XP_WIN2、XP_RUN、GG、RM、AUC 等）；用 acorn 逐一檢查 deck 檔用到、只在更後面的檔才宣告的名稱，全部都在函式裡（hourN、G、able 等引擎函式，執行時才用），沒有一個在載入時用到。
+- 證明：snapshot-classify 對搬檔前的快照：函式原文 0 處、表內順序「沒有」、其他差異沒有（N 的先後和搬檔前完全相同，所以連表內順序都沒變）；沒有用 --update-snapshot。跨檔案修改棘輪仍是 0。order-lock（牌庫 A 35 張的順序）、重播、函式效果、固定種子戰鬥基準都沒重記、照樣通過。
+- 規則與文件（主人 2026-12-02 定案）：RULES 三之二第 3 條改成「照 N 順序的連續段落切（例如骨架、牌庫、情境探索）」；RULES、ENGINE_DEPS、MODULE_MAP 拿掉模組數，改寫「以 src/manifest.json 為準」；MODULE_MAP 三樓三列重寫。
+- 測試：FAST 645 項通過 642、暫緩 3（原本就暫緩）。未測試：GitHub 完整測試（待 PR 跑完）、Android 實機（待主人實機驗收）。畫面沒有改，沒有截圖。
+- 碰到的主人原本規則：RULES 三之二第 3 條照主人這次定案改寫；guard.test.cjs、基準、快照、測試都沒動。
+
 零號病例 v0.75.9・Build172（Claude，技術債第 4 步刪除 PR（三）：刪掉停用的區域系統 ZONES（v0.24～v0.38）；玩家看得到的內容沒有變）
 Build時間：2026-12-02T01:36:31+08:00（Asia/Taipei）。上一版：v0.75.8・Build171，main 2451ba0。index.html SHA-256：e0654828d8892b6223075b1bdb37c7666c42d3dfe58e25d38132cbbc1a716b80。
 - 刪除（主人 2026-12-01 22:54 定案清單第 9 項；2026-12-02 01:18 選 1B／2A／3A／4A／5A）：story_hotel.js 的 ZONES；engine_c_explore.js 的 ZN、buildZones（含用選項文字找上鎖選項的舊程式）、zTo、zDone、zRoute、ZEVP、zEvPending、zLeave、zStay、zNoop、zEff、zView、zMark、zNote、zCount、zEvent、DEPN；engine_c_surv.js 的 zSeal、zBudget、zBudgetMax、zSpent、zIsSearch、enterNode 的區域畫面分支與 G.zevGo 接回、doChoice 的區域分支（G.zb）、visible／choiceOk 的 _dup；net.js 的 zMapHtml 與載入期掃描 ZONES；ui.js 的 ZN 判斷與 zst 標籤（head.html 的 .zst 樣式：查過上鎖提示沒有用到，只有 zNote 會產生，而 zNote 一律是空字串）；engine_d_combat.js 的 zRelocate（scr.js 兩處呼叫）、migrateG 的 v0.24 補區域紀錄（含那兩行 g.zal，主人選 3A）與 v0.39 OLDHUB 轉換。新局不再寫 G.zv、G.zd、G.zc（主人選 1B）。
