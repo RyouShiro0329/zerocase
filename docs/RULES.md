@@ -1,4 +1,4 @@
-# 《零號病例》共用開發規則（2026-11-29 主人定案：統一 `src/` 正本與跨 AI 流程；2026-12-02 改版：寫進技術債整理學到的規則）
+# 《零號病例》共用開發規則（2026-11-29 主人定案：統一 `src/` 正本與跨 AI 流程；2026-12-02 改版：寫進技術債整理學到的規則；同日三之二第 3 條改成照 `N` 順序的連續段落切）
 
 這是所有 AI（Claude、GPT、Gemini、Copilot 等）唯一要從頭讀完的規則。接著看 `docs/HANDOFF.md`（現況）與 `docs/MODULE_MAP.md`（模組位置）。主人的設計決定在 `docs/DESIGN.md`，**只用關鍵字搜尋這次要改的那一塊，不要整份讀**。
 
@@ -18,7 +18,7 @@
 - **唯一可編輯正本在 `src/`**：
   - `src/version.json`：唯一版本號、Build 與時間來源。
   - `src/manifest.json`：外殼與模組串接順序清單。
-  - `src/head.html` 與 `src/*.js`（33 個模組，以 `src/manifest.json` 為準，每個 ≤ 93 KB）：各模組依 `src/manifest.json` 串接進同一個 `<script>` 共用全域範圍（非 ES Modules）。
+  - `src/head.html` 與 `src/*.js`（模組清單以 `src/manifest.json` 為準，每個 ≤ 93 KB）：各模組依 `src/manifest.json` 串接進同一個 `<script>` 共用全域範圍（非 ES Modules）。
   - **禁止直接手改根目錄 `index.html`**，也不要把 `index.html`、`assets-manifest.json`、`audio-library/catalog.json` 整份讀進上下文。
 - **建置與檢查**：改完 `src/` 後執行 `node tools/build.cjs` 重新產生根目錄 `index.html`（若新增／修改了圖片、音檔或字型，改跑 `node tools/build_assets.cjs` 同步更新 `sw.js`、`assets-manifest.json` 與 `index.html`）。`node tools/build.cjs --check` 可檢查來源與成品是否一致。
 - **相容性安全規範**：
@@ -31,7 +31,7 @@
 操作細節（指令、證明鏈怎麼接）在 `docs/BASELINES.md`。
 1. **改現有內容一律改在原本定義的地方。** 補丁（定義完以後再改它）只准用在「執行時才決定」的內容（依旗標換文字的 getter、`hGet`），而且寫在同一個地點的檔案裡。**不准在別的檔案改寫別人定義的 `N`、`EVPOOL`、`LV`、`ROUTE`、`END`**：跨檔案修改棘輪是 0，只能維持 0（`tests/content-snapshot.test.cjs` 擋）。
 2. **遊戲進行中不准寫共用劇情資料**（`N`、`LV`、`ROUTE`、`END`、`XPL`、`EVPOOL`、`ITEMS` 等資料表與裡面的節點、選項）；這一局要記的狀態放存檔 `G`。
-3. **一個地點的完整定義（節點、`LV`、`ROUTE`、`XPL`）只在一個檔案**，依地點分檔，不照年代分。例外：隨機事件全部在 `story_events.js`（順序影響抽事件）。一個地點超過 93 KB 時，可以切成同一前綴、在 `src/manifest.json` 裡相鄰的連續檔案，但**要照地點內的段落切**（例如三樓西段、東段），不能從中間隨意切開；同一個節點的完整定義必須在同一個檔案。
+3. **一個地點的完整定義（節點、`LV`、`ROUTE`、`XPL`）只在一個檔案**，依地點分檔，不照年代分。例外：隨機事件全部在 `story_events.js`（順序影響抽事件）。一個地點超過 93 KB 時，可以切成同一前綴、在 `src/manifest.json` 裡相鄰的連續檔案，但**要照 `N` 順序的連續段落切**（例如骨架、牌庫、情境探索），不能從中間隨意切開；同一個節點的完整定義必須在同一個檔案。
 4. **新增選項一定要有固定代號 `id`**（同一個節點不能重複，`tests/choice-ids.test.cjs` 擋）；刪選項直接刪。**新增隨機事件一定要有 `id`**（不能重複、不能是純數字、不能含 `|`、`~`，`tests/event-ids.test.cjs` 擋）。刪掉的選項、事件代號不再重複使用（舊存檔的「做過了」才不會對到新的）。
 5. **實驗被放棄時，同一個 PR 或下一個 PR 必須拆掉舊做法。**
 6. **改任何節點之前，先跑 `node tools/show-node.cjs <代號>` 看完整定義**（每個欄位、每個選項在哪個檔案哪一行），不只讀局部。

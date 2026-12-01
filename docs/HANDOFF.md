@@ -1,9 +1,9 @@
-# 《零號病例》現況與交接（2026-11-30，Asia/Taipei）
+# 《零號病例》現況與交接（2026-12-02，Asia/Taipei）
 
-- **目前正式版本**：`v0.75.9／Build 172`（上一版 `v0.75.8／Build 171`；v0.75.9 是技術債第 4 步刪除 PR（三）：刪掉停用的區域系統 ZONES（v0.24～v0.38）；玩家看得到的內容不變，上鎖提示、警戒照舊；新局不再寫 `G.zv`、`G.zd`、`G.zc`）
+- **目前正式版本**：`v0.75.10／Build 173`（上一版 `v0.75.9／Build 172`；v0.75.10 是旅館三樓照 `N` 順序的段落重切成三個檔，只搬檔，玩家看得到的內容不變；v0.75.9 是技術債第 4 步刪除 PR（三）：刪掉停用的區域系統 ZONES）
 - **架構與角色體系現況（方案 B+、第二階段工程改善、QA-10 可信度結案與三層角色能力體系第一階段皆已完成）**：
-  - 唯一可編輯原始碼正本在 `src/`（`version.json`、`manifest.json`、`head.html` 與 **33 個語法獨立完整的 `.js` 模組，全專案單檔皆 ≤ 93 KB（最大是 `engine_d_combat.js` 約 89 KB，劇情檔最大是醫院 `story_hospital.js` 約 74 KB）、零重複頂層宣告；城市、設施、中樞、醫院、事件、旅館都已是「一個地點一個檔案」（旅館三樓太大，切成前後兩個檔），見 `docs/MODULE_MAP.md` 第三節**），43 KB 素材雜湊改由建置時自動注入。
-  - 唯一建置指令：`node tools/build.cjs`（檢查一致性：`node tools/build.cjs --check`）；根目錄 `index.html`（`v0.75.9` SHA-256 `e0654828d8892b6223075b1bdb37c7666c42d3dfe58e25d38132cbbc1a716b80`）維持隨 PR 提交以直接服務 GitHub Pages 與既有瀏覽器測試。
+  - 唯一可編輯原始碼正本在 `src/`（`version.json`、`manifest.json`、`head.html` 與 **語法獨立完整的 `.js` 模組（清單以 `src/manifest.json` 為準），全專案單檔皆 ≤ 93 KB（最大是 `engine_d_combat.js` 約 89 KB，劇情檔最大是醫院 `story_hospital.js` 約 74 KB）、零重複頂層宣告；城市、設施、中樞、醫院、事件、旅館都已是「一個地點一個檔案」（旅館三樓太大，照 `N` 順序的連續段落切成三個檔：骨架、牌庫、開場事件與情境探索），見 `docs/MODULE_MAP.md` 第三節**），43 KB 素材雜湊改由建置時自動注入。
+  - 唯一建置指令：`node tools/build.cjs`（檢查一致性：`node tools/build.cjs --check`）；根目錄 `index.html`（`v0.75.10` SHA-256 `aef20ecb5912811fbe76ed08eec0e49d2ecf6917107314d73d046bcf6a688ce4`）維持隨 PR 提交以直接服務 GitHub Pages 與既有瀏覽器測試。
   - **三層角色能力體系已上線（`v0.72.0`）**：第一層自訂倖存者（21 個通用天賦 `TALENT` × 17 個通用主動技能 `CSKILL`）、第二層七位具名劇情角色（`PRESETS`：麥琪・雷爾戈、奈勒爾・克勞德；`JOBS` 專屬 `JTAL／JSKILL`：艾琳・貝內特、漢克・霍爾、盧卡・貝里尼、艾德加・貝克、文森特・韋伯）、第三層訪客角色（`GUESTS`：妲爾）。劇情角色立繪（`v0.72.2` 起規格同妲爾）：奈勒爾、麥琪已有（`PRESETS.*.img`，選角頁詳細資料與戰鬥隊員卡片都會顯示，檔名 `img/s_<代號>.webp`、高 560 px 透明 webp）；其餘五位職業角色尚無立繪（`JOBS` 的 `charDetail` 目前有 `!J` 條件不吃 img，做職業立繪時要一併處理）。9,600 局 QA-10 配對與橫向驗證報告收錄於 `docs/BALANCE_THREE_LAYER_V0720.md`。
   - **麥琪・雷爾戈已完整重製（`v0.73.0`，`v0.73.1` 招式改名：破綻判讀、趁勝追擊［連打四下］、破勢重擊；`v0.74.0` 加「困獸之鬥」：低血量多擋 1 點傷害、破綻判讀成功回 2 點生命），是其他六位劇情角色的範本**：規格、逐條核對與「範本檢查表」在 `docs/MAGGIE_SPEC.md`；程式集中在 `src/engine_d_maggie.js`（格鬥節奏、本能反制、交涉加成、據理力爭、台詞、舊存檔遷移）。其餘六位（奈勒爾、五位職業角色）尚未比照：專屬初始裝備、屬性滿配一項、天賦力量類 +1、初始資金 $5 輪到時再做（除非主人說七位一起改）。道具圖示 `knuckles`、`lawid`、`mcoat` 已換成主人核定的正式圖（冠軍指虎、律師證、腰間外套）。質詢、「辨識供詞矛盾」、律師證 NPC 加成等地圖重製後再做。
   - 開發規則統一為 `docs/RULES.md` 與 `docs/MODULE_MAP.md`；相依與測試工具見 `tools/audit_deps.cjs`、`docs/ENGINE_DEPS.md`、`tests/data-schema.test.cjs`、`tests/talent-skill-three-layer.test.cjs` 與 `tests/balance.cjs`（`docs/QA10_RELIABILITY.md`）。
@@ -31,7 +31,7 @@
   - 新的檢查（之後每一批都要過）：`tests/replay.test.cjs`＝30 組固定種子重播（每一步的動作、遊戲狀態、全部敘事文字、畫面選項都要和整理前一樣，共 5,742 步）＋每個節點 onEnter／tx 在 24 組狀態下的執行結果一樣（119 個函式）。基準在 `tests/baselines/replay/`，是整理前（v0.75.1）記的；內容刻意改時才用 `node tools/replay-compare.cjs --record` 重記並在 PR 寫原因。
   - manifest 的順序有意義：`story_events.js` 照原事件順序；`rules_sleep.js` 要在所有有睡覺選項的地點檔之後。
 - **第 3b 步：旅館的補丁合併回原處＋依地點分檔（2026-12-01 完成，`v0.75.3`）**
-  - 新檔案（舊的 `story.js`、`story2.js`、`story_hotel_patches.js`、`story4_hotel_4f.js`、`story4_cards_3f.js`、`story4_hotel_xpl.js` 已拆掉）：`story_hotel.js`（章節、`LV`／`N`／`ROUTE`／`XPL` 宣告、首次旅館 8 張隨機事件、旅館出口結局、`XPMRG`、`hGet`）、`story_hotel_3f.js`＋`story_hotel_3f_scenes.js`（三樓；放一個檔會超過 93 KB，照 N 的順序從 `AW1` 切成前後兩段）、`story_hotel_2f.js`、`story_hotel_1f.js`（一樓＋舊廚房 F、洗衣房與宿舍 H＋大廳 I）、`story_hotel_b1.js`（地下＋停車場 P）、`story_hotel_shaft_roof.js`（電梯井、消防梯、頂樓）。每層的 `LV`、`ROUTE`、`XPL` 都在該層的檔案。
+  - 新檔案（舊的 `story.js`、`story2.js`、`story_hotel_patches.js`、`story4_hotel_4f.js`、`story4_cards_3f.js`、`story4_hotel_xpl.js` 已拆掉）：`story_hotel.js`（章節、`LV`／`N`／`ROUTE`／`XPL` 宣告、首次旅館 8 張隨機事件、旅館出口結局、`XPMRG`、`hGet`）、`story_hotel_3f.js`＋`story_hotel_3f_scenes.js`（三樓；放一個檔會超過 93 KB，照 N 的順序從 `AW1` 切成前後兩段；`v0.75.10` 重切成三個檔，見下面「旅館三樓照段落重切」）、`story_hotel_2f.js`、`story_hotel_1f.js`（一樓＋舊廚房 F、洗衣房與宿舍 H＋大廳 I）、`story_hotel_b1.js`（地下＋停車場 P）、`story_hotel_shaft_roof.js`（電梯井、消防梯、頂樓）。每層的 `LV`、`ROUTE`、`XPL` 都在該層的檔案。
   - 做法：一次性工具（不進倉庫）把整理前遊戲載入完成時每個旅館項目的樣子直接寫成一整個定義；getter、函式原文照抄，它們用到的常數（`GG`、`RM`、`t0` 等）寫在同一個檔案的區塊裡（逐一核對過新舊用到的值相同）。事後用 `Object.defineProperty` 加的 getter（原文 `get(){…}`）改用 `hGet(節點,{欄位:{get(){…}}})` 寫在定義裡；`$` 開頭的常數＝原本就在好幾處共用的同一個物件。原本補丁旁邊的說明搬到它說明的節點前面。跨檔案修改棘輪 **340 → 183（−157）**；剩下的全是 3c（`engine_a.js` 103、`engine_c_explore.js` 70、`rules_sleep.js` 9、`story_hotel_h2_after_sleep.js` 1）。
   - 快照差異：函式原文 3 處（`A6.onEnter` 拿掉包著的空殼、`AUe` 的 `t`／`c` getter 合成一個）＋N、LV、ROUTE 的表內順序；同一地點、同一牌庫 `deck`、同一 `at`、同一 `seg` 的節點先後順序都沒變。
   - 留給 3c：`story_hotel_h2_after_sleep.js`（H2 在睡覺規則轉換之後的兩處修正，必須緊接在 `rules_sleep.js` 之後；3c 把睡覺、小睡選項直接寫在 H2 時合併）；`rules_sleep.js` 檔頭「在旅館三樓以後的檔案之前」那句已過時（3c 一起改）。
@@ -119,12 +119,13 @@
   - 新文件 `docs/BASELINES.md`：快照、棘輪、重播、函式效果、戰鬥基準、證明用舊版工具的操作細節（規則只指向它）。
   - `AGENTS.md` 開頭加 7 條硬規則；RULES、AGENTS 的 AI 清單改成「所有 AI（Claude、GPT、Gemini、Copilot 等）」；「25 個模組」改 33（RULES、ENGINE_DEPS）；ENGINE_DEPS 拿掉 1,074 個頂層符號的數字，改寫用 `node tools/audit_deps.cjs` 查（2026-12-02 是 1,108）；FAST 時間照實測改成約 1.5 分鐘。
   - `tests/content-snapshot.test.cjs` 的棘輪上限 `CEILING` 398 → 0（主人 2026-12-02 要求；之前手改基準檔加回 398 筆以內不會被擋）。
-  - **已知不符新規則第 3 條（這次沒改）**：旅館三樓 `story_hotel_3f.js`／`story_hotel_3f_scenes.js` 是照 `N` 的順序從 `AW1` 切（前段是舊骨架與牌庫卡、後段是分段新卡與情境探索），不是照三樓西段、東段切。主人 2026-12-02 03:12 選 A：另開 PR 照段落重切，排在旅館 4 個鎖之前（見下面待辦）。
+  - **已知不符新規則第 3 條（這次沒改）**：旅館三樓 `story_hotel_3f.js`／`story_hotel_3f_scenes.js` 是照 `N` 的順序從 `AW1` 切（前段是舊骨架與牌庫卡、後段是分段新卡與情境探索），不是照三樓西段、東段切。主人 2026-12-02 03:12 選 A：另開 PR 照段落重切，`v0.75.10` 已完成（見下面）。
   - **之後可以加的自動檢查（主人決定要不要另開 PR）**：1 重播跑完後所有劇情資料表和載入時逐項相同；2（已做：CEILING 改 0）；3 同一檔案內「定義完再改」也計數鎖住；4 每個地點的節點都在同一檔案或照段落切的連續檔；5 `replay-compare.cjs --record` 拒絕寫 `fn-effects.json`；6 存檔 `G.node`／`G.after` 指到不存在的節點一律被 `saveGone` 擋下；7 頂層 `var`／`const`、CSS class 撞名檢查（新測試檔，不動 guard）；8 測試段數變少沒有對應清單就失敗；9 模組 ≤ 93 KB；10 已退役代號清單，重用就失敗。
-- 下一步：旅館三樓照段落重切（下面）→ 旅館 4 個鎖的小 PR（下面）。
-- **待辦：旅館三樓照段落重切（主人 2026-12-02 03:12 選 A；排在 4 個鎖之前）**
-  - 照 `docs/RULES.md` 三之二第 3 條：三樓（`A`）照地點內的段落切成同一前綴、在 manifest 相鄰的連續檔（例如 301／西段、轉角與中段、東段與出口；段落以 `story_hotel_3f_scenes.js` 開頭註解的地理為準），同一個節點的完整定義在同一個檔案，每檔 ≤ 93 KB。`LV.A`、`ROUTE.A`、`XPL.A` 等放哪一檔，開工前先列切法給主人看。
-  - 只搬檔、不改內容：搬檔造成的 `N` 順序差異**必須用 `node tools/snapshot-classify.cjs <搬檔前的快照>` 證明只有「表內順序」**，不准用 `--update-snapshot` 直接蓋過；同一地點的節點先後順序、`deck` 牌庫順序不能變（`tests/order-lock.test.cjs`）；重播、函式效果基準必須完全相同（不重記）；跨檔案修改棘輪維持 0。`index.html` 會變，用 `tools/release.py patch` 升版。
+- **旅館三樓照段落重切（`v0.75.10`，主人 2026-12-02 選 A）**
+  - 三樓 58 個節點在 `N` 裡是西、中、東交錯排的（例如 A3、A4 在前，AW1～AW4 在第 30 個左右），同地點順序又被 `snapshot-classify` 與 `order-lock` 鎖住，所以照地理切做不到。改成照 `N` 順序的連續段落切：`story_hotel_3f.js`（`LV.A`、`ROUTE.A`、A1～A4h 骨架）→ `story_hotel_3f_deck.js`（三樓牌庫 AD1～AE5、AW1～AT5，含 AM1 用的 `$AM1_c_0_tb_2_win`）→ `story_hotel_3f_scenes.js`（`XPFIX`／`XPSEGT`／`XP_WIN`／`XP_WIN2`／`XP_RUN`、AO*、AN、AQ、AU*、A1w～A1z、`XPL.A`）。
+  - 已確認沒有載入順序依賴：deck 檔沒有用到 scenes 檔的常數；用到更後面檔案宣告的名稱都在函式裡（執行時才用）。
+  - 快照分類零差異（連表內順序都沒變）；跨檔案修改棘輪 0；重播、函式效果、戰鬥基準都沒重記。RULES 三之二第 3 條改成「照 `N` 順序的連續段落切」；RULES、ENGINE_DEPS、MODULE_MAP 拿掉模組數（以 `src/manifest.json` 為準）。
+- 下一步：旅館 4 個鎖的小 PR（下面）。
 - **待辦：旅館 4 個鎖點了沒反應（主人 2026-12-02 02:08 選 B；排在第 5 步之後，另開一個小 PR）**
   - 現況（第 4 步刪除 PR（三）查到，刪除前就是這樣）：`A4.0`（302 的房門）、`A4d.0`（303 的房門）、`H1.1`（洗衣房的布巾架）、`G4.1`（地下室的厚重鐵門）的節點不在單向路線對照表 `RN`（`ui.js` 判斷上鎖按鈕用 `!!RN[G.node]`），畫面上是**不能按的灰色按鈕＋小字寫原因**，點不下去、沒有上鎖音效、不記進備忘錄。只有 `P4.0`（B2-17 的銀色轎車）、`OF4.2`（4 West 的管制藥品櫃）是「點了變灰、有上鎖音效」的上鎖按鈕（P4 會記進備忘錄；OF4 有 `nomemo:1`，不記）。
   - 要做：讓這 4 個和 P4、OF4 一樣（主人之前定的需求：進不去的選項不能消失，點了要有上鎖音效）。修的時候 `tests/lock-hint.test.cjs` 裡這 4 個的預期結果（`route:false` 等）要跟著改，PR 寫明是刻意修正；主人要的是「記進備忘錄」。**主人 2026-12-02 03:12 定案：拿掉 `A4.0`、`A4d.0`、`G4.1` 的 `nomemo`；`OF4.2` 之後打得開（407 解開丹尼的約束帶 `OF3.1` 給旗標 `ofkey`，密碼 4719），照主人的條件也拿掉 `nomemo`**（OF4 本來就是點得下去的上鎖按鈕，這是它唯一的改動）。`H1.1` 本來就沒有 `nomemo`（鑰匙 `linenkey` 在三樓製冰機間 `A3x.0` 拉出 309 的住客、好結果才拿得到），只要修成點得下去。改到畫面要截圖。

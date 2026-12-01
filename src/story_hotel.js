@@ -4,7 +4,7 @@
    ================= 旅館：共用的資料表與宣告 =================
    技術債整理第 3b 步（2026-12-01）：旅館依地點重新分檔，一個地點的完整定義只在一個檔案（樓層的地點規則 LV、路線 ROUTE、情境探索設定 XPL、節點 N 都寫在該樓層的檔案）：
      story_hotel.js（這個檔）：章節、所有資料表的宣告（LV、N、ROUTE、XPL）、首次旅館的 8 張隨機事件（EVPOOL 開頭）、旅館的出口結局（END）。
-     story_hotel_3f.js：三樓 A（301、走廊、房間、選擇卡牌庫）；story_hotel_3f_scenes.js：三樓 A 的情境探索（分段新卡、301 開場、未知客房、XPL.A）。三樓太大，照 N 的順序切成前後兩段。
+     story_hotel_3f.js：三樓 A（LV.A、ROUTE.A、301 與骨架）；story_hotel_3f_deck.js：三樓牌庫（AD、AE、AW、AM、AT）；story_hotel_3f_scenes.js：301 開場事件、未知客房、XPL.A。三樓太大，照 N 順序的連續段落切成三個檔（2026-12-02）。
      story_hotel_2f.js：二樓 B；story_hotel_1f.js：一樓 E（舊的廚房 F、洗衣房與宿舍 H 併在這一層）、接待大廳 I；
      story_hotel_b1.js：地下 G（舊的停車場 P 併在這一層）；story_hotel_shaft_roof.js：電梯井 C、消防梯 D、頂樓 R。
      （第 3c-1 步：H2 的睡覺、小睡選項直接寫在 story_hotel_1f.js，原本的 story_hotel_h2_after_sleep.js 已刪掉。）
