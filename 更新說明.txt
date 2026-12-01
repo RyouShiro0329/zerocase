@@ -1,3 +1,14 @@
+零號病例 v0.75.11・Build174（Claude，旅館 4 個鎖點了沒反應：302、303 的房門、洗衣房的布巾架、地下室的厚重鐵門改成點得下去、有上鎖音效；302、303、4 West 管制藥品櫃記進備忘錄）
+Build時間：2026-12-02T05:08:29+08:00（Asia/Taipei）。上一版：v0.75.10・Build173，main 9ecd791。index.html SHA-256：9af9c966b4d650fbe5b0b1ecf155e2b58046c11faca03ddb4a5662ce4e29525f。
+- 點得下去（主人 2026-12-02 02:08 選 B）：ui.js 判斷「變灰但點得下去的上鎖按鈕」原本只看節點在不在單向路線對照表 RN；A4、A4d、H1、G4 不在 RN，所以是不能按的灰色按鈕。改成「在 RN 裡，或選項本身有 lock 和 door」。RN、ROUTE 沒改。
+- 證明只改到這 4 個（主人 2026-12-02 05:04 要求）：全專案（N、EVPOOL、END 靜態掃描，加上每個節點實際 choices() 產生的選項，含搜索點的複本）同時有 lock 和 door 的選項只有 6 個：A4.0（不在 RN）、A4d.0（不在 RN）、H1.1（不在 RN）、G4.1（不在 RN）、P4.0（在 RN）、OF4.2（在 RN）。P4.0、OF4.2 本來就是上鎖按鈕，行為不變。這份清單寫成 tests/lock-hint.test.cjs 的一段，以後新增上鎖選項會失敗、要補進去。
+- 備忘錄（主人 2026-12-02 03:12、05:04 定案）：拿掉 A4.0、A4d.0、OF4.2 的 nomemo，點了會記進備忘錄。need 本來就都有（A4.0／A4d.0 mkey、H1.1 linenkey、G4.1 labpw、OF4.2 ofkey），沒有補。G4.1 保留 nomemo（主人選 A）：走進 G4 就會自動記「地下室的厚重鐵門」那一筆，內容同義而且會跟著供電、門禁卡更新，拿掉會變成兩筆同名備忘錄。H1.1 本來就沒有 nomemo。
+- 鎖打開之後：沿用 P4.0 本來的做法（net.js recordCodexChoice：成功做完，同一筆加「已經找到辦法通過了」、狀態「已通過」），沒有改程式；G4.1 的讀卡器結果照舊記在鐵門那一筆。
+- 內容快照：只少了 3 個 nomemo（tests/baselines/content/removals/hotel-locks.json），snapshot-classify --removed 證明沒有其他差異（不帶清單比對，差異也正好只有這 3 個）；跨檔案修改棘輪仍是 0。重播 30 組、函式效果 119 個、固定種子戰鬥基準都沒重記、照樣通過。
+- 測試改動（主人 2026-12-02 05:04 核可）：tests/lock-hint.test.cjs 的期望值 A4.0、A4d.0、OF4.2 的 memo 從 null 改成記進備忘錄的內容（標題、地點、說明），toast 句尾加「（記進備忘錄）」；G4.1、H1.1、P4.0 不變；route（在不在 RN）全部不變。新增檢查：每個鎖用真正的 draw() 畫出來是點得下去的上鎖按鈕（data-lock、上鎖樣式、沒有 disabled）、全專案上鎖選項清單、鎖打開之後的備忘錄。把 ui.js 改回舊判斷時，正好 A4.0、A4d.0、H1.1、G4.1 四項失敗。沒有刪測試、沒有放寬檢查；guard.test.cjs 沒動。
+- 測試：FAST 652 項通過 649、暫緩 3（原本就暫緩）。固定版面與基準截圖本機 15 張 0 像素差異。截圖 844×390（6 個鎖、點下去的提示、備忘錄、鎖打開後的備忘錄，共 24 張）親眼看過，文字清楚沒被擋。未測試：GitHub 完整測試（待 PR 跑完）、Android 實機（待主人實機驗收）。
+- 碰到的主人原本規則：照主人這次定案改了 lock-hint 測試的期望值、更新內容快照（附刪除清單）；其他基準沒動。
+
 零號病例 v0.75.10・Build173（Claude，旅館三樓照 N 順序的段落重切成三個檔；只搬檔，玩家看得到的內容沒有變）
 Build時間：2026-12-02T04:25:44+08:00（Asia/Taipei）。上一版：v0.75.9・Build172，main 0c60bea。index.html SHA-256：aef20ecb5912811fbe76ed08eec0e49d2ecf6917107314d73d046bcf6a688ce4。
 - 重切（主人 2026-12-02 選 A）：原本 story_hotel_3f.js（A1～AE5）＋story_hotel_3f_scenes.js（AW1 起）是從 AW1 硬切。三樓 58 個節點在 N 裡是西、中、東交錯排的，同地點順序又被鎖住，所以沒辦法照西段／東段的地理切；改成照 N 順序的連續段落切三個檔：story_hotel_3f.js（LV.A、ROUTE.A、A1～A4h 骨架，約 48 KB）、新檔 story_hotel_3f_deck.js（三樓牌庫 AD1～AE5、AW1～AT5，約 49 KB）、story_hotel_3f_scenes.js（XPFIX 等常數、301 開場事件 AO*、AN、AQ、未知客房 AU*、A1w～A1z、XPL.A，約 29 KB）。每個節點的完整定義在同一個檔，三個檔在 manifest 相鄰。
