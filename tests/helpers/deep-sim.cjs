@@ -51,7 +51,8 @@ const CLEAR_ENDINGS=new Set(['ending:END_evac','ending:END_evac_split','ending:E
 const SIM_ALLOWED_OPTS=new Set([
  'maxActions','faultSeed','policy','rngMode','builds','diff','mode',
  'startNode','goalDay','goalNode','arenaLv','arenaNode','arenaSpec','arenaSetup',
- 'reactionRate','qteKeyP','lockGear','initialWear','includeTrace'
+ 'reactionRate','qteKeyP','lockGear','initialWear','includeTrace',
+ 'htmlPath','onStep'/* 技術債第 3 步重播比對：指定 index.html、每個動作後回呼（不影響模擬本身） */
 ]);
 
 function normalizeBuilds(builds){
@@ -530,7 +531,8 @@ async function simulate(seed,rawOpts={}){
  const isMp=party.length>1;
  const start=performance.now(),errors=[];
  const choose=rng(seed^0x9e3779b9),reaction=rng(seed^0x51ed270b),legacyRandom=rng(seed),cosmetic=rng(seed^0x243f6a88);
- const g=load(undefined,{
+ const htmlPath=rawOpts.htmlPath??undefined,onStep=typeof rawOpts.onStep==='function'?rawOpts.onStep:null;
+ const g=load(htmlPath,{
   ...(rngMode==='engine'?{
    beforeRun(c){
     c.Math=Object.create(Math);
@@ -752,6 +754,7 @@ async function simulate(seed,rawOpts={}){
    ring[ringTotal%TRACE_RING_MAX]=stepEntry;
    ringTotal++;
    if(includeTrace)row.trace.push(stepEntry);
+   if(onStep)await onStep(i,stepEntry,run);
    if(errors.length)throw Error('引擎回報錯誤：'+errors[0]);
   }
 

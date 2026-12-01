@@ -210,8 +210,7 @@ const CODEX_QUESTS={
  bmBox:{title:'封鎖線底下的箱子',npc:'黑市商人',place:'地鐵站・維修通道',conditions:['到封鎖線的探照燈塔底下，把他藏的箱子拿回來。','塔下有穿黑色制服的人巡邏，塔上可能有狙擊手。']},
  bmLedger:{title:'德克的帳本',npc:'黑市商人',place:'地鐵站・維修通道',conditions:['到河景廣場二樓的劫匪據點，拿到德克的帳本。','拿到之後，德克不會再跟你們做生意。']}
 };
-{const c=N.T0.c.find(c=>c.l==='跟他們出去救人');c.quest='owenRescue';c.ok.win={...(c.ok.win||{}),r:{...(c.ok.win&&c.ok.win.r||{}),questDone:'owenRescue'}}}
-{const c=N.PP6.c.find(c=>c.l==='幫他們把油罐車灌滿');c.quest='maraTankers';c.ok.questDone='maraTankers'}
+// 技術債第 3a 步：消防局救人（T0）、電廠油槽（PP6）的任務標記 quest／questDone 直接寫在選項裡（story_city.js、story_infra.js）
 function acceptCodexQuest(g,id){const q=CODEX_QUESTS[id];if(!q||!g)return;const C=codexState(g);if(C.tasks[id])return;
  C.tasks[id]={...q,conditions:[...q.conditions],source:'npc',accepted:true,status:'進行中',acceptedAt:codexStamp(g),rev:++C.rev};
 }

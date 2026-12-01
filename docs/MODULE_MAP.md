@@ -1,7 +1,7 @@
 # 《零號病例》原始碼模組與行號索引（`src/`）
 
 修改前先查這張表定位檔案與行號，直接開啟對應單一檔案閱讀，**不要把無關模組或根目錄生成品 `index.html` 讀進上下文**。
-所有 `src/*.js`（共 26 個模組，**全專案單檔皆 ≤ 94 KB、平均約 50 KB**（技術債第 2 步每個選項加上代號 `id` 後，最大的是 `story4_infra_lab.js` 約 93.4 KB；第 3 步依地點重新分檔），且各自語法獨立完整）依 `src/manifest.json` 順序串接至單一 `<script>`，共用全域範圍。
+所有 `src/*.js`（共 31 個模組，**全專案單檔皆 ≤ 93 KB**（技術債第 3a 步依地點重新分檔後，最大的是旅館的 `story4_cards_3f.js` 約 89 KB），且各自語法獨立完整）依 `src/manifest.json` 順序串接至單一 `<script>`，共用全域範圍。
 跨模組相依與狀態流見 `docs/ENGINE_DEPS.md`；單一符號或節點修補鏈可用 `node tools/audit_deps.cjs --symbol <名稱>` 或 `--node <節點代號>` 秒查。
 
 ## 一、建置設定與介面外殼
@@ -9,7 +9,7 @@
 | 檔案 | 行數 | 大小 | 職責與關鍵符號 |
 |---|---:|---:|---|
 | `src/version.json` | 5 | 68 B | 唯一版本來源（`v`、`b`、`t`），由 `tools/release.py` 更新 |
-| `src/manifest.json` | 33 | 913 B | HTML 外殼前後綴與 26 個 JS 模組串接順序 |
+| `src/manifest.json` | 40 | 1083 B | HTML 外殼前後綴與 31 個 JS 模組串接順序（**地點檔的順序有意義**：見下方第三節的說明） |
 | `src/head.html` | 741 | 71 KB | `<title>`、字型設定、全遊戲 CSS 樣式與舞台 DOM 骨架（素材雜湊由 `tools/build.cjs` 建置時注入） |
 
 ## 二、資料與角色模組
@@ -21,21 +21,28 @@
 
 ## 三、劇情與地圖模組（`N` 節點、`EVPOOL` 事件、`XPL` 情境探索）
 
-> **注意**：後期功能常在 `story4_*.js`、`engine_a.js`、`net.js` 對早期節點做載入期修補（覆蓋文字、加選項、掛任務或音效）。查詢某節點最終行為時，請執行 `node tools/audit_deps.cjs --node <代號>`，或透過 `tests/helpers/game-vm.cjs` 讀取執行後的 `N[id]`。
+> **一個地點的完整定義只在一個檔案**（技術債整理第 3a 步，2026-12-01：城市、設施、中樞、醫院、事件、地點規則已完成；旅館在第 3b 步）。
+> 改節點前先跑 `node tools/show-node.cjs <代號>`，看完整定義與出處；還沒整理的跨檔案修改（旅館、引擎的批次處理）用 `node tools/content-snapshot.cjs --layers` 列出。
+> **manifest 的順序有意義**：`story_events.js` 照原本的事件順序（影響抽事件）；`rules_sleep.js` 要在所有有睡覺選項的地點檔之後；同一個地點的節點在 `N` 裡的前後順序不能變（休息點、地圖紀錄照順序走）。
 
 | 檔案 | 行數 | 大小 | 主要段落與行號 |
 |---|---:|---:|---|
-| `src/story.js` | 468 | 49 KB | 第一章旅館初版骨架：L18 三樓 `A`、L160 二樓 `B`、L197 電梯井 `C`、L227 消防梯 `D`、L261 一樓 `E`、L314 廚房 `F`、L343 地下 `G`、L390 大廳 `I`、L415 初版隨機事件 `EVPOOL`、L451 結局 `END` |
-| `src/story2.js` | 283 | 30 KB | 旅館延伸節點：L8 製冰機間、L22 宴會廳、L65 冷凍庫、L100 頂樓 `R`、L131 洗衣房與員工宿舍 `H`、L167 地下停車場 `P` |
-| `src/story3.js` | 354 | 45 KB | L1 更多隨機事件；L32 第二章街區：L45 前街 `J`、L101 後巷 `K`、L144 便利商店 `M`、L194 封鎖線 `Q`、L237 地鐵站 `U`、L279 十字路口 `V` |
-| `src/story4_hub.js` | 178 | 23 KB | L1 休息點／商人／人性值、L56 保險箱、L73 流浪商人、L82 **街區中樞 `Z`／回旅館 `Y`／北口檢查站 `X`**、L151 撤離結局、L156 天數城市事件 |
-| `src/story4_hospital.js` | 617 | 79 KB | L16 消防局、L41 **聖瑪莉醫院三層（`O` 急診、L275 `OF` 四樓、L443 `OB` 地下室）**、L596 配電站 |
-| `src/story4_city.js` | 300 | 50 KB | L22 警察局、L72 購物中心、L119 武器店、L151 **A.C.R.U. 營地 `CA` 與基地**、L297 結局 B（搶直升機） |
-| `src/story4_infra_lab.js` | 504 | 93 KB | L1 **火力發電廠**、L120 **東岸淨水廠 `WP`**（含水龍頭與 L148 睡覺 8h／小睡 4h 統一轉換）、L223 & L425 **地下研究所（`S1` 除汙閘門、`S2` 研究層、`S3` 收容層）**、L234 回訪旅館階段與專用隨機牌 |
-| `src/story4_zones.js` | 237 | 35 KB | L11 舊區域表 `ZONES`（v0.39 起停用留空）、L17 單向路線 `ROUTE`（含 L214 醫院路線）、L37 **黑市商人 `BM` 與三個黑市任務**、L103 街道段搜索、L210 安靜躲藏點接線 |
-| `src/story4_hotel_4f.js` | 392 | 42 KB | 旅館四層重製節點與環境規則：L23 三樓「門」、L108 二樓「窗」、L196 一樓「瓦斯」、L290 地下「車」 |
-| `src/story4_cards_3f.js` | 932 | 90 KB | 旅館三樓選擇卡牌庫：L1 骨架與一般牌 `AD*`／條件牌 `AE*`、L434 選路與 15 張分段新卡、L760 301 開場事件 `AO*` |
-| `src/story4_hotel_xpl.js` | 670 | 77 KB | **整座旅館情境探索設定 `XPL`**：L45 未知客房 `AU*`、L93 301 號房開場、L160 三樓 `XPL.A`、L226 二樓 `XPL.B`、L308 一樓 `XPL.E`、L423 地下 `XPL.G`、L511 電梯井 `XPL.C`、L548 消防梯 `XPL.D`、L591 頂樓 `XPL.R` |
+| `src/story.js` | 468 | 49 KB | 第一章旅館初版骨架：L18 三樓 `A`、L160 二樓 `B`、L197 電梯井 `C`、L227 消防梯 `D`、L261 一樓 `E`、L314 廚房 `F`、L343 地下 `G`、L390 大廳 `I`、L415 初版隨機事件 `EVPOOL`、L451 結局 `END`（旅館，技術債第 3b 步整理） |
+| `src/story2.js` | 283 | 30 KB | 旅館延伸節點：L8 製冰機間、L22 宴會廳、L65 冷凍庫、L100 頂樓 `R`、L131 洗衣房與員工宿舍 `H`、L167 地下停車場 `P`（旅館，第 3b 步整理） |
+| `src/story_hotel_patches.js` | 85 | 9 KB | **旅館：等第 3b 步整理的補丁與資料**（第 3a 步從城市各檔原封不動搬來）：L16 `ZONES`（停用留空）、L22 旅館路線 `ROUTE`（宣告在這裡）、L36 旅館出口結局 `END_car` 等、二樓宿舍、保險箱、電梯鋼索、地下鐵門讀卡機、首次旅館事件的地點 |
+| `src/story_events.js` | 286 | 57 KB | **全部隨機事件**（EVPOOL；story.js 開頭 8 張除外）：L6 旅館、L37 街區、L69 流浪商人、L78 天數事件（劫匪、影子、滅菌）、L101 賣水、L107 旅館各區專用牌（c_cable～p_trunk）、L180 回訪旅館（yh1a～yh4c）、L237 黑市傳聞、L242 街道段專用牌。**順序會影響抽事件，新增一律加在最後** |
+| `src/story_street.js` | 384 | 46 KB | **街區**：L7 `CHAPTERS`、L8 地點規則、L17 路線、L27 前街 `J`（L83 搜索點）、L92 後巷 `K`、L149 便利商店 `M`（L206 員工休息室 `M2t`）、L240 封鎖線 `Q`、L297 地鐵站 `U`、L349 十字路口 `V` |
+| `src/story_city_hub.js` | 156 | 23 KB | **街區中樞 `Z`、北口檢查站 `X`、回訪的旅館 `Y`**：L15 `zTx`／`sleepC`、L22 旅館階段 `hotelStage`／`hotelTx`／`YD`／`hotelDecision`、L38 `Z0`（各地點入口）、L74 檢查站、L104 旅館大廳 `Y0`、L121 決定牌、L139 地下室鐵門、L153 撤離結局 |
+| `src/story_hospital.js` | 583 | 73 KB | **聖瑪莉醫院**：L5 地點規則（`O`、`OF`、`OB`）、L16 急診、L249 四樓、L417 地下室、L559 救護車道 `Orv`、L578 三層路線 |
+| `src/story_city.js` | 211 | 37 KB | **城市**：L13 `pwNow`、L24 警察局 `L`、L76 購物中心 `S`、L128 武器店 `N`、L159 消防局 `T`、L189 配電站 `W` |
+| `src/story_acru.js` | 149 | 26 KB | **A.C.R.U.**：L19 `acruDisg`／`campFt`／`gateFt`、L24 舊貨運場營地 `CA`（盤問版偽裝選項直接寫在原本的偽裝選項後面）、L78 陸軍後備中心 `BA`、L147 結局 `END_heli` |
+| `src/story_infra.js` | 189 | 37 KB | **南岸電廠 `PP`、東岸淨水廠 `WP`**：L14 `ppFt`、L17 電廠、L125 `wpGang`／`wpTap`、L128 淨水廠 |
+| `src/story_lab.js` | 94 | 16 KB | **地下研究所**：L7 `truthN`、L16 S1 除汙閘門、L37 S2 研究層、L69 S3 收容層 |
+| `src/story_blackmarket.js` | 48 | 7 KB | **黑市**：L13 `bmEffect`／`bmCapFal`、L18 地鐵站維修通道 `BM0`、L39 封鎖線探照燈塔 `BQ0` |
+| `src/rules_sleep.js` | 19 | 3 KB | **規則：睡覺統一轉換**（第 3c 步再處理）：`slpText`／`wakeLine`；開頭列出會改到的節點（`tools/rule-targets.cjs` 產生、`tests/rules-sleep.test.cjs` 核對）。必須排在所有有睡覺選項的地點檔之後 |
+| `src/story4_hotel_4f.js` | 392 | 41 KB | 旅館四層重製節點與環境規則：L23 三樓「門」、L108 二樓「窗」、L196 一樓「瓦斯」、L290 地下「車」（第 3b 步整理） |
+| `src/story4_cards_3f.js` | 932 | 89 KB | 旅館三樓選擇卡牌庫：L1 骨架與一般牌 `AD*`／條件牌 `AE*`、L434 選路與 15 張分段新卡、L760 301 開場事件 `AO*`（第 3b 步整理） |
+| `src/story4_hotel_xpl.js` | 670 | 76 KB | **整座旅館情境探索設定 `XPL`**：L45 未知客房 `AU*`、L93 301 號房開場、L160 三樓 `XPL.A`、L226 二樓 `XPL.B`、L308 一樓 `XPL.E`、L423 地下 `XPL.G`、L511 電梯井 `XPL.C`、L548 消防梯 `XPL.D`、L591 頂樓 `XPL.R`（第 3b 步整理） |
 
 ## 四、引擎、連線與介面模組
 
@@ -50,7 +57,7 @@
 | `src/engine_d_maggie.js` | 95 | 9 KB | **麥琪專屬機制**：L4 格鬥節奏 `rhyAdd`／`rhyHurt`／`rhySettle`、本能反制 `counterArm`／`counterTry`／`counterHit`、冠軍指虎與外套、律師證專屬鎖 `gearLocked`／`itemLocked`、交涉與談判 `negBonus`、據理力爭 `argueCan`／`argueUse`、介面 `rhyMarkup`／`maggieAbilityRows`、舊存檔 `maggieMigrate` |
 | `src/engine_d_items.js` | 268 | 31 KB | L1 背包物品使用 `useItem`、防具穿脫與武器修理 `repair`、L61 失控亂打 `madAct`／復活 `revive`、L98 合成 `craft`、L132 房主多人指令分派 `handle`、L176 **v0.65.0 戰鬥重拍演出（`stgOpen`／`stgWait`）**、L257 妲爾箱中靈護盾 `darStart` |
 | `src/qte.js` | 178 | 20 KB | L1 QTE 產生序列 `qteSeq`、本機互動 `qteLocal`、多人同步 `qte`、L70 **隨機意外 `HAZ`／`hazard`**、L142 劇情 QTE／危險檢定／密碼輸入 `storyQte`／`storyHz`／`askCode` |
-| `src/net.js` | 392 | 46 KB | L1 Firebase 幽靈／Google 帳號、雲端存檔、多人房間同步 `push`／`pump`、L201 探索紀錄與任務掛載 `acceptCodexQuest` |
+| `src/net.js` | 391 | 46 KB | L1 Firebase 幽靈／Google 帳號、雲端存檔、多人房間同步 `push`／`pump`、L201 探索紀錄與任務掛載 `acceptCodexQuest` |
 | `src/ui.js` | 502 | 63 KB | L1 **五類武器攻擊特效動畫**（`slashAttack`／`bluntAttack`／`pierceAttack`／`arrowAttack`／`gunAttack`）、L365 舞台繪製 `draw`、頂列、敵人卡與傷害飄字、L443 戰鬥選單 `fightMenu` |
 | `src/ui_panels.js` | 257 | 35 KB | L1 小隊狀態下拉 `drawDD`、L24 背包／裝備修理／商店／合成／探索紀錄面板 `panel`、L148 **自動存檔 `autoSave`／`dropSave`**、L243 鍵盤快捷鍵 |
 | `src/ui_detail.js` | 28 | 3 KB | L1 **詳情視窗**：`shT`（短說明取 `s` 否則 `d`）、`dtBtn`、`showDetail`／`dtBack`、`dtBody`（武器、道具、防具、戰鬥中的武器與角色技能完整說明） |

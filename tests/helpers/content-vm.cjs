@@ -122,4 +122,4 @@ function layerReport(root=ROOT){
  return {總數:lines.length,依表:byTable,依檔案:byFile,清單:lines,staged:r};
 }
 
-module.exports={loadStaged,fp,TABLES,parts,layerReport,LAYERS_BASELINE};
+module.exports={loadStaged,fp,TABLES,parts,neutralize,layerReport,LAYERS_BASELINE};
