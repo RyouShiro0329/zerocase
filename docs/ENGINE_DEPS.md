@@ -17,16 +17,16 @@ node tools/audit_deps.cjs --check-map      # 驗證 MODULE_MAP.md 與 src/ 一�
 
 ```mermaid
 flowchart TD
-  L1["1. 基礎資料層\nitems.js → chars.js"] --> L2["2. 劇情與路線層（16 檔，依地點分檔）\nstory.js … story_*.js … rules_sleep.js … story4_hotel_xpl.js"]
+  L1["1. 基礎資料層\nitems.js → chars.js"] --> L2["2. 劇情與路線層（18 檔，依地點分檔）\nstory_hotel.js … story_hotel_*.js … story_*.js … rules_sleep.js → story_hotel_h2_after_sleep.js"]
   L2 --> L3["3. 引擎與狀態層（7 檔）\nengine_a → engine_b → engine_c_* → engine_d_* → qte"]
   L3 --> L4["4. 連線、畫面與入口層（4 檔）\nnet.js → ui.js → ui_panels.js → scr.js"]
   L3 -. "載入期回頭修補 N / EVPOOL" .-> L2
   L4 -. "載入期掛載任務與 CODEX_ROUTES" .-> L2
 ```
 
-- **載入期暫時死區（TDZ）鐵律**：`let G = null` 在 `src/engine_a.js:96` 才宣告。排在它前面的 `story*.js` 若在頂層立即執行區直接讀 `G` 會觸發 `ReferenceError`；劇情模組內的動態文字或屬性必須寫在函式／getter 內（如 `story4_hotel_xpl.js:7` 的 `GG()` 防護）。同理，排在前面的模組不可在頂層立即執行區改寫後載模組的 `const`／`let`（`v0.71.5` 已將原 `engine_c_surv.js` 載入期寫入的 `RESIST_EFFECTS.exhaust` 直接收斂進 `engine_d_combat.js` 的 `RESIST_EFFECTS` 常數定義）。
+- **載入期暫時死區（TDZ）鐵律**：`let G = null` 在 `src/engine_a.js:96` 才宣告。排在它前面的 `story*.js` 若在頂層立即執行區直接讀 `G` 會觸發 `ReferenceError`；劇情模組內的動態文字或屬性必須寫在函式／getter 內（如旅館各檔開頭區塊的 `GG()` 防護）。同理，排在前面的模組不可在頂層立即執行區改寫後載模組的 `const`／`let`（`v0.71.5` 已將原 `engine_c_surv.js` 載入期寫入的 `RESIST_EFFECTS.exhaust` 直接收斂進 `engine_d_combat.js` 的 `RESIST_EFFECTS` 常數定義）。
 - **跨模組載入期修補鏈（共 12 個模組會改寫 `N`／`EVPOOL`）**：
-  - `story.js` 建立 `LV`、`N`、`EVPOOL`、`END` 初版。**技術債整理第 3a 步（2026-12-01）起**：城市、設施、中樞、醫院、事件、地點規則已依地點分檔（`story_street.js`、`story_city_hub.js`、`story_hospital.js`、`story_city.js`、`story_acru.js`、`story_infra.js`、`story_lab.js`、`story_blackmarket.js`、`story_events.js`），一個地點的完整定義只在一個檔案；還沒整理的是旅館（`story2.js`、`story_hotel_patches.js`、`story4_hotel_4f.js`、`story4_cards_3f.js`、`story4_hotel_xpl.js`，第 3b 步）與規則型批次（`rules_sleep.js` 睡覺轉換、`engine_a.js` 音效標記、`engine_c_explore.js` 路線接線，第 3c 步）。目前清單：`node tools/content-snapshot.cjs --layers`。
+  - `story_hotel.js` 宣告 `LV`、`N`、`ROUTE`、`XPL`、`EVPOOL`、`END`。**技術債整理第 3a、3b 步（2026-12-01）起**：城市、設施、中樞、醫院、事件、地點規則（3a）與旅館（3b：`story_hotel_3f.js`、`story_hotel_3f_scenes.js`、`story_hotel_2f.js`、`story_hotel_1f.js`、`story_hotel_b1.js`、`story_hotel_shaft_roof.js`）已依地點分檔，一個地點的完整定義只在一個檔案；還沒整理的是規則型批次（`rules_sleep.js` 睡覺轉換與緊接在後的 `story_hotel_h2_after_sleep.js`、`engine_a.js` 音效標記、`engine_c_explore.js` 路線接線，第 3c 步）。目前清單：`node tools/content-snapshot.cjs --layers`。
   - `engine_a.js:21-79`（`ZAUD` 表）在載入期批次對 `N` 與 `EVPOOL` 結果物件掛上 `audio`、`hs`、`resist` 標記；找不到路徑會在載入時直接拋錯。
   - `net.js:204` 在載入期掃描 `ZONES` 登記移動路線；`N.T0`、`N.PP6` 的 NPC 請託任務欄位（`quest`／`questDone`）第 3a 步起直接寫在 `story_city.js`、`story_infra.js` 的選項裡。
 - **頂層重複宣告清零**：`v0.71.5` 已移除 `engine_d_items.js` 內歷史重複的 `function msgTo`，目前全專案 25 個模組共 1,074 個頂層符號**零重複宣告**（由 `tests/combat-characterization.test.cjs` 鎖定）。
@@ -47,7 +47,7 @@ flowchart TD
 | 本機非序列化狀態（`UI`、`META`、`AVS`、`LOG`、`HPA`、`*_VFX`） | `engine_a.js`、`engine_b.js`、`ui.js`、`net.js` | 本機畫面、音效與 `localStorage` | 絕不可混入 `G` 同步給隊友 |
 
 ### 2. 執行期雙向耦合與純計算邊界
-- **執行期強連通群組（SCC）**：除純資料檔（`items.js`、`story.js`、`story2.js`、`story4_hospital.js`、`story4_hotel_4f.js`、`story4_cards_3f.js`）外，其餘 **19 個模組在執行期彼此呼叫**（例如引擎呼叫 `ui.js` 的 `draw()`／`slashAttack()`，`ui.js` 呼叫引擎的 `handAtk()`／`statMod()`，多人 `net.js` 呼叫 `handle()`／`resolveGroup()`）。因此**不適合直接轉為 ES Modules**。
+- **執行期強連通群組（SCC）**：除純資料檔（`items.js` 與各 `story_*.js` 地點檔）外，其餘 **19 個模組在執行期彼此呼叫**（例如引擎呼叫 `ui.js` 的 `draw()`／`slashAttack()`，`ui.js` 呼叫引擎的 `handAtk()`／`statMod()`，多人 `net.js` 呼叫 `handle()`／`resolveGroup()`）。因此**不適合直接轉為 ES Modules**。
 - **既有可直接隔離測試的純計算／同步規則函式**（無 DOM、無網路等待）：
   - 角色與屬性：`statEffects`、`statMod`、`checkBonus`、`maxHp`、`baseDef`、`armorOf`、`strBlock`、`cap`、`used`、`roomFor`（`engine_a.js`）
   - 戰鬥數值與傷勢抵抗：`fDef`、`foeHp`、`foeHitMod`、`dmgCoef`、`applyDmg(..., 'peek')`、`woundPenalty`、`woundAttackPenalty`、`woundRisk`、`resistValue`、`stanceOf`、`handAtk`、`hitBonus`、`dmgOf`（`engine_d_combat.js`）
@@ -62,7 +62,7 @@ flowchart TD
 2. **生存與時間推進**：
    選項 `spendTime`／戰鬥開局 → `passTime`（`engine_c_surv.js:128`：累加 `G.clock`、計算飢渴／疲勞／脫水扣血）→ `woundTick`＆`woundDeteriorate`（`engine_d_combat.js:300`）→ 環境暴露 `toxTime`／`chlorineExposure`／`hspAir` → `cityTick`（12 天世界事件推進）→ `deathCheck`（單人死亡或多人倒地 `down`／失控 `mad` 判定，全滅進 `gameOver`）。
 3. **探索、單向路線與情境牌庫（`XPL`）**：
-   `enterNode`（`engine_c_surv.js:350`）→ 若為情境標記節點（如 `AN`）呼叫 `xpGen`／`xpDraw`（`engine_c_explore.js:308`，讀取 `story4_hotel_xpl.js` 的 `XPL[G.lv]`，以 `seedKey(G.sd, …)` 獨立子亂數抽卡）→ `makeHints` 產生被動感知徵兆 → 玩家點選 → `doChoice`（`reseed` 固定該步結果；多人檢定超過一人進 `G.phase='roller'`）→ `doPlain`／`doCheck` → `applyRes` → `xpNext`／`rtSkip` 決定下一節點。
+   `enterNode`（`engine_c_surv.js:350`）→ 若為情境標記節點（如 `AN`）呼叫 `xpGen`／`xpDraw`（`engine_c_explore.js:308`，讀取旅館各樓層檔的 `XPL[G.lv]`，以 `seedKey(G.sd, …)` 獨立子亂數抽卡）→ `makeHints` 產生被動感知徵兆 → 玩家點選 → `doChoice`（`reseed` 固定該步結果；多人檢定超過一人進 `G.phase='roller'`）→ `doPlain`／`doCheck` → `applyRes` → `xpNext`／`rtSkip` 決定下一節點。
 4. **畫面重繪與攻擊演出**：
    狀態變更後呼叫 `draw()`（`ui.js:365`）重繪頂列天象、雙欄紀錄、敵人卡與 `fightMenu`；背包與商店等彈窗由 `ui_panels.js:15` `panel()` 獨立渲染。近戰／弓弩／槍擊命中時由 `attack` 呼叫 `ui.js` 的 `*Attack()`，先擷取狀態快照透過 `E()` 廣播給隊友，本機與隊友同步對齊音檔峰值格更新血條。
 5. **多人權威同步與房主交接**：
