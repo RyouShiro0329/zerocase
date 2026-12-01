@@ -350,7 +350,7 @@ function mapTree(g=G){
 function zMapHtml(g=G){if(!g||g!==G||!g.node)return '';const r=ZN[g.node];if(!r||!zDone(r.z))return '';const Z=ZONES[r.z],F=g.flags||{};
   const here=g.ev!=null?'事件中':esc(N[g.node].n||LV[r.z].n);
   let rows='';
-  {const used=c=>!!(c.once&&c.keep&&g.used&&g.used[Z.hub+'|'+c._searchBase]),seen=new Set();
+  {const used=c=>!!(c.once&&c.keep&&g.used&&g.used[Z.hub+'|'+chId(c)]),seen=new Set();
     for(const c0 of N[Z.hub].c){const c=zEff(c0);if(c.hide&&flagOk(c.hide))continue;if(c.need&&!flagOk(c.need)&&!c.req&&!c.lock)continue;if(c.night&&!isNight())continue;
       const zp=c.zp;let st='';
       if(used(c))st=choiceKind(c)==='搜尋'?'已搜過':'做過了';else if(c.lock&&c.need&&!flagOk(c.need))st='上鎖：'+c.lock;

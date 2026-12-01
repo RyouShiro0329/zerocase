@@ -20,7 +20,7 @@ function buildZones(){
     const add=(c,zp)=>{hub.c.push({...c,zp,_searchBase:hub.c.length})};
     const js=[];for(const j of Z.join)for(const c of N[j].c||[])js.push(c);
     const refd=new Set(js.map(dest).filter(d=>rooms.includes(d)));
-    for(const r of rooms)if(!refd.has(r))add({l:N[r].n,go:r,t:'mv',kind:'移動'},{k:'room',room:r});
+    for(const r of rooms)if(!refd.has(r))add({l:N[r].n,go:r,t:'mv',kind:'移動',id:'>'+r},{k:'room',room:r});
     for(const c of js){const d=dest(c);if(d&&rooms.includes(d))add({...c,kind:'移動'},{k:'room',room:d,first:1})}
     for(const c of js)if(!dest(c))add({...c,once:1,keep:1,kind:'搜尋'},{k:'search'});
     for(const c of js){const d=dest(c);if(d&&!rooms.includes(d)){const k=c.l,j0=Z.join.find(j=>(N[j].c||[]).includes(c)),key=j0+'|'+k,o={...c};
@@ -28,7 +28,7 @@ function buildZones(){
       if((Z.each||[]).includes(key)){o.each=1;const ow=Object.values(Z.opens||{});if(ow.length)o.hide=ow[0];o.ok={...c.ok,p:{...((c.ok||{}).p||{}),alarm:((c.ok||{}).p||{}).alarm||1}}}
       add(o,{k:'exit',to:zTo(d,z)})}}
     for(const [nid,l] of Z.ex||[]){const c=N[nid].c.find(x=>x.l===l);if(!c)throw new Error('找不到出口：'+nid+'|'+l);add({...c},{k:'exit',to:zTo(dest(c),z)})}
-    for(const [to,l] of Z.bk||[])add({l,go:ZONES[to].hub,need:'zd_'+to,kind:'移動'},{k:'back',to});
+    for(const [to,l] of Z.bk||[])add({l,go:ZONES[to].hub,need:'zd_'+to,kind:'移動',id:'<'+to},{k:'back',to});
     N[Z.hub]=hub;ZN[Z.hub]={z,role:'hub'};
   }
   for(const Z of Object.values(ZONES))for(const c of N[Z.hub].c){const d=c.go||(c.ok&&c.ok.go);if(d&&ZN[d]&&ZN[d].z===N[Z.hub].L&&ZN[d].role==='story')ZN[d].role='pass'}
@@ -40,7 +40,7 @@ function buildRoute(){
     R.seq.forEach((id,i)=>{const nd=N[id];if(!nd)throw new Error('路線找不到節點：'+id);if(nd.L!==L)throw new Error('路線節點不在這個地點：'+id);RN[id]=L;if(R.seq[i+1])nd.next=R.seq[i+1]});
     for(const [sid,rooms] of Object.entries(R.search||{})){const nd=N[sid];if(!RN[sid])throw new Error('搜索點不在路線上：'+sid);nd.sr=1;
       for(const r of rooms){if(!N[r]||N[r].L!==L)throw new Error('找不到搜索點的房間：'+r);N[r].next=sid;RN[r]=L;
-        if(!nd.c.some(c=>(c.go||(c.ok&&c.ok.go))===r))nd.c.push({l:N[r].n,go:r,t:'mv'})}}
+        if(!nd.c.some(c=>(c.go||(c.ok&&c.ok.go))===r))nd.c.push({l:N[r].n,go:r,t:'mv',id:'>'+r})}}
     for(const [k,v] of Object.entries(R.lock||{})){const [nid,l]=k.split('|');const c=(N[nid].c||[]).find(x=>x.l===l);if(!c)throw new Error('找不到上鎖選項：'+k);c.lock=v.why;c.lockT=v.t;c.door=1;if(v.nomemo)c.nomemo=1}
   }
 }
@@ -49,8 +49,8 @@ buildRoute();
 const srMax=id=>((ROUTE[(N[id]||{}).L]||{}).sn)||1;
 const srSt=id=>{G.rs=G.rs||{};return G.rs[id]||(G.rs[id]={n:0,u:{}})};
 // 搜索點還有沒有能做的事（次數還沒用完，而且有沒選過、現在選得了的選項）
-function srLeft(id){const st=(G.rs||{})[id]||{n:0,u:{}};return searchChoices(N[id]).some((c,i)=>c._deepOf==null&&!st.u[c._searchBase!=null?c._searchBase:i]&&visible(c)&&choiceOk(c))}
-const srDeep=id=>{const st=(G.rs||{})[id];if(!st)return false;return searchChoices(N[id]).some(c=>c._deepOf!=null&&st.u[c._deepOf]&&!st.u[c._searchBase]&&choiceOk(c))};
+function srLeft(id){const st=(G.rs||{})[id]||{n:0,u:{}};return searchChoices(N[id]).some(c=>c._deepOf==null&&!st.u[chId(c)]&&visible(c)&&choiceOk(c))}
+const srDeep=id=>{const st=(G.rs||{})[id];if(!st)return false;return searchChoices(N[id]).some(c=>c._deepOf!=null&&st.u[c._deepId]&&!st.u[chId(c)]&&choiceOk(c))};
 const srMore=id=>((G.rs||{})[id]||{n:0}).n<srMax(id)&&srLeft(id)||srDeep(id);
 // 這張卡要不要跳過：沒有合適隨機事件的地方、條件不符合的卡、已經翻完的搜索點
 function rtSkip(id){const nd=N[id];if(!nd||!nd.next)return false;if(nd.slot)return !dkOn(id);if(nd.ev)return !evCands(nd).length;if(nd.cond&&!flagOk(nd.cond))return true;return !!(nd.sr&&G.flags['v_'+id]&&!srMore(id))}
@@ -60,8 +60,8 @@ function rtView(cs){if(!G||G.ev!=null)return cs;const nd=N[G.node];if(!nd||!(RN[
   const st=nd.sr?(G.rs||{})[G.node]||{n:0,u:{}}:null;
   if(!st&&!cs.some(c=>{const d=dest(c);return d&&N[d]&&gone.has(N[d].L)}))return cs;
   const full=st&&st.n>=srMax(G.node);
-  const o=cs.map((c,i)=>{const b=c._searchBase!=null?c._searchBase:i,d=dest(c),x={...c,_searchBase:b};if((d&&N[d]&&gone.has(N[d].L))||(st&&st.u[b])||(full&&c._deepOf==null))x._hid=1;return x});
-  if(st&&nd.next)o.push({l:'不再找了，往前走',go:nd.next,t:'mv',kind:'移動',_searchBase:900,srOut:1});
+  const o=cs.map((c,i)=>{const b=c._searchBase!=null?c._searchBase:i,d=dest(c),x={...c,_searchBase:b};if((d&&N[d]&&gone.has(N[d].L))||(st&&st.u[chId(c)])||(full&&c._deepOf==null))x._hid=1;return x});
+  if(st&&nd.next)o.push({l:'不再找了，往前走',go:nd.next,t:'mv',kind:'移動',_searchBase:900,srOut:1,id:'$out'});
   return o}
 const zDone=z=>!!(G&&G.zd&&G.zd[z]);
 function zRoute(id){const r=ZN[id];if(!r)return id;const Z=ZONES[r.z];
@@ -86,7 +86,7 @@ function zView(cs){if(!G||G.ev!=null)return cs;const r=ZN[G.node];if(!r)return c
   if(r.role!=='room'||!zDone(r.z))return cs;
   const Z=ZONES[r.z],hide=(Z.hideL||{})[G.node]||[];
   const o=cs.map((c,i)=>{const x={...c,_searchBase:c._searchBase!=null?c._searchBase:i};if(hide.includes(c.l)||zNoop(c))x._hid=1;else if(!c.stay&&!c.hide){x.once=1;x.keep=1}return x});
-  o.push({l:'回到'+(/^\w/.test(N[Z.hub].n)?' ':'')+N[Z.hub].n,go:Z.hub,t:'mv',kind:'移動',zback:1,_searchBase:999});
+  o.push({l:'回到'+(/^\w/.test(N[Z.hub].n)?' ':'')+N[Z.hub].n,go:Z.hub,t:'mv',kind:'移動',zback:1,_searchBase:999,id:'$back'});
   return o}
 // 房間裡選過的選項都記下來（第一次照劇情走過去時也記），回來時標成「已搜過」
 const zMark=c=>{const r=ZN[G.node];return G.ev==null&&!!r&&(r.role==='room'||r.role==='hub')&&!c.stay&&!c.hide&&!c.zback&&!c.go&&!(c.ok&&c.ok.go)}
@@ -155,7 +155,7 @@ function trustCh(cs){if(!G||!evilTeam())return cs;return cs.map(c=>{if(!c.trust)
   x=c.k?Object.assign({},c,{d:c.d+3}):Object.assign({},c,{k:'CHA',neg:1,d:14,s:'統帥檢定',ng:{t:'對方看了你們很久，最後搖了搖頭。「我聽說過你們。」',stay:1}});
   TRUSTC.set(c,x);return x})}
 function darCh(cs){if(!G||!G.dar||G.dar.node!==G.node||G.ev!=null||!N[G.dar.to])return cs;
-  return cs.concat([{l:'跟著「祂」的指引走',s:`……往${N[G.dar.to].n}……`,go:G.dar.to,t:'q',tf:()=>rnd(30,60),kind:'移動',darGo:1}])}
+  return cs.concat([{l:'跟著「祂」的指引走',s:`……往${N[G.dar.to].n}……`,go:G.dar.to,t:'q',tf:()=>rnd(30,60),kind:'移動',darGo:1,id:'$dar'}])}
 async function darBridge(p){
   if(!p||p.kind!=='dar'||G.fight||G.over||G.phase!=='node'||G.ev!=null||p.down||p.dead||p.mad)return false;
   const say=t=>out(`${esc(p.name)}：「${t}」`,'sys');
@@ -259,7 +259,7 @@ function dkFork(sid,n,salt){const S=N[sid],L=S.L,D=dkSt(),R=ROUTE[L]||{};D.skip=
 // 選路卡的選項：每條路一個，【選路】，時間算移動；同一組翻牌回傳同一個陣列（「做過了」、投票靠索引）
 const FKC={};
 function forkCs(sid){const F=G&&G.dk&&G.dk.fk;if(!F||F.id!==sid)return [];const key=sid+'|'+F.o.join();if(FKC[key])return FKC[key];
-  return FKC[key]=F.o.map(id=>{const n=N[id],pk=typeof n.peek==='function'?n.peek():n.peek;const c={t:'mv',kind:'選路',l:pk||n.n,go:id,fork:1};if(n.peek2)c.sign={t:n.peek2.t,dc:n.peek2.dc||12};return c})}
+  return FKC[key]=F.o.map(id=>{const n=N[id],pk=typeof n.peek==='function'?n.peek():n.peek;const c={t:'mv',kind:'選路',l:pk||n.n,go:id,fork:1,id:'>'+id};if(n.peek2)c.sign={t:n.peek2.t,dc:n.peek2.dc||12};return c})}
 function forkTake(sid,id,others){const D=dkSt();D.seen.push(id);D.skip=others||[];D.ret=N[sid].next;N[id].L=N[sid].L;D.fk=null}
 function forkPick(c){const F=dkSt().fk;forkTake(G.node,c.go,F?F.o.filter(x=>x!==c.go):[])}
 /* ---- v0.60.0 開場不固定（PROPOSAL_FORK_CARDS 第八節）：301 房間卡最多 3 張，開場事件什麼時候來、來哪一張照種子 ----

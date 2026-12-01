@@ -7,6 +7,9 @@ const lurkHid=f=>!!(f&&f.hid&&FOES[f.type]&&FOES[f.type].lurk)
 // 舊存檔：類型換成新名字，舊的變異詞條拿掉
 const OLDTYPE={thin:'infected',dog:'infected',bloated:'incubator',riot:'devourer',looter:'cutter'};
 function migrateG(g){if(!g)return g;if(g.stg)delete g.stg;
+  // 技術債整理第 2 步（主人 2026-12-01 定案：遊戲還沒公開，不做轉換）：舊格式用位置記的「做過了」、快速翻、搜索點紀錄直接清掉，不讓它對到錯的選項
+  {const old=k=>/\|\d+$/.test(k);for(const t of [g.used,g.sq])if(t)for(const k of Object.keys(t))if(old(k))delete t[k];
+   if(g.rs)for(const s of Object.values(g.rs))if(s&&s.u)for(const k of Object.keys(s.u))if(/^\d+$/.test(k))delete s.u[k]}
   if(g.fight)for(const f of g.fight.foes||[])if(f.fdmgTotal==null)f.fdmgTotal=0;
   // v0.58.0 種子：舊存檔沒有就新給一個，從讀進來的這張卡開始照新規則
   if(!g.dk)g.dk={on:{},seen:[],cc:{},ret:null};/* v0.59.0 牌庫、抽牌格（路況在進地點時照種子補） */
