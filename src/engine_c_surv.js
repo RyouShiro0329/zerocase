@@ -273,17 +273,7 @@ async function run(fn){
   finally{busy=false;if(G)G.busy=0;reportEffects();await flush();push();draw();if(RQ.length)run(RQ.shift())}
 }
 const curNode=()=>G.ev!=null?evById(G.ev):N[G.node];
-/* v0.38.0 區域裡每個房間能翻找的次數有限（人數，最少 2 次）；用完剩下的搜尋點位消失，只留出口。
-   會設旗標的選項（鑰匙、密碼之類劇情用）不算也不會被藏，避免卡關。 */
-const zBudgetMax=()=>Math.max(2,able().length);
-const zSpent=()=>(G.zb&&G.zb[G.node])||0;
-const zIsSearch=c=>!c.zback&&!c.stay&&!c.go&&!(c.ok&&c.ok.go)&&!(c.ok&&c.ok.r&&c.ok.r.flag)&&!(c.ng&&c.ng.go);
-// 走過的房間、往回走的出口一律封死：旅館只能往前（回訪旅館另有條件式入口）
-function zSeal(cs){if(!G||G.ev!=null||!ZN[G.node]||ZN[G.node].role!=='hub')return cs;
-  return cs.map(c=>c.zp&&((c.zp.k==='room'&&G.flags['v_'+c.zp.room]&&!(c.once&&c.keep&&G.used&&G.used[usedKey(c)]))||c.zp.k==='back')?{...c,_hid:1}:c)}
-function zBudget(cs){if(!G||G.ev!=null||!ZN[G.node]||!['room','hub'].includes(ZN[G.node].role)||zSpent()<zBudgetMax())return cs;
-  return cs.map(c=>(zIsSearch(c)||(c.zp&&c.zp.k==='room'))&&!(c.once&&c.keep&&G.used&&G.used[usedKey(c)])?{...c,_hid:1}:c)}
-const choices=()=>xpCh(trustCh(darCh(rtView(zBudget(zSeal(zView(searchChoices(curNode()))))))));
+const choices=()=>xpCh(trustCh(darCh(rtView(searchChoices(curNode())))));
 // 不搬動原選項索引：快速翻留在原位置，繼續仔細翻附加在陣列尾端（_deepOf 指回原位置）。
 const SEARCH_CACHE=new WeakMap();
 function canSearch(c){
@@ -347,14 +337,14 @@ function usedKey(c){return sqKey(chId(c))}
 // 投票送出的選項代號換回目前清單的位置（同代號有看得到的優先）；找不到回 -1（vote 會略過）
 function chIdx(k){const cs=choices();let j=-1;for(let i=0;i<cs.length;i++)if(chId(cs[i])===String(k)){if(visible(cs[i]))return i;if(j<0)j=i}return j}
 function choiceOk(c){
-  if(c._hid||c._dup||zUsed(c))return false;
+  if(c._hid||zUsed(c))return false;
   if(c.reqN&&Object.entries(c.reqN).some(([k,q])=>teamCount(k)<q))return false;
   if(c.usd&&teamUsd()<c.usd)return false;
   if(reqList(c).length&&!reqHolders(c).length)return false;
   if(c.karma&&able().some(p=>(p.karma||0)<c.karma))return false;
   if(c.fat&&!able().some(p=>(p.fat||0)>=c.fat))return false;
   if(c.need&&!flagOk(c.need))return false;return true}
-function visible(c){if(c._hid||c._dup)return false;if(c.blu&&!bluWho(c.blu).length)return false;if(c.vis&&![].concat(c.vis).every(flagOk))return false;if(c._deepOf!=null&&!sqDone(c))return false;if(c.quiet&&G&&G.lv&&ALV().qh)return false;if(c.stg&&!c.stg.includes(hotelStage()))return false;if(c.hot!=null&&!!c.hot!==hotNow())return false;if(c.night&&!isNight())return false;if(c.once&&G.used&&G.used[usedKey(c)])return !!c.keep;if(c.job&&!G.players.some(p=>!p.dead&&!p.away&&teamHere(p)&&[].concat(c.job).includes(p.kind)))return false;if(c.hide&&flagOk(c.hide))return false;if(c.need&&!flagOk(c.need)&&!c.req&&!c.lock)return false;return true}
+function visible(c){if(c._hid)return false;if(c.blu&&!bluWho(c.blu).length)return false;if(c.vis&&![].concat(c.vis).every(flagOk))return false;if(c._deepOf!=null&&!sqDone(c))return false;if(c.quiet&&G&&G.lv&&ALV().qh)return false;if(c.stg&&!c.stg.includes(hotelStage()))return false;if(c.hot!=null&&!!c.hot!==hotNow())return false;if(c.night&&!isNight())return false;if(c.once&&G.used&&G.used[usedKey(c)])return !!c.keep;if(c.job&&!G.players.some(p=>!p.dead&&!p.away&&teamHere(p)&&[].concat(c.job).includes(p.kind)))return false;if(c.hide&&flagOk(c.hide))return false;if(c.need&&!flagOk(c.need)&&!c.req&&!c.lock)return false;return true}
 function nameOf(k){return k==='gun'?'槍械':k.startsWith('g:')?WEAP[k.slice(2)].n:ITEMS[k].n}
 async function enterNode(id){
   if(await groundWait(id))return;
@@ -365,18 +355,13 @@ async function enterNode(id){
   if(N[id]&&N[id].xpm)id=xpGen(N[id].L);/* v0.63.0 起：真的走進去才決定下一個情境（v0.64.0 每一層各有一個記號節點） */
   for(let n=0;n<16;n++){if(!rtSkip(id))break;if(N[id].sr&&srLeft(id))out('時間不多了，沒辦法每一間都翻。該往前走了。','rule');id=N[id].next}
   AUDIO_MOVING=true;stopAmbience();
-  // v0.24.1：離開區域前先跑完那一層還沒發生的隨機事件；事件結束（走到原本的出口節點）時接回原本要去的地方
-  if(G.zevGo){const zr0=ZN[id];if(zr0&&zr0.z===G.zevGo.z&&zr0.role==='join'){id=G.zevGo.to;G.zevGo=null}else if(!zr0||zr0.z!==G.zevGo.z)G.zevGo=null}
-  if(!G.zevGo&&!G.guided)id=zLeave(id);
   if(END[id])return ending(id);
-  const from=G.node;id=zRoute(id);
+  const from=G.node;
   const nd=N[id];if(!nd){console.error('no node',id);return}
   const afterScene=[];
   // v0.24.1 主人：同一個區域裡換場景前停一拍，讓上一段的聲音、文字收尾（突然的事件停很短）
-  if(from&&G.lv===nd.L&&G.ev==null&&!(ZN[id]&&ZN[id].role==='hub'&&G.flags['v_'+id])){await flush();await wait((nd.pace==='sudden'?350:nd.pace==='slow'?1600:1000)*Math.max(.4,UI.spd)*(FAST?.3:1))}
-  // v0.24.0：區域畫面。走到 hub 就算走過這個區域；同一個區域裡回到 hub 不算往前走（不再扣流血、吸入粉末）
-  const zr=ZN[id],seen=!!G.flags['v_'+id];const soft=!!zr&&zr.role==='hub'&&seen&&!!ZN[from]&&ZN[from].z===zr.z;
-  if(zr&&zr.role==='hub'){G.zd=G.zd||{};G.zd[zr.z]=1;G.flags['zd_'+zr.z]=1;for(const j of ZONES[zr.z].join)G.flags['v_'+j]=1}
+  if(from&&G.lv===nd.L&&G.ev==null){await flush();await wait((nd.pace==='sudden'?350:nd.pace==='slow'?1600:1000)*Math.max(.4,UI.spd)*(FAST?.3:1))}
+  const seen=!!G.flags['v_'+id];
   if(ROUTE[nd.L]){G.route=G.route||[];if(!G.route.includes(nd.L))G.route.push(nd.L);else if(nd.L!==G.lv)console.warn('單向路線：回到走過的地點',nd.L,'←',from)}
   if(nd.L!==G.lv){
     const first=G.lv==null;const prevLv=G.lv;G.lv=nd.L;G.lvSeen=G.lvSeen||[];const fresh=!G.lvSeen.includes(nd.L);if(fresh){G.lvSeen.push(nd.L);G.levels++}if(!first)zSwap(prevLv,nd.L);push();draw();await flush();
@@ -396,7 +381,6 @@ async function enterNode(id){
   if(from&&from!==id){for(const p of able()){woundUse(p,['leg']);await woundDeteriorate(p)}}
   G.node=id;G.gwOk=null;G.ev=null;G.audioVisit=(G.audioVisit||0)+1;G.audioEnteredAt=Date.now();G.votes={};G.rv={};G.pc=null;/* v0.21.0：地上的東西留在原地，回來還撿得到 */G.grounds=G.grounds||{};if(G.gnode&&G.gnode!==id)G.grounds[G.gnode]=G.ground.length?G.ground:undefined;if(G.gnode!==id)G.ground=G.grounds[id]||[];G.gnode=id;G.flags['v_'+id]=1;xpSync(id);if(nd.onEnter)await nd.onEnter();
   if(nd.ev){const ch=LV[nd.L].ch||1;const mine=evCands(nd);const pool=mine.filter(i=>!G.evSeen.includes(i));const i=pool.length?pick(pool):pick(mine);G.evSeen.push(i);G.ev=i;const E=evById(i);if(i==='rain')beginRainAudio();out(E.t,'lore');if(E.audio)snd(E.audio)}
-  else if(seen&&zr&&(zr.role==='hub'||(zr.role==='room'&&zDone(zr.z)))){hd(nd.n);out(`你回到${/^\w/.test(nd.n)?' ':''}${nd.n}。`,'lore')}
   else if(seen&&nd.sr){hd(nd.n);if(from!==id)out(`你回到${/^\w/.test(nd.n)?' ':''}${nd.n}。`,'lore')}
   else{hd(nd.n+(CKIND[nd.kind]?'　｜'+CKIND[nd.kind]:''));out(nd.t,'lore');if(nd.tx){const x=nd.tx();if(x)out(x,'lore')}if(nd.tm)outMe(G.players.filter(p=>p.kind==='maggie'&&teamHere(p)),nd.tm,'lore');if(nd.audio)resultAudio({audio:nd.audio})/* v0.67.0 場景描寫裡已經發生的聲音（槍聲、無線電） */}
   for(const f of afterScene)f();
@@ -410,7 +394,7 @@ async function enterNode(id){
    // 自己修好配電站之後：夜裡路燈把人照出來
    if(G.flags.powerfix&&!G.flags.acru&&isNight()&&(LV[G.lv].ch||1)===2&&!LV[G.lv].indoor&&RNG()<.35){out('路燈把整條街照得一清二楚。有東西看見你們了。','bad');addAlarm(2,null)}
    if(fx.toxic&&!G.flags['tx_'+G.lv]){G.flags['tx_'+G.lv]=1;out('這裡的空氣不對勁，帶著一股甜膩的霉味。<b>污染區</b>：待在這裡越久，感染累積越多；戴著裝了濾罐的防毒面具就不會吸進去。','rule')}}
-  if(!soft&&!(await tickAll()))return;
+  if(!(await tickAll()))return;
   rejoinStranded(G.lv);
   const gd=G.guided;G.guided=0;if(gd)darArrive(id);
   if(!gd&&await alarmCheck(null,true))return;
@@ -558,7 +542,6 @@ async function doCheck(i,roller){
 }
 let CURC=null;
 async function applyRes(c,res,actor,bad){CURC=c;if(c.darGo)G.guided=1;
-  const zs=zStay();if(zs&&!c.zback)zCount();
   if(res&&!bad&&c._searchMode==='quick')res=quickSearchRes(res,c);
   if(res&&!bad&&c._deepOf!=null)res=deepSearchRes(res,c);
   let nextId=c.go||N[G.node].next;
@@ -568,7 +551,7 @@ async function applyRes(c,res,actor,bad){CURC=c;if(c.darGo)G.guided=1;
   // v0.39.0 搜索點：記下選過的（之後消失）；就地翻找的選項做完留在原地，次數用完才往前
   const sr=G.ev==null&&N[G.node].sr&&!c.srOut?G.node:null,srIn=!!sr&&!c.go&&!(res&&res.go);
   if(sr){const st=srSt(sr);st.u[chId(c)]=1;if(c._deepOf==null&&!c.quiet)st.n++;if(srIn)nextId=sr}
-  if(!res){if(zs&&!c.go)return zStayHere(c);if(srIn&&srMore(sr))return zStayHere(c);if(await groundWait(nextId))return;if(await alarmCheck(nextId))return;return enterNode(nextId)}
+  if(!res){if(srIn&&srMore(sr))return zStayHere(c);if(await groundWait(nextId))return;if(await alarmCheck(nextId))return;return enterNode(nextId)}
   resultAudio(res);
   if(res.t)out(res.t,bad?'bad':'');recordCodexChoice(c,res,bad);
   await outcome(res,actor);
@@ -579,14 +562,13 @@ async function applyRes(c,res,actor,bad){CURC=c;if(c.darGo)G.guided=1;
   if(res.code){await storyCode(res,actor);if(G.over)return}
   // v0.24.0：區域裡仔細搜查會出聲（簡單尋找很安靜）
   // v0.40.0 翻找會有聲音：仔細搜查 +2、簡單尋找 +1（不寫在選項上，讓玩家自己摸索）
-  if(c._searchMode&&(ZONES[G.lv]||ROUTE[G.lv]))addAlarm(c._searchMode==='careful'?2:1,actor);
+  if(c._searchMode&&ROUTE[G.lv])addAlarm(c._searchMode==='careful'?2:1,actor);
   // 安靜躲一陣子：一個區域一次，警戒 −3
   if(c.quiet){const a=ALV(),b=G.alarm||0;a.qh=1;G.alarm=Math.max(0,b-3);if(G.alarm<3)a.w3=0;out(`警戒 ${G.alarm}／10${G.alarm>=6?'　被盯上了':G.alarm>=3?'　有動靜':''}`,'rule',true)}
-  if(c.once||zMark(c)){G.used=G.used||{};G.used[usedKey(c)]=1}
-  if(zMark(c)&&zIsSearch(c)||(c.zp&&c.zp.k==='room'&&ZN[G.node]&&ZN[G.node].role==='hub')){G.zb=G.zb||{};G.zb[G.node]=(G.zb[G.node]||0)+1;if(G.zb[G.node]===zBudgetMax())out('能翻的都翻過了，再耗下去只是浪費時間。該往前走了。','rule')}
+  if(c.once){G.used=G.used||{};G.used[usedKey(c)]=1}
   if(res.r&&res.r.shop){await openShop(res.r.shop,res.stay||c.stay?null:(res.go||nextId));return}
   // 留在原地的選項如果打起來，打完回到這個節點（v0.11.0 修正：之前會直接略過戰鬥）
-  const stayHere=(!isV2(G.lv)&&(res.stay||c.stay))||(zs&&!res.go&&!c.go)||(srIn&&srMore(sr))||(!sr&&c._searchMode==='quick'&&!bad&&!res.go&&!c.go);/* v0.55.0 快速翻完留在原地，才能決定要不要繼續仔細翻 */
+  const stayHere=(!isV2(G.lv)&&(res.stay||c.stay))||(srIn&&srMore(sr))||(!sr&&c._searchMode==='quick'&&!bad&&!res.go&&!c.go);/* v0.55.0 快速翻完留在原地，才能決定要不要繼續仔細翻 */
   if(stayHere&&!res.fight)return zStayHere(c);
   const target=res.go||(stayHere?G.node:nextId);
   // v0.14.0 win：打贏（不是逃跑）才給的獎勵，在 endFight 結算
@@ -606,7 +588,8 @@ async function groundWait(go){if(!G||G.over||G.fight||!go||END[go]||(go===G.node
 async function groundGo(p){const W=G.gw;if(!W||G.phase!=='gw')return;W.ready[p.pid]=1;push();draw();
   if(!ctl().every(q=>W.ready[q.pid]))return;
   G.gw=null;G.gwOk=W.go;G.phase='busy';if(await alarmCheck(W.go))return;return enterNode(W.go)}
-async function zStayHere(c){G.votes={};G.rv={};G.pc=null;if(await alarmCheck(null,true))return;if(await zEvent())return;makeHints();G.phase='node';startCd();autoSave()}
+// 這是搜索點、選項結果留在原地用的，不是已刪除的區域系統，名稱是歷史遺留
+async function zStayHere(c){G.votes={};G.rv={};G.pc=null;if(await alarmCheck(null,true))return;makeHints();G.phase='node';startCd();autoSave()}
 async function alarmCheck(target,here){
   if(here)target=null;
   if(G.fight||G.over||G.guided)return false;const a=ALV(),f=zFac();

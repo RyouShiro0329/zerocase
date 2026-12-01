@@ -56,14 +56,11 @@ if(g.fight&&g.fight.foes){const F=g.fight;F.sl=F.sl||{};F.hb=F.hb||{};F.bg=F.bg|
   // v0.8.0 時間：舊存檔從第 1 天清晨開始算
   if(g.clock==null)g.clock=0;
   if(g.codex)codexState(g);
-  // v0.24.0 地圖重構：旅館改成區域＋點位。舊存檔在旅館裡的話，讀檔時放回旅館的入口（三樓走廊）；走過的區域直接算走過
-  if(!g.zv){g.zv=1;g.zd=g.zd||{};g.zal=g.zal||{};const F=g.flags=g.flags||{};
-    for(const [z,Z] of Object.entries(ZONES))if(Z.join.some(j=>F['v_'+j])){g.zd[z]=1;F['zd_'+z]=1}
-    if(g.lv&&g.zal)g.zal[g.lv]={v:g.alarm||0};
-    if(!g.over&&g.node&&ZN[g.node]&&ZN[g.node].role!=='hub')g.zmove='Ah'}
-  // v0.39.0 旅館改成單向路線：舊存檔停在區域畫面的，換回那一區原本的出口節點；走過的地點記成路線
-  {const OLDHUB={Ah:'A4',Bh:'B2',Ch:'C4',Dh:'D4',Eh:'E2',Fh:'F4',Gh:'G4',Hh:'H4',Ih:'I2',Ph:'P4',Rh:'R4'};
-    for(const k of ['node','after','zmove','gnode'])if(OLDHUB[g[k]])g[k]=OLDHUB[g[k]];g.zevGo=null;g.rs=g.rs||{};
+  // 停用的區域系統（v0.24.0～v0.38）的舊存檔轉換在技術債第 4 步刪除 PR（三）拿掉了（主人 2026-12-02 定案，不轉換）：
+  // 停在區域畫面的存檔（節點 Ah、Bh…已不存在）由 saveGone 擋下；v0.24～v0.40 的存檔沒有 dl，讀檔時本來就提示開新局。
+  // 舊欄位 zv、zd、zc、zb、zevGo、zmove、旗標 zd_* 讀檔時直接忽略（沒有程式會讀）。
+  // v0.39.0 旅館改成單向路線：走過的地點記成路線
+  {g.rs=g.rs||{};
     if(g.flags&&g.flags.c2341){g.flags.csafe=(g.flags.csafe||0)+g.flags.c2341;delete g.flags.c2341}
     if(g.zal&&!g.zal.hotel){const fl=Object.keys(g.zal).filter(k=>ROUTE[k]);if(fl.length){const H=g.zal.hotel={};for(const k of fl){const z=g.zal[k];if(k===g.lv||(z.v||0)>(H.v||0))Object.assign(H,z);delete g.zal[k]}}}
     if(!g.route)g.route=(g.lvSeen||[]).filter(L=>ROUTE[L]);if(g.lv&&ROUTE[g.lv]&&!g.route.includes(g.lv))g.route.push(g.lv)}
@@ -93,10 +90,6 @@ const OLD_JOB_MAP={
   veteran:{oldN:'退伍軍人',oldTal:'archer',oldSk:'vital'},
   chem:{oldN:'高中化學老師',oldTal:'handy',oldSk:'brew'}
 };
-// 讀檔後把舊存檔的人放回地點入口（戰鬥中就等打完再過去）
-function zRelocate(){if(!G||!G.zmove)return;const to=G.zmove;delete G.zmove;if(G.over)return;
-  if(G.fight){G.after=to;return}
-  G.ev=null;G.phase='busy';run(async()=>{out('地圖改版了：大家回到旅館的三樓走廊，從這裡接著走。之前走過的地方都還記得。','sys',true);await enterNode(to)})}
 const OLD_BGST={office:{INT:1},guard:{STR:1},nurse:{INT:1},cook:{AGI:1},student:{PER:1},courier:{CON:1},sales:{CHA:1},veteran:{STR:1,PER:1},doctor:{INT:2}};
 // 對策是場地事件：條件符合的地方，大約一半的戰鬥會出現一個，一場最多一個、用一次
 const TACT_ENV={trip:'走廊上倒著推車和椅子，可以拿來絆牠。',door:'旁邊有一扇開著的房門，門板很重。',corner:'背後就是牆角，撲過來的東西會直接撞上牆。',distance:'這裡空間夠大，可以跟牠拉開距離。',seam:'光線剛好照到牠背上硬化組織之間的接縫。',extmask:'牠每次吼叫，嘴都張得很大。',cart:'一台堆滿碗盤的餐車停在走廊中間。',gas:'空氣裡有一股瓦斯味，爐台那邊在漏氣。',feed:'那隻一直盯著你們背包的方向，鼻子抽個不停。',shock:'地上的積水一路連到牆邊的電閘。'};

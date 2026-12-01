@@ -8,7 +8,7 @@ const {makeContext,ROOT}=require('./game-vm.cjs');
 
 // 要追蹤的資料表。陣列表用 key 指定的欄位當代號（沒有就用位置）。
 const TABLES=[
- 'N','EVPOOL','LV','END','ROUTE','XPL','ZONES',
+ 'N','EVPOOL','LV','END','ROUTE','XPL',
  'ITEMS','RECIPES','SHOPS','WEAP','SKILL','FOES','TALENT','CSKILL','JTAL','JSKILL','LOADOUT','PRESETS','JOBS','GUESTS','MOVES',
  'STAGES','HAZ'
 ];

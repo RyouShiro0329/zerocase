@@ -1,9 +1,9 @@
 # 《零號病例》現況與交接（2026-11-30，Asia/Taipei）
 
-- **目前正式版本**：`v0.75.8／Build 171`（上一版 `v0.75.7／Build 170`；v0.75.8 是技術債第 4 步刪除 PR（二）：隨機事件改記事件代號、刪掉走不到的第一章 36 張旅館事件並封存；玩家看得到的內容不變，城市與回訪旅館事件裡的擲骰結果因子種子改用代號而和舊版不同；停在事件中途的舊格式存檔會提示開新局）
+- **目前正式版本**：`v0.75.9／Build 172`（上一版 `v0.75.8／Build 171`；v0.75.9 是技術債第 4 步刪除 PR（三）：刪掉停用的區域系統 ZONES（v0.24～v0.38）；玩家看得到的內容不變，上鎖提示、警戒照舊；新局不再寫 `G.zv`、`G.zd`、`G.zc`）
 - **架構與角色體系現況（方案 B+、第二階段工程改善、QA-10 可信度結案與三層角色能力體系第一階段皆已完成）**：
   - 唯一可編輯原始碼正本在 `src/`（`version.json`、`manifest.json`、`head.html` 與 **33 個語法獨立完整的 `.js` 模組，全專案單檔皆 ≤ 93 KB（最大是 `engine_d_combat.js` 約 89 KB，劇情檔最大是醫院 `story_hospital.js` 約 74 KB）、零重複頂層宣告；城市、設施、中樞、醫院、事件、旅館都已是「一個地點一個檔案」（旅館三樓太大，切成前後兩個檔），見 `docs/MODULE_MAP.md` 第三節**），43 KB 素材雜湊改由建置時自動注入。
-  - 唯一建置指令：`node tools/build.cjs`（檢查一致性：`node tools/build.cjs --check`）；根目錄 `index.html`（`v0.75.8` SHA-256 `434bf109e179858f47f0f6618c8b04c44e8bc260c718cbc06b155b918a80ea52`）維持隨 PR 提交以直接服務 GitHub Pages 與既有瀏覽器測試。
+  - 唯一建置指令：`node tools/build.cjs`（檢查一致性：`node tools/build.cjs --check`）；根目錄 `index.html`（`v0.75.9` SHA-256 `e0654828d8892b6223075b1bdb37c7666c42d3dfe58e25d38132cbbc1a716b80`）維持隨 PR 提交以直接服務 GitHub Pages 與既有瀏覽器測試。
   - **三層角色能力體系已上線（`v0.72.0`）**：第一層自訂倖存者（21 個通用天賦 `TALENT` × 17 個通用主動技能 `CSKILL`）、第二層七位具名劇情角色（`PRESETS`：麥琪・雷爾戈、奈勒爾・克勞德；`JOBS` 專屬 `JTAL／JSKILL`：艾琳・貝內特、漢克・霍爾、盧卡・貝里尼、艾德加・貝克、文森特・韋伯）、第三層訪客角色（`GUESTS`：妲爾）。劇情角色立繪（`v0.72.2` 起規格同妲爾）：奈勒爾、麥琪已有（`PRESETS.*.img`，選角頁詳細資料與戰鬥隊員卡片都會顯示，檔名 `img/s_<代號>.webp`、高 560 px 透明 webp）；其餘五位職業角色尚無立繪（`JOBS` 的 `charDetail` 目前有 `!J` 條件不吃 img，做職業立繪時要一併處理）。9,600 局 QA-10 配對與橫向驗證報告收錄於 `docs/BALANCE_THREE_LAYER_V0720.md`。
   - **麥琪・雷爾戈已完整重製（`v0.73.0`，`v0.73.1` 招式改名：破綻判讀、趁勝追擊［連打四下］、破勢重擊；`v0.74.0` 加「困獸之鬥」：低血量多擋 1 點傷害、破綻判讀成功回 2 點生命），是其他六位劇情角色的範本**：規格、逐條核對與「範本檢查表」在 `docs/MAGGIE_SPEC.md`；程式集中在 `src/engine_d_maggie.js`（格鬥節奏、本能反制、交涉加成、據理力爭、台詞、舊存檔遷移）。其餘六位（奈勒爾、五位職業角色）尚未比照：專屬初始裝備、屬性滿配一項、天賦力量類 +1、初始資金 $5 輪到時再做（除非主人說七位一起改）。道具圖示 `knuckles`、`lawid`、`mcoat` 已換成主人核定的正式圖（冠軍指虎、律師證、腰間外套）。質詢、「辨識供詞矛盾」、律師證 NPC 加成等地圖重製後再做。
   - 開發規則統一為 `docs/RULES.md` 與 `docs/MODULE_MAP.md`；相依與測試工具見 `tools/audit_deps.cjs`、`docs/ENGINE_DEPS.md`、`tests/data-schema.test.cjs`、`tests/talent-skill-three-layer.test.cjs` 與 `tests/balance.cjs`（`docs/QA10_RELIABILITY.md`）。
@@ -58,7 +58,7 @@
     - `net.js:255` 用選項文字 `c.l==='看看那扇鐵門'`（`G4`／`Gh`）判斷要不要記地圖紀錄「地下室的厚重鐵門」，選項文字一改就會默默失效；改成用選項代號。（2026-12-01 已改，`v0.75.6`）
     - `net.js:202` 的 `CODEX_ROUTES` 也是用選項文字列出各地點的出口（例如 `A6` 的「東側樓梯」），同樣會默默失效；一起看要不要改成代號。（2026-12-01 已改，`v0.75.6`）
     - 遊戲進行中改寫共用劇情資料：見下面「遊戲進行中修改共用劇情資料」。
-    - `buildZones`：`ZONES` 停用留空，所以不做任何事；裡面還留著用選項文字找上鎖選項的舊程式（`ZONES` 有內容時才會跑）。第 4 步量測時列進清單。
+    - `buildZones`：`ZONES` 停用留空，所以不做任何事；裡面還留著用選項文字找上鎖選項的舊程式（`ZONES` 有內容時才會跑）。第 4 步量測時列進清單。（2026-12-02 第 4 步刪除 PR（三）已連同區域系統刪掉，`v0.75.9`）
 - **遊戲進行中修改共用劇情資料（主人 2026-12-01 21:00 定案：併入第 4 步，附條件；第 4 步量測確認走不到，刪除 PR（一）已刪掉這三處）**
   - 盤點方式：全文搜尋遊戲進行中對 `N`、`LV`、`ROUTE`、`END`、`XPL`、`EVPOOL`、`ITEMS`、`FOES` 等資料表（含裡面的節點、選項）賦值、刪除、push 的程式；另外實際跑 40 局（20 個起點、單人與雙人、每局最多 400 步）比對開局前後所有資料表，40 局都沒有任何資料表被改到。
   - 找到的只有兩處，都改同一個欄位：`engine_c_explore.js` 的 `dkDraw`（L229，v0.59 選擇卡抽牌）與 `forkTake`（L267，v0.60 選路翻牌／v0.62 三樓走廊「往前走」）把抽到的牌 `N[代號].L` 改成抽到它的那個地點（通用牌 `HG*` 原本 `L:'A'`，在別的樓層抽到就變成那一層）。
@@ -104,7 +104,17 @@
   - 封存：`docs/archive/hotel-events-ch1.md`（給人看，文字原封不動）＋`.json`（給程式用），由 `tools/export-events-archive.cjs` 從 commit `5304fdf`（36 張事件）、`f73f29e`（`HG1`～`HG4`）直接匯出（`--check` 檢查和重新匯出一字不差、`--spot 代號,…` 和來源 commit 的原始碼逐字比對；40 項 256 段文字全部一字不差）。這 40 項沒有 getter 或函式欄位（工具有處理：getter 列原始碼和每種狀態的結果）。工具要讀 git 歷史，CI 淺層 clone 跑不了，所以沒有放進自動測試。
   - 刪除：第一章旅館事件 36 張（走廊 14 張、電梯井／消防梯／廚房／洗衣房／地下／停車場專用牌 22 張；走廊前 8 張的選項代號沿用 `HG1.1` 等，跟著消失）；`engine_b.js` `ambientSpec` 只給 `smoke` 事件播 9 秒火警聲的分支（主人選 A）。`story_events.js` 保留「第一章：更多隨機事件」那一行標題（`tools/split_index.py` 認檔用）。內容快照：36 個路徑列在 `tests/baselines/content/removals/tech-debt-4-2.json`，`snapshot-classify --removed` 證明沒有其他差異；跨檔案修改棘輪仍是 0。
   - 測試的改動（逐項）：`order-lock` 的 `EVPOOL` 清單只拿掉這 36 個（剩下 48 個順序不變）；`hotel-stage` 拿掉測 C、D、F、H、G、P 專用牌的兩行（商人的檢查留著）；`audio` 拿掉兩段測火警聲的測試，第二段後半「載入完成前離開不會晚播」（測發電機）留下來改成獨立一段；`polish-v0670` 原本用 `lights` 的失敗結果測 `hs:'thud'`，改用同樣是扣血＋`hs:'thud'` 的 `yh2a`；`helpers/env-compat` 拿掉 36 張的分類；`choice-ids`、`zone`、`time`、`hotel-stage`、`bow-rain`、`audio` 的寫法從 `EVPOOL[i]`／`findIndex` 改成代號（檢查內容不變）。`tests/guard.test.cjs` 沒動。
-- 下一步：第 4 步刪除 PR（三）（ZONES）→ 第 5 步（規則改版寫進 `docs/RULES.md`）。
+- **第 4 步刪除 PR（三）（2026-12-02 完成，`v0.75.9`；主人 2026-12-01 22:54 定案清單第 9 項，2026-12-02 01:18 選 1B／2A／3A／4A／5A）**
+  - 刪掉停用的區域系統（v0.24.0～v0.38，`ZONES` 從 v0.39.0 起是空表）：`story_hotel.js` 的 `ZONES`；`engine_c_explore.js` 的 `ZN`、`buildZones`（含用選項文字找上鎖選項的舊程式）、`zTo`、`zDone`、`zRoute`、`ZEVP`、`zEvPending`、`zLeave`、`zStay`、`zNoop`、`zEff`、`zView`、`zMark`、`zNote`、`zCount`、`zEvent`、`DEPN`；`engine_c_surv.js` 的 `zSeal`、`zBudget`、`zBudgetMax`、`zSpent`、`zIsSearch`、`choices()` 的三層包裝、`enterNode` 的區域畫面分支與 `G.zevGo` 接回、`doChoice` 的區域分支（`G.zb`）、`visible`／`choiceOk` 的 `_dup`；`net.js` 的 `zMapHtml` 與載入期掃描；`ui.js` 的 `ZN` 判斷與 `zst` 標籤、`head.html` 的 `.zst`（查過上鎖提示沒用到，主人選 4A 的條件）；`engine_d_combat.js` 的 `zRelocate`（`scr.js` 兩處呼叫）、`migrateG` 的 v0.24 補區域紀錄（含兩行 `g.zal`，選 3A）與 v0.39 `OLDHUB`；`newRun` 不再寫 `G.zv`、`G.zd`、`G.zc`（選 1B）。
+  - **保留的 z 開頭名稱（不是區域系統，名稱是歷史遺留，不要誤刪；定義處都有一行註解）**：
+    - 單向路線的上鎖提示：`zLockClick`、`zWhy`、`zPlace`（只看 `ROUTE`）、`zLockNote`、`ZLOCKT`、`zUsed`（被前三個和 `choiceOk` 呼叫；現在沒有選項同時有 `once`、`keep`，實際一律 false）。`ui_panels.js` 的 `data-lock` 點擊、`engine_d_items.js` 的 `{a:'lock'}` 照舊。
+    - 警戒：`G.zal`（存檔欄位，現行警戒在用）、`ALV`、`zSwap`、`zDepth`（只看 `ROUTE`）、`zFac`、`zFoes`、`zBoss`、`ZELITE`、`ZWARN`、`ZSMALL`、`ZBIG`、`ZRAIDW`（`engine_c_surv.js`）。
+    - 搜索點、選項結果留在原地：`zStayHere`（拿掉呼叫 `zEvent` 那一句）。街區的 `zTx`（`story_city_hub.js`，`Z0` 的文字）跟區域系統無關。
+  - 舊存檔（選 2A，不轉換）：`zv`、`zd`、`zc`、`zb`、`zevGo`、`zmove`、旗標 `zd_*` 讀檔時直接忽略。停在區域畫面（`Ah`、`Eh`…）或 `after` 指到區域畫面的，PR（一）的 `saveGone` 本來就擋下；v0.24～v0.40 的存檔沒有 `dl`（v0.41.0 才加），讀檔本來就提示開新局。`tests/save-fixtures.test.cjs` 補一段。
+  - 上鎖提示：`tests/lock-hint.test.cjs` 寫死 v0.75.8 的實際結果（A4.0、A4d.0、H1.1、G4.1、P4.0、OF4.2 的提示文字、音效、備忘錄、地點、原因）。瀏覽器截圖刪除前後逐像素相同。**附帶發現（沒改）**：A4、A4d、H1、G4 不在 `RN`，畫面上是不能按的灰色按鈕（小字寫原因），點不下去、沒有上鎖音效；只有 P4、OF4 是點得下去的上鎖按鈕。
+  - 重播證明鏈第 4 段（種類 `drop-field`）：舊基準（含 `fn-effects.json`）封存在 `tests/baselines/replay/archive/v0.75.8/`。5,489 步每一步都只差在刪除前的 `G` 多了 `zv=1`、`zd={}`、`zc={}`（`tools/replay-diff.cjs --kind drop-field`）。**函式效果基準第一次重記**（主人允許，條件同重播）：119 個函式 × 24 組狀態共 2,856 筆同樣只差這三個欄位（新工具 `tools/fn-effects-diff.cjs`，旗標清單沿用舊基準）；`tests/replay.test.cjs` 檢查舊基準 → 差異 → 新基準接得上。**注意：以後要重記函式效果基準不要用 `replay-compare.cjs --record`**（它會照原始碼重抓旗標清單，刪掉程式時清單會變、所有狀態跟著變），用 `fn-effects-diff.cjs --save-new`。
+  - 內容快照只少「表.ZONES」（`removals/tech-debt-4-3.json`）；`content-vm.cjs` 的 `TABLES` 拿掉 `ZONES`；棘輪 0。`reach-measure.cjs` 拿掉 `ZONES` 數量與 4 個舊函式計數。測試改動：`zone.test` 拿掉測 `zNote` 的一行、測 `OLDHUB` 轉換的斷言（同段其他檢查留成獨立一段）；`guard.test.cjs` 沒動。
+- 下一步：第 5 步（規則改版寫進 `docs/RULES.md`）。
 
 ## 下一步開發待辦（依主人排定順序）
 1. **選擇卡／情境探索推廣**：旅館情境探索主人玩過確認節奏後，再逐步推進其他城市地點加深（長度不少於旅館）。

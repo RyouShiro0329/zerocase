@@ -291,8 +291,6 @@ const CODEX_ROUTES={
  "SC2":["SC2.1"], // 離開這扇門
  "SC3":["SC3.1"] // 回環形走廊
 };
-// v0.24.0：區域畫面（hub）的出口也登記成移動路線
-for(const Z of Object.values(ZONES))CODEX_ROUTES[Z.hub]=N[Z.hub].c.filter(c=>c.zp&&(c.zp.k==='exit'||c.zp.k==='back')).map(chId);
 const CODEX_MOVE=new Set(Object.values(CODEX_ROUTES).flat());
 // 只登記既有劇情中，玩家明確承接的 NPC 請託；不從世界旗標推定任務。
 const CODEX_QUESTS={
@@ -357,7 +355,7 @@ function recordCodexChoice(c,res,bad){
   if((G.node==='G4'||G.node==='Gh')&&chId(c)==='G4.1')/* 看看那扇鐵門（用選項代號，原本比對選項文字） */codexNote(G,'hotelDoor','地下室的厚重鐵門','旅館・地下設備層','reader-card','讀卡器亮起，顯示「S 區　請感應授權卡」。供電並不足以直接開門。');
 }
 let CODEX_PANEL_KEY='';
-function codexPanelKey(k){return JSON.stringify([k,G&&G.rid,G&&G.node,G&&G.used&&Object.keys(G.used).length,G&&G.zd,G&&G.ev,G&&G.codex&&G.codex.rev,G&&G.codex&&G.codex.places,G&&G.flags&&[G.flags.citypower,G.flags.citywater,G.flags.labcard,G.flags.acru,G.flags.ylabclr]])}
+function codexPanelKey(k){return JSON.stringify([k,G&&G.rid,G&&G.node,G&&G.used&&Object.keys(G.used).length,G&&G.ev,G&&G.codex&&G.codex.rev,G&&G.codex&&G.codex.places,G&&G.flags&&[G.flags.citypower,G.flags.citywater,G.flags.labcard,G.flags.acru,G.flags.ylabclr]])}
 function codexDestination(c){const id=c.go||(c.ok&&c.ok.go);return END[id]&&END[id].next?END[id].next:id}
 const CODEX_GATES=[
  {id:'elevatorDoor',at:['A6','Ah'],to:'C1',title:'電梯門',text:'電梯門需要撬開才能進入電梯井。',requirements:['鐵撬或消防斧可用來撬門；也能嘗試徒手扳開。']},
@@ -445,28 +443,8 @@ function mapTree(g=G){
   }
   const current=codexGroup(g.node);
   const tree=[...groups].sort(([a],[b])=>(b===current[0])-(a===current[0])).map(([a,floors])=>`<details ${a===current[0]?'open':''}><summary>${esc(a)}</summary>${[...floors].map(([f,rows])=>`<details ${a===current[0]&&f===current[1]?'open':''}><summary>${esc(f)}</summary><ul>${rows.map(x=>x.html).join('')}</ul></details>`).join('')}</details>`).join('');
-  return `<p class="note">只供查看。標示已探索地點與已發現出口；移動請使用原本的行動選項。</p>${zMapHtml(g)}<div class="map-tree">${zMapHtml(g)?'<p class="note">城市與各地點</p>':''}${tree||'<p>尚未記錄地點。</p>'}</div>`;
+  return `<p class="note">只供查看。標示已探索地點與已發現出口；移動請使用原本的行動選項。</p><div class="map-tree">${tree||'<p>尚未記錄地點。</p>'}</div>`;
 }
-// v0.24.0 清單地圖：第一層是目前所在的區域（每個點位一行），第二層是這個地點的所有區域，第三層是城市（上面原本的地圖）
-function zMapHtml(g=G){if(!g||g!==G||!g.node)return '';const r=ZN[g.node];if(!r||!zDone(r.z))return '';const Z=ZONES[r.z],F=g.flags||{};
-  const here=g.ev!=null?'事件中':esc(N[g.node].n||LV[r.z].n);
-  let rows='';
-  {const used=c=>!!(c.once&&c.keep&&g.used&&g.used[Z.hub+'|'+chId(c)]),seen=new Set();
-    for(const c0 of N[Z.hub].c){const c=zEff(c0);if(c.hide&&flagOk(c.hide))continue;if(c.need&&!flagOk(c.need)&&!c.req&&!c.lock)continue;if(c.night&&!isNight())continue;
-      const zp=c.zp;let st='';
-      if(used(c))st=choiceKind(c)==='搜尋'?'已搜過':'做過了';else if(c.lock&&c.need&&!flagOk(c.need))st='上鎖：'+c.lock;
-      else if(reqList(c).length&&!reqHolders(c).length)st='上鎖：'+reqWhy(c);
-      if(!st)st=zp.k==='room'?(F['v_'+zp.room]?'去過':'未探索'):zp.k==='search'?'未搜':zp.k==='exit'?(zp.to?(zDone(zp.to)?'出口→'+LV[zp.to].n:'出口'):'出口→離開'+Z.loc):zp.k==='back'?'出口→'+LV[zp.to].n:'';
-      const lab=zp.k==='room'&&F['v_'+zp.room]?N[zp.room].n:c.l;if(seen.has(lab))continue;seen.add(lab);
-      if(zp.k==='room'&&zp.room===g.node)continue;
-      rows+=`<li><span>${esc(lab)}</span><small>${esc(st)}</small></li>`}}
-  const areas=[];
-  for(const [z,Y] of Object.entries(ZONES)){if(Y.loc!==Z.loc)continue;const lvs=g.lvSeen||[];
-    if(z===r.z)areas.push(`<li class="map-now"><span>${esc(LV[z].n)}</span><small>${DEPN[Y.d]}・目前位置</small></li>`);
-    else if(zDone(z)||lvs.includes(z))areas.push(`<li><span>${esc(LV[z].n)}</span><small>${DEPN[Y.d]}・去過</small></li>`)}
-  // 去過的區域畫面裡看得到、但還沒去過的出口
-  const known=new Set();for(const [z,Y] of Object.entries(ZONES)){if(Y.loc!==Z.loc||!zDone(z))continue;for(const c of N[Y.hub].c)if(c.zp&&c.zp.k==='exit'&&c.zp.to&&!zDone(c.zp.to)&&!(g.lvSeen||[]).includes(c.zp.to)&&!(c.need&&!flagOk(c.need)&&!c.lock)&&!(c.hide&&flagOk(c.hide))&&!known.has(c.zp.to)){known.add(c.zp.to);areas.push(`<li><span>${esc(c.l)}</span><small>還沒去過</small></li>`)}}
-  return `<div class="map-tree zmap"><details open><summary>你在這裡：${esc(Z.loc)}・${esc(LV[r.z].n)}（${DEPN[Z.d]}）</summary><ul><li class="map-now"><b>${here}</b><small>目前位置</small></li>${rows}</ul></details><details open><summary>${esc(Z.loc)}的區域</summary><ul>${areas.join('')}</ul></details></div>`}
 function codexReadKey(g=G){return `${g.rid}:${MYPID}`}
 function codexUnread(k,g=G){if(!g||!g.codex)return false;const read=CODEX_READ[codexReadKey(g)]||{},list=k==='tasks'?g.codex.tasks:g.codex.notes;return Object.values(list).some(x=>x.rev>(read[k]||0))}
 function markCodexRead(k){if(!G||!G.codex||!['memo','tasks'].includes(k))return;const key=codexReadKey();CODEX_READ[key]={...(CODEX_READ[key]||{}),[k]:G.codex.rev};const keys=Object.keys(CODEX_READ);for(const key of keys.slice(0,Math.max(0,keys.length-40)))delete CODEX_READ[key];LS.set('zc22-codex-read',CODEX_READ)}

@@ -18,7 +18,6 @@ test('單向路線：每個地點的卡都存在、照順序接下去；最後�
 test('旅館走廊只能挑一件事：拿了消防斧就不能再進房間，也不寫已搜過／還沒進去',async()=>{const g=setup();
  g.run("G.flags.rd_r302=0");/* v0.59.0 路況：302 的門沒關好的局另有一個選項 */await g.run("enterNode('A4')");assert.equal(g.run('G.node'),'A4');
  /* v0.60.0（主人 2026-11-24 改了決定：三樓選路翻牌）：走廊變成牌庫卡，一張卡一件事，不再是搜索點，沒有「不再找了」 */assert.deepEqual(labels(g),['302：有光的那間','306：門縫裡有聲音的那間','304：門沒關的那間','打破消防栓箱拿斧頭']);
- assert.equal(g.run("choices().filter(visible).map(c=>zNote(c)).join('')"),'');
  await pick(g,'打破消防栓箱拿斧頭');assert.notEqual(g.run('G.node'),'A4','做完一件就往前走');
  assert.doesNotMatch(log(g),/已搜過|還沒進去|你回到三樓走廊/);
 });
@@ -50,8 +49,10 @@ test('301 的窗戶：沒看逃生路線圖整條不出現；上鎖的車門變�
  assert.match(g.run("codexMarkup('memo')"),/B2-17 的銀色轎車/);
 });
 
-test('舊存檔停在區域畫面：換回那一區的節點，走過的地點記成路線',()=>{const g=setup();
- g.run("globalThis.old={node:'Eh',lv:'E',zv:1,lvSeen:['A','B','E'],flags:{v_E2:1},players:G.players,clock:300};old=migrateG(old)");
+/* 技術債第 4 步刪除 PR（三）（主人 2026-12-02 定案）：「停在區域畫面的舊存檔換回出口節點」的轉換（OLDHUB）跟著區域系統拿掉了，
+   這種存檔改由 saveGone 擋下（tests/save-fixtures.test.cjs）。同一段原本也檢查的「走過的地點記成路線」「不在區域畫面的節點不動」留下來 */
+test('舊存檔：走過的地點記成路線；節點不動',()=>{const g=setup();
+ g.run("globalThis.old={node:'E2',lv:'E',zv:1,lvSeen:['A','B','E'],flags:{v_E2:1},players:G.players,clock:300};old=migrateG(old)");
  assert.equal(g.run('old.node'),'E2');assert.deepEqual(JSON.parse(g.run('JSON.stringify(old.route)')),['A','B','E']);
  g.run("globalThis.old2={node:'Z0',lv:'Z',zv:1,lvSeen:['A','Z'],flags:{},players:G.players};old2=migrateG(old2)");assert.equal(g.run('old2.node'),'Z0');
 });

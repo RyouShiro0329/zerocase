@@ -1,3 +1,16 @@
+零號病例 v0.75.9・Build172（Claude，技術債第 4 步刪除 PR（三）：刪掉停用的區域系統 ZONES（v0.24～v0.38）；玩家看得到的內容沒有變）
+Build時間：2026-12-02T01:36:31+08:00（Asia/Taipei）。上一版：v0.75.8・Build171，main 2451ba0。index.html SHA-256：e0654828d8892b6223075b1bdb37c7666c42d3dfe58e25d38132cbbc1a716b80。
+- 刪除（主人 2026-12-01 22:54 定案清單第 9 項；2026-12-02 01:18 選 1B／2A／3A／4A／5A）：story_hotel.js 的 ZONES；engine_c_explore.js 的 ZN、buildZones（含用選項文字找上鎖選項的舊程式）、zTo、zDone、zRoute、ZEVP、zEvPending、zLeave、zStay、zNoop、zEff、zView、zMark、zNote、zCount、zEvent、DEPN；engine_c_surv.js 的 zSeal、zBudget、zBudgetMax、zSpent、zIsSearch、enterNode 的區域畫面分支與 G.zevGo 接回、doChoice 的區域分支（G.zb）、visible／choiceOk 的 _dup；net.js 的 zMapHtml 與載入期掃描 ZONES；ui.js 的 ZN 判斷與 zst 標籤（head.html 的 .zst 樣式：查過上鎖提示沒有用到，只有 zNote 會產生，而 zNote 一律是空字串）；engine_d_combat.js 的 zRelocate（scr.js 兩處呼叫）、migrateG 的 v0.24 補區域紀錄（含那兩行 g.zal，主人選 3A）與 v0.39 OLDHUB 轉換。新局不再寫 G.zv、G.zd、G.zc（主人選 1B）。
+- 保留、不改名（定義處加註解「…不是已刪除的區域系統，名稱是歷史遺留」，主人選 5A）：上鎖提示 zLockClick、zWhy、zPlace（改成只看 ROUTE，地點文字不變）、zLockNote、ZLOCKT、zUsed；警戒 G.zal、ALV、zSwap、zDepth（改成只看 ROUTE）、zFac、zFoes、zBoss、ZELITE、ZWARN、ZSMALL、ZBIG；搜索點留在原地 zStayHere（拿掉呼叫 zEvent 那一句）。妲爾的 darLoc 一律回傳 'l:'+地點（原本的區域分支走不到）。v0.57 的 F、H、P 併進 E、G 與旅館警戒合併那兩行沒動。
+- 舊存檔（不轉換，主人選 2A）：zv、zd、zc、zb、zevGo、zmove、旗標 zd_* 讀檔時直接忽略（沒有程式會讀）。停在區域畫面（Ah、Eh…）或 after 指到區域畫面的存檔，PR（一）的 saveGone 本來就擋下；v0.24～v0.40 的存檔沒有 dl（v0.41.0 才加），讀檔時本來就提示開新局。tests/save-fixtures.test.cjs 補一段檢查這三種情況。
+- 上鎖提示：新測試 tests/lock-hint.test.cjs 寫死 v0.75.8 實際跑出的結果（A4.0、A4d.0、H1.1、G4.1、P4.0、OF4.2：提示文字、上鎖音效、備忘錄內容、地點文字、不能選的原因），刪除前後都通過。瀏覽器截圖（844×390，6 個鎖、點下去的提示、地圖、備忘錄、讀檔選單）刪除前後逐像素相同（選單只差右上角版本號），按鈕 HTML 與計算後樣式也相同。
+- 重播證明鏈（主人選 1B，舊基準封存在 tests/baselines/replay/archive/v0.75.8/，含 fn-effects.json）：30 組 5,489 步每一步都不同，全部只差在刪除前的 G 多了 zv=1、zd={}、zc={}，拿掉後每一步都和新基準相同（archive/tech-debt-4-3-diff.json，tools/replay-diff.cjs 新增 --kind drop-field）。函式效果基準這次照主人允許重記：119 個函式 × 24 組狀態共 2,856 筆同樣只差這三個欄位，刪除前的結果和舊基準完全相同（archive/tech-debt-4-3-fn-diff.json，新工具 tools/fn-effects-diff.cjs；旗標清單沿用舊基準，不用 replay-compare --record，因為它會照原始碼重抓旗標清單）。chain.json 加第 4 段，tests/replay.test.cjs 也檢查函式效果的舊基準 → 差異 → 新基準接得上。兩個工具都用「另外多改一個欄位」的版本試過，會失敗。固定種子戰鬥基準（含 LEGACY_SEED_GOLDEN）沒改、照樣通過。
+- 內容快照：只少了「表.ZONES」（tests/baselines/content/removals/tech-debt-4-3.json），snapshot-classify --removed 證明沒有其他差異；tests/helpers/content-vm.cjs 的 TABLES 拿掉 ZONES。跨檔案修改棘輪仍是 0。tools/reach-measure.cjs 拿掉 ZONES 數量與 4 個舊函式的計數，--quick 正常。
+- 測試改動（逐項）：zone.test「旅館走廊只能挑一件事」拿掉一行測 zNote 是空字串（被刪的函式），其他檢查照舊；「舊存檔停在區域畫面」拿掉測 OLDHUB 轉換（Eh→E2）的斷言，同一段的「走過的地點記成路線」「Z0 不動」改成獨立一段（起點改成 E2）。tests/guard.test.cjs 沒動（裡面 zView=cs=>cs 現在只是多一個沒人用的名稱，照樣通過）。
+- 發現（沒改）：A4、A4d、H1、G4 這四個鎖不在單向路線對照表 RN，畫面上是「不能按的灰色按鈕＋小字寫原因」，點不下去、不會有上鎖音效；只有 P4、OF4 是點得下去的上鎖按鈕。刪除前就是這樣。
+- 測試：FAST 645 項通過 642、暫緩 3（原本就暫緩）。未測試：GitHub 完整測試（待 PR 跑完）、Android 實機（待主人實機驗收）。
+- 碰到的主人原本規則：照主人這次定案改了上面列的舊測試，重記了重播與函式效果基準（舊基準封存、差異逐步說明）；guard.test.cjs、docs/RULES.md 沒動。
+
 零號病例 v0.75.8・Build171（Claude，技術債第 4 步刪除 PR（二）：隨機事件改記事件代號；刪掉走不到的第一章 36 張旅館事件並封存；玩家看得到的內容沒有變）
 Build時間：2026-12-02T00:37:10+08:00（Asia/Taipei）。上一版：v0.75.7・Build170，main 5304fdf。index.html SHA-256：434bf109e179858f47f0f6618c8b04c44e8bc260c718cbc06b155b918a80ea52。
 - 事件改記代號（主人 2026-12-01 定案）：存檔的 G.ev、G.evSeen 從 EVPOOL 的「第幾張」改記事件代號；evCands 回傳代號、新增 evById，curNode、evTag、抽事件、下雨判斷、音效掃描跟著改。以後刪掉或新增事件，其他事件的紀錄不會錯位。新增 tests/event-ids.test.cjs：每張事件都要有代號、不能重複，新加的事件沒寫代號就失敗。

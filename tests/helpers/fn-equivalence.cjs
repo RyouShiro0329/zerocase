@@ -68,5 +68,11 @@ function verify(htmlPath,baseAll){
  for(const key of Object.keys(out))if(!base[key])msgs.push(key+'：整理前沒有這個函式（新增的函式要另外說明）');
  return msgs;
 }
+// 每一組狀態執行後的原始紀錄（JSON 文字，還沒算雜湊），給 tools/fn-effects-diff.cjs 逐項說明差異用。旗標清單一律用基準裡的那一份（同 verify）
+function raw(htmlPath,baseAll){
+ const {run,out}=collect(htmlPath);const res={};
+ for(const key of Object.keys(out)){const [id,field]=key.split('.');res[key]=run(id,field,baseAll.旗標,seedOf(key),STATES)}
+ return res;
+}
 function seedOf(key){let h=2166136261;for(const ch of key){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h}
-module.exports={record,verify,STATES};
+module.exports={record,verify,raw,sha,STATES};

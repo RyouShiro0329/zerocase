@@ -50,3 +50,25 @@ test('舊存檔停在事件中途（G.ev 是舊格式的第幾張，或事件代
  assert.match(g.run("showMenu();__h"),/data-m="resume"/);g.run("run=()=>{};resumeSolo()");assert.equal(g.run('__game'),1);assert.equal(g.run('curNode().id'),'yh1a');
 });
 module.exports={migrate};
+// 技術債第 4 步刪除 PR（三）（主人 2026-12-02 定案：不轉換）：停用的區域系統（v0.24.0～v0.38）拿掉了，「停在區域畫面的存檔換回出口節點」的轉換也一起拿掉。
+// 停在區域畫面（Ah、Eh…）或 after 指到區域畫面的存檔由 saveGone 擋下；沒有 dl 的 v0.24～v0.40 存檔讀檔時本來就提示開新局。
+// 區域系統留下的欄位（zv、zd、zc、zb、zevGo、zmove、旗標 zd_*）讀檔時直接忽略：存檔照常可以讀，不會被搬到別的地方。
+test('區域系統的舊存檔：停在區域畫面的擋下來、提示開新局；沒有 dl 的提示舊版本；只帶著舊欄位的照常讀',()=>{
+ const base=()=>{const g=game();return {g,G0:JSON.parse(g.run("newRun([{kind:'custom',pid:'p1',name:'甲',st:{STR:2,AGI:2,CON:2,PER:2,INT:2,CHA:2},load:{}}],{diff:'normal'},'solo');JSON.stringify(G)"))}};
+ const env=(g,sv)=>g.run(`globalThis.__t='';globalThis.__menu=0;globalThis.__game=0;toast=m=>{__t=m};showGame=()=>{__game++};globalThis.__sv=${JSON.stringify(JSON.stringify(sv))};LS.get=k=>k==='zc7-save'||k==='zc7-mpsave'?JSON.parse(__sv):null;globalThis.__h='';scr=h=>{__h=h};const hm=$('.hmain');if(hm&&!hm.children)hm.children=[]`);
+ for(const [node,lv,after] of [['Eh','E',null],['Ah','A',null],['A3','A','Ah']]){const {g,G0}=base();
+  Object.assign(G0,{node,lv,after,zv:1,zd:{[lv]:1},zc:{[lv]:1},zevGo:null});const sv={G:G0,LOG:[['舊存檔','sys']]};
+  assert.equal(g.run(`saveGone(JSON.parse(${JSON.stringify(JSON.stringify(G0))}))`),true,node+'／'+after+' 應該被認出來');env(g,sv);
+  const h=g.run("showMenu();__h");assert.ok(!/data-m="resume"/.test(h),node+'：選單不該給讀');assert.match(h,/舊版本的存檔，請重新開一局/);
+  g.run("globalThis.__g0=G;showMenu=()=>{__menu++};resumeSolo()");assert.equal(g.run('__game'),0);assert.match(g.run('__t'),/存檔停在已經拿掉的舊內容.*請重新開一局/);assert.equal(g.run('G===__g0'),true);
+  g.run("globalThis.__t='';LOBBY.load=null;showLobby=()=>{};onScr({},{m:'loadmp'})");assert.equal(g.run('LOBBY.load'),null);assert.match(g.run('__t'),/存檔停在已經拿掉的舊內容/)}
+ // v0.38 那時候的存檔沒有 dl：讀檔、多人開房都提示是舊版本
+ {const {g,G0}=base();delete G0.dl;Object.assign(G0,{node:'A6',lv:'A',zv:1,zd:{},zc:{}});env(g,{G:G0,LOG:[]});
+  assert.ok(!/data-m="resume"/.test(g.run("showMenu();__h")));g.run("showMenu=()=>{__menu++};resumeSolo()");assert.equal(g.run('__game'),0);assert.match(g.run('__t'),/舊版本的存檔/);
+  g.run("globalThis.__t='';LOBBY.load=null;showLobby=()=>{};onScr({},{m:'loadmp'})");assert.equal(g.run('LOBBY.load'),null);assert.match(g.run('__t'),/舊版本的多人存檔/)}
+ // 只帶著區域系統留下的欄位、停在現在還有的節點：照常讀，節點不變，舊欄位原樣留著沒人讀
+ {const {g,G0}=base();Object.assign(G0,{node:'A6',lv:'A',zv:1,zd:{A:1},zc:{A:2},zb:{A6:2},zevGo:null,zmove:'A4'});G0.flags.zd_A=1;
+  assert.equal(g.run(`saveGone(JSON.parse(${JSON.stringify(JSON.stringify(G0))}))`),false);env(g,{G:G0,LOG:[]});
+  assert.match(g.run("showMenu();__h"),/data-m="resume"/);g.run("run=()=>{};resumeSolo()");assert.equal(g.run('__game'),1);assert.equal(g.run('G.node'),'A6','不會被搬到三樓走廊');
+  assert.equal(g.run('G.zmove'),'A4','舊欄位直接忽略，不轉換也不刪');assert.ok(g.run("choices().filter(visible).length")>0,'畫面有選項，不會空白')}
+});

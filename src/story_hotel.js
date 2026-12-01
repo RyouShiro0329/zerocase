@@ -3,7 +3,7 @@
 /* 上面兩行是舊工具 tools/split_index.py 認檔案用的固定標題（tests/build-contract.test.cjs 會檢查），不要改。
    ================= 旅館：共用的資料表與宣告 =================
    技術債整理第 3b 步（2026-12-01）：旅館依地點重新分檔，一個地點的完整定義只在一個檔案（樓層的地點規則 LV、路線 ROUTE、情境探索設定 XPL、節點 N 都寫在該樓層的檔案）：
-     story_hotel.js（這個檔）：章節、所有資料表的宣告（LV、N、ROUTE、XPL、ZONES）、首次旅館的 8 張隨機事件（EVPOOL 開頭）、旅館的出口結局（END）。
+     story_hotel.js（這個檔）：章節、所有資料表的宣告（LV、N、ROUTE、XPL）、首次旅館的 8 張隨機事件（EVPOOL 開頭）、旅館的出口結局（END）。
      story_hotel_3f.js：三樓 A（301、走廊、房間、選擇卡牌庫）；story_hotel_3f_scenes.js：三樓 A 的情境探索（分段新卡、301 開場、未知客房、XPL.A）。三樓太大，照 N 的順序切成前後兩段。
      story_hotel_2f.js：二樓 B；story_hotel_1f.js：一樓 E（舊的廚房 F、洗衣房與宿舍 H 併在這一層）、接待大廳 I；
      story_hotel_b1.js：地下 G（舊的停車場 P 併在這一層）；story_hotel_shaft_roof.js：電梯井 C、消防梯 D、頂樓 R。
@@ -40,11 +40,10 @@
    OE10「撲過去接住」是玩家自己選要做的事：照樣跳骰子（vis）。
    技術債第 3a 步：藥局 J2、急診 OE10、電廠 PP5、淨水廠 WP3 已經直接寫在各自的地點檔（story_street.js、story_hospital.js、story_infra.js），這裡只剩旅館的。槍擊的那幾筆是及時趴下、躲進窗台底下的事，不是徒手躲子彈。 */
 const CHAPTER={n:'第一章',title:'旅館',en:'CHAPTER ONE · THE HOTEL'};
-const ZONES={};
 /* v0.64.0 合併選項結果時保留 getter（有些文字要等遊戲開始才算得出來） */
 // 繼續翻（搜索深挖）：每一層一張，跟三樓的 AQ 一樣
 const XPMRG=(o,a)=>Object.defineProperties(Object.defineProperties({},Object.getOwnPropertyDescriptors(o||{})),Object.getOwnPropertyDescriptors(a||{}));
-// v0.39.0 旅館改成單向路線（下面的 ROUTE），區域畫面停用；ZONES 留空，舊的區域程式碼都不會動作
+// v0.39.0 旅館改成單向路線（下面的 ROUTE）；停用的區域系統在技術債第 4 步刪除 PR（三）刪掉了
 /* ================= v0.39.0 單向路線（docs/HOTEL_ROUTE_SPEC.md，主人 2026-11-19 同意先做離線版） =================
    每個地點是一串卡：seq 是卡的先後，走完一張自動接下一張；最後一張是分岔（出口），已經走過的地點不會再出現在出口。
    search：搜索點 {節點:[房間]}。房間看完回到搜索點；次數＝max(2,人數)，選過的整個消失，用完或選「不再找了」就往前。
