@@ -34,14 +34,18 @@ function buildZones(){
   for(const Z of Object.values(ZONES))for(const c of N[Z.hub].c){const d=c.go||(c.ok&&c.ok.go);if(d&&ZN[d]&&ZN[d].z===N[Z.hub].L&&ZN[d].role==='story')ZN[d].role='pass'}
 }
 buildZones();
+/* 路線對照表 RN[節點]＝路線的地點代號（rtView、ui.js 用來判斷這張卡在不在單向路線上）。
+   技術債整理第 3c-2 步（2026-12-01）起，路線接線都直接寫在各地點檔的節點裡，這裡不改任何節點：
+   - ROUTE.seq 的先後＝每個節點自己的 next（最後一張沒有）；
+   - ROUTE.search 的搜索點寫 sr:1，搜索點的房間寫 next:搜索點，搜索點的 c 最後面有往各房間的選項（代號 '>房間'）；
+   - 上鎖的選項直接寫 lock（說明）、lockT（備忘錄標題）、door:1、nomemo（不記進備忘錄）。
+   ROUTE.lock 已經不再套用，只留著當紀錄（第 4 步量測後再決定）；新的鎖直接寫在選項上。
+   seq／search 和各節點的 next、sr、房間選項是否一致，ROUTE.lock 和選項上的鎖是否一致，由 tests/route-wiring.test.cjs 檢查。 */
 const RN={};
 function buildRoute(){
   for(const [L,R] of Object.entries(ROUTE)){
-    R.seq.forEach((id,i)=>{const nd=N[id];if(!nd)throw new Error('路線找不到節點：'+id);if(nd.L!==L)throw new Error('路線節點不在這個地點：'+id);RN[id]=L;if(R.seq[i+1])nd.next=R.seq[i+1]});
-    for(const [sid,rooms] of Object.entries(R.search||{})){const nd=N[sid];if(!RN[sid])throw new Error('搜索點不在路線上：'+sid);nd.sr=1;
-      for(const r of rooms){if(!N[r]||N[r].L!==L)throw new Error('找不到搜索點的房間：'+r);N[r].next=sid;RN[r]=L;
-        if(!nd.c.some(c=>(c.go||(c.ok&&c.ok.go))===r))nd.c.push({l:N[r].n,go:r,t:'mv',id:'>'+r})}}
-    for(const [k,v] of Object.entries(R.lock||{})){const [nid,l]=k.split('|');const c=(N[nid].c||[]).find(x=>x.l===l);if(!c)throw new Error('找不到上鎖選項：'+k);c.lock=v.why;c.lockT=v.t;c.door=1;if(v.nomemo)c.nomemo=1}
+    for(const id of R.seq)RN[id]=L;
+    for(const rooms of Object.values(R.search||{}))for(const r of rooms)RN[r]=L;
   }
 }
 buildRoute();

@@ -1,3 +1,13 @@
+零號病例 v0.75.5・Build168（Claude，技術債整理第 3c-2 步：路線接線直接寫回各地點；玩家看到的內容沒有變）
+Build時間：2026-12-01T19:07:49+08:00（Asia/Taipei）。上一版：v0.75.4・Build167，main 0347529。index.html SHA-256：d4be4cecc17eeb9cae3ed5a747e1b7e6e75003e5c8f9e82bd7b6e5230150671e。
+- 路線接線：原本 engine_c_explore.js 的 buildRoute 在載入時改 70 個節點（照 ROUTE 補每張卡的下一張 next、搜索點標記 sr、四樓病房走廊 OF2 往 401／403／405 的選項與三間病房的 next、6 個上鎖選項的鎖；鎖是用選項文字找的）。現在全部直接寫在 8 個地點檔的節點裡（旅館三樓、三樓情境、二樓、一樓、地下、電梯井與頂樓、街區、醫院），欄位接在最後、原有的 next 原地改值，順序和整理前一樣。buildRoute 只建「節點 → 路線地點」對照表 RN，不改任何節點。
+- ROUTE.lock 不再套用、只留紀錄（第 4 步一起看）；新增 tests/route-wiring.test.cjs 檢查 ROUTE 的先後、搜索點、鎖和節點一致（鎖用 lockT 找選項，不用選項文字；故意改掉一個 next、拿掉 sr、拿掉房間選項、拿掉鎖都會失敗），原本載入時才擋的「找不到節點」也搬進這支測試。
+- 沒有留下任何「允許的規則型處理」。跨檔案修改棘輪 70 → 0（降 70），技術債第 3 步的跨檔案修改全部清完。
+- 快照基準沒有更新：完全一樣（tools/snapshot-classify.cjs：函式原文 0、表內順序沒變、其他差異 0）。選項代號、欄位順序、選項順序都沒動。
+- 附帶發現（沒改，記進 docs/HANDOFF.md，排進地圖順序那個 PR）：net.js:255 用選項文字「看看那扇鐵門」決定要不要記地圖紀錄；net.js:202 CODEX_ROUTES 也用選項文字；dkDraw／forkTake 在遊戲中改寫通用牌的 N[代號].L；停用的 buildZones 裡還有用文字找選項的舊程式。
+- 測試：FAST 通過（暫緩 3 項原本就暫緩）；重播比對（整理前 v0.75.1 的基準，沒有重記）、函式效果比對通過。未測試：本機瀏覽器冒煙（這個環境沒有瀏覽器，交給 GitHub 完整測試）、GitHub 完整測試（待 PR 跑完）、Android 實機（待主人實機驗收）、正式 Firebase 多人連線（未實測）。
+- 碰到的主人原本規則：改了一個舊測試 tests/content-snapshot.test.cjs 的 show-node 檢查（原本用「B1 被 engine_c_explore.js 修改」當例子，整理完已不成立；改成檢查 OF2 的 next、sr、往 401 的選項都列出定義在 story_hospital.js、沒有被其他檔案修改）。guard.test.cjs 沒改；docs/RULES.md 沒動。
+
 零號病例 v0.75.4・Build167（Claude，技術債整理第 3c-1 步：音效與結果標記、睡覺轉換直接寫回各地點；玩家看到的內容沒有變）
 Build時間：2026-12-01T18:26:07+08:00（Asia/Taipei）。上一版：v0.75.3・Build166，main 765f84e。index.html SHA-256：1e3f93279af4bb779163fc25b9a7cd3cba2234f285b550abd6e65bb42a698b1d。
 - 音效與結果標記：原本 engine_a.js 在載入時用「節點／選項位置／結果」路徑和選項文字（例如「消防栓箱」「啟動發電機」）找到物件再補上 audio、hs 等標記，文字對不上整個遊戲會載入失敗。現在直接寫在各地點檔的那個物件裡：hs 86 處、audio 57、audioFlag 4、resist 4、audioStop 1（14 個地點檔）；淨水廠 WP5b 原本包一層的進入動作（守不住時送水泵跳停的聲音）合成一個。engine_a.js 只留欄位說明。

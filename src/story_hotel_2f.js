@@ -17,7 +17,7 @@ B:{loc:'旅館',az:'hotel',d:1,seq:['B1','BXN','B4'],v2:1}
 });
 Object.assign(N,{
 /* ---------- B 二樓 ---------- */
-B1:{L:'B',n:'二樓走廊',next:'B2',
+B1:{L:'B',n:'二樓走廊',next:'BXN',
  t:`二樓的逃生門被人用椅子卡住了。你推開椅子，門內是另一條一模一樣的走廊。
 
 不一樣的是地上。彈殼散滿了地毯，一路往西側樓梯延伸。牆上有好幾個彈孔，一具穿保全制服的屍體靠著牆坐著，頭垂在胸前。有人在這裡開過很多槍，而且最後沒能離開。
@@ -164,7 +164,7 @@ B2b:{L:'B',n:'二樓・宴會廳吧台',tx:()=>G.flags.elders?'瓊扶著華特�
   {t:'mv',l:'往前走',ok:{get t(){return G.flags.elders?'瓊扶著華特走進儲藏間。「我們在這裡等，」她說，「你走吧。」門在你身後鎖上了。':'你離開吧台。'}},id:'B2b.4'}],split:1},
 // 多人分頭做：同一個場景裡各做各的（spot 一樣的只能一個人）
 /* ---------------- 二樓 B ---------------- */
-BXN:{L:'B',n:'二樓走廊',t:'',c:[],xpm:1},
+BXN:{L:'B',n:'二樓走廊',t:'',c:[],xpm:1,next:'B4'},
 BXQ:{L:'B',n:'二樓・繼續翻',get t(){return `看得到的你先拿了。底下、夾層和角落還有沒翻到的地方，要翻下去，得再多花上一陣子。`},
  get c(){const g=GG(),from=g&&g.xp&&g.xp.dq&&g.xp.dq.from;if(!from||!N[from])return [LV0];if(C.has(from))return C.get(from);
    const cs=(N[from].c||[]).filter(c=>c.t==='sd'&&!c._hid).map(c=>XPMRG(c,{_xpDeep:1,solo:undefined,spot:undefined}));const o=cs.concat([LV0]);C.set(from,o);return o}},
