@@ -5,7 +5,10 @@
 //       隨機事件表 EVPOOL 的順序會影響抽事件，不准動；N 裡同一個地點的節點前後順序不准動；
 //       每個項目裡的欄位順序、選項順序也不准動。
 // 其他任何差異（文字、選項、數值、欄位、計算結果）都算失敗。
-// 用法：node tools/snapshot-classify.cjs <舊快照.json> [新快照.json，省略＝現在的遊戲]
+// 用法：node tools/snapshot-classify.cjs <舊快照.json> [新快照.json，省略＝現在的遊戲] [--removed 刪除清單.json]
+// 刪除清單（技術債第 4 步起，主人定案刪掉的內容）：{項目:[{路徑:[…]}], 函式原文只刪掉這幾段:[{路徑, 刪掉:[原文片段]}]}。
+//   先把清單裡的路徑從舊快照拿掉（陣列照索引由後往前拿）、函式原文只拿掉列出的片段，再照上面的規則比對；
+//   路徑在舊快照裡找不到、片段在原文裡找不到（或不只一處），都算失敗。用來證明「除了被刪的項目之外沒有其他差異」。
 const fs=require('node:fs');
 const S=require('../tests/helpers/content-snapshot.cjs');
 const ORDER_OK=new Set(['N','LV','ROUTE','END']);
@@ -24,6 +27,20 @@ function strip(v,fnList,p){
  return v;
 }
 
+function parsePath(p){const out=[];for(const m of p.matchAll(/([^.\[\]]+)|\[(\d+)\]/g))out.push(m[2]!=null?+m[2]:m[1]);return out}
+function applyRemoved(snap,rm){
+ const o=JSON.parse(JSON.stringify(snap)),err=[];
+ const paths=(rm.項目||[]).flatMap(x=>x.路徑||[]).map(p=>({p,k:parsePath(p)}));
+ // 陣列元素由後往前拿，索引才不會跑掉
+ paths.sort((a,b)=>{for(let i=0;i<Math.min(a.k.length,b.k.length);i++){if(a.k[i]===b.k[i])continue;return typeof a.k[i]==='number'&&typeof b.k[i]==='number'?b.k[i]-a.k[i]:0}return b.k.length-a.k.length});
+ for(const {p,k} of paths){let x=o;for(const key of k.slice(0,-1)){x=x==null?undefined:x[key]}const last=k[k.length-1];
+  if(x==null||!(last in x)){err.push('刪除清單的路徑在舊快照裡找不到：'+p);continue}
+  if(Array.isArray(x))x.splice(last,1);else delete x[last]}
+ for(const f of rm.函式原文只刪掉這幾段||[]){const k=parsePath(f.路徑);let x=o;for(const key of k.slice(0,-1))x=x==null?undefined:x[key];const last=k[k.length-1];
+  if(!x||typeof x[last]!=='string'){err.push('函式原文找不到：'+f.路徑);continue}
+  for(const cut of f.刪掉){const n=x[last].split(cut).length-1;if(n!==1){err.push(f.路徑+' 裡要刪的片段出現 '+n+' 次：'+cut.slice(0,60));continue}x[last]=x[last].replace(cut,'')}}
+ return {snap:o,err};
+}
 function classify(oldSnap,newSnap){
  const res={函式原文:[],表內順序:{},其他:[]};
  const fo=[],fn=[];
@@ -56,9 +73,14 @@ function classify(oldSnap,newSnap){
 }
 
 if(require.main===module){
- const [oldP,newP]=process.argv.slice(2);
- if(!oldP){console.error('用法：node tools/snapshot-classify.cjs <舊快照.json> [新快照.json]');process.exit(2)}
- const oldSnap=JSON.parse(fs.readFileSync(oldP,'utf8'));
+ const argv=process.argv.slice(2);const ri=argv.indexOf('--removed');const rmP=ri>=0?argv[ri+1]:null;if(ri>=0)argv.splice(ri,2);
+ const [oldP,newP]=argv;
+ if(!oldP){console.error('用法：node tools/snapshot-classify.cjs <舊快照.json> [新快照.json] [--removed 刪除清單.json]');process.exit(2)}
+ let oldSnap=JSON.parse(fs.readFileSync(oldP,'utf8'));
+ if(rmP){const rm=JSON.parse(fs.readFileSync(rmP,'utf8'));const r=applyRemoved(oldSnap,rm);
+  if(r.err.length){console.error('刪除清單對不上：\n'+r.err.map(e=>'  '+e).join('\n'));process.exit(1)}
+  oldSnap=r.snap;const n=(rm.項目||[]).reduce((a,x)=>a+(x.路徑||[]).length,0),m=(rm.函式原文只刪掉這幾段||[]).reduce((a,x)=>a+x.刪掉.length,0);
+  console.log(`已照刪除清單從舊快照拿掉 ${n} 個路徑、函式原文 ${m} 段（${(rm.項目||[]).map(x=>'第 '+x.第幾項+' 項 '+(x.路徑||[]).length).join('、')}）`)}
  const newSnap=newP?JSON.parse(fs.readFileSync(newP,'utf8')):JSON.parse(S.text(S.snapshot()));
  const r=classify(oldSnap,newSnap);
  console.log(`一、函式原文不同：${r.函式原文.length} 處`);
@@ -72,4 +94,4 @@ if(require.main===module){
  }
  console.log('其他差異：沒有（文字、選項、數值、欄位順序、計算結果都相同）');
 }
-module.exports={classify};
+module.exports={classify,applyRemoved};

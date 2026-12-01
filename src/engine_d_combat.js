@@ -6,18 +6,16 @@ function nameFoes(fs){const c={},k={};for(const f of fs)c[f.type]=(c[f.type]||0)
 const lurkHid=f=>!!(f&&f.hid&&FOES[f.type]&&FOES[f.type].lurk)
 // 舊存檔：類型換成新名字，舊的變異詞條拿掉
 const OLDTYPE={thin:'infected',dog:'infected',bloated:'incubator',riot:'devourer',looter:'cutter'};
+// 技術債第 4 步（主人 2026-12-01）：舊存檔停在已經刪掉的節點（例如 v0.60～v0.62 的 AK4、AH、v0.63 的 A1r），不做轉換；讀檔、開房前先擋下來，提示開新局，不讓遊戲當機或空白
+const SAVE_GONE_MSG='存檔停在已經拿掉的舊內容，請重新開一局。';
+const saveGone=g=>{const no=id=>!!id&&!N[id]&&!END[id];return !!(g&&(no(g.node)||no(g.after)))};
 function migrateG(g){if(!g)return g;if(g.stg)delete g.stg;
   // 技術債整理第 2 步（主人 2026-12-01 定案：遊戲還沒公開，不做轉換）：舊格式用位置記的「做過了」、快速翻、搜索點紀錄直接清掉，不讓它對到錯的選項
   {const old=k=>/\|\d+$/.test(k);for(const t of [g.used,g.sq])if(t)for(const k of Object.keys(t))if(old(k))delete t[k];
    if(g.rs)for(const s of Object.values(g.rs))if(s&&s.u)for(const k of Object.keys(s.u))if(/^\d+$/.test(k))delete s.u[k]}
   if(g.fight)for(const f of g.fight.foes||[])if(f.fdmgTotal==null)f.fdmgTotal=0;
   // v0.58.0 種子：舊存檔沒有就新給一個，從讀進來的這張卡開始照新規則
-  if(!g.dk)g.dk={on:{},seen:[],cc:{},ret:null};/* v0.59.0 牌庫、抽牌格（路況在進地點時照種子補） */
-  if(g.dk.on&&g.dk.on.A&&g.dk.on.A.length<10)delete g.dk.on.A;/* v0.60.0 三樓改成 10 個選路格，v0.59.0 開的 4～5 格重算 */
-  {const m=/^AK(\d+)$/.exec(g.node||''),r=/^AK(\d+)$/.exec(g.dk.ret||'');/* v0.62.0 三樓改成走廊行動卡：停在選路格或接回選路格的舊存檔，改回走廊，進度照格子估 */
-   const P=[0,1,2,3,4,5,5,7,9,10,11];if(m||r){g.ex=g.ex||{p:Math.max(0,(P[+(m||r)[1]]||1)-1),fresh:1,nx:null,quiet:0};if(m)g.node='AH';if(r)g.dk.ret='AH';g.dk.fk=null}}
-  if(g.lv==='A'&&g.ex&&!g.xp){g.xp={k:0,seg:null,ne:0,seen:(g.dk.seen||[]).slice(),rooms:{},cc:0,mig:Math.max(1,g.ex.p||0)};if(/^A[SX][wme]$/.test(g.dk.ret||'')||g.dk.ret==='AH')g.dk.ret=null}/* v0.63.0 三樓改成情境探索：v0.62.0 的走廊進度轉成路線表上的段落 */
-  if(g.node==='A1r')g.node='A1z';/* v0.63.1 301 改成情境：停在舊的房間第 2 張，接到準備出去 */
+  if(!g.dk)g.dk={on:{},seen:[],cc:{},ret:null};/* v0.59.0 起的 G.dk：現在只用 on 記哪些地點的路況處理過了（路況在進地點時照種子補）；seen、cc、ret 是刪掉的抽牌格留下的欄位，存檔格式不變 */
   if(g.sd==null){g.sd=newSeed();g.stp=0}RSTATE=seedKey(g.sd,g.stp||0,'idle');
   for(const p of g.players||[])woundMigrate(p);
   for(const p of g.players||[]){const e=p.resistExposure&&p.resistExposure.chlorine;if(e){e.entered=!!e.entered;e.minutes=clamp(Number(e.minutes)||0,0,29)}}

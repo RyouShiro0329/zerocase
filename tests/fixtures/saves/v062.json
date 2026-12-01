@@ -5,7 +5,7 @@
     "kind": "由該版本 newRun 建立的合成存檔，非玩家資料"
   },
   "expected": {
-    "node": "AH",
+    "node": "A3",
     "lv": "A"
   },
   "G": {
@@ -14,7 +14,7 @@
     "dl": 12,
     "rules3": 1,
     "rules5": 1,
-    "rid": "mlcgpob",
+    "rid": "2urlx4g",
     "mode": "solo",
     "opts": {
       "cd": "off",
@@ -25,7 +25,7 @@
     "lv": "A",
     "ch": 1,
     "bank": {},
-    "node": "AH",
+    "node": "A3",
     "ev": null,
     "alarm": 0,
     "flags": {
@@ -136,15 +136,15 @@
     "clock": 123,
     "t0": 1200,
     "sch": {
-      "blackout": 1565,
-      "nosignal": 2139,
-      "broadcast": 2211,
-      "nowater": 3922,
+      "blackout": 1593,
+      "nosignal": 2140,
+      "broadcast": 2215,
+      "nowater": 4005,
       "evac": 4920,
       "evacgone": 4980,
       "raid": 6420,
-      "shadow": 9193,
-      "sweep": 12111,
+      "shadow": 9273,
+      "sweep": 12073,
       "curfew": 14400,
       "warn": 14940,
       "fire": 15000
@@ -158,7 +158,7 @@
     "zc": {},
     "route": [],
     "rs": {},
-    "sd": 2709845920,
+    "sd": 3918218337,
     "stp": 0,
     "dk": {
       "on": {},

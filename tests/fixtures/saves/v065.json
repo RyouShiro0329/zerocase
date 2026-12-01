@@ -5,7 +5,7 @@
     "kind": "由該版本 newRun 建立的合成存檔，非玩家資料"
   },
   "expected": {
-    "node": "AH",
+    "node": "A3",
     "lv": "A"
   },
   "G": {
@@ -14,7 +14,7 @@
     "dl": 12,
     "rules3": 1,
     "rules5": 1,
-    "rid": "5wxqodj",
+    "rid": "v8oqr8a",
     "mode": "solo",
     "opts": {
       "cd": "off",
@@ -25,7 +25,7 @@
     "lv": "A",
     "ch": 1,
     "bank": {},
-    "node": "AH",
+    "node": "A3",
     "ev": null,
     "alarm": 0,
     "flags": {
@@ -144,7 +144,7 @@
           "shell": 0,
           "hcov": 0,
           "loaded": 0,
-          "img": "inf_m"
+          "img": "inf_f"
         }
       ],
       "order": [
@@ -179,15 +179,15 @@
     "clock": 123,
     "t0": 1200,
     "sch": {
-      "blackout": 1510,
-      "nosignal": 2056,
-      "broadcast": 2181,
-      "nowater": 3937,
+      "blackout": 1599,
+      "nosignal": 2085,
+      "broadcast": 2205,
+      "nowater": 3913,
       "evac": 4920,
       "evacgone": 4980,
       "raid": 6420,
-      "shadow": 9281,
-      "sweep": 12165,
+      "shadow": 9181,
+      "sweep": 12081,
       "curfew": 14400,
       "warn": 14940,
       "fire": 15000
@@ -201,7 +201,7 @@
     "zc": {},
     "route": [],
     "rs": {},
-    "sd": 2791688543,
+    "sd": 1792751751,
     "stp": 0,
     "dk": {
       "on": {},

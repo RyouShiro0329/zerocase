@@ -43,7 +43,7 @@ test('十種隨機意外：數值不變，每一筆都有場所條件與受傷�
 });
 
 test('301 出生客房不出通用意外；沒有合理候選就略過、不設冷卻；合法的地方照常發生',async()=>{
- for(const id of ['A1','A1r','A1d','AO3']){const g=setup();g.run(`G.node='${id}';G.lv='A';G.hazCd=0;RNG=()=>0`);assert.equal(await g.run(`hazard(N['${id}'])`),false);assert.equal(g.run('p.hp'),100);assert.equal(g.run('G.hazCd'),0)}
+ for(const id of ['A1','A1d','AO3']){const g=setup();g.run(`G.node='${id}';G.lv='A';G.hazCd=0;RNG=()=>0`);assert.equal(await g.run(`hazard(N['${id}'])`),false);assert.equal(g.run('p.hp'),100);assert.equal(g.run('G.hazCd'),0)}
  const g=setup();g.run("G.node='A4b';G.lv='A';G.hazCd=0;RNG=()=>0;globalThis.R=0;const r0=RNG;RNG=()=>{R++;return 0}");
  assert.deepEqual(JSON.parse(g.run("JSON.stringify(hzCands('A4b','A'))")),[]);await g.run("hazard(N.A4b)");assert.equal(g.run('G.hazCd'),0,'客房裡沒有推車：不抽、不設冷卻');assert.equal(g.run('R'),0,'沒有候選就不擲機率');
  const ids=(id,L)=>JSON.parse(g.run(`JSON.stringify(hzCands('${id}','${L}').map(h=>h.id))`));

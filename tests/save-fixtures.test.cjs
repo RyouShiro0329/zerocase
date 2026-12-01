@@ -7,11 +7,30 @@ for(const file of fs.readdirSync(DIR).filter(f=>f.endsWith('.json'))){const fixt
   assert.equal(s.node,fixture.expected.node);assert.equal(s.lv,fixture.expected.lv);assert.equal(s.flags.qa_preserve,1);assert.equal(s.clock,123);
   assert.equal(s.players[0].pid,fixture.G.players[0].pid);assert.deepEqual(s.players[0].items,fixture.G.players[0].items);assert.equal(s.players[0].hp,fixture.G.players[0].hp);assert.deepEqual(s.opts,fixture.G.opts);
   assert.ok(Number.isFinite(s.sd));assert.ok(Number.isFinite(s.stp));assert.ok(s.dk);assert.equal(s.stg,undefined);
-  if(fixture.provenance.version==='0.59.0'){assert.ok(s.xp);assert.equal(s.dk.on.A,undefined);assert.equal(s.dk.ret,null)}
-  if(fixture.provenance.version==='0.62.0'){assert.equal(s.xp.mig,4)}
+  /* 技術債第 4 步（主人 2026-12-01 選 1）：v0.59 的選路格、v0.62 的走廊轉換刪掉了，原本這裡檢查 0.59.0 轉出 xp、清掉 dk.on.A、dk.ret，0.62.0 轉出 xp.mig，跟著拿掉；
+     樣本改停在現在還有的節點（產生器 tests/fixtures/generate-saves.cjs），其他檢查照舊 */
   if(s.fight){assert.equal(s.fight.foes[0].fdmgTotal,0);assert.equal(s.fight.sneak,0);assert.deepEqual(s.fight.pend,{});assert.deepEqual(s.fight.order,[])}
   const again=JSON.parse(g.run('G=migrateG(G);JSON.stringify(G)'));assert.deepEqual(again,s,'重複轉換不得再次改變狀態');
   assert.equal(g.run('!!N[G.node]'),true,'轉換後節點必須存在');
  });
 }
+// 停在已經刪掉的節點的舊存檔（主人 2026-12-01：不做轉換，但不能當機或空白，要提示存檔太舊、請開新局）
+test('舊存檔停在已刪除的節點（AK4、AH、A1r、舊事件格）：選單不給讀、讀檔與多人開房都擋下來並提示開新局',()=>{
+ for(const [node,after] of [['AK4',null],['AH',null],['A1r',null],['B3',null],['A3','AH'],['E4',null]]){const g=game();
+  const G0=JSON.parse(g.run("newRun([{kind:'custom',pid:'p1',name:'甲',st:{STR:2,AGI:2,CON:2,PER:2,INT:2,CHA:2},load:{}}],{diff:'normal'},'solo');JSON.stringify(G)"));
+  Object.assign(G0,{node,lv:'A',after});const sv={G:G0,LOG:[['舊存檔','sys']]};
+  assert.equal(g.run(`saveGone(${JSON.stringify(JSON.stringify(G0))}&&JSON.parse(${JSON.stringify(JSON.stringify(G0))}))`),true,node+' 應該被認出來');
+  g.run(`globalThis.__t='';globalThis.__menu=0;globalThis.__game=0;toast=m=>{__t=m};showGame=()=>{__game++};globalThis.__sv=${JSON.stringify(JSON.stringify(sv))};LS.get=k=>k==='zc7-save'||k==='zc7-mpsave'?JSON.parse(__sv):null;globalThis.__h='';scr=h=>{__h=h};const hm=$('.hmain');if(hm&&!hm.children)hm.children=[]`);/* 測試環境沒有真的畫面：選單的 HTML 直接攔下來看（假的元素補上 children） */
+  // 選單：讀取存檔的按鈕停用，寫明是舊版本的存檔
+  const h=g.run("showMenu();__h");assert.ok(!/data-m="resume"/.test(h),node+'：選單不該給讀');assert.match(h,/舊版本的存檔，請重新開一局/);
+  // 直接呼叫讀檔：不進遊戲、不丟錯、提示開新局，遊戲狀態不被換掉
+  g.run("globalThis.__g0=G;showMenu=()=>{__menu++};resumeSolo()");assert.equal(g.run('__game'),0,node+'：不該進遊戲');assert.equal(g.run('__menu'),1);assert.match(g.run('__t'),/存檔停在已經拿掉的舊內容.*請重新開一局/);assert.equal(g.run('G===__g0'),true);
+  // 多人開房讀存檔：一樣擋下來
+  g.run("globalThis.__t='';LOBBY.load=null;showLobby=()=>{};onScr({},{m:'loadmp'})");assert.equal(g.run('LOBBY.load'),null,node+'：多人存檔不該被載入');assert.match(g.run('__t'),/存檔停在已經拿掉的舊內容/)}
+ // 正常的存檔照常可以讀
+ const g=game();const G0=JSON.parse(g.run("newRun([{kind:'custom',pid:'p1',name:'甲',st:{STR:2,AGI:2,CON:2,PER:2,INT:2,CHA:2},load:{}}],{diff:'normal'},'solo');G.node='A3';G.lv='A';JSON.stringify(G)"));
+ assert.equal(g.run(`saveGone(JSON.parse(${JSON.stringify(JSON.stringify(G0))}))`),false);
+ g.run(`globalThis.__game=0;showGame=()=>{__game++};globalThis.__sv=${JSON.stringify(JSON.stringify({G:G0,LOG:[]}))};LS.get=k=>k==='zc7-save'?JSON.parse(__sv):null;globalThis.__h='';scr=h=>{__h=h};const hm=$('.hmain');if(hm&&!hm.children)hm.children=[]`);
+ assert.match(g.run("showMenu();__h"),/data-m="resume"/);g.run("run=()=>{};resumeSolo()");assert.equal(g.run('__game'),1);assert.equal(g.run('G.node'),'A3');
+});
 module.exports={migrate};

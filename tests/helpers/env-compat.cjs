@@ -29,11 +29,7 @@ const HZ_NEED={tube:['in','cover'],cart:['in','cover'],floor:['in'],vent:['in','
 // 事件節點有什麼（看節點和前後節點的文字）
 const H=['hotel'],ST=['out','street','sky'];
 const EV_NODE={
- A5:[...H,'in','carpet','guestroom','corridor'],A5x:[...H,'in','carpet','guestroom','corridor'],
- B3:[...H,'in','carpet','guestroom','corridor'],B3x:[...H,'in','carpet','guestroom','corridor'],
- C3:[...H,'in','shaft'],D3:[...H,'out','fireescape','sky'],
- E3:[...H,'in','corridor','backhouse'],E3x:[...H,'in','corridor','backhouse'], // 一樓後場：辦公室、備品間、櫃台後面，文字裡沒有地毯、客房
- F3:[...H,'in','kitchen'],G3:[...H,'in','basement'],R3:[...H,'out','roof','sky'],H3:[...H,'in','laundry','corridor'],P3:[...H,'cover','parking','cars'],
+ // 旅館各層原本的隨機事件格（A5、A5x、B3、B3x、C3、D3、E3、E3x、F3、G3、H3、P3、R3）：技術債第 4 步（主人 2026-12-01 定案）刪掉了
  Y1:[...H,'in','corridor','guestroom','carpet'],
  J3:[...ST,'cars'],V2:[...ST,'cars'],Z1:[...ST,'cars'],K3:[...ST,'alley'],M3:[...ST,'store','cars'],Q3:[...ST,'blockade','cars'],
  U3:['in','subway','water']
@@ -62,10 +58,8 @@ const EV_NEED={
 const KNOWN=[
  'hz:J2:tube',   // 前街藥局門口（人行道）會抽到「天花板的燈管整排垂下來」
  'hz:M3:tube',   // 便利商店 M3（事件節點，抽到的都是街上的事件：下雨、無人機、劫匪）會抽到「天花板的燈管」（M 整個地點標成 tube）
- 'hz:BM0:crow',  // 地下維修步道、配電室會抽到「烏鴉從電線上俯衝」（BM 整個地點標成 crow）
- 'ev:E3:floor','ev:E3x:floor',             // 一樓後場抽到「地毯上有東西在反光」
- 'ev:E3:kid','ev:E3x:kid',                 // 一樓後場抽到「轉角的地毯上放著一雙小運動鞋」
- 'ev:E3:roomservice','ev:E3x:roomservice'  // 一樓後場抽到「客房服務推車……餐蓋掉在地毯上」
+ 'hz:BM0:crow'   // 地下維修步道、配電室會抽到「烏鴉從電線上俯衝」（BM 整個地點標成 crow）
+ // 原本還有 6 組一樓後場事件格 E3／E3x 抽到地毯、客房服務的事件（ev:E3:floor 等）：E3、E3x 在技術債第 4 步刪掉了，這 6 組跟著不存在
 ];
 function check(htmlPath){
  const g=load(htmlPath);
