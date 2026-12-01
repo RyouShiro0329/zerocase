@@ -17,17 +17,17 @@ node tools/audit_deps.cjs --check-map      # 驗證 MODULE_MAP.md 與 src/ 一�
 
 ```mermaid
 flowchart TD
-  L1["1. 基礎資料層\nitems.js → chars.js"] --> L2["2. 劇情與路線層（18 檔，依地點分檔）\nstory_hotel.js … story_hotel_*.js … story_*.js … rules_sleep.js → story_hotel_h2_after_sleep.js"]
+  L1["1. 基礎資料層\nitems.js → chars.js → rules_sleep.js（睡覺寫法）"] --> L2["2. 劇情與路線層（16 檔，依地點分檔）\nstory_hotel.js … story_hotel_*.js … story_*.js"]
   L2 --> L3["3. 引擎與狀態層（7 檔）\nengine_a → engine_b → engine_c_* → engine_d_* → qte"]
   L3 --> L4["4. 連線、畫面與入口層（4 檔）\nnet.js → ui.js → ui_panels.js → scr.js"]
   L3 -. "載入期回頭修補 N / EVPOOL" .-> L2
   L4 -. "載入期掛載任務與 CODEX_ROUTES" .-> L2
 ```
 
-- **載入期暫時死區（TDZ）鐵律**：`let G = null` 在 `src/engine_a.js:96` 才宣告。排在它前面的 `story*.js` 若在頂層立即執行區直接讀 `G` 會觸發 `ReferenceError`；劇情模組內的動態文字或屬性必須寫在函式／getter 內（如旅館各檔開頭區塊的 `GG()` 防護）。同理，排在前面的模組不可在頂層立即執行區改寫後載模組的 `const`／`let`（`v0.71.5` 已將原 `engine_c_surv.js` 載入期寫入的 `RESIST_EFFECTS.exhaust` 直接收斂進 `engine_d_combat.js` 的 `RESIST_EFFECTS` 常數定義）。
+- **載入期暫時死區（TDZ）鐵律**：`let G = null` 在 `src/engine_a.js:41` 才宣告。排在它前面的 `story*.js` 若在頂層立即執行區直接讀 `G` 會觸發 `ReferenceError`；劇情模組內的動態文字或屬性必須寫在函式／getter 內（如旅館各檔開頭區塊的 `GG()` 防護）。同理，排在前面的模組不可在頂層立即執行區改寫後載模組的 `const`／`let`（`v0.71.5` 已將原 `engine_c_surv.js` 載入期寫入的 `RESIST_EFFECTS.exhaust` 直接收斂進 `engine_d_combat.js` 的 `RESIST_EFFECTS` 常數定義）。
 - **跨模組載入期修補鏈（共 12 個模組會改寫 `N`／`EVPOOL`）**：
-  - `story_hotel.js` 宣告 `LV`、`N`、`ROUTE`、`XPL`、`EVPOOL`、`END`。**技術債整理第 3a、3b 步（2026-12-01）起**：城市、設施、中樞、醫院、事件、地點規則（3a）與旅館（3b：`story_hotel_3f.js`、`story_hotel_3f_scenes.js`、`story_hotel_2f.js`、`story_hotel_1f.js`、`story_hotel_b1.js`、`story_hotel_shaft_roof.js`）已依地點分檔，一個地點的完整定義只在一個檔案；還沒整理的是規則型批次（`rules_sleep.js` 睡覺轉換與緊接在後的 `story_hotel_h2_after_sleep.js`、`engine_a.js` 音效標記、`engine_c_explore.js` 路線接線，第 3c 步）。目前清單：`node tools/content-snapshot.cjs --layers`。
-  - `engine_a.js:21-79`（`ZAUD` 表）在載入期批次對 `N` 與 `EVPOOL` 結果物件掛上 `audio`、`hs`、`resist` 標記；找不到路徑會在載入時直接拋錯。
+  - `story_hotel.js` 宣告 `LV`、`N`、`ROUTE`、`XPL`、`EVPOOL`、`END`。**技術債整理第 3a、3b 步（2026-12-01）起**：城市、設施、中樞、醫院、事件、地點規則（3a）與旅館（3b：`story_hotel_3f.js`、`story_hotel_3f_scenes.js`、`story_hotel_2f.js`、`story_hotel_1f.js`、`story_hotel_b1.js`、`story_hotel_shaft_roof.js`）已依地點分檔，一個地點的完整定義只在一個檔案；第 3c-1 步：`engine_a.js` 的音效與結果標記、`rules_sleep.js` 的睡覺轉換、`story_hotel_h2_after_sleep.js` 都已直接寫回各地點檔（`rules_sleep.js` 只剩睡覺、小睡的共用寫法，排在地點檔之前）。還沒整理的只剩 `engine_c_explore.js` 路線接線（第 3c-2 步）。目前清單：`node tools/content-snapshot.cjs --layers`。
+  - 劇情的 `audio`、`audioFlag`、`audioStop`、`hs`、`resist` 標記：第 3c-1 步起直接寫在各地點檔的節點、選項、結果裡（原本 `engine_a.js` 的 `ZAUD` 表在載入期用路徑與選項文字找物件補上，已拆掉；欄位說明留在 `engine_a.js:19`）。
   - `net.js:204` 在載入期掃描 `ZONES` 登記移動路線；`N.T0`、`N.PP6` 的 NPC 請託任務欄位（`quest`／`questDone`）第 3a 步起直接寫在 `story_city.js`、`story_infra.js` 的選項裡。
 - **頂層重複宣告清零**：`v0.71.5` 已移除 `engine_d_items.js` 內歷史重複的 `function msgTo`，目前全專案 25 個模組共 1,074 個頂層符號**零重複宣告**（由 `tests/combat-characterization.test.cjs` 鎖定）。
 

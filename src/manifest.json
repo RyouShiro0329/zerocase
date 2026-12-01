@@ -6,6 +6,7 @@
   "scripts": [
     "items.js",
     "chars.js",
+    "rules_sleep.js",
     "story_hotel.js",
     "story_hotel_3f.js",
     "story_hotel_3f_scenes.js",
@@ -22,8 +23,6 @@
     "story_infra.js",
     "story_lab.js",
     "story_blackmarket.js",
-    "rules_sleep.js",
-    "story_hotel_h2_after_sleep.js",
     "engine_a.js",
     "engine_b.js",
     "engine_c_surv.js",

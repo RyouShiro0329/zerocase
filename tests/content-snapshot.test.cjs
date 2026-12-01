@@ -56,6 +56,10 @@ test('快照會抓到內容改動：改一個字、換選項順序、改 getter 
 test('show-node 列出節點的定義與修改出處',()=>{
   const out=execFileSync(process.execPath,[path.join(__dirname,'../tools/show-node.cjs'),'A1','--brief'],{encoding:'utf8'});
   assert.match(out,/定義：src\/story_hotel_3f\.js:\d+/);
-  assert.match(out,/src\/engine_a\.js/);
+  // 技術債第 3c-1 步起 A1 的音效標記直接寫在定義裡，沒有別的檔案再改它
+  assert.match(out,/沒有被其他檔案修改/);
   assert.match(out,/選項（c）：/);
+  // 還有跨檔案修改的節點要列出修改的檔案（B1 由 engine_c_explore.js 接線；第 3c-2 步整理完再換別的檢查）
+  const out2=execFileSync(process.execPath,[path.join(__dirname,'../tools/show-node.cjs'),'B1','--brief'],{encoding:'utf8'});
+  assert.match(out2,/src\/engine_c_explore\.js/);
 });
