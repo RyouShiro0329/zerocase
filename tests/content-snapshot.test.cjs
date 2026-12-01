@@ -55,7 +55,7 @@ test('快照會抓到內容改動：改一個字、換選項順序、改 getter 
 
 test('show-node 列出節點的定義與修改出處',()=>{
   const out=execFileSync(process.execPath,[path.join(__dirname,'../tools/show-node.cjs'),'A1','--brief'],{encoding:'utf8'});
-  assert.match(out,/定義：src\/story\.js:\d+/);
-  assert.match(out,/src\/story4_hotel_xpl\.js/);
+  assert.match(out,/定義：src\/story_hotel_3f\.js:\d+/);
+  assert.match(out,/src\/engine_a\.js/);
   assert.match(out,/選項（c）：/);
 });

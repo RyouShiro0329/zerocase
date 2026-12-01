@@ -1,7 +1,7 @@
 # 《零號病例》原始碼模組與行號索引（`src/`）
 
 修改前先查這張表定位檔案與行號，直接開啟對應單一檔案閱讀，**不要把無關模組或根目錄生成品 `index.html` 讀進上下文**。
-所有 `src/*.js`（共 31 個模組，**全專案單檔皆 ≤ 93 KB**（技術債第 3a 步依地點重新分檔後，最大的是旅館的 `story4_cards_3f.js` 約 89 KB），且各自語法獨立完整）依 `src/manifest.json` 順序串接至單一 `<script>`，共用全域範圍。
+所有 `src/*.js`（共 34 個模組，**全專案單檔皆 ≤ 93 KB**（技術債第 3b 步旅館依地點重新分檔後，最大的是 `engine_d_combat.js` 約 89 KB，劇情檔最大是旅館三樓 `story_hotel_3f.js` 約 74 KB），且各自語法獨立完整）依 `src/manifest.json` 順序串接至單一 `<script>`，共用全域範圍。
 跨模組相依與狀態流見 `docs/ENGINE_DEPS.md`；單一符號或節點修補鏈可用 `node tools/audit_deps.cjs --symbol <名稱>` 或 `--node <節點代號>` 秒查。
 
 ## 一、建置設定與介面外殼
@@ -9,7 +9,7 @@
 | 檔案 | 行數 | 大小 | 職責與關鍵符號 |
 |---|---:|---:|---|
 | `src/version.json` | 5 | 68 B | 唯一版本來源（`v`、`b`、`t`），由 `tools/release.py` 更新 |
-| `src/manifest.json` | 40 | 1083 B | HTML 外殼前後綴與 31 個 JS 模組串接順序（**地點檔的順序有意義**：見下方第三節的說明） |
+| `src/manifest.json` | 42 | 1165 B | HTML 外殼前後綴與 34 個 JS 模組串接順序（**地點檔的順序有意義**：見下方第三節的說明） |
 | `src/head.html` | 741 | 71 KB | `<title>`、字型設定、全遊戲 CSS 樣式與舞台 DOM 骨架（素材雜湊由 `tools/build.cjs` 建置時注入） |
 
 ## 二、資料與角色模組
@@ -21,15 +21,21 @@
 
 ## 三、劇情與地圖模組（`N` 節點、`EVPOOL` 事件、`XPL` 情境探索）
 
-> **一個地點的完整定義只在一個檔案**（技術債整理第 3a 步，2026-12-01：城市、設施、中樞、醫院、事件、地點規則已完成；旅館在第 3b 步）。
-> 改節點前先跑 `node tools/show-node.cjs <代號>`，看完整定義與出處；還沒整理的跨檔案修改（旅館、引擎的批次處理）用 `node tools/content-snapshot.cjs --layers` 列出。
-> **manifest 的順序有意義**：`story_events.js` 照原本的事件順序（影響抽事件）；`rules_sleep.js` 要在所有有睡覺選項的地點檔之後；同一個地點的節點在 `N` 裡的前後順序不能變（休息點、地圖紀錄照順序走）。
+> **一個地點的完整定義只在一個檔案**（技術債整理第 3a 步：城市、設施、中樞、醫院、事件、地點規則；第 3b 步：旅館。2026-12-01）。旅館三樓太大，照 `N` 的順序切成前後兩個檔（`story_hotel_3f.js`、`story_hotel_3f_scenes.js`）。
+> 改節點前先跑 `node tools/show-node.cjs <代號>`，看完整定義與出處；還沒整理的跨檔案修改（引擎的批次處理、睡覺規則，第 3c 步）用 `node tools/content-snapshot.cjs --layers` 列出。
+> **manifest 的順序有意義**：`story_hotel.js` 第一個（宣告 `LV`、`N`、`ROUTE`、`XPL`、`EVPOOL`、`END`）；`story_events.js` 照原本的事件順序（影響抽事件）；`rules_sleep.js` 要在所有有睡覺選項的地點檔之後，`story_hotel_h2_after_sleep.js` 緊接在它後面；同一個地點的節點在 `N` 裡的前後順序不能變（休息點、選擇卡牌庫 `dkList`、地圖紀錄照順序走）。
+> 旅館各檔：每個節點寫成一整個定義。原本事後用 `Object.defineProperty` 加上的 getter（原文是 `get(){…}`）用 `hGet(節點,{欄位:{get(){…}}})` 直接寫在定義裡；`$` 開頭的常數是原本就在好幾處共用的同一個物件；節點的 getter、函式要用的常數寫在檔案開頭的區塊裡（只有那個節點用、值不同的，寫在節點自己的小區塊）。
 
 | 檔案 | 行數 | 大小 | 主要段落與行號 |
 |---|---:|---:|---|
-| `src/story.js` | 468 | 49 KB | 第一章旅館初版骨架：L18 三樓 `A`、L160 二樓 `B`、L197 電梯井 `C`、L227 消防梯 `D`、L261 一樓 `E`、L314 廚房 `F`、L343 地下 `G`、L390 大廳 `I`、L415 初版隨機事件 `EVPOOL`、L451 結局 `END`（旅館，技術債第 3b 步整理） |
-| `src/story2.js` | 283 | 30 KB | 旅館延伸節點：L8 製冰機間、L22 宴會廳、L65 冷凍庫、L100 頂樓 `R`、L131 洗衣房與員工宿舍 `H`、L167 地下停車場 `P`（旅館，第 3b 步整理） |
-| `src/story_hotel_patches.js` | 85 | 9 KB | **旅館：等第 3b 步整理的補丁與資料**（第 3a 步從城市各檔原封不動搬來）：L16 `ZONES`（停用留空）、L22 旅館路線 `ROUTE`（宣告在這裡）、L36 旅館出口結局 `END_car` 等、二樓宿舍、保險箱、電梯鋼索、地下鐵門讀卡機、首次旅館事件的地點 |
+| `src/story_hotel.js` | 130 | 16 KB | **旅館共用**（第一行是 split_index.py 認檔的固定標題）：L42 `CHAPTER`、`ZONES`（停用留空）、L46 `XPMRG`（合併選項結果、保留 getter）、L53 資料表宣告（`LV`、`N`、`ROUTE`、`XPL`）、L57 首次旅館的 8 張隨機事件 `EVPOOL`（`lights`～`smell`，要排在最前面）、L102 旅館出口結局 `END`（`END_main`～`END_roof`）、`hGet` |
+| `src/story_hotel_3f.js` | 781 | 74 KB | **旅館三樓 A（前半）**：L31 地點規則 `LV.A`、L36 路線 `ROUTE.A`、L59 301 `A1`、走廊與房間、L290 製冰機間 `A3x`、L343 四層重製的房務推車 `A3c`／303／307～310、L493 選路格 `AK1`～`AK10`、L518 三樓牌庫 `AD*`、L652 條件牌 `AE*`、L748 旅館通用牌 `HG*` |
+| `src/story_hotel_3f_scenes.js` | 671 | 63 KB | **旅館三樓 A（後半，接在前半之後）**：L10 `XPFIX`／`XPSEGT`／`XP_WIN`／`XP_WIN2`／`XP_RUN`、L118 分段新卡 `AW*`／`AM*`／`AT*`、L436 301 開場事件 `AO*`、L526 舊走廊 `AH` 與搜索 `ASw`～`ASe`、L594 繼續翻 `AQ`、L597 未知客房 `AU`／`AUl`／`AUe`／`AUs`、L606 301 開場房間 `A1w`／`A1m`／`A1d`／`A1z`、L641 情境探索設定 `XPL.A` |
+| `src/story_hotel_2f.js` | 248 | 29 KB | **旅館二樓 B**：L12 `LV.B`、L15 `ROUTE.B`、L20 走廊 `B1`～`B4`、L61 宴會廳 `B2x`、L75 窗邊、保全室、楓葉廳、落地窗、吧台（`B1w`、`B2p`、`B2m`、`B2w`、`B2b`）、L171 牌庫 `BD*`、L242 `XPL.B` |
+| `src/story_hotel_1f.js` | 466 | 51 KB | **旅館一樓 E＋接待大廳 I**（舊的廚房 F、洗衣房與員工宿舍 H 的節點 `L` 都是 E）：L16 `LV.E`／`LV.F`／`LV.I`／`LV.H`、L22 `ROUTE.E`／`ROUTE.I`、L28 一樓 `E1`～`E4`、L77 廚房 `F1`～`F4`、L107 大廳 `I1`／`I2`、L136 行李寄放間 `E2x`、L170 洗衣房與宿舍 `H1`～`H4`（`H2` 的睡覺選項會被 `rules_sleep.js` 轉換）、L246 員工樓梯底、員工通道（`E1s`、`E1g`、`E5`～`E7`、`F2y`、`H5`）、L344 牌庫 `ED*`、L457 `XPL.E` |
+| `src/story_hotel_b1.js` | 262 | 30 KB | **旅館地下 G**（舊的停車場 P 的節點 `L` 是 G）：L17 `LV.G`／`LV.P`、L21 `ROUTE.G`、L27 設備層 `G1`～`G4`、L93 停車場 `P1`～`P4`、L191 配電室 `G2g` 等情境卡、L258 `XPL.G` |
+| `src/story_hotel_shaft_roof.js` | 234 | 26 KB | **旅館捷徑**：L10 `LV.C`／`LV.D`／`LV.R`、L15 路線、L22 電梯井 `C1`～`C4`、L49 消防梯 `D1`～`D4`、L98 頂樓 `R1`～`R4`、L133 各自的繼續翻與牌庫（`CD*`、`DD*`、`RD*`）、L229 `XPL.C`／`XPL.D`／`XPL.R` |
+| `src/story_hotel_h2_after_sleep.js` | 8 | 1 KB | **留給第 3c 步**：員工宿舍 `H2` 在睡覺規則轉換之後的兩處修正（小睡拿掉「留在原地」、半夜敲門的文字）。必須緊接在 `rules_sleep.js` 之後；3c 把睡覺選項直接寫在 `H2` 時一起合併，這個檔就刪掉 |
 | `src/story_events.js` | 286 | 57 KB | **全部隨機事件**（EVPOOL；story.js 開頭 8 張除外）：L6 旅館、L37 街區、L69 流浪商人、L78 天數事件（劫匪、影子、滅菌）、L101 賣水、L107 旅館各區專用牌（c_cable～p_trunk）、L180 回訪旅館（yh1a～yh4c）、L237 黑市傳聞、L242 街道段專用牌。**順序會影響抽事件，新增一律加在最後** |
 | `src/story_street.js` | 384 | 46 KB | **街區**：L7 `CHAPTERS`、L8 地點規則、L17 路線、L27 前街 `J`（L83 搜索點）、L92 後巷 `K`、L149 便利商店 `M`（L206 員工休息室 `M2t`）、L240 封鎖線 `Q`、L297 地鐵站 `U`、L349 十字路口 `V` |
 | `src/story_city_hub.js` | 156 | 23 KB | **街區中樞 `Z`、北口檢查站 `X`、回訪的旅館 `Y`**：L15 `zTx`／`sleepC`、L22 旅館階段 `hotelStage`／`hotelTx`／`YD`／`hotelDecision`、L38 `Z0`（各地點入口）、L74 檢查站、L104 旅館大廳 `Y0`、L121 決定牌、L139 地下室鐵門、L153 撤離結局 |
@@ -39,10 +45,7 @@
 | `src/story_infra.js` | 189 | 37 KB | **南岸電廠 `PP`、東岸淨水廠 `WP`**：L14 `ppFt`、L17 電廠、L125 `wpGang`／`wpTap`、L128 淨水廠 |
 | `src/story_lab.js` | 94 | 16 KB | **地下研究所**：L7 `truthN`、L16 S1 除汙閘門、L37 S2 研究層、L69 S3 收容層 |
 | `src/story_blackmarket.js` | 48 | 7 KB | **黑市**：L13 `bmEffect`／`bmCapFal`、L18 地鐵站維修通道 `BM0`、L39 封鎖線探照燈塔 `BQ0` |
-| `src/rules_sleep.js` | 19 | 3 KB | **規則：睡覺統一轉換**（第 3c 步再處理）：`slpText`／`wakeLine`；開頭列出會改到的節點（`tools/rule-targets.cjs` 產生、`tests/rules-sleep.test.cjs` 核對）。必須排在所有有睡覺選項的地點檔之後 |
-| `src/story4_hotel_4f.js` | 392 | 41 KB | 旅館四層重製節點與環境規則：L23 三樓「門」、L108 二樓「窗」、L196 一樓「瓦斯」、L290 地下「車」（第 3b 步整理） |
-| `src/story4_cards_3f.js` | 932 | 89 KB | 旅館三樓選擇卡牌庫：L1 骨架與一般牌 `AD*`／條件牌 `AE*`、L434 選路與 15 張分段新卡、L760 301 開場事件 `AO*`（第 3b 步整理） |
-| `src/story4_hotel_xpl.js` | 670 | 76 KB | **整座旅館情境探索設定 `XPL`**：L45 未知客房 `AU*`、L93 301 號房開場、L160 三樓 `XPL.A`、L226 二樓 `XPL.B`、L308 一樓 `XPL.E`、L423 地下 `XPL.G`、L511 電梯井 `XPL.C`、L548 消防梯 `XPL.D`、L591 頂樓 `XPL.R`（第 3b 步整理） |
+| `src/rules_sleep.js` | 19 | 3 KB | **規則：睡覺統一轉換**（第 3c 步再處理）：`slpText`／`wakeLine`；開頭列出會改到的節點（`tools/rule-targets.cjs` 產生、`tests/rules-sleep.test.cjs` 核對）。必須排在所有有睡覺選項的地點檔之後（旅館各檔現在都在它前面；檔頭「在旅館三樓以後的檔案之前」那句是舊的，3c 一起改） |
 
 ## 四、引擎、連線與介面模組
 

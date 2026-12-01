@@ -1,9 +1,9 @@
 # 《零號病例》現況與交接（2026-11-30，Asia/Taipei）
 
-- **目前正式版本**：`v0.75.2／Build 165`（上一版 `v0.75.1／Build 164`；v0.75.2 只有技術債第 3a 步，內容不變）
+- **目前正式版本**：`v0.75.3／Build 166`（上一版 `v0.75.2／Build 165`；v0.75.3 只有技術債第 3b 步，內容不變）
 - **架構與角色體系現況（方案 B+、第二階段工程改善、QA-10 可信度結案與三層角色能力體系第一階段皆已完成）**：
-  - 唯一可編輯原始碼正本在 `src/`（`version.json`、`manifest.json`、`head.html` 與 **31 個語法獨立完整的 `.js` 模組，全專案單檔皆 ≤ 93 KB（技術債第 3a 步依地點重新分檔後最大是旅館的 `story4_cards_3f.js` 約 89 KB）、零重複頂層宣告；城市、設施、中樞、醫院、事件已是「一個地點一個檔案」，見 `docs/MODULE_MAP.md` 第三節**），43 KB 素材雜湊改由建置時自動注入。
-  - 唯一建置指令：`node tools/build.cjs`（檢查一致性：`node tools/build.cjs --check`）；根目錄 `index.html`（`v0.75.2` SHA-256 `6f9a3fcde97a948d13e19b127d10d2e77a3e24dfd89ee7df239edf0961d99ef0`）維持隨 PR 提交以直接服務 GitHub Pages 與既有瀏覽器測試。
+  - 唯一可編輯原始碼正本在 `src/`（`version.json`、`manifest.json`、`head.html` 與 **34 個語法獨立完整的 `.js` 模組，全專案單檔皆 ≤ 93 KB（最大是 `engine_d_combat.js` 約 89 KB，劇情檔最大是旅館三樓 `story_hotel_3f.js` 約 74 KB）、零重複頂層宣告；城市、設施、中樞、醫院、事件、旅館都已是「一個地點一個檔案」（旅館三樓太大，切成前後兩個檔），見 `docs/MODULE_MAP.md` 第三節**），43 KB 素材雜湊改由建置時自動注入。
+  - 唯一建置指令：`node tools/build.cjs`（檢查一致性：`node tools/build.cjs --check`）；根目錄 `index.html`（`v0.75.3` SHA-256 `a10632c15f6c423c6a1935c13f3f0b0786b1edd111b5c9e82937d82ccf3d11f9`）維持隨 PR 提交以直接服務 GitHub Pages 與既有瀏覽器測試。
   - **三層角色能力體系已上線（`v0.72.0`）**：第一層自訂倖存者（21 個通用天賦 `TALENT` × 17 個通用主動技能 `CSKILL`）、第二層七位具名劇情角色（`PRESETS`：麥琪・雷爾戈、奈勒爾・克勞德；`JOBS` 專屬 `JTAL／JSKILL`：艾琳・貝內特、漢克・霍爾、盧卡・貝里尼、艾德加・貝克、文森特・韋伯）、第三層訪客角色（`GUESTS`：妲爾）。劇情角色立繪（`v0.72.2` 起規格同妲爾）：奈勒爾、麥琪已有（`PRESETS.*.img`，選角頁詳細資料與戰鬥隊員卡片都會顯示，檔名 `img/s_<代號>.webp`、高 560 px 透明 webp）；其餘五位職業角色尚無立繪（`JOBS` 的 `charDetail` 目前有 `!J` 條件不吃 img，做職業立繪時要一併處理）。9,600 局 QA-10 配對與橫向驗證報告收錄於 `docs/BALANCE_THREE_LAYER_V0720.md`。
   - **麥琪・雷爾戈已完整重製（`v0.73.0`，`v0.73.1` 招式改名：破綻判讀、趁勝追擊［連打四下］、破勢重擊；`v0.74.0` 加「困獸之鬥」：低血量多擋 1 點傷害、破綻判讀成功回 2 點生命），是其他六位劇情角色的範本**：規格、逐條核對與「範本檢查表」在 `docs/MAGGIE_SPEC.md`；程式集中在 `src/engine_d_maggie.js`（格鬥節奏、本能反制、交涉加成、據理力爭、台詞、舊存檔遷移）。其餘六位（奈勒爾、五位職業角色）尚未比照：專屬初始裝備、屬性滿配一項、天賦力量類 +1、初始資金 $5 輪到時再做（除非主人說七位一起改）。道具圖示 `knuckles`、`lawid`、`mcoat` 已換成主人核定的正式圖（冠軍指虎、律師證、腰間外套）。質詢、「辨識供詞矛盾」、律師證 NPC 加成等地圖重製後再做。
   - 開發規則統一為 `docs/RULES.md` 與 `docs/MODULE_MAP.md`；相依與測試工具見 `tools/audit_deps.cjs`、`docs/ENGINE_DEPS.md`、`tests/data-schema.test.cjs`、`tests/talent-skill-three-layer.test.cjs` 與 `tests/balance.cjs`（`docs/QA10_RELIABILITY.md`）。
@@ -30,8 +30,15 @@
   - 主人定案（2026-12-01）：快照只准兩類差異——函式原文（合併包了好幾層的 onEnter）與表內順序（N、LV 的項目位置；EVPOOL 順序不動、同一地點節點的前後順序不動）。工具 `node tools/snapshot-classify.cjs <舊快照>` 分類差異；這次只有 4 個 onEnter 原文、N 與 LV 的排列。
   - 新的檢查（之後每一批都要過）：`tests/replay.test.cjs`＝30 組固定種子重播（每一步的動作、遊戲狀態、全部敘事文字、畫面選項都要和整理前一樣，共 5,742 步）＋每個節點 onEnter／tx 在 24 組狀態下的執行結果一樣（119 個函式）。基準在 `tests/baselines/replay/`，是整理前（v0.75.1）記的；內容刻意改時才用 `node tools/replay-compare.cjs --record` 重記並在 PR 寫原因。
   - manifest 的順序有意義：`story_events.js` 照原事件順序；`rules_sleep.js` 要在所有有睡覺選項的地點檔之後。
-- 下一步：第 3b 步（旅館：`story.js`、`story2.js`、`story_hotel_patches.js`、`story4_hotel_4f.js`、`story4_cards_3f.js`、`story4_hotel_xpl.js`；旅館的 END、LV、ROUTE、首次旅館事件的 at 都在 3b），等主人說開始。
-- 之後：第 3c 步（引擎批次：音效標記、路線接線、睡覺轉換，優先改成在原處直接寫好）→ 第 4 步（量測用不到的內容，列清單給主人）→ 第 5 步（規則改版寫進 `docs/RULES.md`）。
+- **第 3b 步：旅館的補丁合併回原處＋依地點分檔（2026-12-01 完成，`v0.75.3`）**
+  - 新檔案（舊的 `story.js`、`story2.js`、`story_hotel_patches.js`、`story4_hotel_4f.js`、`story4_cards_3f.js`、`story4_hotel_xpl.js` 已拆掉）：`story_hotel.js`（章節、`LV`／`N`／`ROUTE`／`XPL` 宣告、首次旅館 8 張隨機事件、旅館出口結局、`XPMRG`、`hGet`）、`story_hotel_3f.js`＋`story_hotel_3f_scenes.js`（三樓；放一個檔會超過 93 KB，照 N 的順序從 `AW1` 切成前後兩段）、`story_hotel_2f.js`、`story_hotel_1f.js`（一樓＋舊廚房 F、洗衣房與宿舍 H＋大廳 I）、`story_hotel_b1.js`（地下＋停車場 P）、`story_hotel_shaft_roof.js`（電梯井、消防梯、頂樓）。每層的 `LV`、`ROUTE`、`XPL` 都在該層的檔案。
+  - 做法：一次性工具（不進倉庫）把整理前遊戲載入完成時每個旅館項目的樣子直接寫成一整個定義；getter、函式原文照抄，它們用到的常數（`GG`、`RM`、`t0` 等）寫在同一個檔案的區塊裡（逐一核對過新舊用到的值相同）。事後用 `Object.defineProperty` 加的 getter（原文 `get(){…}`）改用 `hGet(節點,{欄位:{get(){…}}})` 寫在定義裡；`$` 開頭的常數＝原本就在好幾處共用的同一個物件。原本補丁旁邊的說明搬到它說明的節點前面。跨檔案修改棘輪 **340 → 183（−157）**；剩下的全是 3c（`engine_a.js` 103、`engine_c_explore.js` 70、`rules_sleep.js` 9、`story_hotel_h2_after_sleep.js` 1）。
+  - 快照差異：函式原文 3 處（`A6.onEnter` 拿掉包著的空殼、`AUe` 的 `t`／`c` getter 合成一個）＋N、LV、ROUTE 的表內順序；同一地點、同一牌庫 `deck`、同一 `at`、同一 `seg` 的節點先後順序都沒變。
+  - 留給 3c：`story_hotel_h2_after_sleep.js`（H2 在睡覺規則轉換之後的兩處修正，必須緊接在 `rules_sleep.js` 之後；3c 把睡覺、小睡選項直接寫在 H2 時合併）；`rules_sleep.js` 檔頭「在旅館三樓以後的檔案之前」那句已過時（3c 一起改）。
+  - 待主人決定：地圖紀錄 `codexState`（`net.js`）遇到「沒有地圖紀錄的很舊存檔」時照 N 的順序補地點，旅館各樓層在地圖裡的排列順序會跟整理前不同（3a 對城市也一樣）；新遊戲與有紀錄的存檔不受影響。
+  - 第 4 步要量測的旅館舊實驗殘留（只合併、沒刪）：v0.60 選路翻牌的選路格 `AK1`～`AK10`、v0.62 的走廊與搜索卡 `AH`／`ASw`～`ASe`、`_hid` 標記的舊選項、原本的隨機事件格 `B3`／`E3`／`F3`／`H3`／`G3`／`P3`／`C3`／`D3`／`R3`。
+- 下一步：第 3c 步（引擎批次：音效標記、路線接線、睡覺轉換；優先改成在原處直接寫好），等主人說開始。
+- 之後：第 4 步（量測用不到的內容，列清單給主人）→ 第 5 步（規則改版寫進 `docs/RULES.md`）。
 
 ## 下一步開發待辦（依主人排定順序）
 1. **選擇卡／情境探索推廣**：旅館情境探索主人玩過確認節奏後，再逐步推進其他城市地點加深（長度不少於旅館）。
