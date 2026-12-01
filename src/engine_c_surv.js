@@ -94,7 +94,7 @@ function weatherState(){
   const slot=Math.floor(((G&&G.clock)||0)/180),override=G&&G.weatherOverride;
   let kind='cloudy';
   if(override&&override.until>absMin()&&WEATHER_LABEL[override.kind])kind=override.kind;
-  else if(G&&G.ev!=null&&EVPOOL[G.ev]&&EVPOOL[G.ev].id==='rain')kind='rain';
+  else if(G&&G.ev==='rain')kind='rain';
   else if(slot>0){let seed=2166136261;for(const c of String(G&&G.rid||'zerocase')+':'+slot)seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0;kind=['clear','cloudy','cloudy','rain','rain','thunder'][seed%6]}
   return {kind,label:WEATHER_LABEL[kind],rain:kind==='rain'||kind==='thunder',key:(G&&G.rid||'')+':'+slot+':'+kind+':'+(override&&override.until||0)};
 }
@@ -218,9 +218,12 @@ const CITY_EV=['blackout','nosignal','broadcast','nowater','evacgone','raid','sh
 const evShop=e=>(e.c||[]).some(c=>c.ok&&c.ok.r&&c.ok.r.shop);
 let MERCH_L=null;
 const merchOk=L=>{if(!MERCH_L){MERCH_L=new Set(['CA','U','BM']);for(const n of Object.values(N))if(n.rest)MERCH_L.add(n.L)}return MERCH_L.has(L)};
-function evCands(nd){const ch=LV[nd.L].ch||1;let m=EVPOOL.map((e,i)=>i).filter(i=>(EVPOOL[i].ch||1)===ch&&evOk(EVPOOL[i])&&(!EVPOOL[i].at||EVPOOL[i].at.includes(nd.at||nd.L))&&(!evShop(EVPOOL[i])||merchOk(nd.L)));
+/* 技術債第 4 步刪除 PR（二）（主人 2026-12-01 定案）：隨機事件一律用事件代號（EVPOOL 的 id）記，不記排第幾張；
+   evCands 回傳代號（照 EVPOOL 的順序），G.ev、G.evSeen 存代號，evById 取事件。以後刪掉或新增事件，其他事件的紀錄都不會錯位。 */
+function evById(id){return id==null?undefined:EVPOOL.find(e=>e.id===id)}
+function evCands(nd){const ch=LV[nd.L].ch||1;let m=EVPOOL.filter(e=>(e.ch||1)===ch&&evOk(e)&&(!e.at||e.at.includes(nd.at||nd.L))&&(!evShop(e)||merchOk(nd.L)));
   // v0.41.0 夜間巡邏（curfew）：晚上在街上只會撞見 A.C.R.U.
-  if(ch===2&&G.flags.curfew&&isNight()){const a=m.filter(i=>EVPOOL[i].need==='acru');if(a.length)m=a}const zm=m.filter(i=>EVPOOL[i].z===nd.L);return zm.length?zm:m.filter(i=>!EVPOOL[i].z)}
+  if(ch===2&&G.flags.curfew&&isNight()){const a=m.filter(e=>e.need==='acru');if(a.length)m=a}const zm=m.filter(e=>e.z===nd.L);return (zm.length?zm:m.filter(e=>!e.z)).map(e=>e.id)}
 const evOk=e=>(!e.d0||dayN()>=e.d0)&&(!e.d1||dayN()<=e.d1)&&(!e.need||flagOk(e.need))&&(!e.hide||!flagOk(e.hide))&&(!e.stg||e.stg.includes(hotelStage()));
 async function cityTick(){if(!G.sch)return false;G.fired=G.fired||{};
   for(const k of CITY_EV){if(G.fired[k]||G.clock<G.sch[k])continue;G.fired[k]=1;if(await cityEvent(k))return true}
@@ -269,7 +272,7 @@ async function run(fn){
   try{await fn()}catch(e){console.error(e)}
   finally{busy=false;if(G)G.busy=0;reportEffects();await flush();push();draw();if(RQ.length)run(RQ.shift())}
 }
-const curNode=()=>G.ev!=null?EVPOOL[G.ev]:N[G.node];
+const curNode=()=>G.ev!=null?evById(G.ev):N[G.node];
 /* v0.38.0 區域裡每個房間能翻找的次數有限（人數，最少 2 次）；用完剩下的搜尋點位消失，只留出口。
    會設旗標的選項（鑰匙、密碼之類劇情用）不算也不會被藏，避免卡關。 */
 const zBudgetMax=()=>Math.max(2,able().length);
@@ -312,7 +315,7 @@ function searchChoices(n){
 /* 技術債整理第 2 步（主人 2026-12-01 定案）：「做過了」、快速翻拿了什麼、搜索點選過的，一律記選項代號（id），不再記選項排第幾個。
    隨機事件記事件代號（EVPOOL 的 id）。舊格式（結尾是數字）的紀錄由 migrateG 直接清掉。 */
 const chId=c=>c.id!=null?String(c.id):'?'+c.l;
-const evTag=()=>G.ev!=null?'~'+((EVPOOL[G.ev]||{}).id||G.ev):'';
+const evTag=()=>G.ev!=null?'~'+G.ev:'';
 const sqKey=id=>G.node+evTag()+'|'+id;
 function quickSearchRes(res,c){
   const r=res.r||{},keys=Object.keys(r.items||{}).filter(k=>r.items[k]>0);
@@ -392,7 +395,7 @@ async function enterNode(id){
   }
   if(from&&from!==id){for(const p of able()){woundUse(p,['leg']);await woundDeteriorate(p)}}
   G.node=id;G.gwOk=null;G.ev=null;G.audioVisit=(G.audioVisit||0)+1;G.audioEnteredAt=Date.now();G.votes={};G.rv={};G.pc=null;/* v0.21.0：地上的東西留在原地，回來還撿得到 */G.grounds=G.grounds||{};if(G.gnode&&G.gnode!==id)G.grounds[G.gnode]=G.ground.length?G.ground:undefined;if(G.gnode!==id)G.ground=G.grounds[id]||[];G.gnode=id;G.flags['v_'+id]=1;xpSync(id);if(nd.onEnter)await nd.onEnter();
-  if(nd.ev){const ch=LV[nd.L].ch||1;const mine=evCands(nd);const pool=mine.filter(i=>!G.evSeen.includes(i));const i=pool.length?pick(pool):pick(mine);G.evSeen.push(i);G.ev=i;if(EVPOOL[i].id==='rain')beginRainAudio();out(EVPOOL[i].t,'lore');if(EVPOOL[i].audio)snd(EVPOOL[i].audio)}
+  if(nd.ev){const ch=LV[nd.L].ch||1;const mine=evCands(nd);const pool=mine.filter(i=>!G.evSeen.includes(i));const i=pool.length?pick(pool):pick(mine);G.evSeen.push(i);G.ev=i;const E=evById(i);if(i==='rain')beginRainAudio();out(E.t,'lore');if(E.audio)snd(E.audio)}
   else if(seen&&zr&&(zr.role==='hub'||(zr.role==='room'&&zDone(zr.z)))){hd(nd.n);out(`你回到${/^\w/.test(nd.n)?' ':''}${nd.n}。`,'lore')}
   else if(seen&&nd.sr){hd(nd.n);if(from!==id)out(`你回到${/^\w/.test(nd.n)?' ':''}${nd.n}。`,'lore')}
   else{hd(nd.n+(CKIND[nd.kind]?'　｜'+CKIND[nd.kind]:''));out(nd.t,'lore');if(nd.tx){const x=nd.tx();if(x)out(x,'lore')}if(nd.tm)outMe(G.players.filter(p=>p.kind==='maggie'&&teamHere(p)),nd.tm,'lore');if(nd.audio)resultAudio({audio:nd.audio})/* v0.67.0 場景描寫裡已經發生的聲音（槍聲、無線電） */}

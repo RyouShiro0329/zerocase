@@ -37,16 +37,10 @@ const EV_NODE={
 // 每個事件文字裡需要的東西
 const need=(ids,f)=>Object.fromEntries(ids.map(i=>[i,f]));
 const EV_NEED={
- ...need(['lights','name','blood','radio','survivor','body','smell'],['hotel']),
- floor:['carpet'],kid:['carpet'],tv:['guestroom'],phone:['guestroom'],smoke:['corridor'],mirror:['corridor'],roomservice:['carpet','corridor'],
+ // 第一章旅館走廊事件 14 張（lights～roomservice）：技術債第 4 步刪除 PR（二）（主人 2026-12-01 定案）刪掉了
  ...need(['scooter','pack','atm','shrine','looters','phonebooth','trader1','trader2','raid1','raid2','shadow1','acru1','acru2','water1','bmrumor'],['street']),
  drone:['sky'],rain:['sky'],
- ...need(['c_cable','c_breath','c_relic','c_oil','c_drop'],['shaft']),
- ...need(['d_figure','d_curtain','d_ladder','d_pack','d_siren'],['fireescape']),
- ...need(['f_grease','f_pantry','f_bell'],['kitchen']),
- ...need(['h_dryer','h_sheets','h_locker'],['laundry']),
- ...need(['g_pipe','g_fiber','g_worker'],['basement']),
- ...need(['p_alarm','p_crawl','p_trunk'],['parking']),
+ // 旅館各區專用牌 22 張（c_*、d_*、f_*、h_*、g_*、p_*）：同上，刪掉了
  ...need(['yh1a','yh1b','yh1c','yh1d','yh1e','yh2a','yh2b','yh2c','yh2d','yh2e','yh3a','yh3b','yh3c','yh3d','yh3e','yh4a','yh4b','yh4c'],['hotel']),
  ...need(['sj_hydrant','sj_mannequin','sv_ambulance','sv_sign'],['street']),
  ...need(['sk_dumpster','sk_ladder'],['alley']),

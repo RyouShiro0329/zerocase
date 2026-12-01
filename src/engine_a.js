@@ -281,7 +281,7 @@ const ZC_ASSET_LOADER=(()=>{
   let sceneKey='';
   function scene(){if(!live||!G||G.over||!UI.snd)return;const key=G.rid+':'+G.node+':'+G.ev+':'+(G.fight?.musicId||'')+':'+G.players.map(p=>JSON.stringify(p.hand)).join('|');if(key===sceneKey)return;sceneKey=key;
     const seen=new Set(),walk=(o,depth=0)=>{if(!o||typeof o!=='object'||seen.has(o)||depth>6)return;seen.add(o);for(const k of Object.keys(o)){const d=Object.getOwnPropertyDescriptor(o,k);if(!d||d.get)continue;const v=d.value;if(['audio','snd','hs','ws','rl','cy','pre'].includes(k))for(const n of [].concat(v))if(typeof n==='string')boost(n);if(v&&typeof v==='object')walk(v,depth+1)}};
-    walk(N[G.node]);if(G.ev!=null)walk(EVPOOL[G.ev]);for(const p of G.players)for(const h of ['R','L']){const {w}=handW(p,h);walk(w)}
+    walk(N[G.node]);if(G.ev!=null)walk(evById(G.ev));for(const p of G.players)for(const h of ['R','L']){const {w}=handW(p,h);walk(w)}
   }
   function boost(n){if(SFILES.includes(n)||n==='crossbowshot')sound(n,1);}
   function event(kind,n){if(kind in stats)stats[kind]++;if(kind==='fallback'){const r=records.get('sound:'+n);if(r?.state==='failed')r.state='degraded'}if(kind==='quiet'||kind==='fallback'||kind==='cancelled')note(n,kind,'當下不補播')}

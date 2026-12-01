@@ -18,7 +18,8 @@ test('介面：特殊選項只留藍字、沒有藍框；檢定標籤的共用�
 test('劇情受傷聲照標記，不看文字：玻璃割傷不播刀砍，事件音效已經有的不再疊',async()=>{const g=setup();
  assert.doesNotMatch(g.run('String(outcome)'),/hurtSnd/);assert.doesNotMatch(g.run('String(applyHaz)'),/hurtSnd/);
  await g.run("outcome(N.L0.c[2].ng,p)");assert.deepEqual(sounds(g),['hurt'],'窗框碎玻璃割手：一般受傷聲');
- g.events.length=0;await g.run("outcome(N.EVPOOL_DUMMY||EVPOOL.find(e=>e.id==='lights').c[1].ng,p)");assert.deepEqual(sounds(g),['thud']);
+ g.events.length=0;/* 技術債第 4 步刪除 PR（二）：原本用旅館事件 lights「摸黑往前走」失敗（扣血＋hs:'thud'）測，lights 刪掉了，改用同樣是扣血＋hs:'thud' 的回訪旅館事件 yh2a 的失敗結果，檢查內容不變 */
+ await g.run("outcome(N.EVPOOL_DUMMY||EVPOOL.find(e=>e.id==='yh2a').c[0].ng,p)");assert.deepEqual(sounds(g),['thud']);
  g.events.length=0;g.run("check=async()=>({ok:false})");await g.run("storyHz(N.B1w.c[0].ng,p)");
  assert.deepEqual(sounds(g),['farshotsglass'],'先響槍聲和玻璃，割傷不再疊刀砍或槍彈命中');
  g.events.length=0;g.run("check=async()=>({ok:true})");await g.run("storyHz(N.B1w.c[0].ng,p)");assert.deepEqual(sounds(g),['farshotsglass'],'躲開了，已經響過的槍聲照樣聽得到');

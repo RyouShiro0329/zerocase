@@ -19,7 +19,7 @@ test('新時間表：一般 5～15、移動 5～15、城市之間 30～90、夜�
  assert.equal(g.run("tMin({l:'睡',t:'sleep'})"),480);assert.equal(g.run("tMin({l:'小睡',t:'nap'})"),240);
 });
 test('危險地點抽不到商人：商人事件只在有休息點的地方、營地、地鐵站',()=>{const g=setup();
- g.run("G.t0=0;G.clock=2*1440+600");const shop=L=>g.run(`evCands({L:'${L}'}).some(i=>(EVPOOL[i].c||[]).some(c=>c.ok&&c.ok.r&&c.ok.r.shop))`);
+ g.run("G.t0=0;G.clock=2*1440+600");const shop=L=>g.run(`evCands({L:'${L}'}).some(i=>(evById(i).c||[]).some(c=>c.ok&&c.ok.r&&c.ok.r.shop))`);
  for(const L of ['J','V','Q','O','L','S','A','E'])assert.equal(shop(L),false,L);
  assert.equal(shop('K'),true,'後巷有休息點');assert.equal(shop('Z'),true,'街區有休息點');
 });

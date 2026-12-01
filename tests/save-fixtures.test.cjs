@@ -33,4 +33,20 @@ test('舊存檔停在已刪除的節點（AK4、AH、A1r、舊事件格）：選
  g.run(`globalThis.__game=0;showGame=()=>{__game++};globalThis.__sv=${JSON.stringify(JSON.stringify({G:G0,LOG:[]}))};LS.get=k=>k==='zc7-save'?JSON.parse(__sv):null;globalThis.__h='';scr=h=>{__h=h};const hm=$('.hmain');if(hm&&!hm.children)hm.children=[]`);
  assert.match(g.run("showMenu();__h"),/data-m="resume"/);g.run("run=()=>{};resumeSolo()");assert.equal(g.run('__game'),1);assert.equal(g.run('G.node'),'A3');
 });
+// 技術債第 4 步刪除 PR（二）（主人 2026-12-01 定案：不轉換，比照上面）：停在事件中途、G.ev 還是「第幾張」的舊存檔，或停在已經拿掉的事件，一樣擋下來
+test('舊存檔停在事件中途（G.ev 是舊格式的第幾張，或事件代號已經不存在）：選單不給讀、讀檔與多人開房都擋下來並提示開新局；新格式照常讀',()=>{
+ const base=()=>{const g=game();return {g,G0:JSON.parse(g.run("newRun([{kind:'custom',pid:'p1',name:'甲',st:{STR:2,AGI:2,CON:2,PER:2,INT:2,CHA:2},load:{}}],{diff:'normal'},'solo');JSON.stringify(G)"))}};
+ for(const [tag,ev] of [['舊格式 18',18],['舊格式 0',0],['已拿掉的事件代號','lights_gone_test']]){const {g,G0}=base();
+  Object.assign(G0,{node:'Y1',lv:'Y',ev,evSeen:[ev]});const sv={G:G0,LOG:[['舊存檔','sys']]};
+  assert.equal(g.run(`saveGone(JSON.parse(${JSON.stringify(JSON.stringify(G0))}))`),true,tag+' 應該被認出來');
+  g.run(`globalThis.__t='';globalThis.__menu=0;globalThis.__game=0;toast=m=>{__t=m};showGame=()=>{__game++};globalThis.__sv=${JSON.stringify(JSON.stringify(sv))};LS.get=k=>k==='zc7-save'||k==='zc7-mpsave'?JSON.parse(__sv):null;globalThis.__h='';scr=h=>{__h=h};const hm=$('.hmain');if(hm&&!hm.children)hm.children=[]`);
+  const h=g.run("showMenu();__h");assert.ok(!/data-m="resume"/.test(h),tag+'：選單不該給讀');assert.match(h,/舊版本的存檔，請重新開一局/);
+  g.run("globalThis.__g0=G;showMenu=()=>{__menu++};resumeSolo()");assert.equal(g.run('__game'),0,tag+'：不該進遊戲');assert.equal(g.run('__menu'),1);assert.match(g.run('__t'),/存檔停在已經拿掉的舊內容.*請重新開一局/);assert.equal(g.run('G===__g0'),true);
+  g.run("globalThis.__t='';LOBBY.load=null;showLobby=()=>{};onScr({},{m:'loadmp'})");assert.equal(g.run('LOBBY.load'),null,tag+'：多人存檔不該被載入');assert.match(g.run('__t'),/存檔停在已經拿掉的舊內容/)}
+ // 新格式（事件代號）停在事件中途：照常讀，事件內容對得上
+ const {g,G0}=base();Object.assign(G0,{node:'Y1',lv:'Y',ev:'yh1a',evSeen:['yh1a']});
+ assert.equal(g.run(`saveGone(JSON.parse(${JSON.stringify(JSON.stringify(G0))}))`),false);
+ g.run(`globalThis.__game=0;showGame=()=>{__game++};globalThis.__sv=${JSON.stringify(JSON.stringify({G:G0,LOG:[]}))};LS.get=k=>k==='zc7-save'?JSON.parse(__sv):null;globalThis.__h='';scr=h=>{__h=h};const hm=$('.hmain');if(hm&&!hm.children)hm.children=[]`);
+ assert.match(g.run("showMenu();__h"),/data-m="resume"/);g.run("run=()=>{};resumeSolo()");assert.equal(g.run('__game'),1);assert.equal(g.run('curNode().id'),'yh1a');
+});
 module.exports={migrate};

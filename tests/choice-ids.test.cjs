@@ -27,7 +27,7 @@ test('畫面上的選項清單（含快速翻／繼續仔細翻、路線、依�
   for(const q of aq)for(const f of from){G.xp=Object.assign(G.xp||{},{dq:{from:f,took:{items:{}}}});at(q,q+'←'+f)}
   // （選路格 AK4、AK8 在技術債第 4 步刪掉了，原本這裡檢查它們翻牌產生的選路選項）
   // 隨機事件
-  EVPOOL.forEach((e,i)=>{G.node='A1';G.lv='A';G.ev=i;chk('事件 '+e.id)});G.ev=null;
+  EVPOOL.forEach(e=>{G.node='A1';G.lv='A';G.ev=e.id;chk('事件 '+e.id)});G.ev=null;
   // 情境探索依地理多出來的移動（窗戶、不再停留）
   const save=Object.assign({},G.flags);
   for(const L of Object.keys(XPL)){const C=XPL[L];if(!C.ch)continue;
@@ -75,8 +75,8 @@ test('讀舊存檔：用位置記的紀錄直接清掉（不轉換），新格�
 
 test('「做過了」的鑰匙：節點｜選項代號；隨機事件用事件代號，不用事件排第幾個',()=>{const g=setup();
  g.run("G.node='A4';G.lv='A';G.ev=null");assert.equal(g.run("usedKey(N.A4.c[2])"),'A4|A4.2');
- const e=g.run("EVPOOL.findIndex(e=>e.id==='atm')");g.run(`G.ev=${e}`);
- assert.equal(g.run("usedKey(EVPOOL[G.ev].c[0])"),'A4~atm|'+g.run('EVPOOL[G.ev].c[0].id'));
+ g.run("G.ev='atm'");
+ assert.equal(g.run("usedKey(evById(G.ev).c[0])"),'A4~atm|'+g.run('evById(G.ev).c[0].id'));
 });
 
 test('投票送出的是選項代號，房主換回自己清單上的位置',()=>{const g=setup();

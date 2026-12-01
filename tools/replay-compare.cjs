@@ -9,6 +9,7 @@
 //   node tools/replay-compare.cjs --record               重記基準（只在內容是刻意改的時候；PR 要寫原因）
 //   node tools/replay-compare.cjs --html 檔案 --dump 資料夾  用指定的 index.html 重播，並把每一步的完整紀錄寫成檔案（找差異用）
 //   node tools/replay-compare.cjs --only 7               只跑第 7 組
+//   node tools/replay-compare.cjs --legacy-ev-seed       「對照組」：事件的子種子換回 v0.75.7 的「第幾張」（只給證明用，見 tools/legacy-ev-seed.cjs；不能和 --record 一起用）
 // 比對失敗時會列出第一個不同的步驟；要看細節，用 --dump 分別對整理前後的 index.html 各跑一次再比對檔案。
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const ROOT=path.resolve(__dirname,'..');
@@ -38,10 +39,10 @@ const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
 // 一步的完整紀錄（全部都是玩家看得到或會存進存檔的東西）
 const STEP_SRC=`JSON.stringify({G,LOG,ch:G&&G.phase==='node'&&!G.over?(()=>{try{return choices().map(c=>[chId(c),c.l,c.s||'',c.kind||'',!!visible(c),!!choiceOk(c),c.lock||''])}catch(e){return 'ERR '+e.message}})():null})`;
 
-async function runCase(cs,{html,dumpDir}={}){
+async function runCase(cs,{html,dumpDir,onReady}={}){
  const steps=[];let dump=null;
  if(dumpDir){fs.mkdirSync(dumpDir,{recursive:true});dump=fs.openSync(path.join(dumpDir,`case${String(cs.id).padStart(2,'0')}.jsonl`),'w')}
- const row=await simulate(cs.seed,{maxActions:cs.maxActions,policy:cs.policy,diff:cs.diff,startNode:cs.startNode,builds:cs.builds,includeTrace:false,htmlPath:html,
+ const row=await simulate(cs.seed,{maxActions:cs.maxActions,policy:cs.policy,diff:cs.diff,startNode:cs.startNode,builds:cs.builds,includeTrace:false,htmlPath:html,onReady,
   onStep:async(i,st,run)=>{const s=await run(STEP_SRC);const line=JSON.stringify({i,a:st.action,node:st.node,phase:st.phase})+'\n'+s;steps.push(sha(line).slice(0,20));if(cs.keep)await run(KEEP);if(dump)fs.writeSync(dump,JSON.stringify({i,a:st.action,node:st.node,phase:st.phase,state:JSON.parse(s)})+'\n')}});
  if(dump)fs.closeSync(dump);
  return {id:cs.id,seed:cs.seed,start:cs.startNode,status:row.status,result:row.result,actions:row.actions,errors:(row.errors||[]).slice(0,3),steps,all:sha(steps.join(''))};
@@ -71,9 +72,11 @@ if(require.main===module){
  const args=process.argv.slice(2);
  const val=k=>{const i=args.indexOf(k);return i<0?undefined:args[i+1]};
  const html=val('--html')?path.resolve(val('--html')):undefined,dumpDir=val('--dump'),only=val('--only')!=null?+val('--only'):undefined;
+ const onReady=args.includes('--legacy-ev-seed')?require('./legacy-ev-seed.cjs').onReadyFor(require('./legacy-ev-seed.cjs').legacyOrder()):undefined;
+ if(onReady&&args.includes('--record')){console.error('--legacy-ev-seed 只給證明用，不能拿來記基準');process.exit(2)}
  (async()=>{
   const t0=Date.now();
-  const cur=await runAll({html,dumpDir,only});
+  const cur=await runAll({html,dumpDir,only,onReady});
   const bad=cur.filter(r=>r.status!=='PASS'&&r.result==='error');
   const sum=cur.map(r=>`  第 ${String(r.id).padStart(2)} 組 ${r.start.padEnd(4)} ${String(r.actions).padStart(3)} 步 ${r.result}${r.errors.length?' 錯誤：'+r.errors[0].slice(0,120):''}`).join('\n');
   if(args.includes('--record')){

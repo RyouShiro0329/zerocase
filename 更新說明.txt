@@ -1,3 +1,16 @@
+零號病例 v0.75.8・Build171（Claude，技術債第 4 步刪除 PR（二）：隨機事件改記事件代號；刪掉走不到的第一章 36 張旅館事件並封存；玩家看得到的內容沒有變）
+Build時間：2026-12-02T00:37:10+08:00（Asia/Taipei）。上一版：v0.75.7・Build170，main 5304fdf。index.html SHA-256：434bf109e179858f47f0f6618c8b04c44e8bc260c718cbc06b155b918a80ea52。
+- 事件改記代號（主人 2026-12-01 定案）：存檔的 G.ev、G.evSeen 從 EVPOOL 的「第幾張」改記事件代號；evCands 回傳代號、新增 evById，curNode、evTag、抽事件、下雨判斷、音效掃描跟著改。以後刪掉或新增事件，其他事件的紀錄不會錯位。新增 tests/event-ids.test.cjs：每張事件都要有代號、不能重複，新加的事件沒寫代號就失敗。
+- 事件裡的子種子（主人選 A）：改用事件代號，城市、回訪旅館事件裡的擲骰結果和 v0.75.7 不同。證明用的「換回第幾張」只在測試工具 tools/legacy-ev-seed.cjs。
+- 舊存檔（主人定案，不轉換）：數字的 G.evSeen 讀檔時清掉；停在事件中途、G.ev 是數字或事件已拿掉的存檔，比照 PR（一）的 saveGone：選單不給讀，讀檔與多人開房都擋下來，提示開新局（本機截圖 844×390、393×690 看過）。
+- 重播證明鏈：v0.75.7 基準封存到 tests/baselines/replay/archive/v0.75.7/。① 對照組（子種子換回第幾張）和 v0.75.7 只差在 G.ev／G.evSeen 的寫法：不同的 4,530 步把編號照 v0.75.7 的 EVPOOL 順序換成代號後，5,742 步全部相同。② 同一份遊戲對照組對正式版：26 組都在「第一次在事件裡做選擇」那一步開始不同、之前逐步相同，另 4 組完全相同。③ 刪掉 36 張後的重播和新基準完全相同（5,489 步）。函式效果基準沒有重記。chain.json 加兩段，tests/replay.test.cjs 檢查接得上。
+- 戰鬥軌跡基準（tests/combat-characterization.test.cjs）：full-maggie-s3 會在事件裡擲骰，基準跟著子種子改；舊基準留著，新增一段用對照組跑、必須和舊基準完全相同；其他 5 組不變。
+- 封存：docs/archive/hotel-events-ch1.md、.json（tools/export-events-archive.cjs 從 commit 5304fdf、f73f29e 直接匯出，不手抄；這 40 項沒有 getter）。抽查 lights、survivor、smoke、c_drop、d_siren、h_locker、p_trunk、HG1、HG3 共 62 段文字和來源原始碼逐字比對全部一致；另外 40 項 256 段全部比對也一致。
+- 刪除：第一章旅館事件 36 張（走廊 14、電梯井／消防梯／廚房／洗衣房／地下／停車場專用牌 22，連同沿用的選項代號 HG1.1 等）；engine_b.js 只給 smoke 事件播 9 秒火警聲的那段（主人選 A）。火警音檔保留（三樓開場 AO3 還會響一聲）；AD3「把偵測器拆下來」關警報沒有效果，記進 docs/HANDOFF.md 留到旅館重做。內容快照：36 個路徑列在 tests/baselines/content/removals/tech-debt-4-2.json，snapshot-classify --removed 證明沒有其他差異；跨檔案修改棘輪 0。
+- 測試改動（都是因為刪除或改代號）：order-lock 的 EVPOOL 清單只拿掉這 36 個（剩下 48 個順序不變）；hotel-stage 拿掉測專用牌的兩行（商人檢查留著）；audio 拿掉兩段測火警聲的測試（第二段後半測發電機的部分留下改成獨立一段）；polish-v0670 的受傷音效檢查從 lights 改用 yh2a（同樣扣血＋thud）；env-compat 拿掉 36 張的分類；choice-ids、zone、time、hotel-stage、bow-rain、audio 的寫法改成代號。
+- 測試：FAST 638 項通過 635、暫緩 3（原本就暫緩）；重播比對、函式效果比對通過；reach-measure --quick 正常。未測試：GitHub 完整測試（待 PR 跑完）、Android 實機（待主人實機驗收）。
+- 碰到的主人原本規則：照主人這次定案改了上面列的舊測試、重記了重播基準（舊基準封存、差異逐段說明）；guard.test.cjs、docs/RULES.md 沒動。
+
 零號病例 v0.75.7・Build170（Claude，技術債第 4 步刪除 PR（一）：刪掉走不到的旅館舊實驗與舊事件格；玩家看到的內容沒有變）
 Build時間：2026-12-01T23:22:08+08:00（Asia/Taipei）。上一版：v0.75.6・Build169，main f73f29e。index.html SHA-256：c563298c6cdbf06618d5f4dbe51f33b59193aaf37399f2b69fc0647c7014d668。
 - 刪除（主人 2026-12-01 22:54 定案，清單在 Claude 專案 zerocase/MEASURE_UNUSED.md；3,060 局實測都是 0 次、靜態也沒有路）：第 1 項 選路格 AK1～AK10＋選路引擎（dkDraw、dkFork、dkForkN、forkCs、forkTake、forkPick、FKC、dkOn、JT、NUM、enterNode 的抽牌格分支、ROUTE.A 的 slots／deck:'hotel'、只給選路接回用的 dsub 和 G.dk.ret 接回）；第 2 項 走廊 AH、搜索卡 ASw～ASe、AXw～AXe＋走廊引擎（exNext、exDraw、exSt、EXS、EXANC、applyRes 的 hub 分支、XPL.A.skip），三樓 40 張卡的 next:'AH'；第 3 項 _hid 選項 A3c.3、A6b.3；第 4 項 舊事件格 13 個（A5 A5x B3 B3x E3 E3x F3 H3 G3 P3 C3 D3 R3）和指到它們的 17 個 next（36 張事件本身留給 PR 二）；第 6 項 一樓出口 E4（XPL.E.ex、CODEX_ROUTES.E4；$E4_c_3_ok 還有 F4、H4 在用，留著）；第 7 項 別名 A1r（HZBAN、migrateG）；第 8 項 通用牌 HG1～HG4＋XPL.A.draw 的補牌；第 10 項 ROUTE.lock（實際 6 筆，清單寫 5 筆漏了 B2-17 的轎車）；第 12 項 XPL.A.draw 的 N[id].L='A'。遊戲進行中不再有任何地方改寫共用劇情資料 N。migrateG 的 v0.59～v0.63 三樓舊存檔轉換一起拿掉。

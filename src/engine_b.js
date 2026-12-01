@@ -53,10 +53,6 @@ function ambientSpec(){
   if(!UI.snd||!G||G.over||AUDIO_MOVING||document.hidden)return null;
   if(N[G.node]&&N[G.node].L!==G.lv)return null;
   const visit=G.audioVisit||0,base=G.rid+':'+G.node+':'+visit;
-  if(G.ev!=null&&EVPOOL[G.ev]&&EVPOOL[G.ev].id==='smoke'&&G.audioAlarmOff!==visit){
-    const remaining=9000-(G.audioEnteredAt?Math.max(0,Date.now()-G.audioEnteredAt):0);
-    if(remaining>0)return {id:'firealarm',key:base+':alarm',ms:remaining,loop:false};return null;
-  }
   if((G.node==='G2'&&G.flags.power)||(G.node==='PP3'&&G.flags.ppgen))return {id:'genloop',key:base+':generator',loop:true,delay:Math.max(0,GEN_SFX_UNTIL-Date.now(),ROLE==='client'?0:G.audioGenNode===G.node?Math.min(7500,(G.audioGenAt||0)+7500-Date.now()):0)};
   if(G.lv==='WP'&&PUMP_STOP_VISIT!==base&&(G.node==='WP5'||G.node==='WP5b'&&!G.flags.wpfail&&G.flags.citywater))return {id:'pumpmix',key:base+':pump',loop:true};
   if(G.node==='WP4'&&G.flags.citywater)return {id:'waterpipe',key:base+':pipes',loop:true};

@@ -8,11 +8,14 @@ const lurkHid=f=>!!(f&&f.hid&&FOES[f.type]&&FOES[f.type].lurk)
 const OLDTYPE={thin:'infected',dog:'infected',bloated:'incubator',riot:'devourer',looter:'cutter'};
 // 技術債第 4 步（主人 2026-12-01）：舊存檔停在已經刪掉的節點（例如 v0.60～v0.62 的 AK4、AH、v0.63 的 A1r），不做轉換；讀檔、開房前先擋下來，提示開新局，不讓遊戲當機或空白
 const SAVE_GONE_MSG='存檔停在已經拿掉的舊內容，請重新開一局。';
-const saveGone=g=>{const no=id=>!!id&&!N[id]&&!END[id];return !!(g&&(no(g.node)||no(g.after)))};
+/* 技術債第 4 步刪除 PR（二）：停在事件中途、還用舊格式（G.ev 是第幾張）或事件已經拿掉的存檔，同樣不給讀，提示開新局 */
+const saveGone=g=>{const no=id=>!!id&&!N[id]&&!END[id];return !!(g&&(no(g.node)||no(g.after)||(g.ev!=null&&!evById(g.ev))))};
 function migrateG(g){if(!g)return g;if(g.stg)delete g.stg;
   // 技術債整理第 2 步（主人 2026-12-01 定案：遊戲還沒公開，不做轉換）：舊格式用位置記的「做過了」、快速翻、搜索點紀錄直接清掉，不讓它對到錯的選項
   {const old=k=>/\|\d+$/.test(k);for(const t of [g.used,g.sq])if(t)for(const k of Object.keys(t))if(old(k))delete t[k];
    if(g.rs)for(const s of Object.values(g.rs))if(s&&s.u)for(const k of Object.keys(s.u))if(/^\d+$/.test(k))delete s.u[k]}
+  // 技術債第 4 步刪除 PR（二）（主人 2026-12-01 定案，不轉換）：舊格式用「第幾張」記的抽過的事件直接清掉；事件中途的舊存檔由 saveGone 擋下
+  if(Array.isArray(g.evSeen))g.evSeen=g.evSeen.filter(x=>typeof x==='string');
   if(g.fight)for(const f of g.fight.foes||[])if(f.fdmgTotal==null)f.fdmgTotal=0;
   // v0.58.0 種子：舊存檔沒有就新給一個，從讀進來的這張卡開始照新規則
   if(!g.dk)g.dk={on:{},seen:[],cc:{},ret:null};/* v0.59.0 起的 G.dk：現在只用 on 記哪些地點的路況處理過了（路況在進地點時照種子補）；seen、cc、ret 是刪掉的抽牌格留下的欄位，存檔格式不變 */
