@@ -16,67 +16,12 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const COLS=['#c8ad70','#8fb0d4','#8fbf98','#c88a9e','#d49a6a','#a99bd6','#7fc4c0','#c9c27a'];
 const MAXP=8;
-// 音效 v4：只標註已核對的劇情結果，不變更遊戲結果。
-// 撬販賣機是金屬機殼變形，未取得對應素材前不硬套玻璃聲（v0.67.1：三樓販賣機玻璃整片碎掉那一筆例外，見下方標記）。
-{const c=N.A4.c.find(c=>c.l.includes('消防栓箱'));for(const o of [c.ok,c.ng,...(c.tb||[])])if(o)o.audio='glassbreak'}
-for(const label of ['用身體抵住門','從貓眼看清楚外面'])N.A2.c.find(c=>c.l===label).ng.audio='woodimpact';
-N.A2.c.find(c=>c.l==='躲進浴室，鎖上門').ok.audio='woodimpact';
-N.G2.c.find(c=>c.l==='啟動發電機').ok.audio='genstart';N.G2.c[0].ok.audioFlag='power';
-for(const c of N.PP3.c.filter(c=>c.ok&&c.ok.r&&c.ok.r.flag==='ppgen')){c.ok.audio='genstart';c.ok.audioFlag='ppgen'}
-EVPOOL.find(e=>e.id==='smoke').c[0].ok.audioStop='firealarm';
-// v0.50.0 明確指定的恐怖事件；原本調查檢定與獎勵不變。
-for(const e of EVPOOL.filter(e=>['blood','body','mirror','kid','tv','phone'].includes(e.id)))for(const c of e.c)for(const o of [c.ok,c.ng])if(o&&o.p&&o.p.fear>=6&&!o.fight&&!o.qte&&!o.hz)o.resist='storyFear';
-// 第二批：只對已核對的結果物件加音效，不掃描顯示文字決定播放。
-N.I1.c.find(c=>c.l==='貼著柱子溜向大門').ng.audio='glassstep';
-EVPOOL.find(e=>e.id==='acru1').c[0].ng.audio='glassstep';
-N.O0.c.find(c=>c.l==='踩著碎玻璃走進去').ok.audio='glassstep';
-N.W0.c.find(c=>c.l==='把鐵門扳開').ng.audio='doorlocked';
-EVPOOL.find(e=>e.id==='radio').audio='radiostatic';
-{const c=N.WP4.c.find(c=>c.ok&&c.ok.r&&c.ok.r.flag==='wpgen');c.ok.audio='genstart';c.ok.audioFlag='wpgen'}
-{const original=N.WP5b.onEnter;N.WP5b.onEnter=function(){original();if(G.flags.wpfail)snd('pumpstop',1,8000)}}
-/* ===== v0.67.0 事件音效標記（主人實玩回饋 SPEC_POLISH_AFTER_v0.66.0 第三～四、七節）=====
-   原本劇情受傷聲是看結果文字猜（hurtSnd），玻璃割傷會播成刀砍、重物也常被當成刀刃。改成每一筆逐條標好：
-   audio＝事件本身的聲音（槍響、玻璃碎、無線電），成功失敗只要事情發生了就響；hs＝扣血時的受傷聲，''＝前面的事件音效已經是這一下，不再疊。
-   沒標 hs 的扣血結果播一般受傷聲（hurt）。路徑：節點/選項索引/ok|ng|hz|tbN…；ev:事件代號 是隨機事件。找不到路徑就在載入時報錯（測試會抓到）。 */
-{const ZAUD=(path,o)=>{const seg=path.split('/');let x=seg[0].startsWith('ev:')?EVPOOL.find(e=>e.id===seg[0].slice(3)):N[seg[0]];
-  for(const k of seg.slice(1)){if(!x)break;x=/^\d+$/.test(k)?x.c[+k]:/^tb\d+$/.test(k)?x.tb[+k.slice(2)]:x[k]}
-  if(!x||typeof x!=='object')throw new Error('音效標記找不到：'+path);Object.assign(x,o)};
- const T={
-  /* 撞擊、摔倒、被砸：鈍擊（thud） */
-  thud:['ev:lights/1/ng','ev:blood/0/ng','ev:c_cable/0/ng','ev:c_cable/1/ng','ev:c_drop/0/ng','ev:d_curtain/0/ng','ev:d_ladder/0/ng','ev:p_crawl/1/ng','ev:yh2a/0/ng','ev:sk_ladder/0/ng','ev:su_flood/0/ng','ev:su_flood/1/ng',
-   'C1/0/ng','C2/1/ng','D4/0/ng','R4/2/ng','P4/0/ng','J2/0/ok/hz/ng','M1/2/ng','U1/0/ng','OE12/1/ng','OB7/4/ng','P2c/0/ng','AD1/0/tb1/hz/ng','AE1/1/tb0','HG3/0/ng','AM1/2/tb2','AT1/0/tb2',
-   'BD6/1/ng/hz/ng','PD2/1/ng','CD1/0/ng','CD1/1/ng','CD5/0/ng','DD2/0/ng','DD3/0/ng','B1w/2/ok/hz/ng','RD1/1/tb1'],
-  /* 擦傷、割傷（已經碎掉的玻璃、鐵絲、釘子）、夾到、嗆到、燙到：一般受傷聲；不播刀砍、槍彈命中 */
-  hurt:['ev:floor/0/ng','ev:yh1b/0/ng','ev:yh3a/0/ng','ev:d_ladder/1/ng','ev:f_grease/0/ng','ev:g_pipe/0/ng','ev:sq_speaker/0/ng',
-   'A4c/0/tb2','A6/2/ng','C2/1/ok/hz/ng','D2x/0/ng','R4/0/ng','Q1/1/ng','OB2/3/ng','OB3/1/ng','W0/2/ng','L0/2/ng','BA0/4/ng','PP0/0/ng','PP4/0/ng','WP1/1/ng',
-   'WP3/0/ok/hz/ok','WP3/0/ok/hz/ng','P2b/1/ng','HG2/0/ng','AM2/1/tb2','AM6/0/tb2','GD1/0/ng','DD3/1/ng'],
-  bite:['ev:su_rats/1/ng','OF2a/1/ng/hz/ng','OF2a/2/ng/hz/ng','OF4b/0/ng/hz/ng','OF6/0/ng/hz/ng'],
-  claw:['AT5/3/tb2'],
-  zap:['OB3/0/ng','W1/1/ok','N0/1/ng','PP5/1/ok/hz/ng'],
-  /* 事件音效已經是這一下（門板砸臉、玻璃碎、鎖死的鐵門、槍聲），不再疊受傷聲 */
-  '':['A2/0/ng','A4/3/tb2','W0/1/ng','F2/2/ok','B1w/0/ng/hz/ng','B2w/0/ng/hz/ng','B2w/2/ng/hz/ng','BD1/1/ng/hz/ng','BD2/1/tb1/hz/ng','L0/3/ng']};
- for(const [hs,ps] of Object.entries(T))for(const p of ps)ZAUD(p,{hs});
- /* 槍聲：窗外、街上的槍擊用遠處短連射（2～4 發，壓低）；真的碎了玻璃才接玻璃聲。避開了槍擊，已經響過的槍聲照樣聽得到 */
- const A={
-  'B1w/0/ng/hz':'farshotsglass',/* 白光停在身上→槍響→窗框上的玻璃碎了（成敗都碎） */
-  'B1w/2/ok/hz/ng':'farshots',/* 子彈從玻璃穿進來，玻璃沒有整片碎 */
-  'B2w/0/ok':'farshotsglass','B2w/0/ng/hz':'farshotsglass','B2w/1/ok':'farshots2glass','B2w/2/ng/hz':'farshotsglass',
-  'BD1/1/ng/hz':'farshots','BD1/1/ng/hz/ng':'glassbreak',/* 成功：子彈打進牆裡；失敗：窗玻璃碎了 */
-  'BD2/1/tb1/hz':'farshots','BD2/1/tb1/hz/ng':'glassbreak',
-  'RD1/1/tb1':'farshots','A1/0/ok':'farshots','A6b/0/ok':'farshots2glassfar',/* 對面大樓那扇窗：兩槍、遠處的玻璃 */
-  'ev:raid1/3/ng':'shot1','K2/0/ng':'shot1','L0/3/ng':'shotsglass','ZA/0/ok':'farmp5','ZA/0/ng':'mp5',
-  'BA0/4/ok':'rifle','BA0/4/ng':['rifle','farrifle'],
-  /* 真的碎了才播玻璃聲；踩到碎玻璃是另一個聲音 */
-  'A3x/1/tb1':'glassbreak',/* v0.67.1 主人選 A：卡住的玻璃整片碎掉才播；只裂開一塊（tb0）不播 */'U2/0/ng':'glassbreak','BD4/0/ng':'glassstep','YD4/1/ng':'glassstep',
-  /* 無線電：聲音都來自看得到的設備或拿著它的人 */
-  'AM3/0/tb0':'radiostatic','AM3/0/tb1':'radiostatic','AM3/1/tb0':'radiostatic','AM3/1/tb1':'radiostatic','AM3/1/tb2':'radiostatic','AM3/2/ok':'radiostatic',
-  'RD2/1/tb2':'radiostatic','CA4/1/ok':'radiostatic','ev:yh4a/0/ng':'radiostatic'};
- for(const [p,audio] of Object.entries(A))ZAUD(p,{audio});
- /* 場景描寫裡已經發生的聲音（第一次走進來時響） */
- Object.assign(N.A1,{audio:'streetshots3glassfar'});N.A1r.audio='farshots';N.A1z.audio='farshots';N.V3.audio='farshot1';
- N.AM3.audio='radiostatic';N.L1.audio='radiostatic';N.CA4.audio='radiostatic';
- EVPOOL.find(e=>e.id==='acru1').audio='farshot1';EVPOOL.find(e=>e.id==='yh4c').audio='radiostatic';
- N.WP3.c[0].ok.hz.audio='ext';/* 氯氣鋼瓶漏氣的嘶聲（滅火器噴氣的合成嘶聲，同樣是高壓氣體） */}
+/* ===== 劇情的音效與結果標記（欄位說明；技術債第 3c-1 步起直接寫在各地點檔的節點、選項、結果裡，這裡不再事後補） =====
+   audio：事件本身的聲音（槍響、玻璃碎、無線電、發電機），成功失敗只要事情發生了就響；陣列＝依序播好幾個。寫在節點或隨機事件上＝第一次走進來時響。
+   audioFlag：audio 只在這個旗標第一次成立時播（發電機）。audioStop：停掉某個持續的聲音（火災警報）。
+   hs：扣血時的受傷聲（thud 鈍擊、hurt 一般、bite、claw、zap）；''＝前面的事件音效已經是這一下，不再疊。沒寫 hs 的扣血結果播一般受傷聲。
+   resist:'storyFear'：v0.50.0 明確指定的恐怖事件結果（可用抵抗擋恐懼）。
+   只標已經核對過的結果，不掃描顯示文字決定播放。撬販賣機是金屬機殼變形，未取得對應素材前不硬套玻璃聲（三樓販賣機玻璃整片碎掉那一筆例外）。 */
 const CREDITS=`音效沿用《零號病例》原專案素材。其中：“Headshot 2” by Dylan Kelk／SilverIllusionist（Freesound，CC BY 4.0）；“GROSS IMPACT” by magnuswaker（Freesound，CC0）；“Monster Bite on Armor WAV” by OGsoundFX（Freesound，CC BY 4.0）；“Acid Breath Attack” by Dylan Kelk／SilverIllusionist（Freesound，CC BY 4.0）；裝備切換音效取自 Ryan Conway “putting coat on and off with zippers”（Freesound，CC BY 4.0）。新增音效（CC0）：glassbreak—RangoAnimations（613879）、firealarm—simonjeffery13（792484）、genstart／genloop—jameswrowles（516759）、dryfire—serøutōnin--deprivəd（674568）、woodknock—RoyalRose（560295）、woodimpact—qubodup（160213）。<a href="docs/audio/LICENSES_AND_ORIGINS.md" target="_blank" rel="noopener">作者、Freesound 原始網址與授權紀錄</a>。第二批 CC0：踩玻璃 LukaCafuka（757830）、管線水聲 HenKonen（797674）、水泵 unfa（221551）、無線電雜訊 harrisonlace（812929）。人聲：VoiceBosch「RADIO SOLDIER」，降一個半音、切段、調整音量；衍生音檔採 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>，<a href="https://voicebosch.itch.io/radio-soldier-announcer-audio-pack" target="_blank" rel="noopener">作者來源</a>。以上音效作者與本作品無關，也未替本作品背書。穿刺命中音效：“Sword Stab Body Hit” by <a href="https://freesound.org/people/-GeorgeDiamond-/sounds/718259/" target="_blank" rel="noopener">-GeorgeDiamond-（Freesound 718259）</a>，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>；轉為 MP3，播放時調整音量。弓／弩發射音效：<a href="https://freesound.org/people/Erdie/sounds/65734/" target="_blank" rel="noopener">“bow02.wav” by Erdie</a>，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>；濾波、等化、縮尾與音量調整。骰子音效為程式即時合成。舊版戰鬥與遭遇配樂改作自 <a href="https://opengameart.org/content/imminent-threat" target="_blank" rel="noopener">Imminent Threat，Matthew Pablo</a>（Music by Matthew Pablo，<a href="https://www.matthewpablo.com" target="_blank" rel="noopener">www.matthewpablo.com</a>）；改作音訊採 <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>。《零號病例》版本曾進行混音、剪接、循環與音量處理。原作者未參與或背書本遊戲。一般戰鬥與激戰配樂：“Hitman” by <a href="https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1300013" target="_blank" rel="noopener">Kevin MacLeod（incompetech.com）</a>，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>；分段、首尾短淡化及轉檔，作者未替本遊戲背書。<br><br>霰彈機械音效：泵動拉機 TotallyPhilip（Freesound 755495，CC0）；管式填彈 AugustSandberg「Pump Action Shotgun Reload」（Freesound 508746，CC0）；單管塞彈 “Load Shotgun 1” by <a href="https://freesound.org/people/DrinkingWindGames/sounds/789642/" target="_blank" rel="noopener">DrinkingWindGames（Freesound 789642）</a>，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>；單管折開／關膛 sentryx86（Freesound 52202，CC0）。裁切、等化與音量調整。作者未替本作品背書。<br><br>左輪換彈音效：開巢 o_ciz（Freesound 475420，CC0）；退殼為 o_ciz（Freesound 475420）金屬推桿接 Yin_Yang_Jake007「Bullet Shells」（Freesound 406091，CC0）黃銅互撞，不使用落地聲；塞彈 Guy_Personface「Revolver Loading – Remington 1875」（Freesound 795317，CC0）；合上 AugustSandberg「Revolver Reload」（Freesound 508744，CC0）。裁切、等化與音量調整。作者未替本作品背書。<br><br>Model 500 開槍聲：“44 Magnum.wav” by <a href="https://freesound.org/people/dcsimon/sounds/139979/" target="_blank" rel="noopener">dcsimon（Freesound 139979）</a>，<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>；裁切、降噪、自然淡出與音量調整。作者未替本作品背書。<br><br>中文字型：全字庫正楷體（國家發展委員會，2018）；英文字型：Source Serif 4。<a href="fonts/SOURCES.md" target="_blank" rel="noopener">字型來源與授權</a>。`;
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let UI=Object.assign({snd:1,bgm:1,spd:1,orient:'auto',diff:'normal',qkey:'wasd'},LS.get('zc5-ui',{}));

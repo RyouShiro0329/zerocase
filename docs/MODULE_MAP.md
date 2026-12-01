@@ -1,7 +1,7 @@
 # 《零號病例》原始碼模組與行號索引（`src/`）
 
 修改前先查這張表定位檔案與行號，直接開啟對應單一檔案閱讀，**不要把無關模組或根目錄生成品 `index.html` 讀進上下文**。
-所有 `src/*.js`（共 34 個模組，**全專案單檔皆 ≤ 93 KB**（技術債第 3b 步旅館依地點重新分檔後，最大的是 `engine_d_combat.js` 約 89 KB，劇情檔最大是旅館三樓 `story_hotel_3f.js` 約 74 KB），且各自語法獨立完整）依 `src/manifest.json` 順序串接至單一 `<script>`，共用全域範圍。
+所有 `src/*.js`（共 33 個模組，**全專案單檔皆 ≤ 93 KB**（技術債第 3b 步旅館依地點重新分檔後，最大的是 `engine_d_combat.js` 約 89 KB，劇情檔最大是旅館三樓 `story_hotel_3f.js` 約 74 KB），且各自語法獨立完整）依 `src/manifest.json` 順序串接至單一 `<script>`，共用全域範圍。
 跨模組相依與狀態流見 `docs/ENGINE_DEPS.md`；單一符號或節點修補鏈可用 `node tools/audit_deps.cjs --symbol <名稱>` 或 `--node <節點代號>` 秒查。
 
 ## 一、建置設定與介面外殼
@@ -9,7 +9,7 @@
 | 檔案 | 行數 | 大小 | 職責與關鍵符號 |
 |---|---:|---:|---|
 | `src/version.json` | 5 | 68 B | 唯一版本來源（`v`、`b`、`t`），由 `tools/release.py` 更新 |
-| `src/manifest.json` | 42 | 1165 B | HTML 外殼前後綴與 34 個 JS 模組串接順序（**地點檔的順序有意義**：見下方第三節的說明） |
+| `src/manifest.json` | 41 | 1129 B | HTML 外殼前後綴與 33 個 JS 模組串接順序（**地點檔的順序有意義**：見下方第三節的說明） |
 | `src/head.html` | 741 | 71 KB | `<title>`、字型設定、全遊戲 CSS 樣式與舞台 DOM 骨架（素材雜湊由 `tools/build.cjs` 建置時注入） |
 
 ## 二、資料與角色模組
@@ -18,12 +18,14 @@
 |---|---:|---:|---|
 | `src/items.js` | 142 | 16 KB | L1 `ITEMS`（道具、防具）、合成配方 `RECIPES`、L114 商店貨物表 `SHOPS` |
 | `src/chars.js` | 353 | 54 KB | L1 能力與傷害類型、L7 `WEAP`（武器）、L53 技能 `SKILL`、L86 `FOES`（敵人）、L123 第一層通用天賦 `TALENT` 與主動技能 `CSKILL`、L171 第二層職業專屬 `JTAL`／`JSKILL`、L192 初始配裝 `LOADOUT`、L204 七位劇情角色 `PRESETS`／`JOBS`、L226 第三層訪客 `GUESTS`（含兌換碼雜湊 `rc`）、L288 `MOVES`（敵人招式） |
+| `src/rules_sleep.js` | 12 | 2 KB | **睡覺與小睡的共用寫法**（排在所有地點檔之前）：`SLPING`／`SLPWAKE` 等睡眠狀態、`wakeLine`、`slpText`（睡前文字照醒來的時間改寫）、`napC`（接在睡覺選項後面的「小睡一下」）。第 3c-1 步起不再事後轉換任何節點 |
 
 ## 三、劇情與地圖模組（`N` 節點、`EVPOOL` 事件、`XPL` 情境探索）
 
 > **一個地點的完整定義只在一個檔案**（技術債整理第 3a 步：城市、設施、中樞、醫院、事件、地點規則；第 3b 步：旅館。2026-12-01）。旅館三樓太大，照 `N` 的順序切成前後兩個檔（`story_hotel_3f.js`、`story_hotel_3f_scenes.js`）。
-> 改節點前先跑 `node tools/show-node.cjs <代號>`，看完整定義與出處；還沒整理的跨檔案修改（引擎的批次處理、睡覺規則，第 3c 步）用 `node tools/content-snapshot.cjs --layers` 列出。
-> **manifest 的順序有意義**：`story_hotel.js` 第一個（宣告 `LV`、`N`、`ROUTE`、`XPL`、`EVPOOL`、`END`）；`story_events.js` 照原本的事件順序（影響抽事件）；`rules_sleep.js` 要在所有有睡覺選項的地點檔之後，`story_hotel_h2_after_sleep.js` 緊接在它後面；同一個地點的節點在 `N` 裡的前後順序不能變（休息點、選擇卡牌庫 `dkList`、地圖紀錄照順序走）。
+> 改節點前先跑 `node tools/show-node.cjs <代號>`，看完整定義與出處；還沒整理的跨檔案修改（`engine_c_explore.js` 的路線接線，第 3c-2 步）用 `node tools/content-snapshot.cjs --layers` 列出。
+> 第 3c-1 步起，劇情的音效與結果標記（`audio`、`audioFlag`、`audioStop`、`hs`、`resist`）直接寫在各地點檔的節點、選項、結果裡（欄位說明在 `engine_a.js` L19）；睡覺、小睡選項也直接寫好（寫法見 `rules_sleep.js`，`tests/rules-sleep.test.cjs` 檢查）。
+> **manifest 的順序有意義**：`rules_sleep.js` 在所有地點檔之前（`napC` 載入時就要用）；`story_hotel.js` 是第一個地點檔（宣告 `LV`、`N`、`ROUTE`、`XPL`、`EVPOOL`、`END`）；`story_events.js` 照原本的事件順序（影響抽事件）；同一個地點的節點在 `N` 裡的前後順序不能變（休息點、選擇卡牌庫 `dkList`、地圖紀錄照順序走）。
 > 旅館各檔：每個節點寫成一整個定義。原本事後用 `Object.defineProperty` 加上的 getter（原文是 `get(){…}`）用 `hGet(節點,{欄位:{get(){…}}})` 直接寫在定義裡；`$` 開頭的常數是原本就在好幾處共用的同一個物件；節點的 getter、函式要用的常數寫在檔案開頭的區塊裡（只有那個節點用、值不同的，寫在節點自己的小區塊）。
 
 | 檔案 | 行數 | 大小 | 主要段落與行號 |
@@ -32,26 +34,24 @@
 | `src/story_hotel_3f.js` | 781 | 74 KB | **旅館三樓 A（前半）**：L31 地點規則 `LV.A`、L36 路線 `ROUTE.A`、L59 301 `A1`、走廊與房間、L290 製冰機間 `A3x`、L343 四層重製的房務推車 `A3c`／303／307～310、L493 選路格 `AK1`～`AK10`、L518 三樓牌庫 `AD*`、L652 條件牌 `AE*`、L748 旅館通用牌 `HG*` |
 | `src/story_hotel_3f_scenes.js` | 671 | 63 KB | **旅館三樓 A（後半，接在前半之後）**：L10 `XPFIX`／`XPSEGT`／`XP_WIN`／`XP_WIN2`／`XP_RUN`、L118 分段新卡 `AW*`／`AM*`／`AT*`、L436 301 開場事件 `AO*`、L526 舊走廊 `AH` 與搜索 `ASw`～`ASe`、L594 繼續翻 `AQ`、L597 未知客房 `AU`／`AUl`／`AUe`／`AUs`、L606 301 開場房間 `A1w`／`A1m`／`A1d`／`A1z`、L641 情境探索設定 `XPL.A` |
 | `src/story_hotel_2f.js` | 248 | 29 KB | **旅館二樓 B**：L12 `LV.B`、L15 `ROUTE.B`、L20 走廊 `B1`～`B4`、L61 宴會廳 `B2x`、L75 窗邊、保全室、楓葉廳、落地窗、吧台（`B1w`、`B2p`、`B2m`、`B2w`、`B2b`）、L171 牌庫 `BD*`、L242 `XPL.B` |
-| `src/story_hotel_1f.js` | 466 | 51 KB | **旅館一樓 E＋接待大廳 I**（舊的廚房 F、洗衣房與員工宿舍 H 的節點 `L` 都是 E）：L16 `LV.E`／`LV.F`／`LV.I`／`LV.H`、L22 `ROUTE.E`／`ROUTE.I`、L28 一樓 `E1`～`E4`、L77 廚房 `F1`～`F4`、L107 大廳 `I1`／`I2`、L136 行李寄放間 `E2x`、L170 洗衣房與宿舍 `H1`～`H4`（`H2` 的睡覺選項會被 `rules_sleep.js` 轉換）、L246 員工樓梯底、員工通道（`E1s`、`E1g`、`E5`～`E7`、`F2y`、`H5`）、L344 牌庫 `ED*`、L457 `XPL.E` |
+| `src/story_hotel_1f.js` | 468 | 51 KB | **旅館一樓 E＋接待大廳 I**（舊的廚房 F、洗衣房與員工宿舍 H 的節點 `L` 都是 E）：L16 `LV.E`／`LV.F`／`LV.I`／`LV.H`、L22 `ROUTE.E`／`ROUTE.I`、L28 一樓 `E1`～`E4`、L77 廚房 `F1`～`F4`、L107 大廳 `I1`／`I2`、L136 行李寄放間 `E2x`、L170 洗衣房與宿舍 `H1`～`H4`（`H2` 的睡覺、小睡選項直接寫好；小睡不留在原地）、L246 員工樓梯底、員工通道（`E1s`、`E1g`、`E5`～`E7`、`F2y`、`H5`）、L344 牌庫 `ED*`、L457 `XPL.E` |
 | `src/story_hotel_b1.js` | 262 | 30 KB | **旅館地下 G**（舊的停車場 P 的節點 `L` 是 G）：L17 `LV.G`／`LV.P`、L21 `ROUTE.G`、L27 設備層 `G1`～`G4`、L93 停車場 `P1`～`P4`、L191 配電室 `G2g` 等情境卡、L258 `XPL.G` |
 | `src/story_hotel_shaft_roof.js` | 234 | 26 KB | **旅館捷徑**：L10 `LV.C`／`LV.D`／`LV.R`、L15 路線、L22 電梯井 `C1`～`C4`、L49 消防梯 `D1`～`D4`、L98 頂樓 `R1`～`R4`、L133 各自的繼續翻與牌庫（`CD*`、`DD*`、`RD*`）、L229 `XPL.C`／`XPL.D`／`XPL.R` |
-| `src/story_hotel_h2_after_sleep.js` | 8 | 1 KB | **留給第 3c 步**：員工宿舍 `H2` 在睡覺規則轉換之後的兩處修正（小睡拿掉「留在原地」、半夜敲門的文字）。必須緊接在 `rules_sleep.js` 之後；3c 把睡覺選項直接寫在 `H2` 時一起合併，這個檔就刪掉 |
 | `src/story_events.js` | 286 | 57 KB | **全部隨機事件**（EVPOOL；story.js 開頭 8 張除外）：L6 旅館、L37 街區、L69 流浪商人、L78 天數事件（劫匪、影子、滅菌）、L101 賣水、L107 旅館各區專用牌（c_cable～p_trunk）、L180 回訪旅館（yh1a～yh4c）、L237 黑市傳聞、L242 街道段專用牌。**順序會影響抽事件，新增一律加在最後** |
-| `src/story_street.js` | 384 | 46 KB | **街區**：L7 `CHAPTERS`、L8 地點規則、L17 路線、L27 前街 `J`（L83 搜索點）、L92 後巷 `K`、L149 便利商店 `M`（L206 員工休息室 `M2t`）、L240 封鎖線 `Q`、L297 地鐵站 `U`、L349 十字路口 `V` |
-| `src/story_city_hub.js` | 156 | 23 KB | **街區中樞 `Z`、北口檢查站 `X`、回訪的旅館 `Y`**：L15 `zTx`／`sleepC`、L22 旅館階段 `hotelStage`／`hotelTx`／`YD`／`hotelDecision`、L38 `Z0`（各地點入口）、L74 檢查站、L104 旅館大廳 `Y0`、L121 決定牌、L139 地下室鐵門、L153 撤離結局 |
+| `src/story_street.js` | 386 | 46 KB | **街區**：L7 `CHAPTERS`、L8 地點規則、L17 路線、L27 前街 `J`（L83 搜索點）、L92 後巷 `K`、L150 便利商店 `M`（L207 員工休息室 `M2t`）、L242 封鎖線 `Q`、L299 地鐵站 `U`、L351 十字路口 `V` |
+| `src/story_city_hub.js` | 161 | 24 KB | **街區中樞 `Z`、北口檢查站 `X`、回訪的旅館 `Y`**：L15 `zTx`、L18 睡覺選項 `sleepC`、L24 旅館階段 `hotelStage`／`hotelTx`／`YD`／`hotelDecision`、L40 `Z0`（各地點入口）、L77 檢查站、L108 旅館大廳 `Y0`、L125 決定牌、L144 地下室鐵門、L158 撤離結局 |
 | `src/story_hospital.js` | 583 | 73 KB | **聖瑪莉醫院**：L5 地點規則（`O`、`OF`、`OB`）、L16 急診、L249 四樓、L417 地下室、L559 救護車道 `Orv`、L578 三層路線 |
-| `src/story_city.js` | 211 | 37 KB | **城市**：L13 `pwNow`、L24 警察局 `L`、L76 購物中心 `S`、L128 武器店 `N`、L159 消防局 `T`、L189 配電站 `W` |
+| `src/story_city.js` | 214 | 37 KB | **城市**：L13 `pwNow`、L24 警察局 `L`、L77 購物中心 `S`、L130 武器店 `N`、L161 消防局 `T`、L192 配電站 `W` |
 | `src/story_acru.js` | 149 | 26 KB | **A.C.R.U.**：L19 `acruDisg`／`campFt`／`gateFt`、L24 舊貨運場營地 `CA`（盤問版偽裝選項直接寫在原本的偽裝選項後面）、L78 陸軍後備中心 `BA`、L147 結局 `END_heli` |
-| `src/story_infra.js` | 189 | 37 KB | **南岸電廠 `PP`、東岸淨水廠 `WP`**：L14 `ppFt`、L17 電廠、L125 `wpGang`／`wpTap`、L128 淨水廠 |
+| `src/story_infra.js` | 190 | 37 KB | **南岸電廠 `PP`、東岸淨水廠 `WP`**：L14 `ppFt`、L17 電廠、L125 `wpGang`／`wpTap`、L128 淨水廠 |
 | `src/story_lab.js` | 94 | 16 KB | **地下研究所**：L7 `truthN`、L16 S1 除汙閘門、L37 S2 研究層、L69 S3 收容層 |
 | `src/story_blackmarket.js` | 48 | 7 KB | **黑市**：L13 `bmEffect`／`bmCapFal`、L18 地鐵站維修通道 `BM0`、L39 封鎖線探照燈塔 `BQ0` |
-| `src/rules_sleep.js` | 19 | 3 KB | **規則：睡覺統一轉換**（第 3c 步再處理）：`slpText`／`wakeLine`；開頭列出會改到的節點（`tools/rule-targets.cjs` 產生、`tests/rules-sleep.test.cjs` 核對）。必須排在所有有睡覺選項的地點檔之後（旅館各檔現在都在它前面；檔頭「在旅館三樓以後的檔案之前」那句是舊的，3c 一起改） |
 
 ## 四、引擎、連線與介面模組
 
 | 檔案 | 行數 | 大小 | 主要職責與關鍵函式 |
 |---|---:|---:|---|
-| `src/engine_a.js` | 363 | 48 KB | L1 亂數種子（`RNG`、`reseed`）、工具函式、L37 事件音效標記、L94 遊戲狀態 `G` 與 `newRun`、L175 屬性影響 `statEffects`／`statMod`、L209 建角 `makePlayer`、L247 難度 `DIFF`、L264 素材載入器 `ZC_ASSET_LOADER`（`ZC_ASSET_INDEX` 由 `build.cjs` 注入） |
+| `src/engine_a.js` | 309 | 43 KB | L1 亂數種子（`RNG`、`reseed`）、工具函式、L19 劇情音效與結果標記的欄位說明（標記本身寫在各地點檔）、L41 遊戲狀態 `G` 與 `newRun`、L120 屬性影響 `statEffects`／`statMod`、L154 建角 `makePlayer`、L193 難度 `DIFF`、L210 素材載入器 `ZC_ASSET_LOADER`（`ZC_ASSET_INDEX` 由 `build.cjs` 注入） |
 | `src/engine_b.js` | 333 | 35 KB | L1 音效表（`SFILES`、`SFX_OFFSET`、`SYN` 合成音、`SCUE` 組合槍聲）、L122 戰鬥配樂 `beginEncounterBgm`／`BGM_MIX`、L158 `sfx`／`snd`、L220 擲骰動畫 `dice`／`check`、L306 敘事輸出 `out`／`outMe` |
 | `src/engine_c_surv.js` | 724 | 70 KB | L1 生存值與壓力（`loseSan`、`setFear`、`relax`）、L28 `addAlarm`／`alarmRaid`、L74 時間 `passTime`、L156 污染區與廢氣 `toxTime`／`chlorineExposure`／`hspAir`、L207 12 天階段 `STAGES`、L286 搜索 `canSearch`／`deepSearchRes`、L314 **選項代號 `chId`／`usedKey`／`chIdx`（「做過了」記代號）**、L356 節點進入 `enterNode`、L421 察覺徵兆、L487 執行選項 `doChoice`／`doPlain`／`doCheck`／`applyRes`、L518 選項動作音 `optionFoley`、L681 商店 |
 | `src/engine_c_explore.js` | 376 | 40 KB | L1 舊區域與單向路線檢視（`buildRoute`／`rtView`）、L116 區域警戒狀態與波次組態（`ALV`／`smallWave`／`bigWave`）、L139 妲爾靈界橋樑 `darBridge`、L181 選擇卡引擎 `dkDraw`、L226 探索主動技能 `exploreSense`／`exploreSearch`、L311 **情境探索引擎（`xpDraw`／`xpNext`）與 L359 多人分頭行動 `xpSplitResolve`** |

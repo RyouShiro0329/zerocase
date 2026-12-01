@@ -93,7 +93,7 @@ F2:{L:'E',n:'員工廚房',next:'F3',
   {t:'q',l:'準備好，等它出來',ok:{t:'你站在門邊，舉起武器。門一推開，你就揮了下去。',fight:{n:1,mode:'first',names:['冷凍庫裡的感染者']}},id:'F2.1'},
   {t:'q',l:'開槍',req:'gun',ok:{t:`你舉起槍，扣下扳機。
 
-槍口的火光點燃了空氣。`,p:{hp:-10,fear:10},r:{gasboom:1}},id:'F2.2'}],pace:'sudden'},
+槍口的火光點燃了空氣。`,p:{hp:-10,fear:10},r:{gasboom:1},hs:''},id:'F2.2'}],pace:'sudden'},
 F3:{L:'E',ev:1,next:'EXN',at:'F'},
 F4:{L:'E',n:'員工廚房・出口',t:'廚房有兩個出口。一扇是通往大廳的雙開門，門上的圓窗透出一點橘光。另一扇是後門，外面是後巷，有一部載貨用的小電梯，鐵柵門開著。',
  c:[
@@ -112,7 +112,7 @@ I1:{L:'I',n:'接待大廳',next:'I2',
 沙發區還有一個，一直在原地打轉，撞到茶几，轉個方向，又撞到。`,
  c:[
   {t:'q',l:'丟燃燒瓶',s:'需要燃燒瓶和打火機',req:['molotov','lighter'],ok:{t:'你點燃布條，把瓶子朝櫃台前丟過去。火焰轟地炸開。跪著的那個站了起來，背上帶著火朝你走來。沙發區那個也轉過來了。',r:{use:'molotov',burn:1},fight:{n:2,mode:'normal',names:['跪在櫃台前的感染者','沙發邊的感染者'],more:[$I1_c_0_ok_fight_more_0,$I1_c_0_ok_fight_more_1,$I1_c_0_ok_fight_more_2]}},id:'I1.0'},
-  {t:'q',l:'貼著柱子溜向大門',k:'AGI',d:14,ok:{t:'你貼著柱子的陰影移動，每一步都先試過腳下有沒有玻璃。啃食的聲音一直沒有停。十步，五步，你的手碰到了冰冷的門把。',go:'END_main'},ng:{t:'你踩碎了一片玻璃。在這麼安靜的大廳裡，那聲音清脆得刺耳。櫃台前那顆頭猛地抬起來，嘴裡還咬著東西。',p:{fear:8},fight:{n:2,mode:'ambush',names:['跪在櫃台前的感染者','沙發邊的感染者'],more:[$I1_c_0_ok_fight_more_0,$I1_c_0_ok_fight_more_1,$I1_c_0_ok_fight_more_2]}},id:'I1.1'},
+  {t:'q',l:'貼著柱子溜向大門',k:'AGI',d:14,ok:{t:'你貼著柱子的陰影移動，每一步都先試過腳下有沒有玻璃。啃食的聲音一直沒有停。十步，五步，你的手碰到了冰冷的門把。',go:'END_main'},ng:{t:'你踩碎了一片玻璃。在這麼安靜的大廳裡，那聲音清脆得刺耳。櫃台前那顆頭猛地抬起來，嘴裡還咬著東西。',p:{fear:8},fight:{n:2,mode:'ambush',names:['跪在櫃台前的感染者','沙發邊的感染者'],more:[$I1_c_0_ok_fight_more_0,$I1_c_0_ok_fight_more_1,$I1_c_0_ok_fight_more_2]},audio:'glassstep'},id:'I1.1'},
   {t:'q',l:'推一台行李推車出去引開它們',k:'INT',d:13,ok:{t:`你扶起一台行李推車，朝電梯那頭用力一推。推車一路滑過大理石地板，撞上電梯門，聲音在大廳裡來回彈。兩個都朝那邊撲了過去。
 
 你從另一邊溜到大門。`,go:'END_main'},ng:{t:'推車滑到一半撞上柱子，停了。它們轉過頭來，看的不是推車，是推車後面的你。',p:{fear:6},fight:{n:2,mode:'normal',names:['跪在櫃台前的感染者','沙發邊的感染者'],more:[$I1_c_0_ok_fight_more_0,$I1_c_0_ok_fight_more_1,$I1_c_0_ok_fight_more_2]}},id:'I1.2'},
@@ -205,11 +205,13 @@ H2:{L:'E',n:'員工宿舍',next:'H3',
 後來有人敲門。很輕，叫著：「有人在裡面嗎？我是凱文……拜託……」你沒有動。敲門聲越來越慢，最後停了。
 
 再睜開眼睛的時候，手已經不抖了。`,r:{rest:{hp:6,san:3},get flag(){return G.flags.kevin_met?null:['kevin_met','kevin_dead']},get karma(){return G.flags.kevin_met?0:-1}},p:{alarm:1}},id:'H2.3'},
-  {l:'鎖上門，在下舖睡到天亮',hide:'kevin_alive',t:'sleep',night:1,ok:{t:`你把門鏈扣上，椅子頂住門把，鞋子沒脫就躺下了。
+  {l:'鎖上門，在下舖睡一覺',hide:'kevin_alive',t:'sleep',ok:{get t(){return slpText(`你把門鏈扣上，椅子頂住門把，鞋子沒脫就躺下了。
 
-半夜醒來過一次。有人在敲門，叫著凱文的名字，又像是在叫自己的名字。然後是拖行的聲音，從這一頭慢慢拖到另一頭，又拖回來。你屏住呼吸數到三百，它才停下。
+半夜醒來過一次。有人在敲門，一直叫著凱文的名字。聲音很啞，像是凱文自己。然後是拖行的聲音，從這一頭慢慢拖到另一頭，又拖回來。你屏住呼吸數到三百，它才停下。
 
-再睜開眼睛的時候，窗簾縫透進一點灰白的光。`,r:{sleep:1,get flag(){return G.flags.kevin_met?null:['kevin_met','kevin_dead']},get karma(){return G.flags.kevin_met?0:-1}}},id:'H2.4'},
+再睜開眼睛的時候，窗簾縫透進一點灰白的光。`)},r:{sleep:1,get flag(){return G.flags.kevin_met?null:['kevin_met','kevin_dead']},get karma(){return G.flags.kevin_met?0:-1}}},id:'H2.4',fat:4},
+  /* 情境探索的樓層：選項做完一律往下一個情境，所以這裡的小睡不留在原地（原 XPSTAY） */
+  napC('kevin_alive',undefined,{}),
   {t:'q',l:'不要停留',ok:{t:'你快步穿過宿舍走廊，經過每一扇門的時候都沒有往裡面看。'},id:'H2.6'}],rest:1},
 H3:{L:'E',ev:1,next:'EXN',at:'H'},
 H4:{L:'E',n:'員工通道・出口',

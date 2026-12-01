@@ -1,3 +1,12 @@
+零號病例 v0.75.4・Build167（Claude，技術債整理第 3c-1 步：音效與結果標記、睡覺轉換直接寫回各地點；玩家看到的內容沒有變）
+Build時間：2026-12-01T18:26:07+08:00（Asia/Taipei）。上一版：v0.75.3・Build166，main 765f84e。index.html SHA-256：1e3f93279af4bb779163fc25b9a7cd3cba2234f285b550abd6e65bb42a698b1d。
+- 音效與結果標記：原本 engine_a.js 在載入時用「節點／選項位置／結果」路徑和選項文字（例如「消防栓箱」「啟動發電機」）找到物件再補上 audio、hs 等標記，文字對不上整個遊戲會載入失敗。現在直接寫在各地點檔的那個物件裡：hs 86 處、audio 57、audioFlag 4、resist 4、audioStop 1（14 個地點檔）；淨水廠 WP5b 原本包一層的進入動作（守不住時送水泵跳停的聲音）合成一個。engine_a.js 只留欄位說明。
+- 睡覺：9 個休息點（宿舍 H2、紅磚公寓 K2、員工休息室 M2t、Z2、Z4、回訪旅館 Y0、警察局 L1、購物中心 S2、消防局 T0）的睡覺選項直接寫成睡 8 小時、標籤「睡一覺」，後面接「小睡一下」；不再由 rules_sleep.js 載入時轉換。宿舍 H2 的兩處修正（小睡不留在原地、半夜敲門叫凱文的那句）一起寫進一樓的檔案，刪掉 story_hotel_h2_after_sleep.js。rules_sleep.js 只剩睡覺、小睡的共用寫法，排到所有地點檔之前，檔頭說明改寫。
+- 沒有留下任何「允許的規則型處理」。跨檔案修改棘輪 183 → 70（降 113），剩下的全是 engine_c_explore.js 的路線接線（3c-2）。主人定案的 3c 分批記進 docs/HANDOFF.md。
+- 快照基準有更新，只有函式原文 10 處（9 個睡覺選項的睡前文字 getter、WP5b 的進入動作），計算結果相同；tools/snapshot-classify.cjs：表內順序沒變、其他差異 0。欄位順序、選項順序、選項代號都沒動。
+- 測試：FAST 618 項通過 615、暫緩 3（原本就暫緩）；重播比對（整理前 v0.75.1 的基準，沒有重記）、函式效果比對通過；舊的 split_index.py 照樣切得開。未測試：本機瀏覽器冒煙（這個環境沒有瀏覽器，交給 GitHub 完整測試）、GitHub 完整測試（待 PR 跑完）、Android 實機（待主人實機驗收）、正式 Firebase 多人連線（未實測）。
+- 碰到的主人原本規則：改了兩個舊測試。tests/rules-sleep.test.cjs 原本核對「規則檔開頭列出會改到的節點」，規則拿掉後改成檢查所有睡覺選項都直接寫成睡 8 小時＋後面接小睡（以後新加的睡覺選項也要照寫；故意拿掉一個 fat:4 會失敗）；tools/rule-targets.cjs 跟著刪掉。tests/content-snapshot.test.cjs 的 show-node 檢查原本寫「A1 被 engine_a.js 修改」，現在 A1 沒有被別的檔案改，改成檢查 A1「沒有被其他檔案修改」＋ B1 列出 engine_c_explore.js。guard.test.cjs 沒改；docs/RULES.md 沒動。
+
 零號病例 v0.75.3・Build166（Claude，技術債整理第 3b 步：旅館的補丁合併回原處，依地點重新分檔；玩家看到的內容沒有變）
 Build時間：2026-12-01T15:20:17+08:00（Asia/Taipei）。上一版：v0.75.2・Build165，main d80337a。index.html SHA-256：a10632c15f6c423c6a1935c13f3f0b0786b1edd111b5c9e82937d82ccf3d11f9。
 - 旅館依地點重新分檔（一個地點的完整定義只在一個檔案）：story_hotel.js（章節、資料表宣告、首次旅館 8 張隨機事件、旅館出口結局）、story_hotel_3f.js＋story_hotel_3f_scenes.js（三樓；放一個檔會超過 93 KB，照 N 的順序切成前後兩段）、story_hotel_2f.js（二樓）、story_hotel_1f.js（一樓＋舊廚房、洗衣房、宿舍＋大廳）、story_hotel_b1.js（地下＋停車場）、story_hotel_shaft_roof.js（電梯井、消防梯、頂樓）。每層的地點規則 LV、路線 ROUTE、情境探索設定 XPL 都在該層的檔案。拆掉 story.js、story2.js、story_hotel_patches.js、story4_hotel_4f.js、story4_cards_3f.js、story4_hotel_xpl.js。
