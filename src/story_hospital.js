@@ -360,7 +360,7 @@ OF4:{L:'OF',n:'四樓・護理站',
   {t:'q',l:'翻那些被拉開的抽屜',need:'ofempty',once:1,stay:1,k:'PER',d:13,s:'感知檢定',ok:{t:`他們搬得很徹底，只漏了一張夾在抽屜縫裡的轉送單：「轉送地點：S-」，後面整行被黑筆塗掉了。`,r:{flag:'arcfile'},p:{fear:6}},ng:{t:`什麼都沒有。連一張紙都沒有留下。`,p:{fear:4}},id:'OF4.1'},
   {t:'q',l:'輸入管制藥品櫃的密碼',need:'ofkey',hide:'ofempty',once:1,stay:1,ok:{t:`你按下 4、7、1、9。鎖「嗶」了一聲，櫃門彈開一條縫。
 
-櫃子裡一層一層排著藥盒，大部分你都不認得。你挑了認得的：鎮定劑、止痛藥，還有一個沒拆封的手術包。`,r:{items:{sedative:2,painkiller:2,surgkit:1}}},id:'OF4.2',lock:'電子密碼鎖要四位數，你們不知道密碼。',lockT:'4 West 的管制藥品櫃',door:1,nomemo:1},
+櫃子裡一層一層排著藥盒，大部分你都不認得。你挑了認得的：鎮定劑、止痛藥，還有一個沒拆封的手術包。`,r:{items:{sedative:2,painkiller:2,surgkit:1}}},id:'OF4.2',lock:'電子密碼鎖要四位數，你們不知道密碼。',lockT:'4 West 的管制藥品櫃',door:1},
   {t:'sd',l:'翻護理站的櫃子',stay:1,hide:'ofempty',ok:{t:`櫃子裡是病房用的東西：一疊備用的約束帶、兩卷繃帶和一瓶外用酒精。約束帶你沒有拿。`,r:{items:{bandage:2,alcohol:1}}},id:'OF4.3'},
   {t:'mv',l:'往前走',ok:{t:`你們離開護理站，往走廊另一頭走。`},id:'OF4.4'}],next:'OF4b'},
 OF4b:{L:'OF',n:'四樓・呼叫鈴',cond:'ofpre',

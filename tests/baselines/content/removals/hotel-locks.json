@@ -1,0 +1,9 @@
+{
+ "說明": "旅館 4 個鎖點了沒反應的小 PR（v0.75.11；主人 2026-12-02 02:08 選 B、03:12 定案拿掉 nomemo、05:04 選 G4.1 保留 nomemo）。內容快照只拿掉這 3 個選項的 nomemo:1，讓點鎖時記進備忘錄；need 本來就有（A4d.0 mkey、OF4.2 ofkey），不用補。點得下去是改 ui.js 的判斷（引擎程式，不在快照裡）。驗證：node tools/snapshot-classify.cjs <改之前的快照> --removed tests/baselines/content/removals/hotel-locks.json：把這些路徑從改之前的快照拿掉之後，必須和現在的遊戲完全相同。",
+ "刪除前的快照": "v0.75.10（main 9ecd791）的 tests/baselines/content/snapshot.json",
+ "項目": [
+  {"第幾項": 1, "內容": "302 的房門 A4.0 的 nomemo（story_hotel_3f.js）", "路徑": ["表.N.A4.c[0].nomemo"]},
+  {"第幾項": 2, "內容": "303 的房門 A4d.0 的 nomemo（story_hotel_3f.js）", "路徑": ["表.N.A4d.c[0].nomemo"]},
+  {"第幾項": 3, "內容": "4 West 的管制藥品櫃 OF4.2 的 nomemo（story_hospital.js）", "路徑": ["表.N.OF4.c[2].nomemo"]}
+ ]
+}

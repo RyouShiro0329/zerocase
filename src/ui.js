@@ -422,7 +422,8 @@ function draw(){
       const tag=checkTag(c.k,c.d);
       const why=!ok&&c.lock&&c.need&&!flagOk(c.need)?c.lock:!ok&&c.req&&!reqHolders(c).length?reqWhy(c):'';
       // v0.24.0 起：單向路線上不能選的點位不藏起來，變灰但點得下去（播鎖門聲、說明缺什麼）
-      const zl=!ok&&!!RN[G.node]&&G.ev==null;
+      // v0.75.11（主人 2026-12-02）：不在 RN 的節點，選項本身有 lock 和 door（上鎖的門、櫃子）也一樣點得下去（A4.0、A4d.0、H1.1、G4.1）
+      const zl=!ok&&G.ev==null&&(!!RN[G.node]||!!(c.lock&&c.door));
       const vts=MP()?voters().filter(q=>G.votes[q.pid]===i).map(q=>av(q)).join(''):'';
       const hn=G.hint&&G.hint[MYPID]&&G.hint[MYPID][i];const tl=G.told&&G.told[i];const hs=hn?`<em class="hint">你察覺：${hn}</em>`:tl?`<em class="hint">${esc(P(tl.pid).name)}說：${tl.t}</em>`:'';const why2=!ok&&c.usd&&teamUsd()<c.usd?`需要 $${c.usd}（全隊有 $${teamUsd()}）`:!ok&&c.karma&&!c.reqN&&!c.req?'他們還不夠信任你們。':!ok&&c.fat&&!able().some(q=>(q.fat||0)>=c.fat)?'還不睏':!ok&&c.reqN?'需要'+Object.entries(c.reqN).map(([k,q])=>ITEMS[k].n+' ×'+q).join('、'):'';
       return chBtn(zl?`data-lock="${i}"`:`data-ch="${i}"`,`<span class="choice-prefix">【${choiceKind(c)}】</span>`+c.l,(why||why2||choiceNote(c))+hs,tag,tag?'t-ck':'',zl?G.busy:(!ok||G.busy),vts?`<span class="vts">${vts}</span>`:'',(G.votes[MYPID]===i?'mine':'')+(zl?' locked':'')+(c.blu?' blu':''))+(hn&&MP()&&!tl?`<button class="btn tellb" data-tell="${i}">告知隊友</button>`:'')}).join('')+(MP()?`<p class="note">${xpSplit()?'可以分頭做：每人各選一件，同一個地方只能一個人翻；離開、躲起來照多數決。':'多數決，同票隨機。'}再點一次自己投的選項可以取消。</p>`+hostCdBtn():'')+(G.ground.length?`<p class="note">地上有東西，打開背包可以撿。</p>`:'');
