@@ -21,12 +21,11 @@ const DECKS={
   'D':['DD1','DD2','DD3','DD4','DD5'],
   'R':['RD1','RD2']
 };
+// 技術債第 4 步刪除 PR（二）（主人 2026-12-01 定案）：因為刪掉第一章 36 張旅館事件（lights～roomservice、c_*、d_*、f_*、h_*、g_*、p_*）才改這份清單，
+// 只拿掉那 36 個，剩下 48 個的先後順序和原本一模一樣（原本 84 個的順序見 git 歷史、docs/archive/hotel-events-ch1.md）。
 const EVPOOL_IDS=[
-  'lights','name','floor','blood','radio','survivor','body','smell','tv','kid','phone','smoke',
-  'mirror','roomservice','scooter','drone','pack','atm','shrine','looters','rain','phonebooth','trader1','trader2',
-  'raid1','raid2','shadow1','acru1','acru2','water1','c_cable','c_breath','c_relic','c_oil','c_drop','d_figure',
-  'd_curtain','d_ladder','d_pack','d_siren','f_grease','f_pantry','f_bell','h_dryer','h_sheets','h_locker','g_pipe','g_fiber',
-  'g_worker','p_alarm','p_crawl','p_trunk','yh1a','yh1b','yh1c','yh1d','yh1e','yh2a','yh2b','yh2c',
+  'scooter','drone','pack','atm','shrine','looters','rain','phonebooth','trader1','trader2',
+  'raid1','raid2','shadow1','acru1','acru2','water1','yh1a','yh1b','yh1c','yh1d','yh1e','yh2a','yh2b','yh2c',
   'yh2d','yh2e','yh3a','yh3b','yh3c','yh3d','yh3e','yh4a','yh4b','yh4c','bmrumor','sj_hydrant',
   'sj_mannequin','sk_dumpster','sk_ladder','sm_van','sm_ding','sq_speaker','sq_crate','su_flood','su_rats','su_vending','sv_ambulance','sv_sign'
 ];

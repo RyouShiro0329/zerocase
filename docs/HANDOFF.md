@@ -1,9 +1,9 @@
 # 《零號病例》現況與交接（2026-11-30，Asia/Taipei）
 
-- **目前正式版本**：`v0.75.7／Build 170`（上一版 `v0.75.6／Build 169`；v0.75.7 是技術債第 4 步刪除 PR（一）：刪掉走不到的旅館舊實驗與舊事件格，玩家看到的內容不變；停在已刪除節點的舊存檔會提示開新局）
+- **目前正式版本**：`v0.75.8／Build 171`（上一版 `v0.75.7／Build 170`；v0.75.8 是技術債第 4 步刪除 PR（二）：隨機事件改記事件代號、刪掉走不到的第一章 36 張旅館事件並封存；玩家看得到的內容不變，城市與回訪旅館事件裡的擲骰結果因子種子改用代號而和舊版不同；停在事件中途的舊格式存檔會提示開新局）
 - **架構與角色體系現況（方案 B+、第二階段工程改善、QA-10 可信度結案與三層角色能力體系第一階段皆已完成）**：
   - 唯一可編輯原始碼正本在 `src/`（`version.json`、`manifest.json`、`head.html` 與 **33 個語法獨立完整的 `.js` 模組，全專案單檔皆 ≤ 93 KB（最大是 `engine_d_combat.js` 約 89 KB，劇情檔最大是醫院 `story_hospital.js` 約 74 KB）、零重複頂層宣告；城市、設施、中樞、醫院、事件、旅館都已是「一個地點一個檔案」（旅館三樓太大，切成前後兩個檔），見 `docs/MODULE_MAP.md` 第三節**），43 KB 素材雜湊改由建置時自動注入。
-  - 唯一建置指令：`node tools/build.cjs`（檢查一致性：`node tools/build.cjs --check`）；根目錄 `index.html`（`v0.75.7` SHA-256 `c563298c6cdbf06618d5f4dbe51f33b59193aaf37399f2b69fc0647c7014d668`）維持隨 PR 提交以直接服務 GitHub Pages 與既有瀏覽器測試。
+  - 唯一建置指令：`node tools/build.cjs`（檢查一致性：`node tools/build.cjs --check`）；根目錄 `index.html`（`v0.75.8` SHA-256 `434bf109e179858f47f0f6618c8b04c44e8bc260c718cbc06b155b918a80ea52`）維持隨 PR 提交以直接服務 GitHub Pages 與既有瀏覽器測試。
   - **三層角色能力體系已上線（`v0.72.0`）**：第一層自訂倖存者（21 個通用天賦 `TALENT` × 17 個通用主動技能 `CSKILL`）、第二層七位具名劇情角色（`PRESETS`：麥琪・雷爾戈、奈勒爾・克勞德；`JOBS` 專屬 `JTAL／JSKILL`：艾琳・貝內特、漢克・霍爾、盧卡・貝里尼、艾德加・貝克、文森特・韋伯）、第三層訪客角色（`GUESTS`：妲爾）。劇情角色立繪（`v0.72.2` 起規格同妲爾）：奈勒爾、麥琪已有（`PRESETS.*.img`，選角頁詳細資料與戰鬥隊員卡片都會顯示，檔名 `img/s_<代號>.webp`、高 560 px 透明 webp）；其餘五位職業角色尚無立繪（`JOBS` 的 `charDetail` 目前有 `!J` 條件不吃 img，做職業立繪時要一併處理）。9,600 局 QA-10 配對與橫向驗證報告收錄於 `docs/BALANCE_THREE_LAYER_V0720.md`。
   - **麥琪・雷爾戈已完整重製（`v0.73.0`，`v0.73.1` 招式改名：破綻判讀、趁勝追擊［連打四下］、破勢重擊；`v0.74.0` 加「困獸之鬥」：低血量多擋 1 點傷害、破綻判讀成功回 2 點生命），是其他六位劇情角色的範本**：規格、逐條核對與「範本檢查表」在 `docs/MAGGIE_SPEC.md`；程式集中在 `src/engine_d_maggie.js`（格鬥節奏、本能反制、交涉加成、據理力爭、台詞、舊存檔遷移）。其餘六位（奈勒爾、五位職業角色）尚未比照：專屬初始裝備、屬性滿配一項、天賦力量類 +1、初始資金 $5 輪到時再做（除非主人說七位一起改）。道具圖示 `knuckles`、`lawid`、`mcoat` 已換成主人核定的正式圖（冠軍指虎、律師證、腰間外套）。質詢、「辨識供詞矛盾」、律師證 NPC 加成等地圖重製後再做。
   - 開發規則統一為 `docs/RULES.md` 與 `docs/MODULE_MAP.md`；相依與測試工具見 `tools/audit_deps.cjs`、`docs/ENGINE_DEPS.md`、`tests/data-schema.test.cjs`、`tests/talent-skill-three-layer.test.cjs` 與 `tests/balance.cjs`（`docs/QA10_RELIABILITY.md`）。
@@ -79,7 +79,7 @@
 - **依資料表順序在跑的遊戲行為（主人 2026-12-01 要求鎖住；這次不改行為）**：`tests/order-lock.test.cjs` 把目前的順序寫死，以後搬檔案、分檔、改表順序時會失敗；真的要改順序要先問主人。**標【N】的是依 `N` 的表內順序**——內容快照把 `N`、`LV`、`ROUTE`、`END` 的表內順序列為允許的差異（`tools/snapshot-classify.cjs` 的第二類），快照抓不到，只有這支測試會擋：
   1. 【N】妲爾「靈界的橋樑」指路（`engine_c_explore.js` `restNodes`）：照 `N` 的順序列休息點（目前 11 個），同一個地點有好幾個去過的休息點時挑第一個。
   2. 【N】選擇卡牌庫（`engine_c_explore.js` `dkList`）：照 `N` 的順序把有 `deck` 的牌分進牌庫（A、B、E、G、C、D、R 共 7 個；旅館通用牌 hotel 在第 4 步刪除 PR（一）刪掉），抽牌時照這個順序配權重抽。
-  3. 隨機事件候選（`engine_c_surv.js` `evCands`）：照 `EVPOOL` 的順序（84 個；`story_hotel.js` 的首次旅館 8 個在最前面，其餘在 `story_events.js`）。`EVPOOL` 順序在快照裡不是允許差異，這裡再鎖一次。
+  3. 隨機事件候選（`engine_c_surv.js` `evCands`）：照 `EVPOOL` 的順序（48 個，全部在 `story_events.js`；第 4 步刪除 PR（二）刪掉第一章 36 張，剩下的先後順序不變）。`EVPOOL` 順序在快照裡不是允許差異，這裡再鎖一次。存檔記事件代號，刪事件不會讓其他事件的紀錄錯位，但順序仍影響同一個種子抽到哪一張。
   4. 撿材料（天賦「拾荒者」、探索主動技能「搜索」）：`Object.keys(ITEMS)` 篩出的材料順序；`ITEMS` 由 `items.js` 定義，`story_infra.js` 另外加了 `gloves`、`diesel`、`tapraw`。
   - `LV`、`ROUTE`、`END` 目前沒有任何遊戲行為依表內順序在跑（`buildRoute` 只建對照表、`merchOk` 只收集合、`codexState` 補地點已改成固定清單）。
 - **第 4 步：量測用不到的內容（2026-12-01 量測完成，只有量測、沒刪任何東西；清單在 Claude 專案 `zerocase/MEASURE_UNUSED.md`，等主人逐項決定）**
@@ -95,7 +95,16 @@
   - 內容快照：刪掉的 107 個路徑＋函式原文 3 段逐項列在 `tests/baselines/content/removals/tech-debt-4-1.json`；`node tools/snapshot-classify.cjs <刪除前的快照> --removed 該檔` 證明除此之外沒有其他差異（新增 `--removed` 選項）。跨檔案修改棘輪仍是 0。
   - 重播比對（主人選 1）：只差在畫面選項清單裡少了看不到的 `A3c.3`（第 1、21 組第 7 步），其他 5,740 步完全相同。舊基準封存在 `tests/baselines/replay/archive/v0.75.6/`，逐步比對結果 `archive/tech-debt-4-1-diff.json`（新工具 `tools/replay-diff.cjs`），`archive/chain.json` 記錄每一次重記，`tests/replay.test.cjs` 檢查舊基準 → 差異說明 → 新基準接得上。**重記基準只限差異已逐項解釋清楚的情況**。函式效果基準沒有重記。
   - `tests/route-wiring.test.cjs` 的鎖檢查改成：所有上鎖選項都有 `lock`、`lockT`、`door:1`（`nomemo` 只能是 1），原本的 6 個鎖（用選項代號）都還在。
-- 下一步：第 4 步刪除 PR（二）（隨機事件改記代號＋封存＋刪第一章 36 張旅館事件）→ PR（三）（ZONES）→ 第 5 步（規則改版寫進 `docs/RULES.md`）。
+- **第 4 步刪除 PR（二）（2026-12-02 完成，`v0.75.8`；主人 2026-12-01 22:54 定案清單第 5 項，2026-12-02 00:13 選 A／A）**
+  - 事件改記代號：存檔 `G.ev`（現在抽到的事件）、`G.evSeen`（抽過的事件）從 `EVPOOL` 的「第幾張」改記事件代號（`id`）。`evCands` 回傳代號、新增 `evById`；`curNode`、`evTag`、`enterNode` 抽事件、天氣的下雨判斷、`engine_a.js` 音效掃描跟著改。連線同步（整份 `G`）、投票（選項代號）、「做過了」（本來就記事件代號）、地圖紀錄（不記事件）不用改。**新加事件一定要寫 `id`**（不能重複、不能是純數字、不能含 `|`、`~`），`tests/event-ids.test.cjs` 會擋。
+  - 事件裡的子種子（主人選 A）：`doChoice` 的 `reseed(步數, 節點, G.ev, 選項)` 現在用事件代號，所以城市、回訪旅館事件裡的擲骰結果和 v0.75.7 不同。證明用的「子種子換回第幾張」（對照組）只在測試工具 `tools/legacy-ev-seed.cjs`，不在遊戲程式裡。
+  - 舊存檔（不轉換）：`migrateG` 清掉數字的 `G.evSeen`；停在事件中途、`G.ev` 是數字或事件代號已不存在的，`saveGone` 擋下（選單不給讀、讀檔與多人開房都提示開新局），`tests/save-fixtures.test.cjs` 檢查。
+  - 重播證明鏈（`archive/chain.json` 第 2、3 段）：v0.75.7 基準封存在 `tests/baselines/replay/archive/v0.75.7/`（含當時的 `EVPOOL` 順序 `evpool-order.json`）。第 2 段：對照組和 v0.75.7 只差在 `G.ev`／`G.evSeen` 的寫法（4,530 步，換成代號後 5,742 步全部相同，`tech-debt-4-2-evid-diff.json`，對照組紀錄在 `archive/tech-debt-4-2-control/`）。第 3 段：同一份遊戲對照組對正式版，26 組都從「第一次在事件裡做選擇」那一步開始不同、之前逐步相同，另 4 組完全相同（`tech-debt-4-2-seed-diff.json`）。刪掉 36 張後的重播和新基準完全相同（5,489 步）。`tools/replay-diff.cjs` 新增 `--kind ev-id`／`seed`、`--save-new`；`tools/replay-compare.cjs` 新增 `--legacy-ev-seed`（只能比對、不能記基準）。函式效果基準沒有重記（注意：`replay-compare.cjs --record` 也會重寫 `fn-effects.json`，重記重播時要確認它沒變或另外說明）。
+  - `tests/combat-characterization.test.cjs`：`full-maggie-s3` 會在事件裡擲骰，基準跟著子種子改；舊基準保留成 `LEGACY_SEED_GOLDEN`，新增一段測試用對照組跑、必須和舊基準完全相同。其他 5 組不變。
+  - 封存：`docs/archive/hotel-events-ch1.md`（給人看，文字原封不動）＋`.json`（給程式用），由 `tools/export-events-archive.cjs` 從 commit `5304fdf`（36 張事件）、`f73f29e`（`HG1`～`HG4`）直接匯出（`--check` 檢查和重新匯出一字不差、`--spot 代號,…` 和來源 commit 的原始碼逐字比對；40 項 256 段文字全部一字不差）。這 40 項沒有 getter 或函式欄位（工具有處理：getter 列原始碼和每種狀態的結果）。工具要讀 git 歷史，CI 淺層 clone 跑不了，所以沒有放進自動測試。
+  - 刪除：第一章旅館事件 36 張（走廊 14 張、電梯井／消防梯／廚房／洗衣房／地下／停車場專用牌 22 張；走廊前 8 張的選項代號沿用 `HG1.1` 等，跟著消失）；`engine_b.js` `ambientSpec` 只給 `smoke` 事件播 9 秒火警聲的分支（主人選 A）。`story_events.js` 保留「第一章：更多隨機事件」那一行標題（`tools/split_index.py` 認檔用）。內容快照：36 個路徑列在 `tests/baselines/content/removals/tech-debt-4-2.json`，`snapshot-classify --removed` 證明沒有其他差異；跨檔案修改棘輪仍是 0。
+  - 測試的改動（逐項）：`order-lock` 的 `EVPOOL` 清單只拿掉這 36 個（剩下 48 個順序不變）；`hotel-stage` 拿掉測 C、D、F、H、G、P 專用牌的兩行（商人的檢查留著）；`audio` 拿掉兩段測火警聲的測試，第二段後半「載入完成前離開不會晚播」（測發電機）留下來改成獨立一段；`polish-v0670` 原本用 `lights` 的失敗結果測 `hs:'thud'`，改用同樣是扣血＋`hs:'thud'` 的 `yh2a`；`helpers/env-compat` 拿掉 36 張的分類；`choice-ids`、`zone`、`time`、`hotel-stage`、`bow-rain`、`audio` 的寫法從 `EVPOOL[i]`／`findIndex` 改成代號（檢查內容不變）。`tests/guard.test.cjs` 沒動。
+- 下一步：第 4 步刪除 PR（三）（ZONES）→ 第 5 步（規則改版寫進 `docs/RULES.md`）。
 
 ## 下一步開發待辦（依主人排定順序）
 1. **選擇卡／情境探索推廣**：旅館情境探索主人玩過確認節奏後，再逐步推進其他城市地點加深（長度不少於旅館）。
@@ -105,6 +114,8 @@
 5. **三陣營未完內容**：梟首（據點先問主人）、零號病例兩階段、作戰指揮官與月台三方戰、劫匪精英；港口運柴油到電廠路線；市電恢復後夜間遭遇；碎片商店骨架、委託、初始資金（掉錢先問主人）。
 
 ## 已知擱置或待觀察事項（主人已定案暫緩，勿自行改動）
+- **火警音效 `firealarm`（主人 2026-12-02 要求記錄成「目前沒用到的素材」、先留著）**：查證後它其實還有一處在用——三樓開場 `AO3` 的 `onEnter` 會響一聲 `snd('firealarm',.6,4000)`。沒用到的只有「持續 9 秒的火警聲」這個用法：原本只有旅館事件 `smoke` 會播，第 4 步刪除 PR（二）刪掉事件和 `engine_b.js` 那段程式後，沒有地方再播持續的火警聲。音檔與音效表都保留。
+- **三樓卡 `AD3`「把偵測器拆下來」關警報沒有效果（主人 2026-12-02：之後旅館重做時處理）**：選項結果有 `audioStop:'firealarm'`（`engine_b.js` 會設 `G.audioAlarmOff`），但本來就沒有任何地方為 `AD3` 播放持續的警報聲（以前只有 `smoke` 事件會播），所以「拆下來，安靜了」沒有對應的聲音變化。
 - **QA 三項既有暫緩（`todo`）**：環境相容 3 組（原本 9 組，其中 6 組是一樓舊事件格 E3／E3x，第 4 步刪除 PR（一）刪掉後跟著消失；剩下的等地圖重做一併處理）、舊「恐懼完全不顯示數字」測試（現已定案紀錄顯示壓力實際增減 `±N`）、音效對應表缺口（之後慢慢補齊）。
 - **偶發紀錄備查**：
   - CI `tests/qte-browser.cjs` 偶爾在 Q13a 結束清理戰鬥（連點普攻 60 下）時因連續未命中逾時，重跑即過。

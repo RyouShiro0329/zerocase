@@ -196,7 +196,7 @@ test('街道段每段都有一個搜索點，只能挑一件，挑完往前走',
  assert.notEqual(g.run('G.node'),'J2s','翻完往前');assert.equal(g.run('G.players[0].items.battery'),2);
 });
 test('街道段的隨機牌：每段有自己的牌；地鐵站抽不到戶外的牌，街區中段照樣抽得到',()=>{const g=setup();
- const ids=L=>JSON.parse(g.run(`JSON.stringify(evCands({L:'${L}'}).map(i=>EVPOOL[i].id))`));
+ const ids=L=>JSON.parse(g.run(`JSON.stringify(evCands({L:'${L}'}).map(i=>evById(i).id))`));
  for(const L of ['J','K','M','Q','U','V'])assert.ok(EVn(g,L)>=2,L);
  assert.ok(ids('U').every(id=>/^su_/.test(id)),'地鐵站只有地鐵站的牌：'+ids('U'));
  for(const id of ['scooter','drone','pack','rain'])assert.ok(ids('Z').includes(id),'街區中段還有 '+id);

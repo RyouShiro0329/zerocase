@@ -23,7 +23,7 @@ const KEEP=`(()=>{if(!G||!G.players||G.over)return;for(const p of G.players){p.d
 const HOOK=`(()=>{if(globalThis.__RM)return;const R=globalThis.__RM={nodes:{},shown:{},taken:{},ev:{},evShown:{},evTaken:{},calls:{},Lchg:{}};
  const L0={};for(const id of Object.keys(N))L0[id]=N[id].L;R.L0=L0;
  const inc=(o,k)=>{o[k]=(o[k]||0)+1};
- const key=i=>{try{const c=choices()[i];if(!c)return null;return (G.ev!=null?'~'+EVPOOL[G.ev].id:G.node)+'|'+chId(c)}catch(e){return null}};
+ const key=i=>{try{const c=choices()[i];if(!c)return null;return (G.ev!=null?'~'+G.ev:G.node)+'|'+chId(c)}catch(e){return null}};
  const wrapA=(name,pre)=>{const f=globalThis[name];if(typeof f!=='function')return;globalThis[name]=async function(...a){try{pre&&pre(...a)}catch(e){}inc(R.calls,name);return f.apply(this,a)}};
  const wrapS=(name,pre)=>{const f=globalThis[name];if(typeof f!=='function')return;globalThis[name]=function(...a){try{pre&&pre(...a)}catch(e){}inc(R.calls,name);return f.apply(this,a)}};
  const ent=enterNode;enterNode=async function(id){inc(R.nodes,String(id));const r=await ent.apply(this,arguments);if(G&&G.node)inc(R.nodes,G.node);try{R.snap()}catch(e){}return r};/* 進節點後的第一個畫面也要記（起點、自動前進的節點） */
@@ -32,8 +32,8 @@ const HOOK=`(()=>{if(globalThis.__RM)return;const R=globalThis.__RM={nodes:{},sh
  wrapA('doPlain',i=>{const k=key(i);if(k)inc(G.ev!=null?R.evTaken:R.taken,k)});
  wrapA('xpSplitResolve',()=>{for(const [pid,i] of Object.entries(G.votes||{})){const k=key(i);if(k)inc(R.taken,k)}});
  for(const n of ['dkDraw','forkTake','forkPick','dkFork','exNext','exDraw','opNext','zLeave','buildZones','zMapHtml','zEff'])wrapS(n);
- R.snap=()=>{if(!G)return;if(G.ev!=null){inc(R.ev,EVPOOL[G.ev].id)}
-  if(G.phase==='node'&&!G.over){try{for(const c of choices())if(visible(c))inc(G.ev!=null?R.evShown:R.shown,(G.ev!=null?'~'+EVPOOL[G.ev].id:G.node)+'|'+chId(c))}catch(e){}}
+ R.snap=()=>{if(!G)return;if(G.ev!=null){inc(R.ev,G.ev)}
+  if(G.phase==='node'&&!G.over){try{for(const c of choices())if(visible(c))inc(G.ev!=null?R.evShown:R.shown,(G.ev!=null?'~'+G.ev:G.node)+'|'+chId(c))}catch(e){}}
   for(const id in L0)if(N[id]&&N[id].L!==L0[id])R.Lchg[id]=N[id].L};
 })()`;
 

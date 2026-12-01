@@ -3,7 +3,7 @@
 // 每個節點的 onEnter／tx 在 24 組固定狀態下執行的結果也要和基準相同。
 // 基準是在整理補丁之前記的（tests/baselines/replay/）。內容是刻意改的時候才重記：node tools/replay-compare.cjs --record，PR 寫原因。
 // 主人 2026-12-01 定案：重記只限差異已逐項解釋清楚的情況；舊基準封存在 tests/baselines/replay/archive/（不覆蓋），差異說明用 tools/replay-diff.cjs 產生，
-// 記在 archive/chain.json，這裡檢查舊基準 → 差異說明 → 新基準的總雜湊接得上。函式效果基準（fn-effects.json）沒有重記過。
+// 記在 archive/chain.json，這裡檢查舊基準 → 差異說明 → 新基準的總雜湊接得上（每段的「種類」：drop 拿掉看不到的選項、ev-id 事件編號換成代號、seed 事件子種子改用代號，見 tools/replay-diff.cjs）。函式效果基準（fn-effects.json）沒有重記過。
 const test=require('node:test'),assert=require('node:assert');
 const fs=require('node:fs');
 const R=require('../tools/replay-compare.cjs');
@@ -30,8 +30,22 @@ test('重記過的重播基準接得上舊基準：每一段的差異都有逐�
   for(const r of d.組){const o=old.find(x=>x.id===r.id),n=nu.find(x=>x.id===r.id);
    assert.equal(r.刪除前總雜湊,o.all,c.差異+' 第 '+r.id+' 組接不上舊基準');assert.equal(r.刪除後總雜湊,n.all,c.差異+' 第 '+r.id+' 組接不上新基準');
    assert.deepEqual(r.刪除前逐步雜湊,o.steps);assert.deepEqual(r.刪除後逐步雜湊,n.steps);
+   const kind=c.種類||'drop';assert.equal(d.種類||'drop',kind,c.差異+' 的種類和 chain.json 不同');
+   if(kind==='seed'){
+    // 事件子種子改用代號（技術債第 4 步刪除 PR（二））：同一份遊戲，對照組對正式版。第一個不同的步驟之前逐步相同，那一步一定是在事件裡做選擇
+    if(r.刪除前總雜湊===r.刪除後總雜湊){assert.equal(r.子種子,null);assert.equal(r.相同步數,o.steps.length);continue}
+    assert.ok(r.子種子&&r.子種子.在事件裡做選擇,'第 '+r.id+' 組第一個不同的步驟不是在事件裡做選擇');
+    const k=r.子種子.第一個不同的步驟;assert.equal(r.相同步數,k);
+    assert.deepEqual(o.steps.slice(0,k),n.steps.slice(0,k),'第 '+r.id+' 組在第一次在事件裡做選擇之前就不同');assert.notEqual(o.steps[k],n.steps[k]);
+    continue}
    assert.equal(r.相同步數+r.差異步驟.length,o.steps.length,'第 '+r.id+' 組步數對不上');
-   for(const s of r.差異步驟){assert.ok(s.一致,'第 '+r.id+' 組第 '+s.步+' 步拿掉後仍不同');assert.ok(s.拿掉看不到的選項.length>0)}}}
+   for(const s of r.差異步驟){
+    if(kind==='ev-id'){assert.ok(s.一致,'第 '+r.id+' 組第 '+s.步+' 步事件編號換成代號後仍不同');assert.ok(s.換成代號&&(s.換成代號.ev||s.換成代號.evSeen))}
+    else{assert.ok(s.一致,'第 '+r.id+' 組第 '+s.步+' 步拿掉後仍不同');assert.ok(s.拿掉看不到的選項.length>0)}}}}
+ // 子種子那一段（沒辦法逐步列出差異）前面一定要緊接著「事件編號換成代號」那一段，而且那一段的新基準就是子種子那一段的舊基準（對照組）
+ chain.forEach((c,i)=>{if((c.種類||'drop')==='seed'){const p=chain[i-1];assert.ok(p&&p.種類==='ev-id'&&p.新基準===c.舊基準,'子種子那一段前面沒有接對照組的證明')}});
+ // 最後一段的新基準就是現在用的 replay.json
+ assert.equal(chain.at(-1).新基準,'replay.json');
 });
 
 test('函式效果比對：每個節點的 onEnter／tx 執行結果和基準相同',()=>{

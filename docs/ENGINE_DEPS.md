@@ -68,7 +68,7 @@ flowchart TD
 5. **多人權威同步與房主交接**：
    隊友操作經 `act()`（`net.js:85`）寫入 presence 指令序號 → 房主 `onPeers`（`net.js:125`）去重後交由 `handle()`（`engine_d_items.js:131`）執行 → 房主透過 `push()`（節流送 `st`）與 `E()`（送文字 `o`、骰子 `d`、特效、QTE `q`）分片（≤ 4096 bytes）廣播 → 隊友 `onEv` 重組後排入 `pump()`（`net.js:173`）依序播放。房主斷線時 `hostLost` 依序位由下一名隊友接手 `G`，並由 `sneakResume`／`advance` 無縫續跑戰鬥。
 6. **存檔與跨版本遷移**：
-   離開戰鬥回到 `node` 階段時由 `autoSave()`（`ui_panels.js:145`）寫入 `localStorage`（登入帳號另由 `net.js` 同步雲端摘要）。讀檔、多人開房讀存檔前先用 `saveGone`（`engine_d_combat.js:11`）擋下停在已刪除節點的舊存檔（提示開新局，技術債第 4 步）；讀檔時必經 `migrateG`（`engine_d_combat.js:12`）補齊舊版欄位、轉換舊旅館／醫院節點與部位傷勢結構，再由 `zRelocate` 安全放回入口。
+   離開戰鬥回到 `node` 階段時由 `autoSave()`（`ui_panels.js:145`）寫入 `localStorage`（登入帳號另由 `net.js` 同步雲端摘要）。讀檔、多人開房讀存檔前先用 `saveGone`（`engine_d_combat.js:12`）擋下停在已刪除節點、或停在事件中途但 `G.ev` 還是舊格式（第幾張）／事件已刪除的舊存檔（提示開新局，技術債第 4 步）；讀檔時必經 `migrateG`（`engine_d_combat.js:13`；舊格式數字的 `G.evSeen` 在這裡清掉）補齊舊版欄位、轉換舊旅館／醫院節點與部位傷勢結構，再由 `zRelocate` 安全放回入口。
 
 ---
 
@@ -79,4 +79,5 @@ flowchart TD
 3. **候選 3（中高風險・暫不建議）**：拆分戰鬥 `attack`／`foeHit` 的非同步演出與狀態寫入。因牽涉 `snap()` 多人快照時序與 `RNG()` 呼叫順序，除非未來要做無頭伺服器運算，否則維持現有測試環境替換邊界（`game-vm.cjs`）成本最低、最穩定。
 4. **技術債第 4 步（2026-12-01，`tools/reach-measure.cjs` 量測；清單與影響見 Claude 專案 `zerocase/MEASURE_UNUSED.md`）**：
    - **刪除 PR（一）已完成**：`engine_c_explore.js` 的抽牌格與選路翻牌（`dkDraw`、`dkFork`、`dkForkN`、`forkCs`、`forkTake`、`forkPick`、`FKC`、`dkOn`）、v0.62 走廊行動（`exNext`、`exDraw`、`exSt`、`EXS`、`EXANC`），`engine_c_surv.js` 的 `enterNode` 抽牌格分支與 `applyRes` 的選路、`hub` 分支、`G.dk.ret` 接回；三樓 `XPL.A.draw` 的通用牌補牌與 `N[id].L='A'`（遊戲進行中不再有任何地方寫共用劇情資料 `N`）；`migrateG` 的 v0.59～v0.63 三樓舊存檔轉換。`dkPrep` 只剩路況（照種子先抽掉原本決定開格的那一個亂數，路況和刪除前一樣；`G.dk` 的 `seen`／`cc`／`ret` 欄位照舊留在存檔裡，存檔格式不變）。停在已刪除節點的舊存檔由 `saveGone`（`engine_d_combat.js`）在讀檔、開房前擋下來，提示開新局。
-   - 待做：PR（二）隨機事件改記代號並刪掉第一章 36 張旅館事件；PR（三）停用的區域系統（`buildZones` 與 `z*` 系列，`ZONES` 是空表；上鎖提示 `zLockClick`／`zWhy`／`zPlace`／`zLockNote` 單向路線還在用，要留）。
+   - **刪除 PR（二）已完成**：隨機事件改記事件代號——`evCands`（`engine_c_surv.js`）回傳代號、新增 `evById`；存檔 `G.ev`、`G.evSeen` 存代號，`curNode`、`evTag`、`enterNode` 抽事件、天氣的下雨判斷、`engine_a.js` 的音效掃描都改用代號；`doChoice` 的子種子 `reseed(步數, 節點, G.ev, 選項)` 因此改用事件代號（主人選 A）。刪掉第一章 36 張旅館事件（`story_hotel.js` 的 `EVPOOL` 改成空陣列宣告、`story_events.js` 兩段）與 `engine_b.js` `ambientSpec` 只給 `smoke` 事件用的火警聲。證明用的「事件子種子換回第幾張」只在測試工具 `tools/legacy-ev-seed.cjs`，不在遊戲程式裡。
+   - 待做：PR（三）停用的區域系統（`buildZones` 與 `z*` 系列，`ZONES` 是空表；上鎖提示 `zLockClick`／`zWhy`／`zPlace`／`zLockNote` 單向路線還在用，要留）。

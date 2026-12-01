@@ -8,13 +8,18 @@ const {analyzeRepo}=require('../tools/audit_deps.cjs');
 
 // v0.73.0 麥琪重製：含麥琪的 4 組基準因規則改變而更新（dar、liao＋guard 不含麥琪，保持原值）
 const GOLDEN={
-  'full-maggie-s3':{status:'PASS',actions:120,result:'action-cap',node:'Z3',clock:3408,kills:10,taken:31,wounds:1,rounds:30,traceSha:'d2b0c658b94af721'},/* v0.73.1 趁勝追擊改四下、v0.74.0 困獸之鬥：含麥琪的整局軌跡因此改變；其他角色、其他情境基準不變 */
+  'full-maggie-s3':{status:'PASS',actions:44,result:'death',node:'Q2s',clock:503,kills:8,taken:25,wounds:0,rounds:18,traceSha:'e7f8da97cfb4c73f'},/* 技術債第 4 步刪除 PR（二）（主人 2026-12-02 選 A）：事件的子種子改用事件代號，這一局在事件裡擲骰的結果跟著變；用對照組（子種子換回 v0.75.7 的第幾張）跑仍和舊基準 LEGACY_SEED_GOLDEN 完全相同，見下面第二個測試。其他 5 組沒有在事件裡做選擇，不變 */
   'full-dar-s5':{status:'PASS',actions:57,result:'death',node:'ED3',clock:642,kills:5,taken:16,wounds:0,rounds:13,traceSha:'596816ef065af05c'},
   'full-trio-s2':{status:'PASS',actions:23,result:'death',node:'A3',clock:141,kills:5,taken:66,wounds:1,rounds:11,traceSha:'ac8f9a1d4135611c'},
   'arena-inf-mix-s7':{status:'PASS',actions:13,result:'arena-victory',node:'A4',clock:20,kills:3,taken:11,wounds:1,rounds:7,traceSha:'07ce284b0507379f'},
   'arena-v025-s9':{status:'PASS',actions:12,result:'arena-victory',node:'OE11',clock:20,kills:6,taken:39,wounds:1,rounds:12,traceSha:'1ef31a98f059d9d2'},
   'arena-acru-hum-s11':{status:'PASS',actions:10,result:'arena-victory',node:'CA1',clock:20,kills:5,taken:28,wounds:1,rounds:5,traceSha:'ddea9808034364c9'}/* v0.73.1：含麥琪，趁勝追擊改四下 */
 };
+
+// v0.75.7 的基準（事件子種子還用「第幾張」）。對照組（tools/legacy-ev-seed.cjs，只在測試機器裡把子種子換回第幾張）必須和它完全相同，
+// 證明 full-maggie-s3 的改變只來自事件子種子，其他行為都沒變。原本那一行（v0.73.1～v0.75.7）：
+// 'full-maggie-s3':{status:'PASS',actions:120,result:'action-cap',node:'Z3',clock:3408,kills:10,taken:31,wounds:1,rounds:30,traceSha:'d2b0c658b94af721'},/* v0.73.1 趁勝追擊改四下、v0.74.0 困獸之鬥：含麥琪的整局軌跡因此改變；其他角色、其他情境基準不變 */
+const LEGACY_SEED_GOLDEN={'full-maggie-s3':{status:'PASS',actions:120,result:'action-cap',node:'Z3',clock:3408,kills:10,taken:31,wounds:1,rounds:30,traceSha:'d2b0c658b94af721'}};
 
 const CASES=[
   {id:'full-maggie-s3',seed:3,opt:{maxActions:120,policy:'tactical',builds:[{kind:'maggie'}]}},
@@ -36,6 +41,14 @@ test('歸位等價鎖定：單人、小隊、三陣營與新敵人固定種子�
     };
     assert.deepEqual(snap,GOLDEN[c.id],`情境 ${c.id} 行為偏離基準`);
   }
+});
+
+test('事件子種子對照組：子種子換回 v0.75.7 的第幾張，full-maggie-s3 和 v0.75.7 的基準完全相同',async()=>{
+  const LE=require('../tools/legacy-ev-seed.cjs');
+  for(const [id,want] of Object.entries(LEGACY_SEED_GOLDEN)){const c=CASES.find(x=>x.id===id);
+    const r=await simulate(c.seed,Object.assign({},c.opt,{onReady:LE.onReadyFor(LE.legacyOrder())}));
+    const traceSha=crypto.createHash('sha256').update(JSON.stringify(r.trace)).digest('hex').slice(0,16);
+    assert.deepEqual({status:r.status,actions:r.actions,result:r.result,node:r.node,clock:r.metrics.clock,kills:r.metrics.kills,taken:r.metrics.damageTaken,wounds:r.metrics.woundsTotal,rounds:r.metrics.rounds,traceSha},want,`對照組 ${id} 和 v0.75.7 的基準不同`)}
 });
 
 test('環境抵抗與訊息轉送：醫院地下室廢氣 RESIST_EFFECTS.exhaust、加氯室與 msgTo 行為完整保留',async()=>{
