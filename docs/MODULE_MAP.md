@@ -2,7 +2,7 @@
 
 修改前先查這張表定位檔案與行號，直接開啟對應單一檔案閱讀，**不要把無關模組或根目錄生成品 `index.html` 讀進上下文**。
 所有 `src/*.js`（共 33 個模組，**全專案單檔皆 ≤ 93 KB**（技術債第 3b 步旅館依地點重新分檔後，最大的是 `engine_d_combat.js` 約 89 KB，劇情檔最大是旅館三樓 `story_hotel_3f.js` 約 74 KB），且各自語法獨立完整）依 `src/manifest.json` 順序串接至單一 `<script>`，共用全域範圍。
-跨模組相依與狀態流見 `docs/ENGINE_DEPS.md`；單一符號或節點修補鏈可用 `node tools/audit_deps.cjs --symbol <名稱>` 或 `--node <節點代號>` 秒查。
+跨模組相依與狀態流見 `docs/ENGINE_DEPS.md`；單一符號或節點修補鏈可用 `node tools/audit_deps.cjs --symbol <名稱>` 或 `--node <節點代號>` 秒查。哪些節點、選項、隨機事件實際走不到，用 `node tools/reach-measure.cjs` 量（技術債第 4 步；結果清單在 Claude 專案 `zerocase/MEASURE_UNUSED.md`）。
 
 ## 一、建置設定與介面外殼
 
@@ -54,7 +54,7 @@
 | `src/engine_a.js` | 309 | 43 KB | L1 亂數種子（`RNG`、`reseed`）、工具函式、L19 劇情音效與結果標記的欄位說明（標記本身寫在各地點檔）、L41 遊戲狀態 `G` 與 `newRun`、L120 屬性影響 `statEffects`／`statMod`、L154 建角 `makePlayer`、L193 難度 `DIFF`、L210 素材載入器 `ZC_ASSET_LOADER`（`ZC_ASSET_INDEX` 由 `build.cjs` 注入） |
 | `src/engine_b.js` | 333 | 35 KB | L1 音效表（`SFILES`、`SFX_OFFSET`、`SYN` 合成音、`SCUE` 組合槍聲）、L122 戰鬥配樂 `beginEncounterBgm`／`BGM_MIX`、L158 `sfx`／`snd`、L220 擲骰動畫 `dice`／`check`、L306 敘事輸出 `out`／`outMe` |
 | `src/engine_c_surv.js` | 724 | 70 KB | L1 生存值與壓力（`loseSan`、`setFear`、`relax`）、L28 `addAlarm`／`alarmRaid`、L74 時間 `passTime`、L156 污染區與廢氣 `toxTime`／`chlorineExposure`／`hspAir`、L207 12 天階段 `STAGES`、L286 搜索 `canSearch`／`deepSearchRes`、L314 **選項代號 `chId`／`usedKey`／`chIdx`（「做過了」記代號）**、L356 節點進入 `enterNode`、L421 察覺徵兆、L487 執行選項 `doChoice`／`doPlain`／`doCheck`／`applyRes`、L518 選項動作音 `optionFoley`、L681 商店 |
-| `src/engine_c_explore.js` | 380 | 40 KB | L1 舊區域（區域表停用留空，`buildZones` 不做事）與單向路線檢視（L45 `buildRoute` 只建對照表 `RN`、不改節點／`rtView`）、L120 區域警戒狀態與波次組態（`ALV`／`smallWave`／`bigWave`）、L143 妲爾靈界橋樑 `darBridge`、L185 選擇卡引擎 `dkDraw`、L230 探索主動技能 `exploreSense`／`exploreSearch`、L315 **情境探索引擎（`xpDraw`／`xpNext`）與 L363 多人分頭行動 `xpSplitResolve`** |
+| `src/engine_c_explore.js` | 380 | 40 KB | L1 舊區域（區域表停用留空，`buildZones` 不做事）與單向路線檢視（L45 `buildRoute` 只建對照表 `RN`、不改節點／`rtView`）、L120 區域警戒狀態與波次組態（`ALV`／`smallWave`／`bigWave`）、L143 妲爾靈界橋樑 `darBridge`、L185 選擇卡引擎 `dkDraw`（第 4 步量測：走不到，待主人決定刪除）、L230 探索主動技能 `exploreSense`／`exploreSearch`、L315 **情境探索引擎（`xpDraw`／`xpNext`）與 L363 多人分頭行動 `xpSplitResolve`** |
 | `src/engine_d_combat.js` | 752 | 88 KB | L9 舊存檔轉換 **`migrateG`**、L135 開戰與先制 `startFight`／`rollInit`、L266 警戒亂入 `alarmJoin`、L282 回合結束 `roundEnd`、L301 敵人承傷 `applyDmg`、L321 **四部位傷勢 `wound*` 與抵抗 `resistCheck`**、L411 **玩家攻擊 `attack`／對策 `tactic`／技能 `charSkill`**、L600 指令佇列 `fightAct`／`execAct`、L692 撤離與結束 `evacuatePlayer`／`finishEvacuation`／`endFight` |
 | `src/engine_d_foes.js` | 313 | 35 KB | L1 **三陣營全部敵人 AI 與招式結算**：選招與軍方名額、L32 `foeDmg`／`hitFx`／`hurt`、L64 **戰鬥 QTE 與危險檢定（`qteHit`／`hzHit`／`foeHit`）**、L140 隊長指令／索命客／軍方與主回合 `foeAct`、L224 v0.25 五種新敵人（`predAct`／`harvAct`／`qdAct`／`arsAct`／`ohAct`）、L276 陣營互打 `foeVsFoe`／擊殺掉落 `kill`／`foeLoot` |
 | `src/engine_d_maggie.js` | 95 | 9 KB | **麥琪專屬機制**：L4 格鬥節奏 `rhyAdd`／`rhyHurt`／`rhySettle`、本能反制 `counterArm`／`counterTry`／`counterHit`、冠軍指虎與外套、律師證專屬鎖 `gearLocked`／`itemLocked`、交涉與談判 `negBonus`、據理力爭 `argueCan`／`argueUse`、介面 `rhyMarkup`／`maggieAbilityRows`、舊存檔 `maggieMigrate` |

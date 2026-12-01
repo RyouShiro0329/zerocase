@@ -52,7 +52,8 @@ const SIM_ALLOWED_OPTS=new Set([
  'maxActions','faultSeed','policy','rngMode','builds','diff','mode',
  'startNode','goalDay','goalNode','arenaLv','arenaNode','arenaSpec','arenaSetup',
  'reactionRate','qteKeyP','lockGear','initialWear','includeTrace',
- 'htmlPath','onStep'/* 技術債第 3 步重播比對：指定 index.html、每個動作後回呼（不影響模擬本身） */
+ 'htmlPath','onStep'/* 技術債第 3 步重播比對：指定 index.html、每個動作後回呼（不影響模擬本身） */,
+ 'onReady'/* 技術債第 4 步量測：開局後、進起點前回呼一次（裝記錄用的鉤子，不影響模擬本身） */
 ]);
 
 function normalizeBuilds(builds){
@@ -532,6 +533,7 @@ async function simulate(seed,rawOpts={}){
  const start=performance.now(),errors=[];
  const choose=rng(seed^0x9e3779b9),reaction=rng(seed^0x51ed270b),legacyRandom=rng(seed),cosmetic=rng(seed^0x243f6a88);
  const htmlPath=rawOpts.htmlPath??undefined,onStep=typeof rawOpts.onStep==='function'?rawOpts.onStep:null;
+ const onReady=typeof rawOpts.onReady==='function'?rawOpts.onReady:null;
  const g=load(htmlPath,{
   ...(rngMode==='engine'?{
    beforeRun(c){
@@ -602,6 +604,7 @@ async function simulate(seed,rawOpts={}){
   await run(`UI.snd=0;UI.bgm=0;UI.spd=.3;MYPID='p1';ROLE=${JSON.stringify(isMp?'host':'solo')};draw=()=>{};push=()=>{};flush=async()=>{};out=(t,k)=>LOG.push([String(t),k||'']);showDice=async()=>{};showChapter=async()=>{};encounter=async()=>{};sndW=async()=>0;askCode=async()=>'';${qteInit}
    newRun(${JSON.stringify(party)},{diff:${JSON.stringify(diff)},cd:'off'},${JSON.stringify(isMp?'mp':'solo')});`);
   row.gameSeed=await run('G.sd');
+  if(onReady)await onReady(run);
 
   if(Array.isArray(initialWear)&&initialWear.length){
    await run(`(async()=>{for(const p of G.players)for(const wk of ${JSON.stringify(initialWear)}){addIForce(p,wk,1);await wearItem(p,wk)}for(const p of G.players)autoTools(p)})()`);
