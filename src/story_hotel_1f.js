@@ -25,7 +25,7 @@ I:{loc:'旅館',az:'hotel',d:0,seq:['I1','I2']}
 });
 Object.assign(N,{
 /* ---------- E 一樓 ---------- */
-E1:{L:'E',n:'一樓走廊',next:'E2',
+E1:{L:'E',n:'一樓走廊',next:'EXN',
  t:`一樓沒有燈。不是停電的那種暗，是連緊急照明都沒有的那種暗。你站在樓梯口，眼睛花了很久才適應，只能勉強看見走廊的輪廓。遠處接待大廳的方向，透進一點點街燈的橘光。
 
 走廊東端，有個東西正貼著牆移動。很慢。它停了下來，像是在聽。`,
@@ -177,7 +177,7 @@ H1:{L:'E',n:'洗衣房',next:'H2',
   {t:'q',l:'看清楚洗衣機裡那張臉',k:'PER',d:11,s:'感知檢定',ok:{t:`那張臉在眨眼。是一個穿洗衣房制服的年輕女人，整個人縮在滾筒裡，膝蓋抵著胸口。她看到你，拚命搖頭，又指了指門外。
 
 你等了一下，確定走廊沒有東西，才把門拉開。她爬出來的時候全身都在抖，把口袋裡的東西全塞給你，小聲說：「員工通道往停車場的那扇門……下面不要開燈。」然後她往樓上跑了。`,r:{items:{coffee:1,lighter:1},flag:'laundryoff'},p:{fear:-6}},ng:{t:'你湊近玻璃的時候，那張臉猛地撞了上來。玻璃窗的卡榫鬆了，門彈開，一個穿洗衣房制服的人從滾筒裡爬了出來。',p:{fear:8},fight:{n:1,mode:'ambush',names:['滾筒裡的感染者']}},id:'H1.0',once:1,solo:1,spot:'face'},
-  {t:'sd',l:'在布巾架翻找',need:'linenkey',ok:{t:'布巾室的鐵櫃裡堆滿了乾淨的床單和毛巾，最下層還有一個員工急救箱。',r:{items:{cloth:3,bandage:2,iodine:1}}},id:'H1.1',solo:1,spot:'linen'},
+  {t:'sd',l:'在布巾架翻找',need:'linenkey',ok:{t:'布巾室的鐵櫃裡堆滿了乾淨的床單和毛巾，最下層還有一個員工急救箱。',r:{items:{cloth:3,bandage:2,iodine:1}}},id:'H1.1',solo:1,spot:'linen',lock:'布巾架的櫃門上了鎖，要找到鑰匙。',lockT:'洗衣房的布巾架',door:1},
   {t:'sd',l:'在籃子裡翻找',k:'PER',d:11,s:'感知檢定',ok:{t:'有人把東西忘在制服口袋裡：一支打火機，還有一包壓扁的香菸。',r:{items:{lighter:1,cigarette:2,sock:1}}},ng:{t:'你翻到一件制服，口袋裡全是黏稠的東西。',p:{inf:2}},id:'H1.2',solo:1,spot:'basket'},
   {t:'mv',l:'往前走',ok:{t:'你踩著積水，往宿舍那頭走。'},id:'H1.3'}],split:1},
 // 二樓員工宿舍：休息
@@ -339,7 +339,7 @@ H5:{L:'E',n:'員工宿舍・交誼室',
 手還在抖，可是比剛才好一點了。`,p:{fear:-8}},id:'H5.2',solo:1,spot:'sofa'},
   {t:'mv',l:'往前走',ok:{t:'你離開交誼室。'},id:'H5.3'}],split:1},
 /* ---------------- 一樓 E（前場、員工通道、廚房、洗衣房） ---------------- */
-EXN:{L:'E',n:'一樓',t:'',c:[],xpm:1},
+EXN:{L:'E',n:'一樓',t:'',c:[],xpm:1,next:'F4'},
 EXQ:{L:'E',n:'一樓・繼續翻',get t(){return `看得到的你先拿了。底下、夾層和角落還有沒翻到的地方，要翻下去，得再多花上一陣子。`},
  get c(){const g=GG(),from=g&&g.xp&&g.xp.dq&&g.xp.dq.from;if(!from||!N[from])return [LV0];if(C.has(from))return C.get(from);
    const cs=(N[from].c||[]).filter(c=>c.t==='sd'&&!c._hid).map(c=>XPMRG(c,{_xpDeep:1,solo:undefined,spot:undefined}));const o=cs.concat([LV0]);C.set(from,o);return o}},

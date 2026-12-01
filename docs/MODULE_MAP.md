@@ -23,7 +23,7 @@
 ## 三、劇情與地圖模組（`N` 節點、`EVPOOL` 事件、`XPL` 情境探索）
 
 > **一個地點的完整定義只在一個檔案**（技術債整理第 3a 步：城市、設施、中樞、醫院、事件、地點規則；第 3b 步：旅館。2026-12-01）。旅館三樓太大，照 `N` 的順序切成前後兩個檔（`story_hotel_3f.js`、`story_hotel_3f_scenes.js`）。
-> 改節點前先跑 `node tools/show-node.cjs <代號>`，看完整定義與出處；還沒整理的跨檔案修改（`engine_c_explore.js` 的路線接線，第 3c-2 步）用 `node tools/content-snapshot.cjs --layers` 列出。
+> 改節點前先跑 `node tools/show-node.cjs <代號>`，看完整定義與出處；跨檔案修改第 3c-2 步起已歸零（棘輪 0；`node tools/content-snapshot.cjs --layers` 會列出新增的，新增一處測試就失敗）。單向路線的接線（`next`、搜索點 `sr`、搜索點的房間選項、上鎖選項的 `lock`／`lockT`／`door`／`nomemo`）都直接寫在各地點檔的節點裡，和 `ROUTE` 一致由 `tests/route-wiring.test.cjs` 檢查。
 > 第 3c-1 步起，劇情的音效與結果標記（`audio`、`audioFlag`、`audioStop`、`hs`、`resist`）直接寫在各地點檔的節點、選項、結果裡（欄位說明在 `engine_a.js` L19）；睡覺、小睡選項也直接寫好（寫法見 `rules_sleep.js`，`tests/rules-sleep.test.cjs` 檢查）。
 > **manifest 的順序有意義**：`rules_sleep.js` 在所有地點檔之前（`napC` 載入時就要用）；`story_hotel.js` 是第一個地點檔（宣告 `LV`、`N`、`ROUTE`、`XPL`、`EVPOOL`、`END`）；`story_events.js` 照原本的事件順序（影響抽事件）；同一個地點的節點在 `N` 裡的前後順序不能變（休息點、選擇卡牌庫 `dkList`、地圖紀錄照順序走）。
 > 旅館各檔：每個節點寫成一整個定義。原本事後用 `Object.defineProperty` 加上的 getter（原文是 `get(){…}`）用 `hGet(節點,{欄位:{get(){…}}})` 直接寫在定義裡；`$` 開頭的常數是原本就在好幾處共用的同一個物件；節點的 getter、函式要用的常數寫在檔案開頭的區塊裡（只有那個節點用、值不同的，寫在節點自己的小區塊）。
@@ -40,7 +40,7 @@
 | `src/story_events.js` | 286 | 57 KB | **全部隨機事件**（EVPOOL；story.js 開頭 8 張除外）：L6 旅館、L37 街區、L69 流浪商人、L78 天數事件（劫匪、影子、滅菌）、L101 賣水、L107 旅館各區專用牌（c_cable～p_trunk）、L180 回訪旅館（yh1a～yh4c）、L237 黑市傳聞、L242 街道段專用牌。**順序會影響抽事件，新增一律加在最後** |
 | `src/story_street.js` | 386 | 46 KB | **街區**：L7 `CHAPTERS`、L8 地點規則、L17 路線、L27 前街 `J`（L83 搜索點）、L92 後巷 `K`、L150 便利商店 `M`（L207 員工休息室 `M2t`）、L242 封鎖線 `Q`、L299 地鐵站 `U`、L351 十字路口 `V` |
 | `src/story_city_hub.js` | 161 | 24 KB | **街區中樞 `Z`、北口檢查站 `X`、回訪的旅館 `Y`**：L15 `zTx`、L18 睡覺選項 `sleepC`、L24 旅館階段 `hotelStage`／`hotelTx`／`YD`／`hotelDecision`、L40 `Z0`（各地點入口）、L77 檢查站、L108 旅館大廳 `Y0`、L125 決定牌、L144 地下室鐵門、L158 撤離結局 |
-| `src/story_hospital.js` | 583 | 73 KB | **聖瑪莉醫院**：L5 地點規則（`O`、`OF`、`OB`）、L16 急診、L249 四樓、L417 地下室、L559 救護車道 `Orv`、L578 三層路線 |
+| `src/story_hospital.js` | 587 | 74 KB | **聖瑪莉醫院**：L5 地點規則（`O`、`OF`、`OB`）、L16 急診、L249 四樓、L421 地下室、L563 救護車道 `Orv`、L582 三層路線 |
 | `src/story_city.js` | 214 | 37 KB | **城市**：L13 `pwNow`、L24 警察局 `L`、L77 購物中心 `S`、L130 武器店 `N`、L161 消防局 `T`、L192 配電站 `W` |
 | `src/story_acru.js` | 149 | 26 KB | **A.C.R.U.**：L19 `acruDisg`／`campFt`／`gateFt`、L24 舊貨運場營地 `CA`（盤問版偽裝選項直接寫在原本的偽裝選項後面）、L78 陸軍後備中心 `BA`、L147 結局 `END_heli` |
 | `src/story_infra.js` | 190 | 37 KB | **南岸電廠 `PP`、東岸淨水廠 `WP`**：L14 `ppFt`、L17 電廠、L125 `wpGang`／`wpTap`、L128 淨水廠 |
@@ -54,7 +54,7 @@
 | `src/engine_a.js` | 309 | 43 KB | L1 亂數種子（`RNG`、`reseed`）、工具函式、L19 劇情音效與結果標記的欄位說明（標記本身寫在各地點檔）、L41 遊戲狀態 `G` 與 `newRun`、L120 屬性影響 `statEffects`／`statMod`、L154 建角 `makePlayer`、L193 難度 `DIFF`、L210 素材載入器 `ZC_ASSET_LOADER`（`ZC_ASSET_INDEX` 由 `build.cjs` 注入） |
 | `src/engine_b.js` | 333 | 35 KB | L1 音效表（`SFILES`、`SFX_OFFSET`、`SYN` 合成音、`SCUE` 組合槍聲）、L122 戰鬥配樂 `beginEncounterBgm`／`BGM_MIX`、L158 `sfx`／`snd`、L220 擲骰動畫 `dice`／`check`、L306 敘事輸出 `out`／`outMe` |
 | `src/engine_c_surv.js` | 724 | 70 KB | L1 生存值與壓力（`loseSan`、`setFear`、`relax`）、L28 `addAlarm`／`alarmRaid`、L74 時間 `passTime`、L156 污染區與廢氣 `toxTime`／`chlorineExposure`／`hspAir`、L207 12 天階段 `STAGES`、L286 搜索 `canSearch`／`deepSearchRes`、L314 **選項代號 `chId`／`usedKey`／`chIdx`（「做過了」記代號）**、L356 節點進入 `enterNode`、L421 察覺徵兆、L487 執行選項 `doChoice`／`doPlain`／`doCheck`／`applyRes`、L518 選項動作音 `optionFoley`、L681 商店 |
-| `src/engine_c_explore.js` | 376 | 40 KB | L1 舊區域與單向路線檢視（`buildRoute`／`rtView`）、L116 區域警戒狀態與波次組態（`ALV`／`smallWave`／`bigWave`）、L139 妲爾靈界橋樑 `darBridge`、L181 選擇卡引擎 `dkDraw`、L226 探索主動技能 `exploreSense`／`exploreSearch`、L311 **情境探索引擎（`xpDraw`／`xpNext`）與 L359 多人分頭行動 `xpSplitResolve`** |
+| `src/engine_c_explore.js` | 380 | 40 KB | L1 舊區域（區域表停用留空，`buildZones` 不做事）與單向路線檢視（L45 `buildRoute` 只建對照表 `RN`、不改節點／`rtView`）、L120 區域警戒狀態與波次組態（`ALV`／`smallWave`／`bigWave`）、L143 妲爾靈界橋樑 `darBridge`、L185 選擇卡引擎 `dkDraw`、L230 探索主動技能 `exploreSense`／`exploreSearch`、L315 **情境探索引擎（`xpDraw`／`xpNext`）與 L363 多人分頭行動 `xpSplitResolve`** |
 | `src/engine_d_combat.js` | 752 | 88 KB | L9 舊存檔轉換 **`migrateG`**、L135 開戰與先制 `startFight`／`rollInit`、L266 警戒亂入 `alarmJoin`、L282 回合結束 `roundEnd`、L301 敵人承傷 `applyDmg`、L321 **四部位傷勢 `wound*` 與抵抗 `resistCheck`**、L411 **玩家攻擊 `attack`／對策 `tactic`／技能 `charSkill`**、L600 指令佇列 `fightAct`／`execAct`、L692 撤離與結束 `evacuatePlayer`／`finishEvacuation`／`endFight` |
 | `src/engine_d_foes.js` | 313 | 35 KB | L1 **三陣營全部敵人 AI 與招式結算**：選招與軍方名額、L32 `foeDmg`／`hitFx`／`hurt`、L64 **戰鬥 QTE 與危險檢定（`qteHit`／`hzHit`／`foeHit`）**、L140 隊長指令／索命客／軍方與主回合 `foeAct`、L224 v0.25 五種新敵人（`predAct`／`harvAct`／`qdAct`／`arsAct`／`ohAct`）、L276 陣營互打 `foeVsFoe`／擊殺掉落 `kill`／`foeLoot` |
 | `src/engine_d_maggie.js` | 95 | 9 KB | **麥琪專屬機制**：L4 格鬥節奏 `rhyAdd`／`rhyHurt`／`rhySettle`、本能反制 `counterArm`／`counterTry`／`counterHit`、冠軍指虎與外套、律師證專屬鎖 `gearLocked`／`itemLocked`、交涉與談判 `negBonus`、據理力爭 `argueCan`／`argueUse`、介面 `rhyMarkup`／`maggieAbilityRows`、舊存檔 `maggieMigrate` |

@@ -589,7 +589,7 @@ ASe:{L:'A',n:'三樓・搜索',next:'AN',
 });}
 Object.assign(N,{
 /* 只是一個記號：enterNode 走到這裡時換成下一個情境 */
-AN:{L:'A',n:'三樓走廊',t:'',c:[],xpm:1},
+AN:{L:'A',n:'三樓走廊',t:'',c:[],xpm:1,next:'A6'},
 /* ---- 搜索深挖（快速翻完，這裡還有仔細翻的地方才出現） ---- */
 AQ:{L:'A',n:'三樓・繼續翻',get t(){return `看得到的你先拿了。底下、夾層和角落還有沒翻到的地方，要翻下去，得再多花上一陣子。`},
  get c(){const g=GG(),from=g&&g.xp&&g.xp.dq&&g.xp.dq.from;if(!from||!N[from])return [AQL];if(AQC.has(from))return AQC.get(from);
