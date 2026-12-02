@@ -3,7 +3,7 @@
 // 每個節點的 onEnter／tx 在 24 組固定狀態下執行的結果也要和基準相同。
 // 基準是在整理補丁之前記的（tests/baselines/replay/）。內容是刻意改的時候才重記：node tools/replay-compare.cjs --record，PR 寫原因。
 // 主人 2026-12-01 定案：重記只限差異已逐項解釋清楚的情況；舊基準封存在 tests/baselines/replay/archive/（不覆蓋），差異說明用 tools/replay-diff.cjs 產生，
-// 記在 archive/chain.json，這裡檢查舊基準 → 差異說明 → 新基準的總雜湊接得上（每段的「種類」：drop 拿掉看不到的選項、ev-id 事件編號換成代號、seed 事件子種子改用代號、drop-field 遊戲狀態少了沒有用的欄位，見 tools/replay-diff.cjs）。
+// 記在 archive/chain.json，這裡檢查舊基準 → 差異說明 → 新基準的總雜湊接得上（每段的「種類」：drop 拿掉看不到的選項、ev-id 事件編號換成代號、seed 事件子種子改用代號、drop-field 遊戲狀態少了沒有用的欄位、combat-rule v0.76.0 骰子與連擊規則（只適用 v0.76.0、只能有一段），見 tools/replay-diff.cjs）。
 // 函式效果基準（fn-effects.json）只在技術債第 4 步刪除 PR（三）重記過一次（主人 2026-12-02 選 1B，條件同重播）：那一段另外寫「函式效果舊基準／函式效果差異／函式效果新基準」（tools/fn-effects-diff.cjs），這裡一樣檢查接得上。
 const test=require('node:test'),assert=require('node:assert');
 const fs=require('node:fs');
@@ -39,6 +39,14 @@ test('重記過的重播基準接得上舊基準：每一段的差異都有逐�
     const k=r.子種子.第一個不同的步驟;assert.equal(r.相同步數,k);
     assert.deepEqual(o.steps.slice(0,k),n.steps.slice(0,k),'第 '+r.id+' 組在第一次在事件裡做選擇之前就不同');assert.notEqual(o.steps[k],n.steps[k]);
     continue}
+   if(kind==='combat-rule'){
+    // v0.76.0 骰子與連擊規則：相同、只差負血量（換回 0 後等於舊的那一步），第一個實質差異的那一步新版實際觸發第 2、3、4 條
+    const k=r.第一個規則差異?r.第一個規則差異.步:o.steps.length;
+    assert.equal(r.相同步數+r.負血量步驟.length,k,'第 '+r.id+' 組在第一個實質差異之前的步數對不上');
+    for(let i=0;i<k;i++)if(o.steps[i]!==n.steps[i]){const s=r.負血量步驟.find(x=>x.步===i);assert.ok(s&&s.一致&&s.換回0後雜湊===o.steps[i]&&s.負血量.length&&s.負血量.every(x=>x.血量<0),'第 '+r.id+' 組第 '+i+' 步不是只差負血量')}
+    if(r.第一個規則差異){assert.ok(r.第一個規則差異.觸發.length&&r.第一個規則差異.觸發.every(e=>[2,3,4].includes(e.條)),'第 '+r.id+' 組第一個實質差異沒有實際觸發第 2、3、4 條');assert.notEqual(o.steps[k],n.steps[k])}
+    else assert.equal(o.steps.length,n.steps.length);
+    continue}
    assert.equal(r.相同步數+r.差異步驟.length,o.steps.length,'第 '+r.id+' 組步數對不上');
    for(const s of r.差異步驟){
     if(kind==='ev-id'){assert.ok(s.一致,'第 '+r.id+' 組第 '+s.步+' 步事件編號換成代號後仍不同');assert.ok(s.換成代號&&(s.換成代號.ev||s.換成代號.evSeen))}
@@ -46,6 +54,9 @@ test('重記過的重播基準接得上舊基準：每一段的差異都有逐�
     else{assert.ok(s.一致,'第 '+r.id+' 組第 '+s.步+' 步拿掉後仍不同');assert.ok(s.拿掉看不到的選項.length>0)}}}}
  // 子種子那一段（沒辦法逐步列出差異）前面一定要緊接著「事件編號換成代號」那一段，而且那一段的新基準就是子種子那一段的舊基準（對照組）
  chain.forEach((c,i)=>{if((c.種類||'drop')==='seed'){const p=chain[i-1];assert.ok(p&&p.種類==='ev-id'&&p.新基準===c.舊基準,'子種子那一段前面沒有接對照組的證明')}});
+ // combat-rule 只適用 v0.76.0：全部只能有一段，綁定版本，以後不能沿用
+ const cr=chain.filter(c=>c.種類==='combat-rule');assert.ok(cr.length<=1,'combat-rule 只能用一次（v0.76.0）');
+ for(const c of cr){const d=JSON.parse(fs.readFileSync(path.join(dir,c.差異),'utf8'));assert.equal(c.適用版本,'v0.76.0');assert.equal(d.適用版本,'v0.76.0');assert.equal(d.新版本,'v0.76.0');assert.equal(d.舊版本,'v0.75.11')}
  // 最後一段的新基準就是現在用的 replay.json
  assert.equal(chain.at(-1).新基準,'replay.json');
  // drop-field 那一段：差異說明允許拿掉的欄位就是 chain.json 列的

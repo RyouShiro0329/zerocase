@@ -40,7 +40,7 @@
 9. **刪內容**：先用 `node tools/reach-measure.cjs` 實際量測，列清單給主人逐項同意才刪；要留下來作素材的先封存到 `docs/archive/`。
 10. **刪測試或改測試**：PR 逐項列出刪了哪段、測的是哪個被刪的功能；一段測試裡混著別的檢查時，那部分要留下來改成獨立一段。**不准為了讓測試通過去改基準、快照、重播紀錄，也不准刪測試或放寬檢查**；需要改時 PR 逐項說明原因。`tests/guard.test.cjs` 永遠不改。
 11. **舊存檔**：遊戲還沒公開，不做轉換。會讓遊戲當機或空白的舊存檔用 `saveGone` 擋下（選單不給讀、讀檔與多人開房都擋、提示開新局），`tests/save-fixtures.test.cjs` 補檢查；沒用的舊欄位讀檔時忽略或清掉（有兩種以上做法時先問主人）。改存檔結構才在 `migrateG` 加轉換。
-12. **只為證明舊版行為而存在的工具與基準**（例如 `tools/legacy-ev-seed.cjs`、`LEGACY_SEED_GOLDEN`）：保留到它第一次因為刻意改動而對不上為止，在那個 PR 一起刪掉（工具、測試段落、相關旗標），照第 10 條逐項列；`tests/baselines/replay/archive/` 裡的證明檔永久保留。**不准為了讓它繼續通過去改它的舊基準。**
+12. **只為證明舊版行為而存在的工具與基準**（例如 `tools/legacy-ev-seed.cjs`、`LEGACY_SEED_GOLDEN`，v0.76.0 已照這一條刪掉）：保留到它第一次因為刻意改動而對不上為止，在那個 PR 一起刪掉（工具、測試段落、相關旗標），照第 10 條逐項列；`tests/baselines/replay/archive/` 裡的證明檔永久保留。**不准為了讓它繼續通過去改它的舊基準。**
 
 ## 四、測試（省流量，只跑需要的）
 - **本機必跑 FAST**：`bash tests/run_all.sh fast`（約 1.5 分鐘：防弱化檢查＋建置一致性＋全部 Node 測試，報告在 `test-results/report.json`，說明見 `docs/QA_SYSTEM.md`）。新功能或修正補 1～3 個聚焦測試放在 `tests/`。

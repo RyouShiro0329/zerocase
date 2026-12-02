@@ -30,8 +30,9 @@
   2. 用 `tools/replay-diff.cjs` 對新、舊兩份 `index.html` 逐步說明差異，只接受下面四種：
      - `drop`（預設）：畫面選項清單少了看不到的選項（`--drop-choice 代號,…`）。
      - `ev-id`：`G.ev`／`G.evSeen` 從「第幾張」換成事件代號（`--ev-order`）。
-     - `seed`：同一份遊戲，對照組對正式版，只差在事件裡的子種子。
+     - `seed`：同一份遊戲，對照組對正式版，只差在事件裡的子種子（技術債第 4 步刪除 PR（二）用過；v0.76.0 已連同對照組工具刪掉，`archive/` 的證明檔保留）。
      - `drop-field`：`G` 少了幾個欄位（`--drop-field 欄位,…`）。
+     - `combat-rule`：**只適用 v0.76.0**（骰子與連擊規則，主人 2026-12-02 選 A 並收緊；工具擋下其他版本，`chain.json` 只能有一段、寫 `適用版本`）。新版裝記錄鉤子逐步記下實際觸發的規則；每一步相同、或只差死掉的敵人血量是負數（換回 0 後相同），第一個實質差異的那一步新版必須實際觸發第 2、3、4 條。以後改戰鬥規則要另外跟主人定差異說明的方式，不能沿用。
   3. 結果（`--out`）放進 `archive/`，在 `archive/chain.json` 加一段（舊基準 → 差異說明 → 新基準）。`tests/replay.test.cjs` 檢查整條鏈接得上，最後一段的新基準就是現在的 `replay.json`。
   4. 有任何解釋不了的差異，就停下來回報，不重記。
 
@@ -49,6 +50,6 @@
 - `tests/combat-characterization.test.cjs` 的 `GOLDEN`（6 組固定種子戰鬥）要維持；改到戰鬥或亂數、真的要改基準時，照重播的原則逐項說明。
 
 ## 五、只為證明舊版行為而存在的工具
-- 目前有：`tools/legacy-ev-seed.cjs`（事件子種子換回 v0.75.7 的「第幾張」）、`tests/combat-characterization.test.cjs` 的 `LEGACY_SEED_GOLDEN` 和用它的那一段測試、`tools/replay-compare.cjs --legacy-ev-seed`、`tools/replay-diff.cjs` 的 `--old-legacy-ev-seed`／`--new-legacy-ev-seed`。
+- 目前沒有。`tools/legacy-ev-seed.cjs`、`tests/combat-characterization.test.cjs` 的 `LEGACY_SEED_GOLDEN` 和用它的那一段測試、`tools/replay-compare.cjs --legacy-ev-seed`、`tools/replay-diff.cjs` 的 `--kind seed`／`--old-legacy-ev-seed`／`--new-legacy-ev-seed`：v0.76.0 改了戰鬥規則，對照組實際跑出來和 v0.75.7 的基準對不上，照這一條在同一個 PR 刪掉（`--kind ev-id` 用的 v0.75.7 事件順序改由 `replay-diff.cjs` 直接讀 `archive/v0.75.7/evpool-order.json`）。
 - 保留到它第一次因為刻意改動（例如改了 `doChoice`／`reseed`）而對不上為止，在那個 PR 一起刪掉，逐項列在 PR。`archive/` 裡的證明檔永久保留。
 - **不准為了讓它繼續通過去改它的舊基準。**

@@ -7,19 +7,15 @@ const {load}=require('./helpers/game-vm.cjs');
 const {analyzeRepo}=require('../tools/audit_deps.cjs');
 
 // v0.73.0 麥琪重製：含麥琪的 4 組基準因規則改變而更新（dar、liao＋guard 不含麥琪，保持原值）
+// v0.76.0 骰子與連擊規則：full-trio-s2、arena-v025-s9、arena-acru-hum-s11 三組照新規則更新（逐組原因寫在該行）；full-maggie-s3、full-dar-s5、arena-inf-mix-s7 實測不變
 const GOLDEN={
-  'full-maggie-s3':{status:'PASS',actions:44,result:'death',node:'Q2s',clock:503,kills:8,taken:25,wounds:0,rounds:18,traceSha:'e7f8da97cfb4c73f'},/* 技術債第 4 步刪除 PR（二）（主人 2026-12-02 選 A）：事件的子種子改用事件代號，這一局在事件裡擲骰的結果跟著變；用對照組（子種子換回 v0.75.7 的第幾張）跑仍和舊基準 LEGACY_SEED_GOLDEN 完全相同，見下面第二個測試。其他 5 組沒有在事件裡做選擇，不變 */
+  'full-maggie-s3':{status:'PASS',actions:44,result:'death',node:'Q2s',clock:503,kills:8,taken:25,wounds:0,rounds:18,traceSha:'e7f8da97cfb4c73f'},/* 技術債第 4 步刪除 PR（二）（主人 2026-12-02 選 A）：事件的子種子改用事件代號，這一局在事件裡擲骰的結果跟著變；用對照組（子種子換回 v0.75.7 的第幾張）跑仍和舊基準 LEGACY_SEED_GOLDEN 完全相同，見下面第二個測試。其他 5 組沒有在事件裡做選擇，不變。當時的對照組測試（LEGACY_SEED_GOLDEN、tools/legacy-ev-seed.cjs）在 v0.76.0 戰鬥規則改動後實際對不上，照 RULES 三之二第 12 條刪掉；v0.76.0 這一組實測沒有變 */
   'full-dar-s5':{status:'PASS',actions:57,result:'death',node:'ED3',clock:642,kills:5,taken:16,wounds:0,rounds:13,traceSha:'596816ef065af05c'},
-  'full-trio-s2':{status:'PASS',actions:23,result:'death',node:'A3',clock:141,kills:5,taken:66,wounds:1,rounds:11,traceSha:'ac8f9a1d4135611c'},
+  'full-trio-s2':{status:'PASS',actions:120,result:'action-cap',node:'GD2',clock:1408,kills:17,taken:104,wounds:2,rounds:27,traceSha:'c9257559b99a91e9'},/* v0.76.0 骰子與連擊規則（主人 2026-12-02 看過逐組說明後核可）：第 4、5 步貝瑞塔兩連發鎖定同一隻感染者、打死後第二發照樣打在屍體上（第 2 條；舊版轉打下一隻），那場戰鬥結果不同，之後整局連帶不同；後面另觸發左右開弓轉移 2 次（第 3 條）。舊值：actions 23、death、A3、clock 141、kills 5、taken 66、wounds 1、rounds 11、ac8f9a1d4135611c */
   'arena-inf-mix-s7':{status:'PASS',actions:13,result:'arena-victory',node:'A4',clock:20,kills:3,taken:11,wounds:1,rounds:7,traceSha:'07ce284b0507379f'},
-  'arena-v025-s9':{status:'PASS',actions:12,result:'arena-victory',node:'OE11',clock:20,kills:6,taken:39,wounds:1,rounds:12,traceSha:'1ef31a98f059d9d2'},
-  'arena-acru-hum-s11':{status:'PASS',actions:10,result:'arena-victory',node:'CA1',clock:20,kills:5,taken:28,wounds:1,rounds:5,traceSha:'ddea9808034364c9'}/* v0.73.1：含麥琪，趁勝追擊改四下 */
+  'arena-v025-s9':{status:'PASS',actions:4,result:'death',node:'OE11',clock:20,kills:2,taken:38,wounds:1,rounds:4,traceSha:'2e637dfa1f553e90'},/* v0.76.0 骰子與連擊規則（主人 2026-12-02 看過逐組說明後核可）：第 0 步兩連發鎖定快槍手、打死後第二發補在屍體上，之後兩次連發都鎖定孵化者（第 2 條），少了舊版轉打下一隻的那幾發，從打贏變全滅（連發打群敵變弱是預期的；醫院 OE11 的難度請主人實機留意，之後視情況另議平衡）。舊值：actions 12、arena-victory、kills 6、taken 39、rounds 12、1ef31a98f059d9d2 */
+  'arena-acru-hum-s11':{status:'PASS',actions:13,result:'arena-victory',node:'CA1',clock:20,kills:5,taken:30,wounds:1,rounds:7,traceSha:'cc0b0c4d564a4df0'}/* v0.76.0 骰子與連擊規則（主人 2026-12-02 看過逐組說明後核可）：第 1 步隊長點射兩連擊一次擲完、一個面板（第 4 條，亂數順序改變）；第 7 步麥琪趁勝追擊四連擊鎖定狙擊手（第 2 條）。舊值：actions 10、taken 28、rounds 5、ddea9808034364c9（v0.73.1：含麥琪，趁勝追擊改四下） */
 };
-
-// v0.75.7 的基準（事件子種子還用「第幾張」）。對照組（tools/legacy-ev-seed.cjs，只在測試機器裡把子種子換回第幾張）必須和它完全相同，
-// 證明 full-maggie-s3 的改變只來自事件子種子，其他行為都沒變。原本那一行（v0.73.1～v0.75.7）：
-// 'full-maggie-s3':{status:'PASS',actions:120,result:'action-cap',node:'Z3',clock:3408,kills:10,taken:31,wounds:1,rounds:30,traceSha:'d2b0c658b94af721'},/* v0.73.1 趁勝追擊改四下、v0.74.0 困獸之鬥：含麥琪的整局軌跡因此改變；其他角色、其他情境基準不變 */
-const LEGACY_SEED_GOLDEN={'full-maggie-s3':{status:'PASS',actions:120,result:'action-cap',node:'Z3',clock:3408,kills:10,taken:31,wounds:1,rounds:30,traceSha:'d2b0c658b94af721'}};
 
 const CASES=[
   {id:'full-maggie-s3',seed:3,opt:{maxActions:120,policy:'tactical',builds:[{kind:'maggie'}]}},
@@ -41,14 +37,6 @@ test('歸位等價鎖定：單人、小隊、三陣營與新敵人固定種子�
     };
     assert.deepEqual(snap,GOLDEN[c.id],`情境 ${c.id} 行為偏離基準`);
   }
-});
-
-test('事件子種子對照組：子種子換回 v0.75.7 的第幾張，full-maggie-s3 和 v0.75.7 的基準完全相同',async()=>{
-  const LE=require('../tools/legacy-ev-seed.cjs');
-  for(const [id,want] of Object.entries(LEGACY_SEED_GOLDEN)){const c=CASES.find(x=>x.id===id);
-    const r=await simulate(c.seed,Object.assign({},c.opt,{onReady:LE.onReadyFor(LE.legacyOrder())}));
-    const traceSha=crypto.createHash('sha256').update(JSON.stringify(r.trace)).digest('hex').slice(0,16);
-    assert.deepEqual({status:r.status,actions:r.actions,result:r.result,node:r.node,clock:r.metrics.clock,kills:r.metrics.kills,taken:r.metrics.damageTaken,wounds:r.metrics.woundsTotal,rounds:r.metrics.rounds,traceSha},want,`對照組 ${id} 和 v0.75.7 的基準不同`)}
 });
 
 test('環境抵抗與訊息轉送：醫院地下室廢氣 RESIST_EFFECTS.exhaust、加氯室與 msgTo 行為完整保留',async()=>{
