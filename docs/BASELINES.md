@@ -36,6 +36,12 @@
   3. 結果（`--out`）放進 `archive/`，在 `archive/chain.json` 加一段（舊基準 → 差異說明 → 新基準）。`tests/replay.test.cjs` 檢查整條鏈接得上，最後一段的新基準就是現在的 `replay.json`。
   4. 有任何解釋不了的差異，就停下來回報，不重記。
 
+### v0.76.0 戰鬥差異工具的固定測試素材（主人 2026/12/03 定案）
+- `tests/baselines/replay/archive/v0.76.0/index.html` 是 `git show 8992d2b:index.html` 原封封存；SHA-256 必須為 `567419cf6da98112b69354f1660f74702e66cf8a53e328f0684a23f1803f8b8d`。`tests/replay-diff-combat-rule.test.cjs` 載入前先驗雜湊，不對立即失敗。
+- 三個歷史測試只讀這份成品，不讀目前根目錄 `index.html`。第三個「對照」的總雜湊只比既有 `archive/v0.76.0-combat-rule-diff.json` 的 `刪除後總雜湊`，不比會隨未來版本更新的 `replay.json`。
+- 所有原斷言、三個測試段落、反向案例、工具「只適用 v0.76.0」限制都保留；不重記或覆蓋任何既有基準。修正與音效整合分成兩個 commit。
+- 本次用目前 v0.76.1 執行三項皆通過；暫存副本實際執行 `release.py patch` 到 v0.76.2 後三項仍通過。記憶體內竄改封存一個位元組會被 SHA-256 擋下，磁碟封存沒有修改。
+
 ## 三、函式效果基準（`tests/baselines/replay/fn-effects.json`）
 - 每個節點的 `onEnter`／`tx` 在 24 組固定狀態下的執行結果。由 `tests/replay.test.cjs` 檢查。
 - **預設不准重記。** 主人明確允許時，用 `node tools/fn-effects-diff.cjs --old 舊.html --new 新.html --base 舊基準.json --drop-field … --save-new 新基準.json`（旗標清單沿用舊基準，測的狀態完全一樣），同樣封存舊基準、接進證明鏈。

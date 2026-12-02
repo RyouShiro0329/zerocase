@@ -255,7 +255,7 @@ const ZC_ASSET_LOADER=(()=>{
       const key=r.type==='audio'?'audioBytes':'imageBytes';if(r.type==='audio'||r.type==='image'){stats[key]+=r.bytes;stats[r.type==='audio'?'peakAudio':'peakImages']=Math.max(stats[r.type==='audio'?'peakAudio':'peakImages'],stats[key])}return value;
     }).catch(e=>{r.error=String(e);r.failedAt=Date.now();r.state='failed';note(r.id,'prepare',e);if(r.type==='audio')console.warn('[ZeroCase audio] 音效載入失敗',r.id,e);return null}).finally(()=>{r.promise=null});return r.promise;
   }
-  const soundPaths=n=>n==='crossbowshot'?['sfx/crossbowshot.wav']:(n==='genloop'||n.startsWith('rain_')?['ogg','mp3']:['mp3']).map(e=>'sfx/'+n+'.'+e);
+  const soundPaths=n=>['crossbowshot','ng','fumble','miss'].includes(n)?['sfx/'+n+'.wav']:(n==='genloop'||n.startsWith('rain_')?['ogg','mp3']:['mp3']).map(e=>'sfx/'+n+'.'+e);
   function sound(n,p=files.get(soundPaths(n)[0])?.priority??2,force=false){const a=audio();if(!a)return Promise.resolve(null);const r=record('sound:'+n,'audio',soundPaths(n),p,p<=1&&p1Sounds.includes(n));if(BUF[n]){r.lastUse=Date.now();return Promise.resolve(BUF[n])}
     return ensure(r,bytes=>new Promise((ok,no)=>a.decodeAudioData(bytes.slice(0),ok,no)),p,force).then(v=>{if(v){BUF[n]=v;collect();AUDIO_LOAD_STATUS.failed.delete(n);if(live&&typeof syncAmbience==='function')syncAmbience()}else AUDIO_LOAD_STATUS.failed.add(n);return v})}
   function image(p,priority=2,force=false){if(typeof Image!=='function')return Promise.resolve(null);const r=record('image:'+p,'image',[p],priority);

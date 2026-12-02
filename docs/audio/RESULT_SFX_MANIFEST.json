@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "checked_at": "2026-12-03T02:08:00+08:00",
+  "files": [
+    {
+      "key": "ng",
+      "path": "sfx/ng.wav",
+      "approved_source": "Retro_Error_01.wav",
+      "sha256": "46e31b292c877ba30bb2c30cc22a9c70fcbf01b7485d9580d0ea0f80f3eea587",
+      "duration_seconds": 0.45,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "bit_depth": 24,
+      "peak_dbfs": -10.715,
+      "rms_dbfs": -21.869,
+      "leading_below_minus55db_seconds": 0.000417,
+      "trailing_below_minus55db_seconds": 0.006312,
+      "lufs_i": "-19.55",
+      "true_peak_dbtp": "-10.70",
+      "clipped_samples": 0,
+      "source_metadata": {
+        "author": "主人提供；原作者未附",
+        "source_url": null,
+        "license": "主人提供並授權本次遊戲整合；原始條款未附",
+        "source_evidence": "docs/audio/RESULT_SFX.md",
+        "rights_status": "主人提供並明確指定用於本遊戲；原始作者與授權條款未隨單檔附上，未宣稱為 CC0"
+      }
+    },
+    {
+      "key": "fumble",
+      "path": "sfx/fumble.wav",
+      "approved_source": "ZeroCase_Fumble_Stronger_v0.1.3.wav",
+      "sha256": "27cf6e4c0f3c2028be379046005919aac5ec1f6ae7f4ea56210742caea53445b",
+      "duration_seconds": 0.567,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "bit_depth": 16,
+      "peak_dbfs": -6.509,
+      "rms_dbfs": -18.882,
+      "leading_below_minus55db_seconds": 0.000354,
+      "trailing_below_minus55db_seconds": 0.014333,
+      "lufs_i": "-17.08",
+      "true_peak_dbtp": "-6.50",
+      "clipped_samples": 0,
+      "source_metadata": {
+        "author": "主人提供；原作者未附",
+        "source_url": null,
+        "license": "主人提供並授權本次遊戲整合；原始條款未附",
+        "source_evidence": "docs/audio/RESULT_SFX.md",
+        "rights_status": "主人提供素材的核可衍生音；沿用原素材權利狀態，未宣稱為 CC0"
+      }
+    },
+    {
+      "key": "miss",
+      "path": "sfx/miss.wav",
+      "approved_source": "800-game-sound-effects.zip / 04_combat_melee/swosh_48kHz_16bit_0.28s_01_s45.wav",
+      "sha256": "c16b610a602650f4e88f7fc095231605fe9ca66d2efeb7cfe450a4120327c0bd",
+      "duration_seconds": 0.276833,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "bit_depth": 16,
+      "peak_dbfs": -0.445,
+      "rms_dbfs": -18.029,
+      "leading_below_minus55db_seconds": 0.000479,
+      "trailing_below_minus55db_seconds": 0.002979,
+      "lufs_i": "-inf",
+      "true_peak_dbtp": "-0.44",
+      "clipped_samples": 0,
+      "source_metadata": {
+        "author": "qubodup",
+        "source_url": "https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes",
+        "license": "CC0 1.0（隨包紀錄）",
+        "source_evidence": "docs/audio/RESULT_SFX.md",
+        "rights_status": "隨包 LICENSES.txt 標示 CC0 1.0；來源為 qubodup，未重新連線查核原頁"
+      }
+    }
+  ],
+  "notes": [
+    "三個檔案與主人定案素材逐位元一致；不裁切、不變速、不變調、不再次正規化。",
+    "ng 與 fumble 的內建振幅差保留；沿用既有 system 音量級距與各呼叫音量。",
+    "miss 短於 LUFS 400ms 視窗，無有效綜合 LUFS；改列 RMS、峰值、頭尾空白及頻譜。",
+    "Android 與遊戲內實際混音待主人實機驗收。"
+  ]
+}
