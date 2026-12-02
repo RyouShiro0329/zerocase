@@ -1,15 +1,19 @@
+# 2026-12-02（主人）：推到 main 的觸發路徑補上測試本身、它引用的輔助檔和這個 workflow 檔（原本只看 src/**、index.html，
+#   只改測試時 live 不會跑）；加 workflow_dispatch 可以手動觸發：PR 用的 damage_float 在任何分支都跑，
+#   live_damage_float 只在 main 上跑（它要等正式站的 index.html 和這次 checkout 一致）。
 name: 傷害飄字專項驗收
 on:
   pull_request:
     branches: [main]
   push:
     branches: [main]
-    paths: ['src/**', index.html]
+    paths: ['src/**', index.html, tests/damage-float-browser.cjs, tests/helpers/browser-errors.cjs, .github/workflows/damage-float.yml]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   damage_float:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -28,7 +32,7 @@ jobs:
           path: test-results/damage-float/
           retention-days: 14
   live_damage_float:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
