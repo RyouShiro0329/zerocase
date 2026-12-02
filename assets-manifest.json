@@ -1614,6 +1614,15 @@
       "size": 8404
     },
     {
+      "id": "sfx/fumble.wav",
+      "url": "sfx/fumble.wav",
+      "type": "audio",
+      "priority": 2,
+      "required": false,
+      "hash": "27cf6e4c0f3c2028be379046005919aac5ec1f6ae7f4ea56210742caea53445b",
+      "size": 108908
+    },
+    {
       "id": "sfx/genloop.mp3",
       "url": "sfx/genloop.mp3",
       "type": "audio",
@@ -1704,6 +1713,15 @@
       "size": 51506
     },
     {
+      "id": "sfx/miss.wav",
+      "url": "sfx/miss.wav",
+      "type": "audio",
+      "priority": 2,
+      "required": false,
+      "hash": "c16b610a602650f4e88f7fc095231605fe9ca66d2efeb7cfe450a4120327c0bd",
+      "size": 53196
+    },
+    {
       "id": "sfx/mp5.mp3",
       "url": "sfx/mp5.mp3",
       "type": "audio",
@@ -1729,6 +1747,15 @@
       "required": false,
       "hash": "a1a260a0211fcbc21c7ebb3d910e0aa468b1a3bdb03d70e11bfb5e28fea30c29",
       "size": 23294
+    },
+    {
+      "id": "sfx/ng.wav",
+      "url": "sfx/ng.wav",
+      "type": "audio",
+      "priority": 2,
+      "required": false,
+      "hash": "46e31b292c877ba30bb2c30cc22a9c70fcbf01b7485d9580d0ea0f80f3eea587",
+      "size": 129644
     },
     {
       "id": "sfx/pickup.mp3",

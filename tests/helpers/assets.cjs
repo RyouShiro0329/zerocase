@@ -2,7 +2,7 @@
 // index.html 裡直接寫出來的路徑只有十幾個；大部分音效是 'sfx/'+名稱+'.mp3' 動態組成，立繪是 'img/'+名稱+'.webp'。
 // 所以這支不只搜尋字串，還在 vm 裡載入遊戲，從遊戲自己的表讀出名稱：
 //   1. 寫死的路徑：img/、fx/、sfx/、fonts/ 開頭的檔名（含 CSS 的 url()）→ 檔案要存在
-//   2. 音效檔：音效表 SFILES 的每個名稱 → sfx/名稱.mp3；genloop、rain_ 開頭的照遊戲載入順序先 .ogg 再 .mp3，兩個都要有
+//   2. 音效檔：ng／fumble／miss 使用主人定案 WAV，其餘音效表 SFILES 的名稱 → sfx/名稱.mp3；genloop、rain_ 開頭的照遊戲載入順序先 .ogg 再 .mp3，兩個都要有
 //      配樂三軌（BGM_MIX 的 explore／battle／intense）→ .ogg 和 .mp3 都要有（瀏覽器看 canPlayType 挑一個）；十字弓 sfx/crossbowshot.wav
 //   3. 遊戲裡用到的音效名稱：snd／sfx／sfxW／sndW／play／radioLine 呼叫裡的字串、這些呼叫用到的函式（hurtSnd 等）回傳的字串、
 //      資料表裡會拿去播的欄位（snd、cy、rl、hs、ws、okA、audio、audioStop、after 的第一格）→ 每一個都要是「播得出來」的名稱：
@@ -36,7 +36,7 @@ function scan(root){
  for(const f of stat)need(f,'index.html 直接寫出的路徑');
  // 2. 音效檔
  const SFILES=g.run('SFILES.slice()');
- for(const n of SFILES){const fm=n==='genloop'||n.startsWith('rain_')?['ogg','mp3']:['mp3'];for(const e of fm)need(`sfx/${n}.${e}`,'音效表 SFILES：'+n)}
+ for(const n of SFILES){const fm=['ng','fumble','miss'].includes(n)?['wav']:n==='genloop'||n.startsWith('rain_')?['ogg','mp3']:['mp3'];for(const e of fm)need(`sfx/${n}.${e}`,'音效表 SFILES：'+n)}
  const stems=g.run(`(()=>{const o={};for(const [m,a] of Object.entries(BGM_MIX.tracks)){const s=String(a.src||'').match(/sfx\\/([\\w]+)\\./);o[m]=s?s[1]:null}return o})()`);
  for(const [m,s] of Object.entries(stems)){if(!s){R.missing.push({file:'(配樂 '+m+')',why:'讀不到配樂檔名'});continue}for(const e of ['ogg','mp3'])need(`sfx/${s}.${e}`,'配樂 '+m)}
  need('sfx/crossbowshot.wav','十字弓（loadArrowSound）');

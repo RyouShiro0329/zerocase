@@ -1,4 +1,4 @@
-# 《零號病例》現況與交接（2026-12-02，Asia/Taipei）
+# 《零號病例》現況與交接（2026-12-03，Asia/Taipei）
 
 - **目前正式版本**：`v0.76.0／Build 175`（上一版 `v0.75.11／Build 174`；v0.76.0 是骰子與連擊規則，搬自舊 PR #101，見下面「骰子與連擊規則」；v0.75.11 是旅館 4 個鎖改成點得下去、有上鎖音效；v0.75.10 是旅館三樓照 `N` 順序的段落重切成三個檔，只搬檔，玩家看得到的內容不變；v0.75.9 是技術債第 4 步刪除 PR（三）：刪掉停用的區域系統 ZONES）
 - **架構與角色體系現況（方案 B+、第二階段工程改善、QA-10 可信度結案與三層角色能力體系第一階段皆已完成）**：
@@ -9,6 +9,13 @@
   - 開發規則統一為 `docs/RULES.md` 與 `docs/MODULE_MAP.md`；相依與測試工具見 `tools/audit_deps.cjs`、`docs/ENGINE_DEPS.md`、`tests/data-schema.test.cjs`、`tests/talent-skill-three-layer.test.cjs` 與 `tests/balance.cjs`（`docs/QA10_RELIABILITY.md`）。
 
 ---
+
+## 本次待審 PR：三款定案音效（GPT／Codex，v0.76.1／Build 176）
+- 主人已試聽定案並明確授權「開始整合」：`ng`＝Retro_Error_01 原檔、`fumble`＝同音色單聲加強版 v0.1.3、`miss`＝素材包 01 竹棒揮動（不是先前的合成候選）。
+- 正本改在 `src/engine_b.js`（音效表與同名合成備援）及 `src/engine_a.js`（這三款走 WAV）；素材路徑 `sfx/ng.wav`、`sfx/fumble.wav`、`sfx/miss.wav`。所有原先共用代號的場合一起更換，原呼叫、音量級距、判定與多人事件照舊。
+- 三檔與主人選定的原素材逐位元相同；來源、處理、SHA-256、音訊量測見 `docs/audio/RESULT_SFX.md`、`RESULT_SFX_MANIFEST.json`；頻譜已查看。原合成音保留作載入失敗的備援，其他槍聲等借用的合成備援不變。
+- 聚焦音效／素材測試 23 項通過；首次 FAST 683 項：通過 677、失敗 3、未測試 3（既有 TODO）。失敗是 `replay-diff-combat-rule.test.cjs` 要求目前 index.html 一定是 v0.76.0，遇到正常升版便無法執行。已向主人提出固定讀取 v0.76.0 歷史成品、保留全部斷言與基準的方案；尚未改動該測試。
+- 建置一致性與素材索引通過；本版 index.html SHA-256：`e95df50d9364ca89f5a8acdf4adc731c173b5639fd835c110c3dfc31223b4716`。沒有改畫面、劇情或基準；Android 與遊戲內混音待主人實機驗收。GitHub 完整測試待 PR；未合併，正式站仍為 v0.76.0／Build 175。
 
 ## 技術債整理進度（主人 2026-12-01 定案，方案在 Claude 專案 `zerocase/PROPOSAL_TECH_DEBT.md`；整理期間暫停新內容）
 - **收尾（2026-12-02 05:32 主人宣布技術債整理全部結束）**
@@ -172,7 +179,7 @@
 - **偶發紀錄備查**：
   - CI `tests/qte-browser.cjs` 偶爾在 Q13a 結束清理戰鬥（連點普攻 60 下）時因連續未命中逾時，重跑即過。
   - 早期雙人醫院 OE11 戰鬥偶發一次 `reading 'w'` 未重現（看到時記 `e.stack`）。
-- **待主人實機確認**：網站版 Google 帳號登入（手機、電腦各按一次）與 Android 實機體驗；合成音（`ng`、`fumble`、`miss`）與強光 `click` 等主人試聽後再調。
+- **待主人實機確認**：網站版 Google 帳號登入（手機、電腦各按一次）與 Android 實機體驗；強光 `click` 尚待主人試聽。`ng`、`fumble`、`miss` 已試聽定案、v0.76.1 待審 PR 接入音檔，Android 遊戲內混音待主人實機驗收。
 
 - **詳情視窗已上線（`v0.75.0`）**：`src/ui_detail.js`；列表用資料的 `s`（短說明，沒有就用 `d`），完整說明在「詳情」。新增超過 40 字的技能或道具時，要補 `s`（≤32 字），`tests/item-detail.test.cjs` 會檢查。合成頁材料格尚未加詳情。
 

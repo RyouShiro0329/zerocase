@@ -3,14 +3,14 @@
   "catalog_version": "1.0.0",
   "created_at": "2026-11-28T02:24:37+08:00",
   "game_version": {
-    "v": "0.71.4",
-    "b": 151,
-    "t": "2026-11-29T05:08:28+08:00"
+    "v": "0.76.1",
+    "b": 176,
+    "t": "2026-12-03T02:08:37+08:00"
   },
   "note": "開發用索引。檔名推定用途不等於人工試聽；既有授權缺口未自動補造。",
   "counts": {
-    "total": 583,
-    "existing": 113,
+    "total": 586,
+    "existing": 116,
     "imported": 470,
     "imported_files": 172,
     "metadata_only": 298,
@@ -414,11 +414,7 @@
         "MOVES.infected[0].hs",
         "MOVES.devourer[2].hs",
         "MOVES.predator[1].hs",
-        "N.OF2a.c[1].ng.hz.ng.hs",
-        "N.OF2a.c[2].ng.hz.ng.hs",
-        "N.OF4b.c[0].ng.hz.ng.hs",
-        "N.OF6.c[0].ng.hz.ng.hs",
-        "EVPOOL[80].c[1].ng.hs"
+        "EVPOOL[44].c[1].ng.hs"
       ],
       "availability": "既有檔案；保留原路徑",
       "bytes": 74505,
@@ -566,7 +562,6 @@
         "MOVES.harvester[0].hs",
         "MOVES.harvester[1].hs",
         "MOVES.harvester[2].hs",
-        "N.AT5.c[3].tb[2].hs",
         "HAZ.1[3].hs",
         "HAZ.2[4].hs"
       ],
@@ -851,10 +846,7 @@
       "description": "火災警鈴",
       "use_status": "目前程式引用",
       "usage_locations": [
-        "snd(…) 呼叫",
-        "N.AD3.c[0].tb[0].audioStop",
-        "N.AD3.c[0].tb[1].audioStop",
-        "EVPOOL[11].c[0].ok.audioStop"
+        "snd(…) 呼叫"
       ],
       "availability": "既有檔案；保留原路徑",
       "bytes": 190494,
@@ -900,6 +892,33 @@
       "license": "待查核；不得視為新素材取用許可",
       "source_evidence": "index.html：CREDITS；docs/audio/ 舊紀錄",
       "rights_status": "既有遊戲用檔；來源或逐檔配對不完整，保留原狀並標示缺口"
+    },
+    {
+      "id": "existing:sfx/fumble.wav",
+      "group": "existing",
+      "original_path": "sfx/fumble.wav",
+      "repository_path": "sfx/fumble.wav",
+      "category": "system",
+      "description": "大失敗：同音色加強版，單聲加重（合成音僅備援）",
+      "use_status": "目前程式引用",
+      "usage_locations": [
+        "snd(…) 呼叫",
+        "sfx(…) 呼叫",
+        "備援：fumble、beretta、revolver、m500、headshot、mimpact、death、smash、shotgun、fal、mp5、rifle"
+      ],
+      "availability": "既有檔案；保留原路徑",
+      "bytes": 108908,
+      "sha256": "27cf6e4c0f3c2028be379046005919aac5ec1f6ae7f4ea56210742caea53445b",
+      "codec": "pcm_s16le",
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "bit_depth": 16,
+      "duration_seconds": 0.567,
+      "author": "主人提供；原作者未附",
+      "source_url": null,
+      "license": "主人提供並授權本次遊戲整合；原始條款未附",
+      "source_evidence": "docs/audio/RESULT_SFX.md",
+      "rights_status": "主人提供素材的核可衍生音；沿用原素材權利狀態，未宣稱為 CC0"
     },
     {
       "id": "existing:sfx/genloop.mp3",
@@ -960,11 +979,7 @@
       "description": "發電機發動",
       "use_status": "目前程式引用",
       "usage_locations": [
-        "snd(…) 呼叫",
-        "N.G2.c[0].ok.audio",
-        "N.PP3.c[0].ok.audio",
-        "N.PP3.c[1].ok.audio",
-        "N.WP4.c[2].ok.audio"
+        "snd(…) 呼叫"
       ],
       "availability": "既有檔案；保留原路徑",
       "bytes": 160786,
@@ -989,13 +1004,6 @@
       "description": "玻璃碎掉",
       "use_status": "目前程式引用",
       "usage_locations": [
-        "N.A4.c[3].tb[0].audio",
-        "N.A4.c[3].tb[1].audio",
-        "N.A4.c[3].tb[2].audio",
-        "N.A3x.c[1].tb[1].audio",
-        "N.U2.c[0].ng.audio",
-        "N.BD1.c[1].ng.hz.ng.audio",
-        "N.BD2.c[1].tb[1].hz.ng.audio",
         "HAZ.1[0].audio",
         "HAZ.2[1].okA"
       ],
@@ -1022,11 +1030,7 @@
       "description": "踩到碎玻璃",
       "use_status": "目前程式引用",
       "usage_locations": [
-        "N.I1.c[1].ng.audio",
-        "N.O0.c[0].ok.audio",
-        "N.YD4.c[1].ng.audio",
-        "N.BD4.c[0].ng.audio",
-        "EVPOOL[27].c[0].ng.audio"
+        "EVPOOL[13].c[0].ng.audio"
       ],
       "availability": "既有檔案；保留原路徑",
       "bytes": 90997,
@@ -1230,6 +1234,32 @@
       "rights_status": "既有遊戲用檔；來源或逐檔配對不完整，保留原狀並標示缺口"
     },
     {
+      "id": "existing:sfx/miss.wav",
+      "group": "existing",
+      "original_path": "sfx/miss.wav",
+      "repository_path": "sfx/miss.wav",
+      "category": "system",
+      "description": "攻擊落空：主人選定的竹棒揮動 01（合成音僅備援）",
+      "use_status": "目前程式引用",
+      "usage_locations": [
+        "snd(…) 呼叫",
+        "備援：miss"
+      ],
+      "availability": "既有檔案；保留原路徑",
+      "bytes": 53196,
+      "sha256": "c16b610a602650f4e88f7fc095231605fe9ca66d2efeb7cfe450a4120327c0bd",
+      "codec": "pcm_s16le",
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "bit_depth": 16,
+      "duration_seconds": 0.276833,
+      "author": "qubodup",
+      "source_url": "https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes",
+      "license": "CC0 1.0（隨包紀錄）",
+      "source_evidence": "docs/audio/RESULT_SFX.md",
+      "rights_status": "隨包 LICENSES.txt 標示 CC0 1.0；來源為 qubodup，未重新連線查核原頁"
+    },
+    {
       "id": "existing:sfx/mp5.mp3",
       "group": "existing",
       "original_path": "sfx/mp5.mp3",
@@ -1241,7 +1271,6 @@
         "WEAP.mp5.snd",
         "MOVES.acru_trooper[0].snd",
         "MOVES.acru_trooper[1].snd",
-        "N.ZA.c[0].ng.audio",
         "GUN_VFX_CFG.mp5.snd"
       ],
       "availability": "既有檔案；保留原路徑",
@@ -1308,6 +1337,33 @@
       "license": "待查核；不得視為新素材取用許可",
       "source_evidence": "index.html：CREDITS；docs/audio/ 舊紀錄",
       "rights_status": "既有遊戲用檔；來源或逐檔配對不完整，保留原狀並標示缺口"
+    },
+    {
+      "id": "existing:sfx/ng.wav",
+      "group": "existing",
+      "original_path": "sfx/ng.wav",
+      "repository_path": "sfx/ng.wav",
+      "category": "system",
+      "description": "檢定失敗：主人提供的 Retro_Error_01（合成音僅備援）",
+      "use_status": "目前程式引用",
+      "usage_locations": [
+        "snd(…) 呼叫",
+        "sfx(…) 呼叫",
+        "備援：ng"
+      ],
+      "availability": "既有檔案；保留原路徑",
+      "bytes": 129644,
+      "sha256": "46e31b292c877ba30bb2c30cc22a9c70fcbf01b7485d9580d0ea0f80f3eea587",
+      "codec": "pcm_s24le",
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "bit_depth": 24,
+      "duration_seconds": 0.45,
+      "author": "主人提供；原作者未附",
+      "source_url": null,
+      "license": "主人提供並授權本次遊戲整合；原始條款未附",
+      "source_evidence": "docs/audio/RESULT_SFX.md",
+      "rights_status": "主人提供並明確指定用於本遊戲；原始作者與授權條款未隨單檔附上，未宣稱為 CC0"
     },
     {
       "id": "existing:sfx/pickup.mp3",
@@ -2081,20 +2137,8 @@
       "description": "無線電雜訊",
       "use_status": "目前程式引用",
       "usage_locations": [
-        "N.L1.audio",
-        "N.CA4.c[1].ok.audio",
-        "N.CA4.audio",
-        "N.AM3.c[0].tb[0].audio",
-        "N.AM3.c[0].tb[1].audio",
-        "N.AM3.c[1].tb[0].audio",
-        "N.AM3.c[1].tb[1].audio",
-        "N.AM3.c[1].tb[2].audio",
-        "N.AM3.c[2].ok.audio",
-        "N.AM3.audio",
-        "N.RD2.c[1].tb[2].audio",
-        "EVPOOL[4].audio",
-        "EVPOOL[67].c[0].ng.audio",
-        "EVPOOL[69].audio"
+        "EVPOOL[31].c[0].ng.audio",
+        "EVPOOL[33].audio"
       ],
       "availability": "既有檔案；保留原路徑",
       "bytes": 19237,
@@ -2383,8 +2427,6 @@
         "WEAP.r700.snd",
         "MOVES.oldhunter[0].snd",
         "MOVES.acru_sniper[0].snd",
-        "N.BA0.c[4].ok.audio",
-        "N.BA0.c[4].ng.audio",
         "GUN_VFX_CFG.model70.snd",
         "GUN_VFX_CFG.r700.snd"
       ],
@@ -2752,43 +2794,10 @@
       "usage_locations": [
         "MOVES.infected[3].hs",
         "MOVES.predator[2].hs",
-        "N.C1.c[0].ng.hs",
-        "N.C2.c[1].ng.hs",
-        "N.D4.c[0].ng.hs",
-        "N.R4.c[2].ng.hs",
-        "N.P4.c[0].ng.hs",
-        "N.J2.c[0].ok.hz.ng.hs",
-        "N.M1.c[2].ng.hs",
-        "N.U1.c[0].ng.hs",
-        "N.OE12.c[1].ng.hs",
-        "N.OB7.c[4].ng.hs",
-        "N.B1w.c[2].ok.hz.ng.hs",
-        "N.P2c.c[0].ng.hs",
-        "N.AD1.c[0].tb[1].hz.ng.hs",
-        "N.AE1.c[1].tb[0].hs",
-        "N.HG3.c[0].ng.hs",
-        "N.AM1.c[2].tb[2].hs",
-        "N.AT1.c[0].tb[2].hs",
-        "N.BD6.c[1].ng.hz.ng.hs",
-        "N.PD2.c[1].ng.hs",
-        "N.CD1.c[0].ng.hs",
-        "N.CD1.c[1].ng.hs",
-        "N.CD5.c[0].ng.hs",
-        "N.DD2.c[0].ng.hs",
-        "N.DD3.c[0].ng.hs",
-        "N.RD1.c[1].tb[1].hs",
-        "EVPOOL[0].c[1].ng.hs",
-        "EVPOOL[3].c[0].ng.hs",
-        "EVPOOL[30].c[0].ng.hs",
-        "EVPOOL[30].c[1].ng.hs",
-        "EVPOOL[34].c[0].ng.hs",
-        "EVPOOL[36].c[0].ng.hs",
-        "EVPOOL[37].c[0].ng.hs",
-        "EVPOOL[50].c[1].ng.hs",
-        "EVPOOL[57].c[0].ng.hs",
-        "EVPOOL[74].c[0].ng.hs",
-        "EVPOOL[79].c[0].ng.hs",
-        "EVPOOL[79].c[1].ng.hs",
+        "EVPOOL[21].c[0].ng.hs",
+        "EVPOOL[38].c[0].ng.hs",
+        "EVPOOL[43].c[0].ng.hs",
+        "EVPOOL[43].c[1].ng.hs",
         "HAZ.1[0].hs",
         "HAZ.1[1].audio",
         "HAZ.1[1].hs",
@@ -2922,9 +2931,6 @@
       "use_status": "目前程式引用",
       "usage_locations": [
         "snd(…) 呼叫",
-        "N.A2.c[0].ng.audio",
-        "N.A2.c[2].ng.audio",
-        "N.A2.c[3].ok.audio",
         "HAZ.1[2].audio",
         "HAZ.1[3].audio",
         "HAZ.2[2].audio"
@@ -14393,8 +14399,7 @@
       "desc": "合成：門鎖住、推不開",
       "fall": null,
       "where": [
-        "sfx(…) 呼叫",
-        "N.W0.c[1].ng.audio"
+        "sfx(…) 呼叫"
       ]
     },
     {
@@ -14440,39 +14445,6 @@
       ]
     },
     {
-      "k": "ng",
-      "kind": "合成音",
-      "cat": "system",
-      "desc": "合成：檢定失敗",
-      "fall": null,
-      "where": [
-        "snd(…) 呼叫",
-        "sfx(…) 呼叫"
-      ]
-    },
-    {
-      "k": "fumble",
-      "kind": "合成音",
-      "cat": "system",
-      "desc": "合成：大失敗",
-      "fall": null,
-      "where": [
-        "snd(…) 呼叫",
-        "sfx(…) 呼叫",
-        "備援：beretta、revolver、m500、headshot、mimpact、death、smash、shotgun、fal、mp5、rifle"
-      ]
-    },
-    {
-      "k": "miss",
-      "kind": "合成音",
-      "cat": "system",
-      "desc": "合成：攻擊落空",
-      "fall": null,
-      "where": [
-        "snd(…) 呼叫"
-      ]
-    },
-    {
       "k": "whoosh",
       "kind": "合成音",
       "cat": "combat",
@@ -14511,35 +14483,9 @@
       "desc": "合成：一般受傷聲（劇情扣血的預設）",
       "fall": null,
       "where": [
-        "N.A4c.c[0].tb[2].hs",
-        "N.A6.c[2].ng.hs",
-        "N.C2.c[1].ok.hz.ng.hs",
-        "N.D2x.c[0].ng.hs",
-        "N.R4.c[0].ng.hs",
-        "N.Q1.c[1].ng.hs",
-        "N.OB2.c[3].ng.hs",
-        "N.OB3.c[1].ng.hs",
-        "N.W0.c[2].ng.hs",
-        "N.L0.c[2].ng.hs",
-        "N.BA0.c[4].ng.hs",
-        "N.PP0.c[0].ng.hs",
-        "N.PP4.c[0].ng.hs",
-        "N.WP1.c[1].ng.hs",
-        "N.WP3.c[0].ok.hz.ok.hs",
-        "N.WP3.c[0].ok.hz.ng.hs",
-        "N.P2b.c[1].ng.hs",
-        "N.HG2.c[0].ng.hs",
-        "N.AM2.c[1].tb[2].hs",
-        "N.AM6.c[0].tb[2].hs",
-        "N.GD1.c[0].ng.hs",
-        "N.DD3.c[1].ng.hs",
-        "EVPOOL[2].c[0].ng.hs",
-        "EVPOOL[37].c[1].ng.hs",
-        "EVPOOL[40].c[0].ng.hs",
-        "EVPOOL[46].c[0].ng.hs",
-        "EVPOOL[53].c[0].ng.hs",
-        "EVPOOL[62].c[0].ng.hs",
-        "EVPOOL[77].c[0].ng.hs",
+        "EVPOOL[17].c[0].ng.hs",
+        "EVPOOL[26].c[0].ng.hs",
+        "EVPOOL[41].c[0].ng.hs",
         "備援：piercehit、bowimpact、fist、claw、knife、bite、splat、squish"
       ]
     },
@@ -14591,8 +14537,7 @@
       "desc": "合成：滅火器噴出",
       "fall": null,
       "where": [
-        "snd(…) 呼叫",
-        "N.WP3.c[0].ok.hz.audio"
+        "snd(…) 呼叫"
       ]
     },
     {
@@ -14602,10 +14547,7 @@
       "desc": "合成：觸電",
       "fall": null,
       "where": [
-        "N.OB3.c[0].ng.hs",
-        "N.W1.c[1].ok.hs",
-        "N.N0.c[1].ng.hs",
-        "N.PP5.c[1].ok.hz.ng.hs"
+        "程式裡直接寫到（環境音、回傳名稱的函式等）"
       ]
     },
     {
@@ -14626,8 +14568,7 @@
       "desc": "組合：遠處一槍",
       "fall": null,
       "where": [
-        "N.V3.audio",
-        "EVPOOL[27].audio"
+        "EVPOOL[13].audio"
       ]
     },
     {
@@ -14637,12 +14578,7 @@
       "desc": "組合：遠處 2～4 槍",
       "fall": null,
       "where": [
-        "N.A1.c[0].ok.audio",
-        "N.B1w.c[2].ok.hz.ng.audio",
-        "N.A1r.audio",
-        "N.BD1.c[1].ng.hz.audio",
-        "N.BD2.c[1].tb[1].hz.audio",
-        "N.RD1.c[1].tb[1].audio"
+        "程式裡直接寫到（環境音、回傳名稱的函式等）"
       ]
     },
     {
@@ -14660,10 +14596,6 @@
       "desc": "組合：遠處三槍（開頭安靜、第一槍更遠、後兩槍帶輕回聲）＋近處玻璃碎",
       "fall": null,
       "where": [
-        "N.B1w.c[0].ng.hz.audio",
-        "N.B2w.c[0].ok.audio",
-        "N.B2w.c[0].ng.hz.audio",
-        "N.B2w.c[2].ng.hz.audio",
         "HAZ.1[4].audio"
       ]
     },
@@ -14674,7 +14606,7 @@
       "desc": "組合：遠處兩槍＋近處玻璃碎",
       "fall": null,
       "where": [
-        "N.B2w.c[1].ok.audio"
+        "程式裡直接寫到（環境音、回傳名稱的函式等）"
       ]
     },
     {
@@ -14684,7 +14616,7 @@
       "desc": "組合：遠處兩槍＋遠處玻璃碎",
       "fall": null,
       "where": [
-        "N.A6b.c[0].ok.audio"
+        "程式裡直接寫到（環境音、回傳名稱的函式等）"
       ]
     },
     {
@@ -14694,7 +14626,7 @@
       "desc": "組合：街上三槍＋遠處玻璃碎",
       "fall": null,
       "where": [
-        "N.A1.audio"
+        "程式裡直接寫到（環境音、回傳名稱的函式等）"
       ]
     },
     {
@@ -14704,8 +14636,7 @@
       "desc": "組合：近處一槍",
       "fall": null,
       "where": [
-        "N.K2.c[0].ng.audio",
-        "EVPOOL[24].c[3].ng.audio"
+        "EVPOOL[10].c[3].ng.audio"
       ]
     },
     {
@@ -14715,7 +14646,7 @@
       "desc": "組合：近處 3～4 槍＋玻璃碎",
       "fall": null,
       "where": [
-        "N.L0.c[3].ng.audio"
+        "程式裡直接寫到（環境音、回傳名稱的函式等）"
       ]
     },
     {
@@ -14725,7 +14656,7 @@
       "desc": "組合：遠處衝鋒槍",
       "fall": null,
       "where": [
-        "N.ZA.c[0].ok.audio"
+        "程式裡直接寫到（環境音、回傳名稱的函式等）"
       ]
     },
     {
@@ -14735,7 +14666,7 @@
       "desc": "組合：遠處獵槍",
       "fall": null,
       "where": [
-        "N.BA0.c[4].ng.audio"
+        "程式裡直接寫到（環境音、回傳名稱的函式等）"
       ]
     },
     {

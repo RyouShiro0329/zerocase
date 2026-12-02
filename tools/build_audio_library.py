@@ -36,6 +36,9 @@ def probe(path):
 
 def legacy_source(stem):
     """只轉錄既有證據，不把舊署名當成本次重新驗證的授權。"""
+    if stem in ('ng', 'fumble', 'miss'):
+        manifest = json.loads((ROOT / 'docs/audio/RESULT_SFX_MANIFEST.json').read_text())
+        return next(row['source_metadata'] for row in manifest['files'] if row['key'] == stem)
     doc = 'docs/audio/LICENSES_AND_ORIGINS.md'
     mapping = {
         'glassbreak': ('RangoAnimations', '613879', 'CC0'),

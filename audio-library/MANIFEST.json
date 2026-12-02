@@ -3,14 +3,14 @@
   "catalog_version": "1.0.0",
   "created_at": "2026-11-28T02:24:37+08:00",
   "game_version": {
-    "v": "0.71.4",
-    "b": 151,
-    "t": "2026-11-29T05:08:28+08:00"
+    "v": "0.76.1",
+    "b": 176,
+    "t": "2026-12-03T02:08:37+08:00"
   },
-  "index_sha256": "5e0ba793f8561356d087d4ec746391cfe2e5ad49cfe76ab23fc489dce4e4329a",
+  "index_sha256": "e95df50d9364ca89f5a8acdf4adc731c173b5639fd835c110c3dfc31223b4716",
   "counts": {
-    "total": 583,
-    "existing": 113,
+    "total": 586,
+    "existing": 116,
     "imported": 470,
     "imported_files": 172,
     "metadata_only": 298,
@@ -1038,6 +1038,11 @@
       "sha256": "e820c711f82a67c246ac299338c8248fa838a7f5626f12b9733fef21fc98939f"
     },
     {
+      "path": "sfx/fumble.wav",
+      "bytes": 108908,
+      "sha256": "27cf6e4c0f3c2028be379046005919aac5ec1f6ae7f4ea56210742caea53445b"
+    },
+    {
       "path": "sfx/genloop.mp3",
       "bytes": 379677,
       "sha256": "e0005f5dd5963d860e0228cae59702350cdee543b5f1619aeaac6b1499f45509"
@@ -1098,6 +1103,11 @@
       "sha256": "77a53960f0454e873236f0d03d1b7bf1da7aae4b9a33d38a0207342bf8f29ec9"
     },
     {
+      "path": "sfx/miss.wav",
+      "bytes": 53196,
+      "sha256": "c16b610a602650f4e88f7fc095231605fe9ca66d2efeb7cfe450a4120327c0bd"
+    },
+    {
       "path": "sfx/mp5.mp3",
       "bytes": 56160,
       "sha256": "05be5a0b7becc38fa179dfac13975fe9e637b6893d51d8df6818b23be7b69c22"
@@ -1111,6 +1121,11 @@
       "path": "sfx/mthrow.mp3",
       "bytes": 23294,
       "sha256": "a1a260a0211fcbc21c7ebb3d910e0aa468b1a3bdb03d70e11bfb5e28fea30c29"
+    },
+    {
+      "path": "sfx/ng.wav",
+      "bytes": 129644,
+      "sha256": "46e31b292c877ba30bb2c30cc22a9c70fcbf01b7485d9580d0ea0f80f3eea587"
     },
     {
       "path": "sfx/pickup.mp3",

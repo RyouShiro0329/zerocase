@@ -1,3 +1,15 @@
+零號病例 v0.76.1・Build176（GPT／Codex，失敗、大失敗與攻擊落空：整合主人試聽定案音效）
+Build時間：2026-12-03T02:08:37+08:00（Asia/Taipei）。上一版：v0.76.0・Build175，main 8992d2b。index.html SHA-256：e95df50d9364ca89f5a8acdf4adc731c173b5639fd835c110c3dfc31223b4716。
+- 主人依序核可三款：ng＝Retro_Error_01.wav 原檔（0.45秒）、fumble＝同素材單聲加強版 ZeroCase_Fumble_Stronger_v0.1.3.wav（0.567秒，取消兩短一長）、miss＝800-game-sound-effects.zip 的 01 竹棒揮動 swosh_48kHz_16bit_0.28s_01_s45.wav（0.276833秒），並明確指示「開始整合」。
+- 改了什麼：三個共用代號列入 SFILES、走 WAV 載入，FALL 指向同名 SYN；正常載入時只播定案音檔，不疊加合成聲。所有原先用這三個代號的場合一起更換。各呼叫的音量參數、system 音量級距、總線壓縮器與等待上限照舊；音檔不再次正規化、裁切、變速或變調。其他槍聲等借用原 fumble 合成音的備援照舊，不會改成錯誤提示音。
+- 正本：src/engine_a.js 的 soundPaths、src/engine_b.js 的 SFILES／FALL；新增 sfx/ng.wav、fumble.wav、miss.wav。根目錄 index.html、sw.js、assets-manifest.json 均由 build_assets.cjs／release.py 產生，沒有手改 index.html。
+- 同步：素材掃描器補三個 WAV 路徑、音效說明補定案內容，SFX_MAP 與 audio-library 索引由原工具重建（索引原先停在 v0.71.4，重建會同步目前 main 的使用位置與過期紀錄）；build_audio_library.py 從 RESULT_SFX_MANIFEST.json 讀取三款來源，不補造授權。來源、素材雜湊、解碼／峰值／RMS／LUFS／頭尾空白與頻譜見 docs/audio/RESULT_SFX.md、RESULT_SFX_MANIFEST.json、RESULT_SFX_CHECK.png。
+- 測試：聚焦音效／素材 23 項通過，建置一致性、素材索引通過。首次 FAST 683項：通過677、失敗3、未測試3（既有TODO：環境相容、壓力數字舊規則、音效缺口）。失敗三項全在 replay-diff-combat-rule.test.cjs，因該測試要求目前 index.html 必須為 v0.76.0，正常升版至 v0.76.1 即失敗；已提出保留全部斷言與基準、改讀 v0.76.0 歷史成品的方案，尚未修改該測試。
+- 新增 tests/result-sfx.test.cjs 三項：載入／播放 WAV 並保留尾音與既有音量、失敗備援／靜音／背景分頁、核可素材 SHA-256。既有測試沒有刪減或放寬；tests/guard.test.cjs、內容快照、重播、函式效果、戰鬥與畫面基準都未改。
+- 未測試：GitHub 完整測試待 PR；Android 與遊戲內實際混音待主人實機驗收。沒有改畫面或攻擊特效，不需要更新截圖或字型。生成 CSV 保留原工具 CRLF 格式。
+- 碰到的主人原本規則：只依本次定案替換三個合成音的正常播放素材，其餘設計規則沒有變更。音效包來源條款僅依隨包紀錄，未宣稱另行查核；主人單獨提供的原失敗音未宣稱 CC0。
+- 發布狀態：feat/result-sfx-files 待審，未合併、未部署；正式站仍為 v0.76.0／Build175。
+
 零號病例 v0.76.0・Build175（Claude，骰子與連擊規則：搬自舊 PR #101——老虎機式骰子、單體連擊鎖定同一個目標、左右開弓第一下打死就隨機轉移、敵人多連擊一個面板）
 Build時間：2026-12-02T17:54:13+08:00（Asia/Taipei）。上一版：v0.75.11・Build174，main af17791。index.html SHA-256：567419cf6da98112b69354f1660f74702e66cf8a53e328f0684a23f1803f8b8d。
 - 規則（主人 2026-11-30 定案於 #101，2026-12-02 確認四條照舊；細節與「刻意設計、不是 bug」的理由在 docs/DESIGN.md「骰子序列演出與連擊規則」，取代 v0.48.0 連發換目標）：(1) 骰子逐顆由左到右停，全部停完 1.2 秒才進攻擊動畫，不加點數列；(2) 單體連擊鎖定同一個目標，第一下打死後剩下的照樣打在屍體上、照樣疊層，敵人血量照實顯示負數；(3) 左右開弓各自判定，第一下打死目標，第二下隨機轉打其他敵人或停止；(4) 敵人多連擊合併成一個面板。

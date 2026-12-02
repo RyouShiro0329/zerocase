@@ -1,5 +1,9 @@
 # 來源及授權（2026-11-15 更新）
 
+## 2026/12/03 結果音效
+
+失敗 `ng`、大失敗 `fumble` 與攻擊落空 `miss` 已依主人試聽定案，逐檔來源與處理見 [RESULT_SFX.md](RESULT_SFX.md)，檔案雜湊與音訊量測見 [RESULT_SFX_MANIFEST.json](RESULT_SFX_MANIFEST.json)。
+
 ## 第二批素材
 
 | 素材 | 作者 | 來源頁 | 授權及處理 |
