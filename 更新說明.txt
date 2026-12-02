@@ -1,3 +1,10 @@
+文件補充（GPT／Codex，2026/12/03，Asia/Taipei；遊戲仍為 v0.76.1・Build176）
+- 依主人條件，在 docs/HANDOFF.md 待辦記錄：公開遊戲前，必須查清 ng（Retro_Error_01）與 fumble 的作者、來源網址、授權；查不到就換成授權明確的素材。
+- docs/audio/LICENSES_AND_ORIGINS.md 逐款標示 ng、fumble 為「授權待確認」；原作者與來源網址均不補造，衍生版沿用原素材的待確認狀態。
+- 本次只改文件，不升版、不改 src/、index.html、音檔、基準或測試；index.html SHA-256 維持 e95df50d9364ca89f5a8acdf4adc731c173b5639fd835c110c3dfc31223b4716。建置一致性檢查通過。
+- 主人已授權 PR #128 一般 merge，須本次 CI 通過後才合併；合併後核對正式站 ZC_VER 為 v0.76.1、上述 SHA-256、live_damage_float 與 live-asset-loading 兩項均有實際執行且通過。CI 與部署結果連結記在 PR #128。
+- 原設計規則變更：沒有。Android 待主人實機驗收。
+
 零號病例 v0.76.1・Build176（GPT／Codex，失敗、大失敗與攻擊落空：整合主人試聽定案音效）
 Build時間：2026-12-03T02:08:37+08:00（Asia/Taipei）。上一版：v0.76.0・Build175，main 8992d2b。index.html SHA-256：e95df50d9364ca89f5a8acdf4adc731c173b5639fd835c110c3dfc31223b4716。
 - 主人依序核可三款：ng＝Retro_Error_01.wav 原檔（0.45秒）、fumble＝同素材單聲加強版 ZeroCase_Fumble_Stronger_v0.1.3.wav（0.567秒，取消兩短一長）、miss＝800-game-sound-effects.zip 的 01 竹棒揮動 swosh_48kHz_16bit_0.28s_01_s45.wav（0.276833秒），並明確指示「開始整合」。
