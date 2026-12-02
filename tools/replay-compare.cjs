@@ -6,7 +6,8 @@
 // 另外也比對每個節點 onEnter／tx 在 24 組固定狀態下的執行結果（tests/helpers/fn-equivalence.cjs），證明合併函式後效果不變。
 // 用法：
 //   node tools/replay-compare.cjs                        和基準比對（tests/baselines/replay/replay.json）
-//   node tools/replay-compare.cjs --record               重記基準（只在內容是刻意改的時候；PR 要寫原因）
+//   node tools/replay-compare.cjs --record               重記重播基準 replay.json（只在內容是刻意改的時候；PR 要寫原因）。
+//                                                        不會寫 fn-effects.json（主人 2026-12-02 定案）：函式效果基準只能用 tools/fn-effects-diff.cjs --save-new 重記
 //   node tools/replay-compare.cjs --html 檔案 --dump 資料夾  用指定的 index.html 重播，並把每一步的完整紀錄寫成檔案（找差異用）
 //   node tools/replay-compare.cjs --only 7               只跑第 7 組
 //   node tools/replay-compare.cjs --legacy-ev-seed       「對照組」：事件的子種子換回 v0.75.7 的「第幾張」（只給證明用，見 tools/legacy-ev-seed.cjs；不能和 --record 一起用）
@@ -68,6 +69,15 @@ function compare(base,cur){
  return msgs;
 }
 
+// 寫重播基準：只寫 replay.json，拒絕寫函式效果基準 fn-effects.json（tests/replay-record.test.cjs 檢查）。
+// 函式效果基準照現在的原始碼重抓旗標清單會讓所有狀態跟著變，只能用 tools/fn-effects-diff.cjs --save-new 沿用舊旗標清單重記。
+function writeRecord(cur,{baseline=BASELINE}={}){
+ if(path.resolve(baseline)===path.resolve(FE_BASELINE)||path.basename(baseline)==='fn-effects.json')throw new Error('拒絕寫函式效果基準 fn-effects.json：要重記只能用 tools/fn-effects-diff.cjs --save-new');
+ fs.mkdirSync(path.dirname(baseline),{recursive:true});
+ fs.writeFileSync(baseline,JSON.stringify({說明:'重播比對基準：tools/replay-compare.cjs --record 產生，請勿手改。每一步是「動作＋遊戲狀態 G＋全部敘事文字 LOG＋畫面選項」的 SHA-256。',組數:cur.length,紀錄:cur},null,1)+'\n');
+ return [baseline];
+}
+
 if(require.main===module){
  const args=process.argv.slice(2);
  const val=k=>{const i=args.indexOf(k);return i<0?undefined:args[i+1]};
@@ -80,10 +90,8 @@ if(require.main===module){
   const bad=cur.filter(r=>r.status!=='PASS'&&r.result==='error');
   const sum=cur.map(r=>`  第 ${String(r.id).padStart(2)} 組 ${r.start.padEnd(4)} ${String(r.actions).padStart(3)} 步 ${r.result}${r.errors.length?' 錯誤：'+r.errors[0].slice(0,120):''}`).join('\n');
   if(args.includes('--record')){
-   fs.mkdirSync(path.dirname(BASELINE),{recursive:true});
-   fs.writeFileSync(BASELINE,JSON.stringify({說明:'重播比對基準：tools/replay-compare.cjs --record 產生，請勿手改。每一步是「動作＋遊戲狀態 G＋全部敘事文字 LOG＋畫面選項」的 SHA-256。',組數:cur.length,紀錄:cur},null,1)+'\n');
-   fs.writeFileSync(FE_BASELINE,JSON.stringify({說明:'函式效果基準：tools/replay-compare.cjs --record 產生，請勿手改。每個節點的 onEnter／tx 在固定狀態下執行後的結果雜湊。',結果:FE.record(html)},null,1)+'\n');
-   console.log(sum+`\n已記錄重播基準（${cur.length} 組，${((Date.now()-t0)/1000).toFixed(0)} 秒）與函式效果基準`);return;
+   writeRecord(cur);
+   console.log(sum+`\n已記錄重播基準（${cur.length} 組，${((Date.now()-t0)/1000).toFixed(0)} 秒）；函式效果基準 fn-effects.json 沒有動（要重記只能用 tools/fn-effects-diff.cjs --save-new）`);return;
   }
   if(dumpDir){console.log(sum+`\n已寫出每一步的完整紀錄到 ${dumpDir}`);return}
   const base=JSON.parse(fs.readFileSync(BASELINE,'utf8')).紀錄;
@@ -94,4 +102,4 @@ if(require.main===module){
   console.log(`重播比對通過：${cur.length} 組、共 ${cur.reduce((s,r)=>s+r.steps.length,0)} 步，每一步都和基準相同（${((Date.now()-t0)/1000).toFixed(0)} 秒）`);
  })().catch(e=>{console.error('工具出錯：'+(e&&e.stack||e));process.exit(2)});
 }
-module.exports={cases,runCase,runAll,compare,BASELINE,FE_BASELINE};
+module.exports={cases,runCase,runAll,compare,writeRecord,BASELINE,FE_BASELINE,KEEP};

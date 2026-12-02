@@ -1,3 +1,14 @@
+測試工具（Claude，2026-12-02，主人選定 HANDOFF「之後可以加的自動檢查」第 1、3、5、9、10 項；遊戲不升版，仍是 v0.75.11・Build174，index.html 沒動，SHA-256 9af9c966b4d650fbe5b0b1ecf155e2b58046c11faca03ddb4a5662ce4e29525f）
+- 第 1 項 遊戲進行中不寫共用劇情資料（RULES 三之二第 2 條）：新測試 tests/runtime-tables.test.cjs。照重播基準 30 組一模一樣跑一次（步數和 replay.json 相同；10 局多人、戰鬥 258 次、搜索 137 步、事件 317 步、28 個地點），開局後與跑完，23 張共用資料表（N、EVPOOL、LV、END、ROUTE、XPL、ITEMS、WEAP、FOES 等，和內容快照同一份清單，可在 runtime-tables.cjs 的 EXTRA 擴充；理由寫在檔頭：多人不同步、不重新整理開新局會帶到下一局）都要和剛載入時逐項相同；不同時逐步重跑，寫出第幾組、第幾步、哪個路徑。實測現有程式沒有違反。已知限制：一局內改了又改回去的抓不到（每步都比要多約 90 秒）。
+- 第 3 項 同一個檔案內「定義完再改」計數（三之二第 1 條）：新 helper tests/helpers/same-file-patches.cjs（判定方式寫在檔頭，主人看過：只在量測環境把資料表宣告包一層監聽，每一項第一次出現在表裡算定義完成，之後同一個檔案的任何寫入都算；定義字面值裡的 hGet 不算；定義完以後在同一檔案加 getter 合法、只列出；交叉比對指紋，繞過監聽的修改也算；量測環境的最終內容必須和一般載入相同）。基準 tests/baselines/content/same-file-patches.json 58 筆：chars.js 敵人 14 種的 weak／res 28、qte.js 隨機意外 10 筆的 woundDt／st／dc 30（主人定案先鎖成基準、不改遊戲，HANDOFF 記待辦）。新測試 tests/same-file-patches.test.cjs；tools/content-snapshot.cjs 加 --same-file、--update-same-file（變多會拒絕），平常的檢查也一起比。
+- 第 5 項：tools/replay-compare.cjs --record 改成只寫 replay.json（新函式 writeRecord），拒絕寫 fn-effects.json（函式效果只能用 fn-effects-diff.cjs --save-new 重記）；模組多匯出 KEEP 給第 1 項用，重播行為不變。新測試 tests/replay-record.test.cjs（實際寫暫存檔、檢查原始碼沒有別的寫檔路）。
+- 第 9 項：新測試 tests/module-size.test.cjs，src/manifest.json 列的每個模組（含 head.html）≤ 93 KB（93×1024＝95,232 位元組），超過寫出檔名和大小。目前最大 engine_d_combat.js 90,448 位元組。
+- 第 10 項 已退役代號（三之二第 4 條）：新清單 tests/baselines/retired-ids.json（從內容快照歷史整理，選項 84、事件 36、節點 36，逐項對過刪除清單；主人選 A 連節點一起收）。新測試 tests/retired-ids.test.cjs：現在的代號用到清單裡的就失敗；倉庫的快照基準、基準分支（origin/main）的快照基準有、現在沒有的代號沒登記就失敗（找不到基準分支時那一段寫未測試）。
+- 反向檢查：每一項都寫成永久的測試段落（記憶體或暫存檔裡製造違規，證明抓得到）。另外實際改 src/、tools/ 各製造一次（enterNode 改 N.Z0.n、items.js 尾巴改 ITEMS.bandage.w、A3c.0 改成退役的 A3c.3、story_hospital.js 灌到超過 93 KB、--record 加回寫 fn-effects.json），對應測試全部失敗、訊息寫出組別／步數／路徑／行號／檔名大小；還原後重建，index.html SHA-256 和改之前相同。
+- 文件：RULES 三之二第 1、2、3、4、8 條補「（tests/… 擋）」；BASELINES 補同檔案補丁、退役清單、遊戲中不寫共用表、--record 不寫 fn-effects 的操作說明；HANDOFF 更新 10 項清單狀態（1、2、3、5、9、10 已做，4、6、7、8 未做）與待辦。
+- 測試：FAST 669 項通過 666、暫緩 3（原本就暫緩）。本機原本缺測試相依（pngjs），npm ci --prefix tests 後通過。未測試：GitHub 完整測試（待 PR 跑完）。沒有改畫面，沒有截圖；遊戲沒改，不需要 Android 實機驗收。
+- 碰到的主人原本規則：guard.test.cjs、內容快照、重播、函式效果、戰鬥基準都沒動；沒有刪測試或放寬檢查。
+
 零號病例 v0.75.11・Build174（Claude，旅館 4 個鎖點了沒反應：302、303 的房門、洗衣房的布巾架、地下室的厚重鐵門改成點得下去、有上鎖音效；302、303、4 West 管制藥品櫃記進備忘錄）
 Build時間：2026-12-02T05:08:29+08:00（Asia/Taipei）。上一版：v0.75.10・Build173，main 9ecd791。index.html SHA-256：9af9c966b4d650fbe5b0b1ecf155e2b58046c11faca03ddb4a5662ce4e29525f。
 - 點得下去（主人 2026-12-02 02:08 選 B）：ui.js 判斷「變灰但點得下去的上鎖按鈕」原本只看節點在不在單向路線對照表 RN；A4、A4d、H1、G4 不在 RN，所以是不能按的灰色按鈕。改成「在 RN 裡，或選項本身有 lock 和 door」。RN、ROUTE 沒改。
