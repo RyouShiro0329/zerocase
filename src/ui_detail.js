@@ -15,12 +15,15 @@ function dtSkill(m){const pr=PRESETS[m.kind];let h='';
   if(pr&&pr.act)h+=`<p class="dtcat">角色技能</p>`+dtP([`<b>${pr.actn}</b>　${pr.actd}`,pr.cnn?`<b>被動・${pr.cnn}</b>　${pr.cnnd}`:'']);
   else if(m.skill&&cskDef(m.skill))h+=`<p class="dtcat">角色技能</p>`+dtP([`<b>${cskDef(m.skill).n}</b>　${cskDef(m.skill).d}`]);
   return h}
+/* v0.76.0（主人 2026-12-02）：左右開弓的完整規則也放進詳情（窄畫面的按鈕小字會被截掉） */
+function dtDual(m){if(!canDual(m))return '';const ns=atkHands(m).map(x=>x.w.n);
+  return `<p class="dtcat">左右開弓</p>`+dtP([`左右手各普通攻擊一次（${ns.join('、')}）；每下命中 −1、傷害 −1，耐久與子彈照扣。`,`兩下各自判定：第一下打倒目標時，第二下隨機轉打其他敵人；沒有其他敵人就停。`])}
 function dtBody(m,spec){const [t,k]=String(spec).split('|');
   if(t==='w'){const g=gearOf(m,+k);return g?dtWeapon(m,g,WEAP[g.id],m.hand.L===g.u&&m.hand.R!==g.u?'L':'R'):''}
   if(t==='f')return dtWeapon(m,null,WEAP.fist);
   if(t==='i')return dtItem(m,k);
   if(t==='e'){const e=m.eq&&m.eq[k];return e?dtItem(m,e.k,e):''}
-  if(t==='hw'){const seen={};let h='';for(const x of handsOf(m)){if(!x.g||seen[x.g.u])continue;seen[x.g.u]=1;h+=dtWeapon(m,x.g,x.w,x.h)}return (h||dtWeapon(m,null,WEAP.fist))+dtSkill(m)}
+  if(t==='hw'){const seen={};let h='';for(const x of handsOf(m)){if(!x.g||seen[x.g.u])continue;seen[x.g.u]=1;h+=dtWeapon(m,x.g,x.w,x.h)}return (h||dtWeapon(m,null,WEAP.fist))+dtDual(m)+dtSkill(m)}
   return ''}
 function showDetail(spec){const m=G&&me();if(!m)return;const body=dtBody(m,spec);if(!body)return;
   if(OVK!=='dt')DT_BACK=OVK;OVK='dt';sfx('click',.4);
