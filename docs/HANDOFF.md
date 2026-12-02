@@ -14,7 +14,7 @@
 - **收尾（2026-12-02 05:32 主人宣布技術債整理全部結束）**
   - **已全部完成（下面各步的細節保留作紀錄）**：第 1 步內容快照＋棘輪 #109；第 2 步選項代號 #110；第 3a 步城市等分檔 #111；第 3b 步旅館分檔 #112；第 3c-1 步音效標記、睡覺轉換 #113；第 3c-2 步路線接線 #114（棘輪歸 0）；地圖順序與選項文字比對 #115；第 4 步量測 #116；刪除 PR（一）#117、（二）#118、（三）#119；第 5 步規則改版 #120；旅館三樓照段落重切 #121（`v0.75.10`）；旅館 4 個鎖 #122（`v0.75.11`）。
   - **尚未處理、等主人決定**：
-    1. 第 5 步裡「之後可以加的自動檢查」10 項（第 2 項 CEILING 改 0 已做，其餘 9 項沒做）。
+    1. 第 5 步裡「之後可以加的自動檢查」10 項：第 1、2、3、5、9、10 項已做（第 2 項 #120；其餘主人 2026-12-02 選定，見下面「自動檢查（主人 2026-12-02 選定的 5 項）」）；第 4、6、7、8 項還沒做。
     2. 舊 PR #101（`v0.75.0` 擲骰：骰子演出統一成老虎機式、單體連擊鎖定目標、雙持各自判定，分支 `feat/dice-sequence`，還開著）的去留。2026-12-02 查：分支基底是 `b654232`（#100 合併時），和現在的 main 有衝突、GitHub 無法自動合併（改了 17 個檔，含 `src/` 戰鬥與介面、`tests/combat-characterization.test.cjs`）；版本號 `v0.75.0` 也已經被詳情視窗用掉。要留的話得在最新 main 上重新整合、照新規則重做證明。
     3. 上鎖備忘錄在「鑰匙拿到但還沒用」時過時、`OF4.2` 櫃子被搬空時備忘錄停在「不知道密碼」（見下面「待辦：上鎖備忘錄……」）。
   - **下一步**：回到核心玩法與地圖設計的討論，**新內容恢復開發**（照 `docs/RULES.md` 三之二：改在原定義處、新選項與事件要寫 `id`、先跑 show-node、快照刻意改才更新）。
@@ -127,7 +127,16 @@
   - `AGENTS.md` 開頭加 7 條硬規則；RULES、AGENTS 的 AI 清單改成「所有 AI（Claude、GPT、Gemini、Copilot 等）」；「25 個模組」改 33（RULES、ENGINE_DEPS）；ENGINE_DEPS 拿掉 1,074 個頂層符號的數字，改寫用 `node tools/audit_deps.cjs` 查（2026-12-02 是 1,108）；FAST 時間照實測改成約 1.5 分鐘。
   - `tests/content-snapshot.test.cjs` 的棘輪上限 `CEILING` 398 → 0（主人 2026-12-02 要求；之前手改基準檔加回 398 筆以內不會被擋）。
   - **已知不符新規則第 3 條（這次沒改）**：旅館三樓 `story_hotel_3f.js`／`story_hotel_3f_scenes.js` 是照 `N` 的順序從 `AW1` 切（前段是舊骨架與牌庫卡、後段是分段新卡與情境探索），不是照三樓西段、東段切。主人 2026-12-02 03:12 選 A：另開 PR 照段落重切，`v0.75.10` 已完成（見下面）。
-  - **之後可以加的自動檢查（主人決定要不要另開 PR）**：1 重播跑完後所有劇情資料表和載入時逐項相同；2（已做：CEILING 改 0）；3 同一檔案內「定義完再改」也計數鎖住；4 每個地點的節點都在同一檔案或照段落切的連續檔；5 `replay-compare.cjs --record` 拒絕寫 `fn-effects.json`；6 存檔 `G.node`／`G.after` 指到不存在的節點一律被 `saveGone` 擋下；7 頂層 `var`／`const`、CSS class 撞名檢查（新測試檔，不動 guard）；8 測試段數變少沒有對應清單就失敗；9 模組 ≤ 93 KB；10 已退役代號清單，重用就失敗。
+  - **之後可以加的自動檢查（主人決定要不要另開 PR）**：1（已做：`tests/runtime-tables.test.cjs`）重播跑完後所有劇情資料表和載入時逐項相同；2（已做：CEILING 改 0）；3（已做：`tests/same-file-patches.test.cjs`）同一檔案內「定義完再改」也計數鎖住；4（未做）每個地點的節點都在同一檔案或照段落切的連續檔；5（已做：`tests/replay-record.test.cjs`）`replay-compare.cjs --record` 拒絕寫 `fn-effects.json`；6（未做）存檔 `G.node`／`G.after` 指到不存在的節點一律被 `saveGone` 擋下；7（未做）頂層 `var`／`const`、CSS class 撞名檢查（新測試檔，不動 guard）；8（未做）測試段數變少沒有對應清單就失敗；9（已做：`tests/module-size.test.cjs`）模組 ≤ 93 KB；10（已做：`tests/retired-ids.test.cjs`）已退役代號清單，重用就失敗。
+- **自動檢查（主人 2026-12-02 選定的 5 項；只加測試，遊戲不升版，`index.html` 逐位元不變）**
+  - 第 1 項 `tests/runtime-tables.test.cjs`：照重播基準的 30 組（10 局多人、戰鬥 258 次、搜索 137 步、事件 317 步、28 個地點）一模一樣跑一次（步數和 `replay.json` 相同），開局後、跑完，23 張共用資料表（`content-vm.cjs` 的 `TABLES`＋`runtime-tables.cjs` 的 `EXTRA`）都要和剛載入時逐項相同；不同時寫出第幾組、第幾步、哪個路徑。2026-12-02 實測：現有程式沒有違反。已知限制：一局內改了又改回去的抓不到。
+  - 第 3 項 `tests/same-file-patches.test.cjs`：同一個檔案內「定義完再改」計數（判定方式在 `tests/helpers/same-file-patches.cjs` 開頭，主人看過），基準 `tests/baselines/content/same-file-patches.json` **58 筆**：`chars.js` 第 324 行敵人 14 種的 `weak`／`res`（28）、`qte.js` 第 85、88 行隨機意外 10 筆的 `woundDt`／`st`／`dc`（30）。只能往下改；`node tools/content-snapshot.cjs --same-file`／`--update-same-file`。
+  - 第 5 項 `tests/replay-record.test.cjs`：`tools/replay-compare.cjs --record` 只寫 `replay.json`（新函式 `writeRecord`），拒絕寫 `fn-effects.json`；函式效果基準只能用 `tools/fn-effects-diff.cjs --save-new` 重記。
+  - 第 9 項 `tests/module-size.test.cjs`：`src/manifest.json` 列的每個模組（含 `head.html`）≤ 93 KB（93×1024＝95,232 位元組）。目前最大 `engine_d_combat.js` 90,448 位元組。
+  - 第 10 項 `tests/retired-ids.test.cjs`：退役清單 `tests/baselines/retired-ids.json`（選項 84、事件 36、節點 36，從快照歷史整理、逐項對過刪除清單；主人選 A 連節點一起收）。現在的代號用到清單裡的就失敗；倉庫的快照基準、基準分支（`origin/main`）的快照基準有、現在沒有的代號沒登記就失敗（找不到基準分支時那一段寫未測試）。
+  - 每一項都有永久的反向檢查段落（在記憶體或暫存檔製造違規，證明抓得到）；另外實際改 `src/`、`tools/` 各製造一次違規跑過，全部失敗，還原後 `index.html` SHA-256 和改之前相同。
+  - RULES 三之二第 1、2、3、4、8 條補上「（`tests/…` 擋）」；BASELINES 補操作說明。
+- **待辦：同檔案補丁之後考慮改寫進定義（主人 2026-12-02：這次先鎖成基準，不改遊戲）**：`chars.js` 第 324 行（敵人的 `weak`／`res` 從 `rd` 算）、`qte.js` 第 85、88 行（隨機意外的 `woundDt`、`st`、`dc` 用迴圈補）。改寫進定義後跑 `--update-same-file` 往下鎖，內容快照應該零差異。
 - **旅館三樓照段落重切（`v0.75.10`，主人 2026-12-02 選 A）**
   - 三樓 58 個節點在 `N` 裡是西、中、東交錯排的（例如 A3、A4 在前，AW1～AW4 在第 30 個左右），同地點順序又被 `snapshot-classify` 與 `order-lock` 鎖住，所以照地理切做不到。改成照 `N` 順序的連續段落切：`story_hotel_3f.js`（`LV.A`、`ROUTE.A`、A1～A4h 骨架）→ `story_hotel_3f_deck.js`（三樓牌庫 AD1～AE5、AW1～AT5，含 AM1 用的 `$AM1_c_0_tb_2_win`）→ `story_hotel_3f_scenes.js`（`XPFIX`／`XPSEGT`／`XP_WIN`／`XP_WIN2`／`XP_RUN`、AO*、AN、AQ、AU*、A1w～A1z、`XPL.A`）。
   - 已確認沒有載入順序依賴：deck 檔沒有用到 scenes 檔的常數；用到更後面檔案宣告的名稱都在函式裡（執行時才用）。

@@ -10,6 +10,7 @@
 - 內容是**刻意改的**：`node tools/content-snapshot.cjs --update-snapshot`，PR 寫原因。
 - 跨檔案修改棘輪是 0，測試的上限 `CEILING` 也是 0：新增任何一處跨檔案修改都會失敗，手改基準檔也一樣會失敗。`--update-layers` 只在搬檔、改檔名（總數不變）時用，數量變多會拒絕。
 - 看某個節點的完整定義與出處：`node tools/show-node.cjs <代號>`（其他表用 `LV.A`、`EVPOOL.atm` 這種寫法）。
+- **同一個檔案內「定義完再改」的補丁**（2026-12-02 起）：基準 `tests/baselines/content/same-file-patches.json`，測試 `tests/same-file-patches.test.cjs`，判定方式寫在 `tests/helpers/same-file-patches.cjs` 開頭。一筆＝「表.代號.欄位路徑 ← 檔案」；寫在定義字面值裡的 `hGet` 不算，定義完以後在同一個檔案加 getter 合法、只列出不計數。`node tools/content-snapshot.cjs --same-file [檔名]` 列出清單與行號；變少了（或只是搬檔、改檔名）跑 `--update-same-file` 往下鎖，數量變多會拒絕。2026-12-02 是 58（`chars.js` 敵人的 `weak`／`res` 28、`qte.js` 隨機意外的 `woundDt`／`st`／`dc` 30）。
 
 ### 純整理（玩家看到的內容不變）
 1. 先盤點依表內順序在跑的程式：`N` 的順序影響抽牌、`EVPOOL` 的順序影響抽事件。這些由 `tests/order-lock.test.cjs` 鎖住，快照抓不到。
@@ -20,6 +21,7 @@
 1. 先用 `node tools/reach-measure.cjs`（約 22 分鐘；`--quick` 約 5 秒）量測，列清單給主人逐項同意。要留作素材的先封存到 `docs/archive/`。
 2. 被刪的路徑（和只刪掉的函式原文片段）逐項寫進 `tests/baselines/content/removals/<名稱>.json`（格式見 `tools/snapshot-classify.cjs` 開頭）。
 3. `node tools/snapshot-classify.cjs <刪除前的快照.json> --removed tests/baselines/content/removals/<名稱>.json` 證明除此之外沒有其他差異，再 `--update-snapshot`。
+4. 被刪的選項、事件、節點代號加一組在 `tests/baselines/retired-ids.json` 最後面（版本、刪除清單）。`tests/retired-ids.test.cjs` 會拿倉庫裡的快照基準、基準分支（`origin/main`）的快照基準和現在的遊戲比，刪了沒登記就失敗；現在的代號用到清單裡的也失敗。
 
 ## 二、重播基準（`tests/baselines/replay/replay.json`）
 - 30 組固定種子，每一步的動作、遊戲狀態 `G`、全部敘事文字、畫面選項都要和基準相同。測試：`tests/replay.test.cjs`。比對：`node tools/replay-compare.cjs`（`--only N` 只跑一組；`--html 檔 --dump 資料夾` 寫出每一步找差異）。
@@ -36,7 +38,12 @@
 ## 三、函式效果基準（`tests/baselines/replay/fn-effects.json`）
 - 每個節點的 `onEnter`／`tx` 在 24 組固定狀態下的執行結果。由 `tests/replay.test.cjs` 檢查。
 - **預設不准重記。** 主人明確允許時，用 `node tools/fn-effects-diff.cjs --old 舊.html --new 新.html --base 舊基準.json --drop-field … --save-new 新基準.json`（旗標清單沿用舊基準，測的狀態完全一樣），同樣封存舊基準、接進證明鏈。
-- **不要用 `node tools/replay-compare.cjs --record` 重記**：它會照現在的原始碼重抓旗標清單、重寫 `fn-effects.json`，刪掉程式時清單一變，所有狀態都跟著變。重記重播時也要確認 `fn-effects.json` 沒有被它改掉。
+- `node tools/replay-compare.cjs --record` 只寫 `replay.json`，**拒絕寫 `fn-effects.json`**（2026-12-02 起；`tests/replay-record.test.cjs` 擋）：照現在的原始碼重抓旗標清單，刪掉程式時清單一變，所有狀態都跟著變。要重記函式效果只能用上面的 `fn-effects-diff.cjs --save-new`。
+
+## 三之二、遊戲進行中不寫共用資料表
+- `tests/runtime-tables.test.cjs`：照重播基準的 30 組一模一樣跑一次（步數要和 `replay.json` 相同），開局後、每一局跑完，共用資料表都要和剛載入時逐項相同；不同時自動逐步重跑，寫出第幾組、第幾步、哪個路徑。
+- 比對哪些表：`tests/helpers/content-vm.cjs` 的 `TABLES`（和內容快照同一份）＋`tests/helpers/runtime-tables.cjs` 的 `EXTRA`。新增資料表加進 `TABLES` 就會一起涵蓋。
+- 已知限制：一局之內改了又改回去的抓不到（每一步都比要多約 90 秒，所以只比開局後和跑完）。
 
 ## 四、固定種子戰鬥基準
 - `tests/combat-characterization.test.cjs` 的 `GOLDEN`（6 組固定種子戰鬥）要維持；改到戰鬥或亂數、真的要改基準時，照重播的原則逐項說明。
