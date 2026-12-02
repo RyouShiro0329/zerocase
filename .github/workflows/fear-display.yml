@@ -1,8 +1,10 @@
+# 2026-12-02（主人）：觸發路徑補上兩支測試引用的輔助檔（tests/helpers/audio-game.cjs、tests/helpers/browser-errors.cjs）。
+#   workflow_dispatch 本來就有。
 name: 恐懼紀錄顯示驗收
 on:
   pull_request:
     branches: [main]
-    paths: ['src/**', index.html, tests/fear-display.test.cjs, tests/fear-display-browser.cjs, .github/workflows/fear-display.yml]
+    paths: ['src/**', index.html, tests/fear-display.test.cjs, tests/fear-display-browser.cjs, tests/helpers/audio-game.cjs, tests/helpers/browser-errors.cjs, .github/workflows/fear-display.yml]
   workflow_dispatch:
 permissions:
   contents: read

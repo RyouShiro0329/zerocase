@@ -1,14 +1,17 @@
+# 2026-12-02（主人）：加 workflow_dispatch 可以手動觸發：PR 用的 asset-loading 在任何分支都跑，
+#   live-asset-loading 只在 main 上跑（它要等正式站的 index.html 和這次 checkout 一致）。推到 main 本來就不限路徑，不用補。
 name: 素材載入 B 方案專項
 on:
   pull_request:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   asset-loading:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -32,7 +35,7 @@ jobs:
           path: test-results/asset-loading/
           retention-days: 30
   live-asset-loading:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
