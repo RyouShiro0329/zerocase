@@ -14,7 +14,7 @@
 - 主人已試聽定案並明確授權「開始整合」：`ng`＝Retro_Error_01 原檔、`fumble`＝同音色單聲加強版 v0.1.3、`miss`＝素材包 01 竹棒揮動（不是先前的合成候選）。
 - 正本改在 `src/engine_b.js`（音效表與同名合成備援）及 `src/engine_a.js`（這三款走 WAV）；素材路徑 `sfx/ng.wav`、`sfx/fumble.wav`、`sfx/miss.wav`。所有原先共用代號的場合一起更換，原呼叫、音量級距、判定與多人事件照舊。
 - 三檔與主人選定的原素材逐位元相同；來源、處理、SHA-256、音訊量測見 `docs/audio/RESULT_SFX.md`、`RESULT_SFX_MANIFEST.json`；頻譜已查看。原合成音保留作載入失敗的備援，其他槍聲等借用的合成備援不變。
-- 聚焦音效／素材測試 23 項通過；首次 FAST 683 項：通過 677、失敗 3、未測試 3（既有 TODO）。失敗是 `replay-diff-combat-rule.test.cjs` 要求目前 index.html 一定是 v0.76.0，遇到正常升版便無法執行。已向主人提出固定讀取 v0.76.0 歷史成品、保留全部斷言與基準的方案；尚未改動該測試。
+- 聚焦音效／素材測試 23 項通過；首次 FAST 683 項：通過 677、失敗 3、未測試 3（既有 TODO）。失敗是 `replay-diff-combat-rule.test.cjs` 綁定目前版本。主人已明確核可六項條件，獨立第二個 commit 修正：原封封存 `8992d2b:index.html` 到 `archive/v0.76.0/index.html` 並先驗指定 SHA-256；三個測試改讀封存，第三個改比 `archive/v0.76.0-combat-rule-diff.json` 歷史雜湊。全部斷言、版本限制與反向案例保留；既有基準沒有重記或改動。三項在 v0.76.1 通過，暫存副本實際升到 v0.76.2 後也通過；記憶體內竄改封存被 SHA-256 擋下。最終 FAST 683 項：通過 680、失敗 0、未測試 3（既有 TODO），防弱化檢查通過。
 - 建置一致性與素材索引通過；本版 index.html SHA-256：`e95df50d9364ca89f5a8acdf4adc731c173b5639fd835c110c3dfc31223b4716`。沒有改畫面、劇情或基準；Android 與遊戲內混音待主人實機驗收。GitHub 完整測試待 PR；未合併，正式站仍為 v0.76.0／Build 175。
 
 ## 技術債整理進度（主人 2026-12-01 定案，方案在 Claude 專案 `zerocase/PROPOSAL_TECH_DEBT.md`；整理期間暫停新內容）

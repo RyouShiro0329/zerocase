@@ -3,11 +3,15 @@
 // 2. 反向案例：故意做一個和戰鬥無關的差異（改一段探索文字），combat-rule 必須判定為沒有解釋的差異。
 // 3. 對照：兩邊只差版本號，戰鬥程式相同，必須每一組都完全相同、沒有任何沒有解釋的差異（證明鉤子本身不改遊戲）。
 const test=require('node:test'),assert=require('node:assert');
-const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),cp=require('node:child_process');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),cp=require('node:child_process'),crypto=require('node:crypto');
 const D=require('../tools/replay-diff.cjs');
 const R=require('../tools/replay-compare.cjs');
 const ROOT=path.join(__dirname,'..');
-const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
+// 主人 2026-12-03 定案：測歷史工具時固定讀 v0.76.0 成品，不綁住目前遊戲的版本。
+// 原檔來自 git show 8992d2b:index.html；先驗證封存內容，不能藉換檔案讓歷史檢查通過。
+const archived=fs.readFileSync(path.join(ROOT,'tests/baselines/replay/archive/v0.76.0/index.html'));
+assert.equal(crypto.createHash('sha256').update(archived).digest('hex'),'567419cf6da98112b69354f1660f74702e66cf8a53e328f0684a23f1803f8b8d','v0.76.0 封存成品 SHA-256 不符');
+const html=archived.toString('utf8');
 const VER=`const ZC_VER={"v": "${D.CR_VER}"`;
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'zc-cr-'));
 const put=(n,s)=>{const p=path.join(tmp,n);fs.writeFileSync(p,s);return p};
@@ -43,6 +47,6 @@ test('對照：兩邊戰鬥程式相同（只差版本號），每一組完全�
  const r=await D.combatRuleDiff({oldHtml:put('old.html',withVer('0.75.11')),newHtml:put('cur.html',html),only:ids});
  assert.deepEqual(r.沒有解釋的差異,[]);
  for(const g of r.組){assert.equal(g.結果,'完全相同');assert.equal(g.刪除前總雜湊,g.刪除後總雜湊)}
- const base=JSON.parse(fs.readFileSync(R.BASELINE,'utf8')).紀錄;
- for(const g of r.組)assert.equal(g.刪除後總雜湊,base.find(x=>x.id===g.id).all,'裝了記錄鉤子跑出來的紀錄和重播基準不同（鉤子改到了遊戲）');
+ const base=JSON.parse(fs.readFileSync(path.join(ROOT,'tests/baselines/replay/archive/v0.76.0-combat-rule-diff.json'),'utf8')).組;
+ for(const g of r.組)assert.equal(g.刪除後總雜湊,base.find(x=>x.id===g.id).刪除後總雜湊,'裝了記錄鉤子跑出來的紀錄和重播基準不同（鉤子改到了遊戲）');
 });
