@@ -260,13 +260,14 @@ const xpSplit=()=>!!(MP()&&G&&G.ev==null&&N[G.node]&&N[G.node].split);
 function xpSoloOk(pid,i){const cs=choices(),c=cs[i];if(!c||!c.solo)return true;const p=P(pid);if(c.blu||reqList(c).length){if(!rollEl(c).includes(p))return false}
   for(const [q,j] of Object.entries(G.votes||{}))if(q!==pid&&cs[j]&&cs[j].solo&&cs[j].spot===c.spot)return false;return true}
 async function xpSplitResolve(){const cs=choices();const vs=voters().filter(p=>G.votes[p.pid]!=null);
+  let reading=false;
   const solo=G.players.filter(p=>vs.includes(p)&&cs[G.votes[p.pid]].solo&&!p.down);const grp={};for(const p of vs)if(!cs[G.votes[p.pid]].solo)grp[p.pid]=G.votes[p.pid];
   const mx=Math.max(0,...solo.map(p=>tMin(cs[G.votes[p.pid]])));
   if(solo.length){out(`大家分頭動手：${solo.map(p=>`${nm(p)}${cs[G.votes[p.pid]].l}`).join('；')}。`,'sys',true);if(await passTime(mx))return}
   XP_SOLO=1;try{for(const p of solo){const i=G.votes[p.pid],c=cs[i];reseed(G.stp||0,G.node,'',i,p.pid);out(`<span class="me">▸ ${c.l}</span><small class="who">　${esc(p.name)}</small>`,'act',true);
     const r=c.k?await check(p,c.k,c.d,c.l,0):null;let res=c.tb?pickRes(c,r?(r.crit?'crit':r.fumble?'fumble':r.ok?'ok':'fail'):null,i):r?(r.ok?c.ok:c.ng):c.ok;const bad=c.tb?res.g==='bad':r?!r.ok:false;
-    if(!res)continue;resultAudio(res);if(res.t)out(res.t,bad?'bad':'');await outcome(res,p);if(G.over)return;
+    if(!res)continue;resultAudio(res);if(res.t){out(res.t,bad?'bad':'');reading=true}await outcome(res,p);if(G.over)return;
     if(res.fight){XP_SOLO=0;G.after=xpNext(c,res);G.winR=res.win||null;await startFight(moreFoes(res.fight));return}}}finally{XP_SOLO=0}
   const g=Object.keys(grp).length?+tally(grp,[]):null;
   if(g!=null){const actor=vs.find(p=>grp[p.pid]===g)||ctl()[0];return doChoice(g,actor)}
-  const nx=XPL[G.lv]?XPL[G.lv].mark:'AN';if(await alarmCheck(nx))return;return enterNode(nx)}
+  const nx=XPL[G.lv]?XPL[G.lv].mark:'AN';if(reading&&!G.ground.length&&await groundWait(nx,true))return;if(await alarmCheck(nx))return;return enterNode(nx)}

@@ -59,3 +59,15 @@
 - 目前沒有。`tools/legacy-ev-seed.cjs`、`tests/combat-characterization.test.cjs` 的 `LEGACY_SEED_GOLDEN` 和用它的那一段測試、`tools/replay-compare.cjs --legacy-ev-seed`、`tools/replay-diff.cjs` 的 `--kind seed`／`--old-legacy-ev-seed`／`--new-legacy-ev-seed`：v0.76.0 改了戰鬥規則，對照組實際跑出來和 v0.75.7 的基準對不上，照這一條在同一個 PR 刪掉（`--kind ev-id` 用的 v0.75.7 事件順序改由 `replay-diff.cjs` 直接讀 `archive/v0.75.7/evpool-order.json`）。
 - 保留到它第一次因為刻意改動（例如改了 `doChoice`／`reseed`）而對不上為止，在那個 PR 一起刪掉，逐項列在 PR。`archive/` 裡的證明檔永久保留。
 - **不准為了讓它繼續通過去改它的舊基準。**
+
+## 六、v0.76.2 閱讀節奏的嚴格對照（主人於 PR #129 開發對話核可）
+- `node tools/exploration-reading-diff.cjs --old tests/baselines/replay/archive/v0.76.1/index.html --new tests/baselines/replay/archive/v0.76.2/index.html --base tests/baselines/replay/archive/v0.76.1/replay.json --out <差異.json> [--save-new <新版紀錄.json>]`。
+- 只適用這兩個歷史版本，不對未來根目錄成品綁版本。舊成品 SHA-256 固定 e95df50d9364ca89f5a8acdf4adc731c173b5639fd835c110c3dfc31223b4716；新成品雜湊見差異檔。舊 replay／fn-effects 原封保留，不覆蓋。
+- 舊版先與原基準逐步雜湊相同才可對照；每個原動作對齊新增至多一次純閱讀確認，完整G、RSTATE、選項與非格式敘述必須一致。G只統一無等待的gw未設／null；內容雜湊排序物件鍵但不動陣列與值，原始完整紀錄不變。
+- 30組、5446原動作＋2417閱讀確認；所有新增步驟仍完整記錄。新原始紀錄7863步與差異檔接進chain.json，replay.test.cjs逐步檢查，未說明的數值／文字／選項／亂數改動由反向測試擋下。
+- 測試機器人的續命／整備不在純閱讀多做一次，原遊戲行動額度不減少；原六組戰鬥GOLDEN保留，新增確認另驗，原動作與數值仍完全符合原鎖定。
+
+### v0.76.3 多人純分頭補齊的唯讀查核
+- 同一工具另只接受old=v0.76.2、new=v0.76.3，種類reading-split；用各自歷史index及archive/v0.76.2/replay.json做唯讀對照。其他版本組合拒絕。
+- 原30組7863步的完整原始雜湊全部相同，因此沒有更新任何既有重播或證明鏈；摘要在docs/qa/exploration-reading/split-regression.json。
+- 原30組未走到這個獨立純分頭分支，另外使用原場景A4b，對照前一候選與新版完成閱讀後的全部G及敘述；只多閱讀提示與無等待gw未設／null，不放寬數值檢查。原歷史成品與差異檔不覆蓋。

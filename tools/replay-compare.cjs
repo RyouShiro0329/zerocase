@@ -33,7 +33,8 @@ function cases(){
  return out;
 }
 
-const KEEP=`(()=>{if(!G||!G.players||G.over)return;for(const p of G.players){p.dead=0;p.down=0;p.mad=0;p.hp=p.max;p.fe=0;p.inf=0;p.hun=Math.max(p.hun||0,8);p.thi=Math.max(p.thi||0,8);p.bleed=0;p.burn=0;p.held=0}
+// 純閱讀停點不多補一次續命；等同一個行動真正完成再補，避免測試機器人改變入場前的生命與壓力。
+const KEEP=`(()=>{if(!G||!G.players||G.over||(G.phase==='gw'&&G.gw&&G.gw.reading))return;for(const p of G.players){p.dead=0;p.down=0;p.mad=0;p.hp=p.max;p.fe=0;p.inf=0;p.hun=Math.max(p.hun||0,8);p.thi=Math.max(p.thi||0,8);p.bleed=0;p.burn=0;p.held=0}
  if(G.fight&&G.fight.foes)for(const f of G.fight.foes)if(!f.dead){if(f.hp>1)f.hp=1;f.def=0}})()`;
 const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
 // 一步的完整紀錄（全部都是玩家看得到或會存進存檔的東西）

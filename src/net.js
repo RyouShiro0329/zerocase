@@ -183,6 +183,7 @@ async function pump(){qRun=true;
       else if(o.t==='pierce'){await playPierceHit(o.d,true,o.seq)}
       else if(o.t==='gun'){await playGunShot(o.d,true,o.seq)}
       else if(o.t==='c'){await flush();await levelCard(o.d)}
+      else if(o.t==='moveBeat'){await flush();await wait(Math.max(0,Math.min(2400,Number(o.d)||0)))}
       else if(o.t==='enc'){await flush();await showEnc(o.d)}
       else if(o.t==='cc'){await flush();await showChapter(o.d)}
       else if(o.t==='tc'){/* 相容舊房主：忽略舊版時間過場，時間依 full 狀態重繪。 */}

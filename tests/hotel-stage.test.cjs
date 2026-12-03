@@ -3,7 +3,7 @@ const {game}=require('./helpers/audio-game.cjs');
 // 測試環境沒有畫面，QTE 一律當作沒按到（只測流程，不測反應）
 function setup(flags){const g=game();g.run("newRun([{kind:'custom',pid:'p1',name:'甲',st:{STR:2,AGI:2,CON:2,PER:2,INT:2,CHA:2},load:{}}],{diff:'normal'},'solo');G.node='Z0';G.lv='Z';G.ev=null;G.flags="+JSON.stringify(Object.assign({v_Z0:1},flags))+";deathCheck=async()=>false;qte=async()=>false");return g}
 test('旅館階段依城市旗標推進',()=>{const g=setup({});assert.equal(g.run('hotelStage()'),1);g.run('G.flags.blackout=1');assert.equal(g.run('hotelStage()'),2);g.run('G.flags.raiders=1');assert.equal(g.run('hotelStage()'),3);g.run('G.flags.acru=1');assert.equal(g.run('hotelStage()'),4)});
-test('停電後第一次回大廳先遇到決定牌，決定後才回大廳且不再出現',async()=>{const g=setup({blackout:1});await g.run("enterNode('Y0')");assert.equal(g.run('G.node'),'YD2');await g.run("doChoice(1,G.players[0])");assert.equal(g.run('G.node'),'Y0');assert.ok(g.run('G.flags.yd2&&G.flags.yd2b'));await g.run("enterNode('Y0')");assert.equal(g.run('G.node'),'Y0')});
+test('停電後第一次回大廳先遇到決定牌，決定後才回大廳且不再出現',async()=>{const g=setup({blackout:1});await g.run("enterNode('Y0')");assert.equal(g.run('G.node'),'YD2');await g.run("doChoice(1,G.players[0])");assert.equal(g.run('G.phase'),'gw');assert.equal(g.run('G.node'),'YD2');await g.run("groundGo(P('p1'))");assert.equal(g.run('G.node'),'Y0');assert.ok(g.run('G.flags.yd2&&G.flags.yd2b'));await g.run("enterNode('Y0')");assert.equal(g.run('G.node'),'Y0')});
 test('拖到下一階段沒決定，世界替玩家用預設結果決定',async()=>{const g=setup({blackout:1});await g.run("cityEvent('raid')");assert.ok(g.run('G.flags.yd2&&G.flags.yd2c&&!G.flags.yd2a&&!G.flags.yd2b'));await g.run("enterNode('Y0')");assert.equal(g.run('G.node'),'YD3')});
 test('旅館事件牌只抽當階段的旅館牌，搜客房有次數上限',async()=>{const g=setup({blackout:1,yd2:1});for(let i=0;i<3;i++){await g.run("enterNode('Y1')");assert.match(g.run('G.ev'),/^yh2/)}
  g.run("G.flags.ys2=3");assert.equal(g.run("visible(N.Y0.c.find(c=>c.l==='摸黑上樓搜客房'))"),false);assert.match(g.run('hotelTx()'),/都翻過了/)});
@@ -11,7 +11,7 @@ test('每階段牌數大於次數上限，同一局看到的是子集',()=>{for(
 test('舊存檔（沒有 yd 旗標）不會壞：佔領階段只被引導到仍未決定的決定牌',async()=>{const g=setup({blackout:1,raiders:1,acru:1});await g.run("enterNode('Y0')");assert.equal(g.run('G.node'),'YD2')});
 // v0.39.0 單向路線（docs/HOTEL_ROUTE_SPEC.md）：各區專用隨機牌與六個抉擇的後果
 const opts=g=>g.run("choices().filter(visible).map(c=>c.l)");
-async function pick(g,l,ok=true){const i=g.run(`choices().findIndex(c=>c.l===${JSON.stringify(l)}&&visible(c))`);assert.ok(i>=0,'找不到選項：'+l);await g.run(`(async()=>{const c=choices()[${i}];await applyRes(c,${ok}?c.ok:c.ng,G.players[0],${!ok})})()`)}
+async function pick(g,l,ok=true){const i=g.run(`choices().findIndex(c=>c.l===${JSON.stringify(l)}&&visible(c))`);assert.ok(i>=0,'找不到選項：'+l);await g.run(`(async()=>{const c=choices()[${i}];await applyRes(c,${ok}?c.ok:c.ng,G.players[0],${!ok})})()`);if(g.run("G.phase==='gw'&&G.ground.length===0"))await g.run("groundGo(P('p1'))")}
 function route(g,node){g.run(`G.node='${node}';G.lv=N['${node}'].L;G.ev=null;LOG=[];globalThis.FT_LOG=[];startFight=async s=>{FT_LOG.push(s);G.fight={foes:[]};G.phase='fight'};card=async()=>{};chapterCard=async()=>{};hazard=async()=>false;startCd=()=>{};reportEffects=()=>{};reportGround=()=>{};tickAll=async()=>true;alarmCheck=async()=>false;FAST=1`)}
 /* 技術債第 4 步刪除 PR（二）（主人 2026-12-01 定案）：電梯井 C、外牆 D、廚房 F、洗衣房 H、地下 G、停車場 P 的專用事件牌和旅館走廊事件刪掉了，
    原本這裡檢查「C、D 至少 5 張自己的牌、不抽走廊事件；F、H、G、P 至少 3 張專用牌」兩行跟著拿掉；下面商人的檢查照舊 */

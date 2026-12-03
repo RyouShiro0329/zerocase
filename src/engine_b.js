@@ -340,6 +340,9 @@ async function typeInto(p,html){
 }
 async function flush(){await typing;skipType=false}
 function hd(t){if(t&&!/^[\s—─–-]+$/.test(t))out(esc(t),'hd',true)}
+// 場景名稱取自正本節點；不新增地名，也不把下一個目的地寫進選項提示。
+function sceneHeading(nd){const name=nd.n||(LV[nd.L]||{}).n;if(name)hd(`【${name}】`+(CKIND[nd.kind]?'　｜'+CKIND[nd.kind]:''))}
+async function movementBeat(pace){const ms=(pace==='sudden'?350:pace==='slow'?1600:1000)*Math.max(.4,UI.spd)*(FAST?.3:1);E('moveBeat',ms);await wait(ms)}
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2400)}
 async function card(L){E('c',L);await levelCard(L)}
 async function levelCard(L){

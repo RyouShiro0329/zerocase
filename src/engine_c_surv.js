@@ -270,7 +270,7 @@ async function run(fn){
   if(busy){RQ.push(fn);return}
   busy=true;if(G)G.busy=1;skipType=false;push();draw();
   try{await fn()}catch(e){console.error(e)}
-  finally{busy=false;if(G)G.busy=0;reportEffects();await flush();push();draw();if(RQ.length)run(RQ.shift())}
+  finally{busy=false;if(G)G.busy=0;if(!(G&&G.phase==='gw'&&G.gw&&G.gw.reading))reportEffects();await flush();push();draw();if(RQ.length)run(RQ.shift())}
 }
 const curNode=()=>G.ev!=null?evById(G.ev):N[G.node];
 const choices=()=>xpCh(trustCh(darCh(rtView(searchChoices(curNode())))));
@@ -359,8 +359,8 @@ async function enterNode(id){
   const from=G.node;
   const nd=N[id];if(!nd){console.error('no node',id);return}
   const afterScene=[];
-  // v0.24.1 主人：同一個區域裡換場景前停一拍，讓上一段的聲音、文字收尾（突然的事件停很短）
-  if(from&&G.lv===nd.L&&G.ev==null){await flush();await wait((nd.pace==='sudden'?350:nd.pace==='slow'?1600:1000)*Math.max(.4,UI.spd)*(FAST?.3:1))}
+  // 主人：上一段先收尾，移動聲音與抵達敘述分開；同層的停頓接在腳步聲之後。
+  await flush();
   const seen=!!G.flags['v_'+id];
   if(ROUTE[nd.L]){G.route=G.route||[];if(!G.route.includes(nd.L))G.route.push(nd.L);else if(nd.L!==G.lv)console.warn('單向路線：回到走過的地點',nd.L,'←',from)}
   if(nd.L!==G.lv){
@@ -377,12 +377,13 @@ async function enterNode(id){
     for(const p of G.players)if(p.down&&!p.dead&&!p.leftBehind&&!p.evacCarry&&DF().wake){p.down=0;if(p.mad){p.mad=0;setFear(p,90)}p.hp=Math.max(1,Math.ceil(p.max*.25));out(`${nm(p)}咳了幾聲，慢慢撐著牆站了起來。生命回到 ${p.hp}。`,'good')}
   }else if(from&&from!==id){
     snd('step',.55);/* v0.71.2 同層換節點播腳步（換層仍走上面的 stairs／step；略過的中間格不另外播） */
+    await movementBeat(nd.pace);
   }
   if(from&&from!==id){for(const p of able()){woundUse(p,['leg']);await woundDeteriorate(p)}}
   G.node=id;G.gwOk=null;G.ev=null;G.audioVisit=(G.audioVisit||0)+1;G.audioEnteredAt=Date.now();G.votes={};G.rv={};G.pc=null;/* v0.21.0：地上的東西留在原地，回來還撿得到 */G.grounds=G.grounds||{};if(G.gnode&&G.gnode!==id)G.grounds[G.gnode]=G.ground.length?G.ground:undefined;if(G.gnode!==id)G.ground=G.grounds[id]||[];G.gnode=id;G.flags['v_'+id]=1;xpSync(id);if(nd.onEnter)await nd.onEnter();
-  if(nd.ev){const ch=LV[nd.L].ch||1;const mine=evCands(nd);const pool=mine.filter(i=>!G.evSeen.includes(i));const i=pool.length?pick(pool):pick(mine);G.evSeen.push(i);G.ev=i;const E=evById(i);if(i==='rain')beginRainAudio();out(E.t,'lore');if(E.audio)snd(E.audio)}
-  else if(seen&&nd.sr){hd(nd.n);if(from!==id)out(`你回到${/^\w/.test(nd.n)?' ':''}${nd.n}。`,'lore')}
-  else{hd(nd.n+(CKIND[nd.kind]?'　｜'+CKIND[nd.kind]:''));out(nd.t,'lore');if(nd.tx){const x=nd.tx();if(x)out(x,'lore')}if(nd.tm)outMe(G.players.filter(p=>p.kind==='maggie'&&teamHere(p)),nd.tm,'lore');if(nd.audio)resultAudio({audio:nd.audio})/* v0.67.0 場景描寫裡已經發生的聲音（槍聲、無線電） */}
+  if(nd.ev){const ch=LV[nd.L].ch||1;const mine=evCands(nd);const pool=mine.filter(i=>!G.evSeen.includes(i));const i=pool.length?pick(pool):pick(mine);G.evSeen.push(i);G.ev=i;const E=evById(i);if(i==='rain')beginRainAudio();sceneHeading(nd);out(E.t,'lore');if(E.audio)snd(E.audio)}
+  else if(seen&&nd.sr){sceneHeading(nd);if(from!==id)out(`你回到${/^\w/.test(nd.n)?' ':''}${nd.n}。`,'lore')}
+  else{sceneHeading(nd);out(nd.t,'lore');if(nd.tx){const x=nd.tx();if(x)out(x,'lore')}if(nd.tm)outMe(G.players.filter(p=>p.kind==='maggie'&&teamHere(p)),nd.tm,'lore');if(nd.audio)resultAudio({audio:nd.audio})/* v0.67.0 場景描寫裡已經發生的聲音（槍聲、無線電） */}
   for(const f of afterScene)f();
   if(id==='WP5')G.flags.wpfail=0;AUDIO_MOVING=false;syncAmbience();if(id==='A2')snd('woodimpact',1,2400);
   syncCodex(G,true);reportEffects();reportGround();
@@ -488,7 +489,10 @@ async function spendTime(c){const m=tMin(c);if(c.t!=='sleep'&&c.t!=='nap')return
   try{while(done<m&&!SLPWAKE){const s=Math.min(30,m-done);done+=s;if(await passTime(s))return true}}finally{SLPING=0}
   SLPM=done;return false}
 // 撐不住了（疲勞 8 格）：在休息點有一半機會不小心睡著，自動小睡 4 小時
-async function dozeCheck(){if(!G||G.over||G.phase!=='node'||G.fight||G.ev!=null||!isRestNode(G.node))return;
+async function dozeCheck(){
+  // 閱讀只延後離場；抵達休息點後仍須執行原本的疲勞檢查。既有物品等待不新增此檢查。
+  if(G&&G.phase==='gw'&&G.gw&&G.gw.reading){G.gw.doze=1;return}
+  if(!G||G.over||G.phase!=='node'||G.fight||G.ev!=null||!isRestNode(G.node))return;
   const t=able().filter(p=>(p.fat||0)>=8);if(!t.length||RNG()>=.5)return;
   out(`${MP()?t.map(nm).join('、')+'撐不住了，':'你撐不住了，'}靠著牆一坐下就睡著了。`,'sys');
   if(await spendTime({t:'nap'}))return;out(wakeLine(),'sys');sleepFx(true);push();draw()}
@@ -573,7 +577,7 @@ async function applyRes(c,res,actor,bad){CURC=c;if(c.darGo)G.guided=1;
   const target=res.go||(stayHere?G.node:nextId);
   // v0.14.0 win：打贏（不是逃跑）才給的獎勵，在 endFight 結算
   if(res.fight){G.after=target;G.winR=res.win||null;await startFight(moreFoes(res.fight));return}
-  if(await groundWait(target))return;
+  if(await groundWait(target,!!res.t))return;
   if(await alarmCheck(target))return;
   await enterNode(target);
 }
@@ -583,11 +587,15 @@ function moreFoes(f){if(!f||!f.more)return f;for(const m of [].concat(f.more)){i
 // 留在原地：v0.24.0 起在區域裡的任何動作之後都檢查警戒（原本只在換地方時檢查）
 // v0.43.2 主人：要離開時地上還有東西，先停下來；全隊都按「繼續往前」才走（單人自己按），免得東西留在原地就不見了
 /* v0.43.3 主人：搜索點翻完被自動跳過也算離開；enterNode 一開始就檢查，所有換場景的路都會停 */
-async function groundWait(go){if(!G||G.over||G.fight||!go||END[go]||(go===G.node&&!rtSkip(go))||!G.ground||!G.ground.length||G.gwOk===go||!ctl().length)return false;
-  G.gw={go,ready:{}};G.votes={};G.rv={};G.pc=null;G.phase='gw';stopCd();out('地上還有東西。要撿的打開背包撿起來，好了再按「繼續往前」。','sys',true);push();draw();return true}
+async function groundWait(go,reading=false){if(!G||G.over||G.fight||!go||END[go]||(go===G.node&&!rtSkip(go))||(!reading&&(!G.ground||!G.ground.length))||G.gwOk===go||!ctl().length)return false;
+  await flush();
+  const resume=reading&&(!G.ground||!G.ground.length)?{votes:G.votes,rv:G.rv,pc:G.pc,gwOk:G.gwOk}:null;
+  G.gw={go,ready:{}};G.votes={};G.rv={};G.pc=null;G.phase='gw';stopCd();
+  if(resume){G.gw.reading=1;G.gw.resume=resume}
+  out(G.ground&&G.ground.length?'地上還有東西。要撿的打開背包撿起來，好了再按「繼續往前」。':'準備好了，再按「繼續往前」。','sys',true);push();draw();return true}
 async function groundGo(p){const W=G.gw;if(!W||G.phase!=='gw')return;W.ready[p.pid]=1;push();draw();
   if(!ctl().every(q=>W.ready[q.pid]))return;
-  G.gw=null;G.gwOk=W.go;G.phase='busy';if(await alarmCheck(W.go))return;return enterNode(W.go)}
+  G.gw=null;if(W.resume)Object.assign(G,W.resume);if(!W.reading||G.ground.length)G.gwOk=W.go;G.phase='busy';if(await alarmCheck(W.go))return;await enterNode(W.go);if(W.doze)await dozeCheck()}
 // 這是搜索點、選項結果留在原地用的，不是已刪除的區域系統，名稱是歷史遺留
 async function zStayHere(c){G.votes={};G.rv={};G.pc=null;if(await alarmCheck(null,true))return;makeHints();G.phase='node';startCd();autoSave()}
 async function alarmCheck(target,here){

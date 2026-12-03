@@ -626,13 +626,17 @@ async function simulate(seed,rawOpts={}){
 
   if(faultSeed===seed)await run("doChoice=async()=>{G.phase='node'};fightAct=async()=>{};shopLeave=()=>{};shopReady=async()=>{};advance=async()=>{};");
 
-  for(let i=0;i<maxActions;i++){
+  // 純閱讀確認是同一個行動的收尾：仍逐步記錄、驗證，但不吃掉原本的行動覆蓋額度。
+  // 一個行動最多新增一次確認；保留兩倍硬上限與原本的卡死偵測。
+  for(let i=0,usedActions=0;i<maxActions*2;i++){
    const st=JSON.parse(await run(`JSON.stringify({
     node:G.node,area:G.lv,nodeName:(curNode()||{}).n||G.node,areaName:(LV[G.lv]||{}).n||G.lv,
     phase:G.phase,over:G.over,clock:G.clock,day:dayN(),stp:G.stp,pc:G.pc,
     fight:G.fight&&{round:G.fight.round,turn:G.fight.turn,sneak:G.fight.sneak,sneakBy:G.fight.sneakBy,group:G.fight.group,foes:G.fight.foes.map(x=>[x.hp,x.hid,!!x.charge])},
     players:G.players.map(p=>({pid:p.pid,hp:p.hp,fe:p.fe,inf:p.inf,hun:p.hun,thi:p.thi,down:p.down,dead:p.dead,mad:p.mad,escaped:evacWaiting(p)}))
    })`));
+   const reading=st.phase==='gw'&&!!(await run('G.gw&&G.gw.reading'));
+   if(usedActions>=maxActions&&!reading)break;
    row.node=st.node;row.area=st.area;row.nodeName=st.nodeName;row.areaName=st.areaName;
 
    if(st.fight){
@@ -676,7 +680,7 @@ async function simulate(seed,rawOpts={}){
     })()`));
     action='戰鬥 '+actRes.desc;
    }else{
-    const prep=JSON.parse(await run(`JSON.stringify(__qaPrepOut(${JSON.stringify(policy)}))`));
+    const prep=reading?null:JSON.parse(await run(`JSON.stringify(__qaPrepOut(${JSON.stringify(policy)}))`));
     if(prep){
      action=`整備 ${prep.pid}:${prep.kind}${prep.k?' '+prep.k:prep.mode?' '+prep.mode:''}`;
      await run(`run(async()=>{
@@ -753,7 +757,8 @@ async function simulate(seed,rawOpts={}){
    }
 
    row.actions++;
-   const stepEntry={i,node:st.node,phase:st.phase,action};
+   if(!reading)usedActions++;
+   const stepEntry={i,node:st.node,phase:st.phase,action,...(reading?{reading:true}:{})};
    ring[ringTotal%TRACE_RING_MAX]=stepEntry;
    ringTotal++;
    if(includeTrace)row.trace.push(stepEntry);

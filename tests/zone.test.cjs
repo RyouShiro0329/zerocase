@@ -4,8 +4,8 @@ const {game}=require('./helpers/audio-game.cjs');
 function setup(){const g=game();g.run("newRun([{kind:'custom',pid:'p1',name:'甲',st:{STR:2,AGI:2,CON:2,PER:2,INT:2,CHA:2},load:{}}],{diff:'normal'},'solo');G.node='A1';G.lv='A';G.ev=null;LOG=[];globalThis.FT_LOG=[];startFight=async s=>{FT_LOG.push(s);G.fight={foes:[]};G.phase='fight'};card=async()=>{};chapterCard=async()=>{};hazard=async()=>false;startCd=()=>{};reportEffects=()=>{};reportGround=()=>{};deathCheck=async()=>false;tickAll=async()=>true;FAST=1");return g}
 const labels=g=>JSON.parse(g.run('JSON.stringify(choices().filter(visible).map(c=>c.l))'));
 const log=g=>g.run("LOG.map(x=>x[0]).join('\\n')");
-async function pick(g,l,ok=true){const i=g.run(`choices().findIndex(c=>c.l===${JSON.stringify(l)}&&visible(c))`);assert.ok(i>=0,'找不到選項：'+l+'（'+labels(g).join('、')+'）');
- await g.run(`(async()=>{const c=choices()[${i}];await applyRes(c,${ok}?c.ok:c.ng,G.players[0],${!ok})})()`)}
+async function pick(g,l,ok=true,forward=true){const i=g.run(`choices().findIndex(c=>c.l===${JSON.stringify(l)}&&visible(c))`);assert.ok(i>=0,'找不到選項：'+l+'（'+labels(g).join('、')+'）');
+ await g.run(`(async()=>{const c=choices()[${i}];await applyRes(c,${ok}?c.ok:c.ng,G.players[0],${!ok})})()`);if(forward&&g.run("G.phase==='gw'&&G.ground.length===0"))await g.run("groundGo(P('p1'))")}
 
 test('單向路線：每個地點的卡都存在、照順序接下去；最後一張是出口；搜索點的房間看完回到搜索點；沒有區域畫面',()=>{const g=setup();
  const bad=JSON.parse(g.run(`JSON.stringify((()=>{const bad=[];for(const [L,R] of Object.entries(ROUTE)){R.seq.forEach((id,i)=>{const nd=N[id];if(!nd||nd.L!==L)bad.push(id);else if(i<R.seq.length-1&&nd.next!==R.seq[i+1])bad.push(id+'.next');});
@@ -206,14 +206,14 @@ test('街道段的隨機牌：每段有自己的牌；地鐵站抽不到戶外�
 function EVn(g,L){return g.run(`EVPOOL.filter(e=>e.ch===2&&e.at&&e.at.length===1&&e.at[0]==='${L}').length`)}
 
 // v0.43.2 主人：背包放不下、東西掉在地上，選項結果又直接往前走，東西就不見了
-test('地上還有東西要離開時先停下來：按了「繼續往前」才走；地上沒東西照常直接走',async()=>{const g=setup();
+test('地上還有東西要離開時先停下來：按了「繼續往前」才走；空地的行動結果也等閱讀',async()=>{const g=setup();
  await g.run("enterNode('J2')");g.run("G.ground.push({k:'bandage',q:2})");
  await pick(g,'不要靠近');
  assert.equal(g.run('G.node'),'J2','還沒走');assert.equal(g.run('G.phase'),'gw');
  await g.run("groundGo(G.players[0])");
  assert.equal(g.run('G.node'),'J2s','按了繼續才往前');
- await g.run("enterNode('J3')");await pick(g,labels(g)[0]);
- assert.notEqual(g.run('G.phase'),'gw','地上沒東西不會停');
+ g.run("G.ground=[];G.grounds={}");await g.run("enterNode('J2')");await pick(g,'不要靠近',true,false);
+ assert.equal(g.run('G.phase'),'gw','空地的行動結果也先等閱讀');await g.run("groundGo(P('p1'))");assert.notEqual(g.run('G.phase'),'gw','確認後繼續往前');
 });
 test('連線：每個人都按了「繼續往前」才走',async()=>{const g=setup();
  g.run("G.players.push({...JSON.parse(JSON.stringify(G.players[0])),pid:'p2',name:'乙'});ROLE='host';push=()=>{}");
