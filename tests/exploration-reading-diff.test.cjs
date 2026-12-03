@@ -20,7 +20,10 @@ test('閱讀對照反向檢查：改數值、敘述、選項、亂數或把確�
  ];
  for(const mutate of mutations){const copy=structuredClone(b);mutate(copy);assert.throws(()=>D.compareRows(cs,a,copy),'不能接受未授權差異')}
 });
-test('歷史閱讀差異只適用 v0.76.2，拒絕別的版本，不綁定未來根目錄成品',async()=>{
+test('歷史閱讀差異只接受兩個核可版本組合，拒絕其他版本，不綁定未來根目錄成品',async()=>{
+ const final=path.join(__dirname,'baselines/replay/archive/v0.76.3/index.html');
+ const checked=await D.diff({oldHtml:nu,newHtml:final,base:path.join(__dirname,'baselines/replay/archive/v0.76.2/replay.json'),only:[2]});
+ assert.equal(checked.evidence.種類,'reading-split');assert.equal(checked.evidence.組[0].刪除前總雜湊,checked.evidence.組[0].刪除後總雜湊);
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'zc-reading-version-'));
  try{const p=path.join(dir,'future.html');fs.writeFileSync(p,fs.readFileSync(nu,'utf8').replace('"v": "0.76.2"','"v": "0.76.3"'));
   await assert.rejects(()=>D.diff({oldHtml:old,newHtml:p,base:path.join(__dirname,'baselines/replay/archive/v0.76.1/replay.json'),only:[2]}),/新版限定/);

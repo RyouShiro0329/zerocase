@@ -36,6 +36,18 @@ test('閱讀與撿物品只用同一個等待，多人都準備好才走，撿�
  await g.run(`groundGo(P('p2'))`);assert.equal(g.run('G.node'),'J2s');assert.equal(g.run('G.phase'),'node');
  assert.equal(logs(g).filter(x=>x[0].includes('準備好了，再按')).length,0,'不新增第二個等待');
  assert.equal(g.run(`P('p1').items.bandage`)>0,true);
+ // 全員分頭做的結果也共用同一個確認；不是只涵蓋多數決選項。
+ const h=setup();h.run(`G.players.push({...JSON.parse(JSON.stringify(P('p1'))),pid:'p2',name:'乙'});ROLE='host';push=()=>{};G.node='A4b';G.lv='A';G.phase='busy';RNG=()=>0;check=async()=>({ok:true});const solo=choices().map((c,i)=>({c,i})).filter(x=>x.c.solo);const first=solo[0],second=solo.find(x=>x.c.spot!==first.c.spot);G.votes={p1:first.i,p2:second.i}`);
+ const prior=setup(require('node:path').join(__dirname,'baselines/replay/archive/v0.76.2/index.html'));
+ prior.run('G='+h.run('JSON.stringify(G)')+`;ROLE='host';push=()=>{};RNG=()=>0;check=async()=>({ok:true});E=()=>{}`);h.run('E=()=>{}');
+ for(const x of [prior,h])x.c.Date=class extends Date{static now(){return 1795737600000}};
+ await prior.run('xpSplitResolve()');
+ await h.run('xpSplitResolve()');assert.equal(h.run('G.node'),'A4b');assert.equal(h.run('G.phase'),'gw');assert.equal(h.run('G.gw.reading'),1);
+ const clock=h.run('G.clock');await h.run(`groundGo(P('p1'))`);assert.equal(h.run('G.node'),'A4b');
+ await h.run(`groundGo(P('p2'))`);assert.notEqual(h.run('G.node'),'A4b');assert.equal(h.run('G.clock'),clock);
+ assert.equal(logs(h).filter(x=>x[0].startsWith('大家分頭動手：')).length,1,'分頭結果不重複結算');
+ const snap=x=>{const v=JSON.parse(x.run('JSON.stringify(G)'));if(v.gw==null)delete v.gw;return v};assert.deepEqual(snap(h),snap(prior),'分頭結果及全部遊戲狀態必須與前一候選相同');
+ assert.deepEqual(logs(h).filter(x=>x[0]!=='準備好了，再按「繼續往前」。'),logs(prior),'只多一行閱讀提示，其餘敘述相同');
 });
 
 test('一般場景、重訪與隨機事件都有既有名稱；腳步後先等移動再輸出標題',async()=>{

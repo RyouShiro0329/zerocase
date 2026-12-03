@@ -3,7 +3,7 @@
     "width": 844,
     "height": 390,
     "status": "通過",
-    "movementMs": 1000.5,
+    "movementMs": 1000.2999999998137,
     "layout": {
       "issues": [],
       "panels": [
@@ -206,7 +206,7 @@
     "width": 393,
     "height": 690,
     "status": "通過",
-    "movementMs": 1000.2999999998137,
+    "movementMs": 1000.4000000003725,
     "layout": {
       "issues": [],
       "panels": [
@@ -409,7 +409,7 @@
     "width": 1280,
     "height": 720,
     "status": "通過",
-    "movementMs": 1002.2999999998137,
+    "movementMs": 1000.5999999996275,
     "layout": {
       "issues": [],
       "panels": [

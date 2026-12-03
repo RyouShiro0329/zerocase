@@ -6,19 +6,19 @@
   "smokeSteps": 40,
   "longSteps": 220,
   "survivalSteps": 120,
-  "seed": 1071241711
+  "seed": 2365726107
  },
- "started": "2026-12-03T14:54:15+08:00",
- "finished": "2026-12-03T14:55:05+08:00",
- "seconds": 50,
+ "started": "2026-12-03T15:08:07+08:00",
+ "finished": "2026-12-03T15:09:02+08:00",
+ "seconds": 55.3,
  "game": {
-  "version": "0.76.2",
-  "build": 177,
-  "versionTime": "2026-12-03T14:21:44+08:00",
-  "sha256": "75dd6565f9d77daf8361e0d73a0ab4691498f413ed9fd4da100dd1e9b42cad07",
-  "bytes": 1346776
+  "version": "0.76.3",
+  "build": 178,
+  "versionTime": "2026-12-03T15:02:34+08:00",
+  "sha256": "5d9a16889345b1574c7ea887df2cfe56d00418fe166c2dd990b4c5041ce6da31",
+  "bytes": 1346874
  },
- "commit": "18cefd912a1e3ce602e4ddf6086681acabb22f4d",
+ "commit": "d5765c85871978e6cdce04195e015356aad3ed11",
  "branch": "feat/exploration-reading-pace",
  "dirty": true,
  "ci": null,
@@ -32,7 +32,7 @@
    "id": "integrity",
    "name": "防弱化檢查",
    "status": "PASS",
-   "seconds": 0.5,
+   "seconds": 0.8,
    "note": "guard 沒改",
    "detail": {
     "base": "origin/main",
@@ -64,7 +64,7 @@
    "id": "node",
    "name": "Node 邏輯測試",
    "status": "PASS",
-   "seconds": 48.7,
+   "seconds": 53.5,
    "note": "689 項：通過 686、暫緩 3",
    "counts": {
     "tests": 689,

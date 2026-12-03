@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// v0.76.2 專用：以相同決策逐步對照，只容許【標題】與空地閱讀確認。
+// v0.76.2／v0.76.3 兩個歷史版本的專用對照：以相同決策逐步對照，只容許【標題】與空地閱讀確認。
 // 不改遊戲、不改舊基準；完整 G、RNG 狀態、選項及敘述事件必須相同。
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const {simulate}=require('../tests/helpers/deep-sim.cjs');
@@ -32,7 +32,7 @@ function normalizeLogs(rows,isNew,reading){
  }
  return {logs,titles,prompts};
 }
-function compareRows(cs,a,b){
+function compareRows(cs,a,b,{oldHeaders=false}={}){
  const A=a.rows,B=b.rows,proof=[];let j=0,added=0;
  for(let i=0;i<A.length;i++,j++){
   const old=A[i],start=j,cur=B[j];assert.ok(cur,`第 ${cs.id} 組新版缺少第 ${i} 步`);
@@ -48,7 +48,7 @@ function compareRows(cs,a,b){
   assert.deepEqual(state(end),state(old),`第 ${cs.id} 組第 ${i} 步遊戲狀態不同`);
   assert.equal(end.rng,old.rng,`第 ${cs.id} 組第 ${i} 步亂數狀態不同`);
   assert.deepEqual(end.ch,old.ch,`第 ${cs.id} 組第 ${i} 步選項不同`);
-  const ol=normalizeLogs([old],false,false),nl=normalizeLogs(group,true,reading);
+  const ol=normalizeLogs([old],oldHeaders,false),nl=normalizeLogs(group,true,reading);
   assert.equal(nl.prompts,reading?1:0);assert.deepEqual(nl.logs,ol.logs,`第 ${cs.id} 組第 ${i} 步非標題敘述不同`);
   proof.push({舊步:i,新步:[start,j],舊雜湊:a.record.steps[i],新雜湊:b.record.steps.slice(start,j+1),閱讀確認:reading,標題數:nl.titles,閱讀提示數:nl.prompts,
    狀態雜湊:[sha(state(old)),sha(state(end))],選項雜湊:[sha(old.ch),sha(end.ch)],敘述雜湊:[sha(ol.logs),sha(nl.logs)],亂數狀態:[old.rng,end.rng]});
@@ -59,21 +59,21 @@ function compareRows(cs,a,b){
 }
 async function diff({oldHtml,newHtml,base,only}){
  const ver=p=>JSON.parse(fs.readFileSync(p,'utf8').match(/const ZC_VER=(\{[^\n]+?\});/)[1]).v;
- assert.equal(ver(oldHtml),'0.76.1','舊版限定 v0.76.1');assert.equal(ver(newHtml),'0.76.2','新版限定 v0.76.2');
+ const ov=ver(oldHtml),nv=ver(newHtml);let kind='reading-pace',oldHeaders=false;if(ov==='0.76.1')assert.equal(nv,'0.76.2','新版限定 v0.76.2');else{assert.equal(ov,'0.76.2','舊版限定 v0.76.1 或 v0.76.2');assert.equal(nv,'0.76.3','新版限定 v0.76.3');kind='reading-split';oldHeaders=true}
  const oldBase=JSON.parse(fs.readFileSync(base,'utf8')).紀錄,rows=[],records=[];
  for(const cs of R.cases().filter(c=>!only||only.includes(c.id))){
   const a=await capture(cs,oldHtml),b=await capture(cs,newHtml);
   const expected=oldBase.find(r=>r.id===cs.id);assert.ok(expected);assert.deepEqual(a.record,expected,'舊版與舊基準不符，不能接證明鏈');
-  rows.push(compareRows(cs,a,b));records.push(b.record);
+  rows.push(compareRows(cs,a,b,{oldHeaders}));records.push(b.record);
  }
- return {evidence:{種類:'reading-pace',適用版本:'v0.76.2',舊版本:'v0.76.1',新版本:'v0.76.2',舊成品SHA256:sha(fs.readFileSync(oldHtml)),新成品SHA256:sha(fs.readFileSync(newHtml)),組:rows,沒有解釋的差異:[]},records};
+ return {evidence:{種類:kind,適用版本:'v'+nv,舊版本:'v'+ov,新版本:'v'+nv,舊成品SHA256:sha(fs.readFileSync(oldHtml)),新成品SHA256:sha(fs.readFileSync(newHtml)),組:rows,沒有解釋的差異:[]},records};
 }
 if(require.main===module){
  const args=process.argv.slice(2),arg=k=>args[args.indexOf(k)+1];
  (async()=>{
   assert.ok(args.includes('--old')&&args.includes('--new')&&args.includes('--base'),'必須指定 --old、--new、--base');
   const {evidence,records}=await diff({oldHtml:path.resolve(arg('--old')),newHtml:path.resolve(arg('--new')),base:path.resolve(arg('--base')),only:args.includes('--only')?[+arg('--only')]:undefined});
-  if(args.includes('--save-new')){assert.equal(records.length,30,'只有完整 30 組證明通過才能建立新版基準');fs.writeFileSync(arg('--save-new'),JSON.stringify({說明:'v0.76.2：主人核可嚴格逐步對照，舊基準封存後由 exploration-reading-diff.cjs 建立。',組數:30,紀錄:records},null,1)+'\n')}
+  if(args.includes('--save-new')){assert.equal(records.length,30,'只有完整 30 組證明通過才能建立新版基準');fs.writeFileSync(arg('--save-new'),JSON.stringify({說明:evidence.新版本+'：主人核可嚴格逐步對照，舊基準封存後由 exploration-reading-diff.cjs 建立。',組數:30,紀錄:records},null,1)+'\n')}
   if(args.includes('--out'))fs.writeFileSync(arg('--out'),JSON.stringify(evidence,null,1)+'\n');
   console.log(JSON.stringify({組數:records.length,舊步數:evidence.組.reduce((s,r)=>s+r.逐步證明.length,0),新增閱讀確認:evidence.組.reduce((s,r)=>s+r.閱讀確認數,0),沒有解釋的差異:evidence.沒有解釋的差異}));
  })().catch(e=>{console.error(e.stack);process.exitCode=1});
