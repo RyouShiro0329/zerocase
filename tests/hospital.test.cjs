@@ -8,7 +8,7 @@ const log=g=>g.run("LOG.map(x=>x[0]).join('\\n')");
 async function pick(g,l,ok=true){g.run('G.alarm=0;G.ground=[]');const i=g.run(`choices().findIndex(c=>c.l===${JSON.stringify(l)}&&visible(c))`);assert.ok(i>=0,`${g.run('G.node')} 找不到選項：${l}（${labels(g).join('、')}）`);
  // 移動、繼續仔細翻、「不再找了」不算；搜索點挑房間算一次
  const mv=g.run(`(()=>{const c=choices()[${i}];const room=c.go&&N[c.go]&&N[c.go].next===G.node;return (c.t==='mv'&&!room)||c._searchMode==='careful'||!!c.srOut})()`);
- await g.run(`(async()=>{const c=choices()[${i}];await applyRes(c,${ok}?c.ok:c.ng,G.players[0],${!ok})})()`);return mv?0:1}
+ await g.run(`(async()=>{const c=choices()[${i}];await applyRes(c,${ok}?c.ok:c.ng,G.players[0],${!ok})})()`);if(g.run("G.phase==='gw'&&G.ground.length===0"))await g.run("groundGo(P('p1'))");return mv?0:1}
 async function walk(g,steps){let n=0;for(const s of steps){if(Array.isArray(s)){assert.equal(g.run('G.node'),s[0],'應該在 '+s[0]);continue}n+=await pick(g,s)}return n}
 const ER_NURSE=[['O0'],'踩著碎玻璃走進去',['O1'],'翻檢傷櫃台的抽屜','看病床配置白板','往裡面走',['OE1b'],'翻椅子上的包包','看看那道血跡','往裡面走',
  ['OE2'],'貼著牆，從推床旁邊擠過去',['OE3'],'從簾子的縫看進去',['OE4'],'翻交班本','只拉開藥車最上面那一格','往前走',['OE5'],'接起來',
