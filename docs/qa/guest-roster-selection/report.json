@@ -1,0 +1,50 @@
+[
+  {
+    "width": 844,
+    "height": 390,
+    "status": "通過",
+    "directConfirmation": [
+      "custom",
+      "maggie"
+    ],
+    "returnSelection": "dar",
+    "purchaseConfirmation": "dar",
+    "errors": {
+      "required": [],
+      "optional": [],
+      "aborted": []
+    }
+  },
+  {
+    "width": 393,
+    "height": 690,
+    "status": "通過",
+    "directConfirmation": [
+      "custom",
+      "maggie"
+    ],
+    "returnSelection": "dar",
+    "purchaseConfirmation": "dar",
+    "errors": {
+      "required": [],
+      "optional": [],
+      "aborted": []
+    }
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "status": "通過",
+    "directConfirmation": [
+      "custom",
+      "maggie"
+    ],
+    "returnSelection": "dar",
+    "purchaseConfirmation": "dar",
+    "errors": {
+      "required": [],
+      "optional": [],
+      "aborted": []
+    }
+  }
+]
