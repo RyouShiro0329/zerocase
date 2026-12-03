@@ -1,5 +1,13 @@
 # 《零號病例》現況與交接（2026-12-03，Asia/Taipei）
 
+## 本次待審：隱藏閱讀準備提示（GPT／Codex，v0.76.4／Build179）
+- 主人已說「可以」核可範圍，分支 fix/hide-reading-ready-prompt，起點為最新 main 7a4a913（v0.76.3／Build178）。
+- src/engine_b.js 與 src/ui_panels.js 共用 logLineVisible，精確隱藏 sys 類別的「準備好了，再按『繼續往前』。」。內部 LOG 保留，以維持既有重播及同步資料。新增全域名稱已搜尋確認無撞名。
+- 原前進／背包與多人全員確認流程沿用，地面物品提醒正常顯示。沒有改基準、快照、重播、guard或劇情節點。
+- 瀏覽器回歸先失敗後通過，三尺寸通過，截圖親眼檢查。聚焦Node測試1項通過。FAST689項通過686、失敗0、未測試3（既有TODO），另新增聚焦測試1項通過。證據在 docs/qa/hide-reading-prompt/。
+- SHA-256 0224da6b6216b13ebdf31223d00b2dd05c8d1f94c3d6bbca312ddf0939facfd1。Android待主人實機驗收，正式Firebase未測試。PR #130 是獨立的驗收腳本與部署紀錄修正，尚未合併。
+
+
 ## 本次待審：探索閱讀節奏（GPT／Codex，v0.76.3／Build178，PR #129）
 - 分支feat/exploration-reading-pace；開工main 92d4445為v0.76.1／Build176。主人核定A＋B與【位置標題】並授權開發，再核可嚴格對照方案。v0.76.2是同PR前一候選，未部署。
 - 完成既有場景標題、先腳步後抵達敘述、一般與多人分頭結果離場前沿用「繼續往前／背包」，不重複等待。保留原疲勞小睡、投票／檢定暫存、結算與警戒時序。
