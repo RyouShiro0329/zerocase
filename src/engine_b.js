@@ -321,10 +321,12 @@ let typing=Promise.resolve(),skipType=false;
 function out(html,cls,instant){E('o',[html,cls||'',instant?1:0]);L_out(html,cls,instant)}
 // v0.40.0 只給某些玩家看的敘述（麥琪的內心話）：連線時只送給那幾位；不進共用紀錄，免得同步時被別人看到
 function outMe(ps,html,cls){if(!MP()){if(ps.length){L_out(html,cls);LOG.pop()}return}for(const p of ps){if(p.pid===MYPID){L_out(html,cls);LOG.pop()}else E('pv',{to:p.pid,h:html,c:cls||''})}}
+// 純閱讀的準備提示保留在內部紀錄，畫面與重繪共用顯示規則。
+function logLineVisible(html,cls){return !(cls==='sys'&&html==='準備好了，再按「繼續往前」。')}
 function L_out(html,cls,instant){
   html=String(html).replace(/\n\n/g,'</p><p class="'+(cls||'')+'">').replace(/\n/g,'<br>');
   LOG.push([html,cls||'']);if(LOG.length>180)LOG.shift();
-  const lg=$('#log');if(!lg)return;
+  const lg=$('#log');if(!lg||!logLineVisible(html,cls))return;
   const p=document.createElement('p');if(cls)p.className=cls;lg.appendChild(p);
   if(instant||UI.spd<.5||FAST){p.innerHTML=html;scrollLog();return}
   typing=typing.then(()=>typeInto(p,html));

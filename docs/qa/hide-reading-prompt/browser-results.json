@@ -1,0 +1,633 @@
+[
+  {
+    "width": 844,
+    "height": 390,
+    "status": "通過",
+    "movementMs": 1000.6999999999534,
+    "layout": {
+      "issues": [],
+      "panels": [
+        {
+          "selector": ".topbar",
+          "rect": {
+            "left": 12,
+            "right": 832,
+            "top": 4,
+            "bottom": 45.9375,
+            "width": 820,
+            "height": 41.9375
+          }
+        },
+        {
+          "selector": "#logp",
+          "rect": {
+            "left": 12,
+            "right": 463.109375,
+            "top": 51.9375,
+            "bottom": 384,
+            "width": 451.109375,
+            "height": 332.0625
+          }
+        },
+        {
+          "selector": "#chp",
+          "rect": {
+            "left": 471.109375,
+            "right": 832,
+            "top": 51.9375,
+            "bottom": 384,
+            "width": 360.890625,
+            "height": 332.0625
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "地圖",
+          "rect": {
+            "left": 470.28125,
+            "right": 508.59375,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 38.3125,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "任務",
+          "rect": {
+            "left": 512.59375,
+            "right": 550.90625,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 38.3125,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "備忘錄",
+          "rect": {
+            "left": 554.90625,
+            "right": 605.375,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 50.46875,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "狀態 ▾",
+          "rect": {
+            "left": 609.375,
+            "right": 662.75,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 53.375,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "背包",
+          "rect": {
+            "left": 666.75,
+            "right": 705.0625,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 38.3125,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "裝備",
+          "rect": {
+            "left": 709.0625,
+            "right": 747.375,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 38.3125,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "合成",
+          "rect": {
+            "left": 751.375,
+            "right": 789.6875,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 38.3125,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "設定",
+          "rect": {
+            "left": 793.6875,
+            "right": 832,
+            "top": 7.96875,
+            "bottom": 37.96875,
+            "width": 38.3125,
+            "height": 30
+          },
+          "scrollable": false
+        },
+        {
+          "text": "【搜尋】翻報攤的抽屜",
+          "rect": {
+            "left": 480.109375,
+            "right": 823,
+            "top": 88.421875,
+            "bottom": 125.515625,
+            "width": 342.890625,
+            "height": 37.09375
+          },
+          "scrollable": true
+        },
+        {
+          "text": "【搜尋】搜推車上的冷藏箱",
+          "rect": {
+            "left": 480.109375,
+            "right": 823,
+            "top": 130.515625,
+            "bottom": 167.609375,
+            "width": 342.890625,
+            "height": 37.09375
+          },
+          "scrollable": true
+        },
+        {
+          "text": "【搜尋】找報攤裡面的架子你察覺：捲簾後面有東西在喘氣。",
+          "rect": {
+            "left": 480.109375,
+            "right": 823,
+            "top": 172.609375,
+            "bottom": 230.875,
+            "width": 342.890625,
+            "height": 58.265625
+          },
+          "scrollable": true
+        },
+        {
+          "text": "【移動】不再找了，往前走",
+          "rect": {
+            "left": 480.109375,
+            "right": 823,
+            "top": 235.875,
+            "bottom": 272.96875,
+            "width": 342.890625,
+            "height": 37.09375
+          },
+          "scrollable": true
+        }
+      ],
+      "stage": {
+        "left": 0,
+        "right": 844,
+        "top": 0,
+        "bottom": 390,
+        "width": 844,
+        "height": 390
+      }
+    },
+    "errors": {
+      "required": [],
+      "optional": [],
+      "aborted": []
+    }
+  },
+  {
+    "width": 393,
+    "height": 690,
+    "status": "通過",
+    "movementMs": 1000.5,
+    "layout": {
+      "issues": [],
+      "panels": [
+        {
+          "selector": ".topbar",
+          "rect": {
+            "left": 347.0625,
+            "right": 389,
+            "top": 12,
+            "bottom": 678,
+            "width": 41.9375,
+            "height": 666
+          }
+        },
+        {
+          "selector": "#logp",
+          "rect": {
+            "left": 6,
+            "right": 341.0625,
+            "top": 12,
+            "bottom": 377.546875,
+            "width": 335.0625,
+            "height": 365.546875
+          }
+        },
+        {
+          "selector": "#chp",
+          "rect": {
+            "left": 6,
+            "right": 341.0625,
+            "top": 385.546875,
+            "bottom": 678,
+            "width": 335.0625,
+            "height": 292.453125
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "地圖",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 403.484375,
+            "bottom": 432.265625,
+            "width": 30,
+            "height": 28.78125
+          },
+          "scrollable": false
+        },
+        {
+          "text": "任務",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 435.265625,
+            "bottom": 464.046875,
+            "width": 30,
+            "height": 28.78125
+          },
+          "scrollable": false
+        },
+        {
+          "text": "備忘錄",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 467.046875,
+            "bottom": 506.21875,
+            "width": 30,
+            "height": 39.171875
+          },
+          "scrollable": false
+        },
+        {
+          "text": "狀態 ▾",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 509.21875,
+            "bottom": 550.875,
+            "width": 30,
+            "height": 41.65625
+          },
+          "scrollable": false
+        },
+        {
+          "text": "背包",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 553.875,
+            "bottom": 582.65625,
+            "width": 30,
+            "height": 28.78125
+          },
+          "scrollable": false
+        },
+        {
+          "text": "裝備",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 585.65625,
+            "bottom": 614.4375,
+            "width": 30,
+            "height": 28.78125
+          },
+          "scrollable": false
+        },
+        {
+          "text": "合成",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 617.4375,
+            "bottom": 646.21875,
+            "width": 30,
+            "height": 28.78125
+          },
+          "scrollable": false
+        },
+        {
+          "text": "設定",
+          "rect": {
+            "left": 355.03125,
+            "right": 385.03125,
+            "top": 649.21875,
+            "bottom": 678,
+            "width": 30,
+            "height": 28.78125
+          },
+          "scrollable": false
+        },
+        {
+          "text": "【搜尋】翻報攤的抽屜",
+          "rect": {
+            "left": 267.484375,
+            "right": 304.578125,
+            "top": 394.546875,
+            "bottom": 669,
+            "width": 37.09375,
+            "height": 274.453125
+          },
+          "scrollable": true
+        },
+        {
+          "text": "【搜尋】搜推車上的冷藏箱",
+          "rect": {
+            "left": 225.390625,
+            "right": 262.484375,
+            "top": 394.546875,
+            "bottom": 669,
+            "width": 37.09375,
+            "height": 274.453125
+          },
+          "scrollable": true
+        },
+        {
+          "text": "【搜尋】找報攤裡面的架子你察覺：捲簾後面有東西在喘氣。",
+          "rect": {
+            "left": 162.125,
+            "right": 220.390625,
+            "top": 394.546875,
+            "bottom": 669,
+            "width": 58.265625,
+            "height": 274.453125
+          },
+          "scrollable": true
+        },
+        {
+          "text": "【移動】不再找了，往前走",
+          "rect": {
+            "left": 120.03125,
+            "right": 157.125,
+            "top": 394.546875,
+            "bottom": 669,
+            "width": 37.09375,
+            "height": 274.453125
+          },
+          "scrollable": true
+        }
+      ],
+      "stage": {
+        "left": 0,
+        "right": 393,
+        "top": 0,
+        "bottom": 690,
+        "width": 393,
+        "height": 690
+      }
+    },
+    "errors": {
+      "required": [],
+      "optional": [],
+      "aborted": [
+        {
+          "kind": "取消",
+          "msg": "net::ERR_ABORTED http://qa.invalid/img/item/bandage.webp?zc-h=2e7f9308cad142d32159e6bf5c5a32242997e06e320c70f25d67a11ddc28624d"
+        },
+        {
+          "kind": "取消",
+          "msg": "net::ERR_ABORTED http://qa.invalid/img/item/bandage.webp?zc-h=2e7f9308cad142d32159e6bf5c5a32242997e06e320c70f25d67a11ddc28624d"
+        }
+      ]
+    }
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "status": "通過",
+    "movementMs": 1003,
+    "layout": {
+      "issues": [],
+      "panels": [
+        {
+          "selector": ".topbar",
+          "rect": {
+            "left": 12,
+            "right": 1268,
+            "top": 4,
+            "bottom": 53,
+            "width": 1256,
+            "height": 49
+          }
+        },
+        {
+          "selector": "#logp",
+          "rect": {
+            "left": 12,
+            "right": 705.328125,
+            "top": 59,
+            "bottom": 714,
+            "width": 693.328125,
+            "height": 655
+          }
+        },
+        {
+          "selector": "#chp",
+          "rect": {
+            "left": 713.328125,
+            "right": 1268,
+            "top": 59,
+            "bottom": 714,
+            "width": 554.671875,
+            "height": 655
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "地圖",
+          "rect": {
+            "left": 836.9375,
+            "right": 881.8125,
+            "top": 8,
+            "bottom": 44,
+            "width": 44.875,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "任務",
+          "rect": {
+            "left": 887.8125,
+            "right": 932.6875,
+            "top": 8,
+            "bottom": 44,
+            "width": 44.875,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "備忘錄",
+          "rect": {
+            "left": 938.6875,
+            "right": 997,
+            "top": 8,
+            "bottom": 44,
+            "width": 58.3125,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "狀態 ▾",
+          "rect": {
+            "left": 1003,
+            "right": 1064.5,
+            "top": 8,
+            "bottom": 44,
+            "width": 61.5,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "背包",
+          "rect": {
+            "left": 1070.5,
+            "right": 1115.375,
+            "top": 8,
+            "bottom": 44,
+            "width": 44.875,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "裝備",
+          "rect": {
+            "left": 1121.375,
+            "right": 1166.25,
+            "top": 8,
+            "bottom": 44,
+            "width": 44.875,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "合成",
+          "rect": {
+            "left": 1172.25,
+            "right": 1217.125,
+            "top": 8,
+            "bottom": 44,
+            "width": 44.875,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "設定",
+          "rect": {
+            "left": 1223.125,
+            "right": 1268,
+            "top": 8,
+            "bottom": 44,
+            "width": 44.875,
+            "height": 36
+          },
+          "scrollable": false
+        },
+        {
+          "text": "【搜尋】翻報攤的抽屜",
+          "rect": {
+            "left": 724.328125,
+            "right": 1257,
+            "top": 100.484375,
+            "bottom": 144.875,
+            "width": 532.671875,
+            "height": 44.390625
+          },
+          "scrollable": true
+        },
+        {
+          "text": "【搜尋】搜推車上的冷藏箱",
+          "rect": {
+            "left": 724.328125,
+            "right": 1257,
+            "top": 150.875,
+            "bottom": 195.265625,
+            "width": 532.671875,
+            "height": 44.390625
+          },
+          "scrollable": true
+        },
+        {
+          "text": "【搜尋】找報攤裡面的架子你察覺：捲簾後面有東西在喘氣。",
+          "rect": {
+            "left": 724.328125,
+            "right": 1257,
+            "top": 201.265625,
+            "bottom": 266.828125,
+            "width": 532.671875,
+            "height": 65.5625
+          },
+          "scrollable": true
+        },
+        {
+          "text": "【移動】不再找了，往前走",
+          "rect": {
+            "left": 724.328125,
+            "right": 1257,
+            "top": 272.828125,
+            "bottom": 317.21875,
+            "width": 532.671875,
+            "height": 44.390625
+          },
+          "scrollable": true
+        }
+      ],
+      "stage": {
+        "left": 0,
+        "right": 1280,
+        "top": 0,
+        "bottom": 720,
+        "width": 1280,
+        "height": 720
+      }
+    },
+    "errors": {
+      "required": [],
+      "optional": [],
+      "aborted": [
+        {
+          "kind": "取消",
+          "msg": "net::ERR_ABORTED http://qa.invalid/sfx/bgm.ogg?zc-h=00a1dbb05c6d122f1909d2c7c20666b4367b14a4c13469dce86983ad51579c1b"
+        },
+        {
+          "kind": "取消",
+          "msg": "net::ERR_ABORTED http://qa.invalid/sfx/bgm_hitman_battle.ogg?zc-h=a88b15b340c593c00bc73c5d78d0ab29c53c538a524898ff4d091a6a8e773f6c"
+        },
+        {
+          "kind": "取消",
+          "msg": "net::ERR_ABORTED http://qa.invalid/sfx/bgm_hitman_intense.ogg?zc-h=d610529f2c089e625a23e3a8c58fa1dc3fb3395d1ff7934dab745bb31280513a"
+        }
+      ]
+    }
+  }
+]
