@@ -1,0 +1,100 @@
+{
+  "mode": "local-copy-of-deployed-build",
+  "sha256": "5d9a16889345b1574c7ea887df2cfe56d00418fe166c2dd990b4c5041ce6da31",
+  "rows": [
+    {
+      "width": 844,
+      "height": 390,
+      "status": "通過",
+      "nodes": [
+        "A1",
+        "A1w",
+        "A1d",
+        "A1z"
+      ],
+      "confirmations": [
+        {
+          "step": 1,
+          "from": "A1",
+          "to": "A1w",
+          "kind": "reading"
+        },
+        {
+          "step": 2,
+          "from": "A1w",
+          "to": "A1d",
+          "kind": "reading"
+        },
+        {
+          "step": 3,
+          "from": "A1d",
+          "to": "A1z",
+          "kind": "reading"
+        }
+      ]
+    },
+    {
+      "width": 393,
+      "height": 690,
+      "status": "通過",
+      "nodes": [
+        "A1",
+        "A1w",
+        "A1d",
+        "A1z"
+      ],
+      "confirmations": [
+        {
+          "step": 1,
+          "from": "A1",
+          "to": "A1w",
+          "kind": "reading"
+        },
+        {
+          "step": 2,
+          "from": "A1w",
+          "to": "A1d",
+          "kind": "reading"
+        },
+        {
+          "step": 3,
+          "from": "A1d",
+          "to": "A1z",
+          "kind": "reading"
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "status": "通過",
+      "nodes": [
+        "A1",
+        "A1w",
+        "A1d",
+        "A1z"
+      ],
+      "confirmations": [
+        {
+          "step": 1,
+          "from": "A1",
+          "to": "A1w",
+          "kind": "reading"
+        },
+        {
+          "step": 2,
+          "from": "A1w",
+          "to": "A1d",
+          "kind": "reading"
+        },
+        {
+          "step": 3,
+          "from": "A1d",
+          "to": "A1z",
+          "kind": "reading"
+        }
+      ]
+    }
+  ],
+  "note": "只驗正式站相同雜湊成品的實際DOM探索；傳輸使用模擬，未宣稱正式Firebase或Android實機。"
+}
