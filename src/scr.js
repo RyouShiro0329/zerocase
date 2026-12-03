@@ -35,6 +35,7 @@ function charDetail(k){const J=JOBS[k],pr=PRESETS[k]||GUESTS[k];const st=J?Objec
   const tx=`<b>${J?J.n+'・'+J.role:pr.n+'・'+pr.role}</b><small>${J?J.d:pr.d}</small>${rows}<small>${ab}${wsk}<br>初始物品：${[...gear,...items].join('、')||'無'}${(J||pr).usd?`；現金 $${(J||pr).usd}`:''}。另外可以帶 ${FIXED_LOAD+packs()} 點物品。</small>`;
   return !J&&pr.img?`<div class="det gdet"><img class="gimg" data-zc-src="img/${pr.img}.webp" alt=""><div class="gtx">${tx}</div></div>`:`<div class="det">${tx}</div>`}
 function showRoster(cat){SCR='roster';RCAT=cat;const L=rosterOf(cat);let sel=L.find(x=>x.k===CB.kind)?CB.kind:(L[0]||{}).k;
+  if(sel)CB.kind=sel;
   const body=L.length?`<div class="cards">${L.map(x=>{const own=unlocked(lockId(x.k));return `<button class="card ${sel===x.k?'on':''}" data-rsel="${x.k}"><b>${x.n}</b><em>${x.role}${own?'':`　${x.cost} 碎片`}</em><small>${x.d}</small></button>`}).join('')}</div>`+(sel?charDetail(sel):''):`<p class="note">還沒有訪客角色。朋友用角色設定表填好角色之後，會加到這裡，每個 ${GUEST_COST} 碎片解鎖。</p>`;
   const own=sel&&unlocked(lockId(sel));const cost=sel?(rosterOf(cat).find(x=>x.k===sel)||{}).cost:0;
   scr(`<div class="sh"><h2>${cat==='guest'?'訪客':'劇情角色'}</h2><span class="shard">碎片 ${META.shards}</span><button class="btn" data-m="menu">返回</button></div><div class="sbody">${body}</div>
