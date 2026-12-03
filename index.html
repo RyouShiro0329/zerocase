@@ -6819,7 +6819,7 @@ async function run(fn){
   if(busy){RQ.push(fn);return}
   busy=true;if(G)G.busy=1;skipType=false;push();draw();
   try{await fn()}catch(e){console.error(e)}
-  finally{busy=false;if(G)G.busy=0;reportEffects();await flush();push();draw();if(RQ.length)run(RQ.shift())}
+  finally{busy=false;if(G)G.busy=0;if(!(G&&G.phase==='gw'&&G.gw&&G.gw.reading))reportEffects();await flush();push();draw();if(RQ.length)run(RQ.shift())}
 }
 const curNode=()=>G.ev!=null?evById(G.ev):N[G.node];
 const choices=()=>xpCh(trustCh(darCh(rtView(searchChoices(curNode())))));
@@ -7038,7 +7038,10 @@ async function spendTime(c){const m=tMin(c);if(c.t!=='sleep'&&c.t!=='nap')return
   try{while(done<m&&!SLPWAKE){const s=Math.min(30,m-done);done+=s;if(await passTime(s))return true}}finally{SLPING=0}
   SLPM=done;return false}
 // 撐不住了（疲勞 8 格）：在休息點有一半機會不小心睡著，自動小睡 4 小時
-async function dozeCheck(){if(!G||G.over||G.phase!=='node'||G.fight||G.ev!=null||!isRestNode(G.node))return;
+async function dozeCheck(){
+  // 閱讀只延後離場；抵達休息點後仍須執行原本的疲勞檢查。既有物品等待不新增此檢查。
+  if(G&&G.phase==='gw'&&G.gw&&G.gw.reading){G.gw.doze=1;return}
+  if(!G||G.over||G.phase!=='node'||G.fight||G.ev!=null||!isRestNode(G.node))return;
   const t=able().filter(p=>(p.fat||0)>=8);if(!t.length||RNG()>=.5)return;
   out(`${MP()?t.map(nm).join('、')+'撐不住了，':'你撐不住了，'}靠著牆一坐下就睡著了。`,'sys');
   if(await spendTime({t:'nap'}))return;out(wakeLine(),'sys');sleepFx(true);push();draw()}
@@ -7135,11 +7138,13 @@ function moreFoes(f){if(!f||!f.more)return f;for(const m of [].concat(f.more)){i
 /* v0.43.3 主人：搜索點翻完被自動跳過也算離開；enterNode 一開始就檢查，所有換場景的路都會停 */
 async function groundWait(go,reading=false){if(!G||G.over||G.fight||!go||END[go]||(go===G.node&&!rtSkip(go))||(!reading&&(!G.ground||!G.ground.length))||G.gwOk===go||!ctl().length)return false;
   await flush();
+  const resume=reading&&(!G.ground||!G.ground.length)?{votes:G.votes,rv:G.rv,pc:G.pc,gwOk:G.gwOk}:null;
   G.gw={go,ready:{}};G.votes={};G.rv={};G.pc=null;G.phase='gw';stopCd();
+  if(resume){G.gw.reading=1;G.gw.resume=resume}
   out(G.ground&&G.ground.length?'地上還有東西。要撿的打開背包撿起來，好了再按「繼續往前」。':'準備好了，再按「繼續往前」。','sys',true);push();draw();return true}
 async function groundGo(p){const W=G.gw;if(!W||G.phase!=='gw')return;W.ready[p.pid]=1;push();draw();
   if(!ctl().every(q=>W.ready[q.pid]))return;
-  G.gw=null;G.gwOk=W.go;G.phase='busy';if(await alarmCheck(W.go))return;return enterNode(W.go)}
+  G.gw=null;if(W.resume)Object.assign(G,W.resume);if(!W.reading||G.ground.length)G.gwOk=W.go;G.phase='busy';if(await alarmCheck(W.go))return;await enterNode(W.go);if(W.doze)await dozeCheck()}
 // 這是搜索點、選項結果留在原地用的，不是已刪除的區域系統，名稱是歷史遺留
 async function zStayHere(c){G.votes={};G.rv={};G.pc=null;if(await alarmCheck(null,true))return;makeHints();G.phase='node';startCd();autoSave()}
 async function alarmCheck(target,here){

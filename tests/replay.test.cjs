@@ -32,6 +32,22 @@ test('重記過的重播基準接得上舊基準：每一段的差異都有逐�
    assert.equal(r.刪除前總雜湊,o.all,c.差異+' 第 '+r.id+' 組接不上舊基準');assert.equal(r.刪除後總雜湊,n.all,c.差異+' 第 '+r.id+' 組接不上新基準');
    assert.deepEqual(r.刪除前逐步雜湊,o.steps);assert.deepEqual(r.刪除後逐步雜湊,n.steps);
    const kind=c.種類||'drop';assert.equal(d.種類||'drop',kind,c.差異+' 的種類和 chain.json 不同');
+   if(kind==='reading-pace'){
+    assert.equal(c.適用版本,'v0.76.2');assert.equal(d.適用版本,'v0.76.2');assert.equal(d.舊版本,'v0.76.1');assert.equal(d.新版本,'v0.76.2');
+    assert.equal(r.逐步證明.length,o.steps.length);let cursor=0,added=0;
+    for(const [i,s] of r.逐步證明.entries()){
+     assert.equal(s.舊步,i);assert.equal(s.舊雜湊,o.steps[i]);assert.equal(s.新步[0],cursor);
+     assert.equal(s.新步[1]-s.新步[0],s.閱讀確認?1:0);assert.deepEqual(s.新雜湊,n.steps.slice(s.新步[0],s.新步[1]+1));
+     for(const k of ['狀態雜湊','選項雜湊','敘述雜湊']){assert.match(s[k][0],/^[a-f0-9]{64}$/);assert.equal(s[k][0],s[k][1],`第 ${r.id} 組第 ${i} 步 ${k} 不同`)}
+     assert.equal(s.亂數狀態[0],s.亂數狀態[1]);assert.equal(s.閱讀提示數,s.閱讀確認?1:0);assert.ok(Number.isInteger(s.標題數)&&s.標題數>=0);
+     if(s.閱讀確認)added++;cursor=s.新步[1]+1;
+    }
+    assert.equal(added,r.閱讀確認數);assert.equal(cursor,n.steps.length);assert.equal(n.steps.length,o.steps.length+added);
+    const crypto=require('node:crypto');
+    for(const [p,hash] of [[c.舊成品,d.舊成品SHA256],[c.新成品,d.新成品SHA256]])assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(dir,p))).digest('hex'),hash);
+    assert.equal(d.舊成品SHA256,'e95df50d9364ca89f5a8acdf4adc731c173b5639fd835c110c3dfc31223b4716');
+    continue;
+   }
    if(kind==='seed'){
     // 事件子種子改用代號（技術債第 4 步刪除 PR（二））：同一份遊戲，對照組對正式版。第一個不同的步驟之前逐步相同，那一步一定是在事件裡做選擇
     if(r.刪除前總雜湊===r.刪除後總雜湊){assert.equal(r.子種子,null);assert.equal(r.相同步數,o.steps.length);continue}

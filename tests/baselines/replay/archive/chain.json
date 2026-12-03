@@ -42,7 +42,17 @@
    "適用版本": "v0.76.0",
    "舊基準": "archive/v0.75.11/replay.json",
    "差異": "archive/v0.76.0-combat-rule-diff.json",
-   "新基準": "replay.json"
+   "新基準": "archive/v0.76.1/replay.json"
+  },
+  {
+   "原因": "主人於本次對話核可嚴格對照：舊版30組5446步與新版逐步對齊，新增2417次純閱讀確認；相同決策後完整G（僅統一無等待的gw=null／未設）、RSTATE、選項及非格式敘述一致。標題僅加【】、無名事件加既有地點名、移除新增的閱讀提示後敘述順序完全相同。修回閱讀後的原疲勞檢查，保留原投票／檢定暫存；測試機器人不在純閱讀多補續命／整備，原遊戲行動覆蓋額度照舊，新增步驟完整保留。戰鬥GOLDEN與fn-effects未改。",
+   "種類": "reading-pace",
+   "適用版本": "v0.76.2",
+   "舊基準": "archive/v0.76.1/replay.json",
+   "差異": "archive/v0.76.2-reading-pace-diff.json",
+   "新基準": "replay.json",
+   "舊成品": "archive/v0.76.1/index.html",
+   "新成品": "archive/v0.76.2/index.html"
   }
  ]
 }

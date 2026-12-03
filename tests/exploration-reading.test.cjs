@@ -1,7 +1,7 @@
 // 主人定案：場景標題、移動停頓、沿用地上物品的前進確認。保留既有基準與測試。
 const test=require('node:test'),assert=require('node:assert/strict');
 const {load}=require('./helpers/game-vm.cjs');
-function setup(){const g=load();g.run(`newRun([{kind:'custom',pid:'p1',name:'甲',st:{STR:2,AGI:2,CON:2,PER:2,INT:2,CHA:2},load:{}}],{diff:'normal'},'solo');G.node='J2';G.lv='J';G.ev=null;LOG=[];FAST=1;card=async()=>{};chapterCard=async()=>{};hazard=async()=>false;startCd=()=>{};reportEffects=()=>{};reportGround=()=>{};tickAll=async()=>true;alarmCheck=async()=>false;woundDeteriorate=async()=>{}`);return g}
+function setup(html){const g=load(html);g.run(`newRun([{kind:'custom',pid:'p1',name:'甲',st:{STR:2,AGI:2,CON:2,PER:2,INT:2,CHA:2},load:{}}],{diff:'normal'},'solo');G.node='J2';G.lv='J';G.ev=null;LOG=[];FAST=1;card=async()=>{};chapterCard=async()=>{};hazard=async()=>false;startCd=()=>{};reportEffects=()=>{};reportGround=()=>{};tickAll=async()=>true;alarmCheck=async()=>false;woundDeteriorate=async()=>{}`);return g}
 const logs=g=>JSON.parse(g.run('JSON.stringify(LOG)'));
 
 test('探索結果先等閱讀：空地沿用前進確認，結果只結算一次，原地行動與立即戰鬥不另停',async()=>{
@@ -17,6 +17,13 @@ test('探索結果先等閱讀：空地沿用前進確認，結果只結算一�
  g.run(`startFight=async()=>{G.fight={};G.phase='fight'}`);
  await g.run(`applyRes({go:'J4'},{t:'感染者衝了過來。',fight:{n:1}},P('p1'),false)`);
  assert.equal(g.run('G.phase'),'fight','立即危險不插入閱讀確認');
+ // 舊版抵達休息點會因疲勞睡著；閱讀確認不能略過這個檢查或重扣行動時間。
+ const path=require('node:path'),old=setup(path.join(__dirname,'baselines/replay/archive/v0.76.1/index.html')),now=setup();
+ for(const x of [old,now]){x.run(`G.node='Z0';G.lv='Z';P('p1').fat=8;RNG=()=>0`);await x.run(`doChoice(choices().findIndex(c=>(c.go||(c.ok&&c.ok.go))==='T0'),P('p1'))`)}
+ assert.equal(now.run('G.phase'),'gw');assert.equal(now.run('G.gw.doze'),1);
+ await now.run(`groundGo(P('p1'))`);
+ for(const field of ['G.clock',"P('p1').fat",'G.node'])assert.equal(now.run(field),old.run(field),field+' 必須與舊版完全相同');
+ assert.equal(now.run("P('p1').fat"),4,'原本的四小時小睡仍有執行');
 });
 
 test('閱讀與撿物品只用同一個等待，多人都準備好才走，撿完最後一件仍能前進',async()=>{

@@ -6,19 +6,19 @@
   "smokeSteps": 40,
   "longSteps": 220,
   "survivalSteps": 120,
-  "seed": 3583640707
+  "seed": 1071241711
  },
- "started": "2026-12-03T14:27:04+08:00",
- "finished": "2026-12-03T14:27:57+08:00",
- "seconds": 53.8,
+ "started": "2026-12-03T14:54:15+08:00",
+ "finished": "2026-12-03T14:55:05+08:00",
+ "seconds": 50,
  "game": {
   "version": "0.76.2",
   "build": 177,
   "versionTime": "2026-12-03T14:21:44+08:00",
-  "sha256": "4f10068119570b62d6b886c8dd7c626eb5cbdd674479d7f3223ddfa17c939377",
-  "bytes": 1346294
+  "sha256": "75dd6565f9d77daf8361e0d73a0ab4691498f413ed9fd4da100dd1e9b42cad07",
+  "bytes": 1346776
  },
- "commit": "92d4445fc9df0c6c02336c06f635f355d18449c7",
+ "commit": "18cefd912a1e3ce602e4ddf6086681acabb22f4d",
  "branch": "feat/exploration-reading-pace",
  "dirty": true,
  "ci": null,
@@ -32,7 +32,7 @@
    "id": "integrity",
    "name": "防弱化檢查",
    "status": "PASS",
-   "seconds": 0.7,
+   "seconds": 0.5,
    "note": "guard 沒改",
    "detail": {
     "base": "origin/main",
@@ -43,14 +43,16 @@
      "guardSame": true,
      "testFiles": {
       "base": 103,
-      "head": 104,
+      "head": 106,
       "added": [
+       "tests/exploration-reading-browser.cjs",
+       "tests/exploration-reading-diff.test.cjs",
        "tests/exploration-reading.test.cjs"
       ]
      },
      "testCalls": {
       "base": 624,
-      "head": 627
+      "head": 630
      },
      "indexSameAsBase": false
     }
@@ -61,22 +63,18 @@
   {
    "id": "node",
    "name": "Node 邏輯測試",
-   "status": "FAIL",
-   "seconds": 52.2,
-   "note": "失敗 3 項",
+   "status": "PASS",
+   "seconds": 48.7,
+   "note": "689 項：通過 686、暫緩 3",
    "counts": {
-    "tests": 686,
-    "pass": 680,
-    "fail": 3,
+    "tests": 689,
+    "pass": 686,
+    "fail": 0,
     "cancelled": 0,
     "skipped": 0,
     "todo": 3
    },
-   "failed": [
-    "歸位等價鎖定：單人、小隊、三陣營與新敵人固定種子軌跡、回合、傷勢及時間與基準 100% 相同",
-    "重播比對：30 組固定種子，每一步都和基準相同",
-    "重播基準的 30 局跑完，共用資料表都和剛載入時相同"
-   ],
+   "failed": [],
    "todo": [
     "環境相容：遊戲現在對不上、等主人決定（3 組）",
     "恐懼在畫面與紀錄都不顯示數字（2026-11-13 主人定案）",
@@ -135,15 +133,15 @@
   }
  ],
  "summary": {
-  "overall": "FAIL",
-  "overallZh": "失敗",
-  "text": "有失敗：Node 邏輯測試",
+  "overall": "PARTIAL",
+  "overallZh": "部分通過",
+  "text": "跑了的都通過，但有略過：瀏覽器冒煙、長路線、生存路線與戰鬥完整性、QTE 固定情境、真實瀏覽器音訊、固定版面與基準截圖、多人演出與房主交接模擬（另有暫緩 3 項）",
   "todo": [
    "Node 邏輯測試：環境相容：遊戲現在對不上、等主人決定（3 組）",
    "Node 邏輯測試：恐懼在畫面與紀錄都不顯示數字（2026-11-13 主人定案）",
    "Node 邏輯測試：音效對應表：缺口等主人決定（意外沒聲音 1、躲開沒聲音 0、沒有備援 7、沒用到 1；詳見 docs/audio/SFX_MAP.md）"
   ],
-  "exit": 1,
+  "exit": 0,
   "warnings": []
  }
 }

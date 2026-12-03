@@ -206,7 +206,7 @@
     "width": 393,
     "height": 690,
     "status": "通過",
-    "movementMs": 1000.6000000000931,
+    "movementMs": 1000.2999999998137,
     "layout": {
       "issues": [],
       "panels": [
@@ -409,7 +409,7 @@
     "width": 1280,
     "height": 720,
     "status": "通過",
-    "movementMs": 1002.2000000001863,
+    "movementMs": 1002.2999999998137,
     "layout": {
       "issues": [],
       "panels": [
@@ -605,16 +605,7 @@
     "errors": {
       "required": [],
       "optional": [],
-      "aborted": [
-        {
-          "kind": "取消",
-          "msg": "net::ERR_ABORTED http://qa.invalid/img/item/bandage.webp?zc-h=2e7f9308cad142d32159e6bf5c5a32242997e06e320c70f25d67a11ddc28624d"
-        },
-        {
-          "kind": "取消",
-          "msg": "net::ERR_ABORTED http://qa.invalid/img/item/bandage.webp?zc-h=2e7f9308cad142d32159e6bf5c5a32242997e06e320c70f25d67a11ddc28624d"
-        }
-      ]
+      "aborted": []
     }
   }
 ]

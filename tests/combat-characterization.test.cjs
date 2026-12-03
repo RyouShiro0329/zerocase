@@ -29,9 +29,14 @@ const CASES=[
 test('歸位等價鎖定：單人、小隊、三陣營與新敵人固定種子軌跡、回合、傷勢及時間與基準 100% 相同',async()=>{
   for(const c of CASES){
     const r=await simulate(c.seed,c.opt);
-    const traceSha=crypto.createHash('sha256').update(JSON.stringify(r.trace)).digest('hex').slice(0,16);
+    // 保留原 GOLDEN：原本全部遊戲動作照舊逐項鎖定，新增閱讀收尾另驗，不能混成新的戰鬥基準。
+    const reading=r.trace.filter(x=>x.reading);
+    for(const x of reading)assert.deepEqual([x.phase,x.action],['gw','離開掉落物'],'只能標記純閱讀確認');
+    const trace=r.trace.filter(x=>!x.reading).map((x,i)=>({...x,i}));
+    assert.equal(r.actions,trace.length+reading.length,'每個原動作與閱讀確認都必須記錄');
+    const traceSha=crypto.createHash('sha256').update(JSON.stringify(trace)).digest('hex').slice(0,16);
     const snap={
-      status:r.status,actions:r.actions,result:r.result,node:r.node,
+      status:r.status,actions:r.actions-reading.length,result:r.result,node:r.node,
       clock:r.metrics.clock,kills:r.metrics.kills,taken:r.metrics.damageTaken,
       wounds:r.metrics.woundsTotal,rounds:r.metrics.rounds,traceSha
     };
