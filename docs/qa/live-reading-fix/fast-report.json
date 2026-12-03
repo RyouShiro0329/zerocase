@@ -1,0 +1,145 @@
+{
+ "schema": 1,
+ "tool": "tests/run_all.sh",
+ "mode": "fast",
+ "args": {
+  "smokeSteps": 40,
+  "longSteps": 220,
+  "survivalSteps": 120,
+  "seed": 2878139684
+ },
+ "started": "2026-12-03T15:44:40+08:00",
+ "finished": "2026-12-03T15:45:43+08:00",
+ "seconds": 62.1,
+ "game": {
+  "version": "0.76.3",
+  "build": 178,
+  "versionTime": "2026-12-03T15:02:34+08:00",
+  "sha256": "5d9a16889345b1574c7ea887df2cfe56d00418fe166c2dd990b4c5041ce6da31",
+  "bytes": 1346874
+ },
+ "commit": "7a4a913f3dd189c2922e37462f1e833f42bf372e",
+ "branch": "fix/live-exploration-reading",
+ "dirty": true,
+ "ci": null,
+ "env": {
+  "node": "v24.22.3",
+  "playwright": "1.62.1",
+  "platform": "linux"
+ },
+ "stages": [
+  {
+   "id": "integrity",
+   "name": "防弱化檢查",
+   "status": "PASS",
+   "seconds": 1.1,
+   "note": "guard 沒改",
+   "detail": {
+    "base": "origin/main",
+    "baseSha": "7a4a913f3dd189c2922e37462f1e833f42bf372e",
+    "failed": [],
+    "warnings": [],
+    "info": {
+     "guardSame": true,
+     "testFiles": {
+      "base": 106,
+      "head": 107,
+      "added": [
+       "tests/live-reading.test.cjs"
+      ]
+     },
+     "testCalls": {
+      "base": 630,
+      "head": 633
+     },
+     "indexSameAsBase": true
+    }
+   },
+   "warnings": [],
+   "failed": []
+  },
+  {
+   "id": "node",
+   "name": "Node 邏輯測試",
+   "status": "PASS",
+   "seconds": 59.8,
+   "note": "692 項：通過 689、暫緩 3",
+   "counts": {
+    "tests": 692,
+    "pass": 689,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 3
+   },
+   "failed": [],
+   "todo": [
+    "環境相容：遊戲現在對不上、等主人決定（3 組）",
+    "恐懼在畫面與紀錄都不顯示數字（2026-11-13 主人定案）",
+    "音效對應表：缺口等主人決定（意外沒聲音 1、躲開沒聲音 0、沒有備援 7、沒用到 1；詳見 docs/audio/SFX_MAP.md）"
+   ],
+   "skipped": []
+  },
+  {
+   "id": "smoke",
+   "name": "瀏覽器冒煙",
+   "status": "SKIP",
+   "seconds": 0,
+   "note": "FAST 模式不跑"
+  },
+  {
+   "id": "long",
+   "name": "長路線",
+   "status": "SKIP",
+   "seconds": 0,
+   "note": "FAST 模式不跑"
+  },
+  {
+   "id": "survival",
+   "name": "生存路線與戰鬥完整性",
+   "status": "SKIP",
+   "seconds": 0,
+   "note": "FAST 模式不跑"
+  },
+  {
+   "id": "qte",
+   "name": "QTE 固定情境",
+   "status": "SKIP",
+   "seconds": 0,
+   "note": "FAST 模式不跑"
+  },
+  {
+   "id": "audio",
+   "name": "真實瀏覽器音訊",
+   "status": "SKIP",
+   "seconds": 0,
+   "note": "FAST 模式不跑"
+  },
+  {
+   "id": "ui",
+   "name": "固定版面與基準截圖",
+   "status": "SKIP",
+   "seconds": 0,
+   "note": "FAST 模式不跑"
+  },
+  {
+   "id": "multiplayer",
+   "name": "多人演出與房主交接模擬",
+   "status": "SKIP",
+   "seconds": 0,
+   "note": "FAST 模式不跑"
+  }
+ ],
+ "summary": {
+  "overall": "PARTIAL",
+  "overallZh": "部分通過",
+  "text": "跑了的都通過，但有略過：瀏覽器冒煙、長路線、生存路線與戰鬥完整性、QTE 固定情境、真實瀏覽器音訊、固定版面與基準截圖、多人演出與房主交接模擬（另有暫緩 3 項）",
+  "todo": [
+   "Node 邏輯測試：環境相容：遊戲現在對不上、等主人決定（3 組）",
+   "Node 邏輯測試：恐懼在畫面與紀錄都不顯示數字（2026-11-13 主人定案）",
+   "Node 邏輯測試：音效對應表：缺口等主人決定（意外沒聲音 1、躲開沒聲音 0、沒有備援 7、沒用到 1；詳見 docs/audio/SFX_MAP.md）"
+  ],
+  "exit": 0,
+  "warnings": []
+ }
+}

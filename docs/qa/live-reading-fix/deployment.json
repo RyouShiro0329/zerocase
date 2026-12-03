@@ -1,0 +1,46 @@
+{
+  "version": "0.76.3",
+  "build": 178,
+  "merge": "7a4a913f3dd189c2922e37462f1e833f42bf372e",
+  "mergeMethod": "merge",
+  "url": "https://ryoushiro0329.github.io/zerocase/",
+  "sha256": "5d9a16889345b1574c7ea887df2cfe56d00418fe166c2dd990b4c5041ce6da31",
+  "httpVerifiedAt": "2026-12-03T15:37:59+08:00",
+  "httpStatus": 200,
+  "canonicalAndCacheBustedShaMatch": true,
+  "pages": {
+    "run": 47059233188,
+    "status": "通過"
+  },
+  "readonlySmoke": {
+    "run": 47059234401,
+    "status": "通過"
+  },
+  "preMergeFullCI": {
+    "run": 47056205105,
+    "status": "通過"
+  },
+  "postMergeAssets": {
+    "run": 47059234041,
+    "status": "通過"
+  },
+  "postMergeDamageFloat": {
+    "run": 47059234089,
+    "status": "失敗",
+    "reason": "live探索仍預期選擇後立即node；第2步A1/gw中止，尚未執行傷害與正式多人檢查"
+  },
+  "repairValidation": {
+    "localFast": {
+      "tests": 692,
+      "pass": 689,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 3
+    },
+    "localIntegration": "三尺寸實際DOM，原固定種子及A1→A1w→A1d→A1z路線，3次探索＋3次閱讀確認",
+    "formalRerun": "未測試（待本純測試PR合併後在main觸發）"
+  },
+  "android": "待主人實機驗收",
+  "recordedAt": "2026-12-03T15:49:23+08:00"
+}
