@@ -1,0 +1,311 @@
+{
+  "說明": "唯讀對照30組，所有原始步驟另在/tmp保存，未更新基準；首次差異定位不等於後續分歧已全部完成語意證明。",
+  "rows": [
+    {
+      "id": 1,
+      "start": "A1",
+      "old": "5e57e3c41b4595c2d8b3fed8636819dfbf5928381f90f45eb2859ee11a7a920c",
+      "new": "2ec1c8a5e14c2b09b95ac6fab12e13382843253d6d5b6fe5b81172a7fe15845a",
+      "oldSteps": 458,
+      "newSteps": 220,
+      "identical": false,
+      "first": 0,
+      "beforeAction": "選項 0 掀開窗簾往外看",
+      "afterAction": "選項 0 掀開窗簾往外看",
+      "node": [
+        "A1",
+        "A1"
+      ],
+      "differences": [
+        {
+          "path": "state.G.flags.sawfireescape",
+          "after": 1
+        },
+        {
+          "path": "state.LOG.4.0",
+          "before": "街口的警車後面，幾個穿防彈背心的警察對著人群開槍。被打中的人倒下去，又爬起來，繼續往前撲。一台公車橫在路中間，車門開著，有人從車裡爬出來，又被後面的人拖了回去。\n\n正下方，旅館大廳的落地窗破了一個大洞。有人從洞裡爬進去，一個接一個。他們的動作不對，像是感覺不到玻璃在割他們。\n\n這不是喝醉的人。",
+          "after": "街口的警車後面，幾個穿防彈背心的警察對著人群開槍。被打中的人倒下去，又爬起來，繼續往前撲。一台公車橫在路中間，車門開著，有人從車裡爬出來，又被後面的人拖了回去。\n\n正下方，旅館大廳的落地窗破了一個大洞。有人從洞裡爬進去，一個接一個。他們的動作不對，像是感覺不到玻璃在割他們。\n\n這不是喝醉的人。\n\n窗台外一公尺就是生鏽的消防梯。你試著把窗戶往上推，窗框只滑開一指寬就卡住了，滑軌裡結著厚厚的油漆。"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "start": "Z0",
+      "old": "5966d0890578b88a17db250beb1b9ae2d400b46fb244ab530e6ade73098b61dc",
+      "new": "5966d0890578b88a17db250beb1b9ae2d400b46fb244ab530e6ade73098b61dc",
+      "oldSteps": 48,
+      "newSteps": 48,
+      "identical": true
+    },
+    {
+      "id": 3,
+      "start": "J1",
+      "old": "4bc5e2040e611e58a4f2a244c95cd1949882f2b674931b4881257a809ea7013d",
+      "new": "4bc5e2040e611e58a4f2a244c95cd1949882f2b674931b4881257a809ea7013d",
+      "oldSteps": 435,
+      "newSteps": 435,
+      "identical": true
+    },
+    {
+      "id": 4,
+      "start": "K1",
+      "old": "f70f68822fdfc40175df32318e228b3d3e633979d5100c489c2c6ee36d7d2e20",
+      "new": "f70f68822fdfc40175df32318e228b3d3e633979d5100c489c2c6ee36d7d2e20",
+      "oldSteps": 125,
+      "newSteps": 125,
+      "identical": true
+    },
+    {
+      "id": 5,
+      "start": "M1",
+      "old": "8843c818421c7a0b0bfbf062b3c2b61fa7238d7868b2d760818f23e2a4ce7bb4",
+      "new": "8843c818421c7a0b0bfbf062b3c2b61fa7238d7868b2d760818f23e2a4ce7bb4",
+      "oldSteps": 307,
+      "newSteps": 307,
+      "identical": true
+    },
+    {
+      "id": 6,
+      "start": "Q1",
+      "old": "4b52c9dd5e676e88b8ad9631cd7ca83e9cee1505507b249777ee34335e5c06dc",
+      "new": "4b52c9dd5e676e88b8ad9631cd7ca83e9cee1505507b249777ee34335e5c06dc",
+      "oldSteps": 364,
+      "newSteps": 364,
+      "identical": true
+    },
+    {
+      "id": 7,
+      "start": "U1",
+      "old": "049b32a905eec3f05bd2faa2b6471d4efdf9f7d741f5b25fd9f933ed1fa4d918",
+      "new": "049b32a905eec3f05bd2faa2b6471d4efdf9f7d741f5b25fd9f933ed1fa4d918",
+      "oldSteps": 420,
+      "newSteps": 420,
+      "identical": true
+    },
+    {
+      "id": 8,
+      "start": "V1",
+      "old": "a484a28ab4791ce3b42455cfbe2b509cdf501f73a1bcd3708a3e525e8e562091",
+      "new": "a484a28ab4791ce3b42455cfbe2b509cdf501f73a1bcd3708a3e525e8e562091",
+      "oldSteps": 271,
+      "newSteps": 271,
+      "identical": true
+    },
+    {
+      "id": 9,
+      "start": "O0",
+      "old": "8d8679676ada9e95e5148fe780e43c699def090e9b219feaf3d089b53d99d03a",
+      "new": "8d8679676ada9e95e5148fe780e43c699def090e9b219feaf3d089b53d99d03a",
+      "oldSteps": 142,
+      "newSteps": 142,
+      "identical": true
+    },
+    {
+      "id": 10,
+      "start": "T0",
+      "old": "2194f5cb84d6988007e4762758513199bd8756d2791965307d9e69f94242c093",
+      "new": "2194f5cb84d6988007e4762758513199bd8756d2791965307d9e69f94242c093",
+      "oldSteps": 55,
+      "newSteps": 55,
+      "identical": true
+    },
+    {
+      "id": 11,
+      "start": "W0",
+      "old": "4a05ef193f5da71965a6452de9d58a5bcf08982f00981b1ee1abbb65918da3c7",
+      "new": "4a05ef193f5da71965a6452de9d58a5bcf08982f00981b1ee1abbb65918da3c7",
+      "oldSteps": 422,
+      "newSteps": 422,
+      "identical": true
+    },
+    {
+      "id": 12,
+      "start": "L0",
+      "old": "4f9fc11f129d2f346539de64fd2506cc7ebcf7b465793275710242e0c7be7332",
+      "new": "4f9fc11f129d2f346539de64fd2506cc7ebcf7b465793275710242e0c7be7332",
+      "oldSteps": 394,
+      "newSteps": 394,
+      "identical": true
+    },
+    {
+      "id": 13,
+      "start": "S0",
+      "old": "fc25a3108bbdb046858a11662c80bf8074b35a57ecfc0597697bf9713c35a38a",
+      "new": "fc25a3108bbdb046858a11662c80bf8074b35a57ecfc0597697bf9713c35a38a",
+      "oldSteps": 436,
+      "newSteps": 436,
+      "identical": true
+    },
+    {
+      "id": 14,
+      "start": "N0",
+      "old": "4c79403b25a3a185bfe550e2b57d0874ed10e34759704609bd19752b957e102c",
+      "new": "4c79403b25a3a185bfe550e2b57d0874ed10e34759704609bd19752b957e102c",
+      "oldSteps": 168,
+      "newSteps": 168,
+      "identical": true
+    },
+    {
+      "id": 15,
+      "start": "CA0",
+      "old": "b7b8d5d99fe1951464364e28e1affb044de158a6e74d6dfb4b7db8606eead835",
+      "new": "b7b8d5d99fe1951464364e28e1affb044de158a6e74d6dfb4b7db8606eead835",
+      "oldSteps": 206,
+      "newSteps": 206,
+      "identical": true
+    },
+    {
+      "id": 16,
+      "start": "BA0",
+      "old": "9ec95729a4acbf3983e3c83f9de10244b52099f0dfa9bcd28cf0f936ccdb71ed",
+      "new": "9ec95729a4acbf3983e3c83f9de10244b52099f0dfa9bcd28cf0f936ccdb71ed",
+      "oldSteps": 67,
+      "newSteps": 67,
+      "identical": true
+    },
+    {
+      "id": 17,
+      "start": "PP0",
+      "old": "da597f66b3190fa7788642e26756e6e009112e257cf39412890a40ea944b294e",
+      "new": "da597f66b3190fa7788642e26756e6e009112e257cf39412890a40ea944b294e",
+      "oldSteps": 478,
+      "newSteps": 478,
+      "identical": true
+    },
+    {
+      "id": 18,
+      "start": "WP0",
+      "old": "37afda9b916386da511cb6774cc52dd2b0e279308f4abc400cd4de05fd8f1c59",
+      "new": "37afda9b916386da511cb6774cc52dd2b0e279308f4abc400cd4de05fd8f1c59",
+      "oldSteps": 405,
+      "newSteps": 405,
+      "identical": true
+    },
+    {
+      "id": 19,
+      "start": "SA0",
+      "old": "d91b0ce8a7333d2ebd845bfc54aae59c17595e68fe2794395729ce6ac2eebd20",
+      "new": "d91b0ce8a7333d2ebd845bfc54aae59c17595e68fe2794395729ce6ac2eebd20",
+      "oldSteps": 202,
+      "newSteps": 202,
+      "identical": true
+    },
+    {
+      "id": 20,
+      "start": "Y0",
+      "old": "948885abf9e9f9040efe7452e00207f437ebb93e31e20e05043854f8e9f38384",
+      "new": "948885abf9e9f9040efe7452e00207f437ebb93e31e20e05043854f8e9f38384",
+      "oldSteps": 38,
+      "newSteps": 38,
+      "identical": true
+    },
+    {
+      "id": 21,
+      "start": "A1",
+      "old": "b19707af28c7669afcb7b75893c6d299b6a863e4f0bebb7eb83d046a840b3e26",
+      "new": "76ba492212b31e554e49a2986f712da204b1f1330ebc42743db203e17b212c2d",
+      "oldSteps": 361,
+      "newSteps": 444,
+      "identical": false,
+      "first": 0,
+      "beforeAction": "選項 0 掀開窗簾往外看",
+      "afterAction": "選項 0 掀開窗簾往外看",
+      "node": [
+        "A1",
+        "A1"
+      ],
+      "differences": [
+        {
+          "path": "state.G.flags.sawfireescape",
+          "after": 1
+        },
+        {
+          "path": "state.LOG.4.0",
+          "before": "街口的警車後面，幾個穿防彈背心的警察對著人群開槍。被打中的人倒下去，又爬起來，繼續往前撲。一台公車橫在路中間，車門開著，有人從車裡爬出來，又被後面的人拖了回去。\n\n正下方，旅館大廳的落地窗破了一個大洞。有人從洞裡爬進去，一個接一個。他們的動作不對，像是感覺不到玻璃在割他們。\n\n這不是喝醉的人。",
+          "after": "街口的警車後面，幾個穿防彈背心的警察對著人群開槍。被打中的人倒下去，又爬起來，繼續往前撲。一台公車橫在路中間，車門開著，有人從車裡爬出來，又被後面的人拖了回去。\n\n正下方，旅館大廳的落地窗破了一個大洞。有人從洞裡爬進去，一個接一個。他們的動作不對，像是感覺不到玻璃在割他們。\n\n這不是喝醉的人。\n\n窗台外一公尺就是生鏽的消防梯。你試著把窗戶往上推，窗框只滑開一指寬就卡住了，滑軌裡結著厚厚的油漆。"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "start": "Z0",
+      "old": "ae65b74617d09e9a65ed1073fc6f604a6535afcab89aea0c5e62a500b761f922",
+      "new": "ae65b74617d09e9a65ed1073fc6f604a6535afcab89aea0c5e62a500b761f922",
+      "oldSteps": 152,
+      "newSteps": 152,
+      "identical": true
+    },
+    {
+      "id": 23,
+      "start": "J1",
+      "old": "bcd9b3ba8236b376be71c635cf56ad9c457ef7041199e73c6945f5cfdad1ad31",
+      "new": "bcd9b3ba8236b376be71c635cf56ad9c457ef7041199e73c6945f5cfdad1ad31",
+      "oldSteps": 443,
+      "newSteps": 443,
+      "identical": true
+    },
+    {
+      "id": 24,
+      "start": "K1",
+      "old": "2827b53956c31c0ec2fe0d791b95eacc355dc5e46f71495ab37d86c703e56383",
+      "new": "2827b53956c31c0ec2fe0d791b95eacc355dc5e46f71495ab37d86c703e56383",
+      "oldSteps": 160,
+      "newSteps": 160,
+      "identical": true
+    },
+    {
+      "id": 25,
+      "start": "M1",
+      "old": "6d3ed3b5bed70cb86221311d104563529292a90580d4913cff0a013f572cff74",
+      "new": "6d3ed3b5bed70cb86221311d104563529292a90580d4913cff0a013f572cff74",
+      "oldSteps": 210,
+      "newSteps": 210,
+      "identical": true
+    },
+    {
+      "id": 26,
+      "start": "Q1",
+      "old": "e8abdc26a8493b6ed71e0e9b577ef863f0ad885632a31bbfa455c8eec7448ac1",
+      "new": "e8abdc26a8493b6ed71e0e9b577ef863f0ad885632a31bbfa455c8eec7448ac1",
+      "oldSteps": 80,
+      "newSteps": 80,
+      "identical": true
+    },
+    {
+      "id": 27,
+      "start": "U1",
+      "old": "f3a1a353c014017e05d42debe1d6ea2ab0021a00b45ad2f90b8b1d7c31a7684b",
+      "new": "f3a1a353c014017e05d42debe1d6ea2ab0021a00b45ad2f90b8b1d7c31a7684b",
+      "oldSteps": 462,
+      "newSteps": 462,
+      "identical": true
+    },
+    {
+      "id": 28,
+      "start": "V1",
+      "old": "673454854ac1fc9494d054feb84e21932a424d6cae68434acdebffc222696d29",
+      "new": "673454854ac1fc9494d054feb84e21932a424d6cae68434acdebffc222696d29",
+      "oldSteps": 213,
+      "newSteps": 213,
+      "identical": true
+    },
+    {
+      "id": 29,
+      "start": "O0",
+      "old": "22e09c8b0cf5d6def913dc2da97e58e9fdb1f585d963a4821c6726cce68b2975",
+      "new": "22e09c8b0cf5d6def913dc2da97e58e9fdb1f585d963a4821c6726cce68b2975",
+      "oldSteps": 144,
+      "newSteps": 144,
+      "identical": true
+    },
+    {
+      "id": 30,
+      "start": "T0",
+      "old": "8e4891de701072962b643bf34ad1dfe334ddbbde00938b41144a908b6afd655c",
+      "new": "8e4891de701072962b643bf34ad1dfe334ddbbde00938b41144a908b6afd655c",
+      "oldSteps": 197,
+      "newSteps": 197,
+      "identical": true
+    }
+  ]
+}

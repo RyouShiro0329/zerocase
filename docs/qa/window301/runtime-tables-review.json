@@ -1,0 +1,276 @@
+{
+  "說明": "獨立唯讀驗證候選30局的共用資料表，不要求步數等於舊重播；不能取代仍失敗的正式基準測試。",
+  "rows": [
+    {
+      "id": 1,
+      "start": "A1",
+      "players": 1,
+      "steps": 220,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 2,
+      "start": "Z0",
+      "players": 1,
+      "steps": 48,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 3,
+      "start": "J1",
+      "players": 3,
+      "steps": 435,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 4,
+      "start": "K1",
+      "players": 1,
+      "steps": 125,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 5,
+      "start": "M1",
+      "players": 1,
+      "steps": 307,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 6,
+      "start": "Q1",
+      "players": 3,
+      "steps": 364,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 7,
+      "start": "U1",
+      "players": 1,
+      "steps": 420,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 8,
+      "start": "V1",
+      "players": 1,
+      "steps": 271,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 9,
+      "start": "O0",
+      "players": 3,
+      "steps": 142,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 10,
+      "start": "T0",
+      "players": 1,
+      "steps": 55,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 11,
+      "start": "W0",
+      "players": 1,
+      "steps": 422,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 12,
+      "start": "L0",
+      "players": 3,
+      "steps": 394,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 13,
+      "start": "S0",
+      "players": 1,
+      "steps": 436,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 14,
+      "start": "N0",
+      "players": 1,
+      "steps": 168,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 15,
+      "start": "CA0",
+      "players": 3,
+      "steps": 206,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 16,
+      "start": "BA0",
+      "players": 1,
+      "steps": 67,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 17,
+      "start": "PP0",
+      "players": 1,
+      "steps": 478,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 18,
+      "start": "WP0",
+      "players": 3,
+      "steps": 405,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 19,
+      "start": "SA0",
+      "players": 1,
+      "steps": 202,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 20,
+      "start": "Y0",
+      "players": 1,
+      "steps": 38,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 21,
+      "start": "A1",
+      "players": 3,
+      "steps": 444,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 22,
+      "start": "Z0",
+      "players": 1,
+      "steps": 152,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 23,
+      "start": "J1",
+      "players": 1,
+      "steps": 443,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 24,
+      "start": "K1",
+      "players": 3,
+      "steps": 160,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 25,
+      "start": "M1",
+      "players": 1,
+      "steps": 210,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 26,
+      "start": "Q1",
+      "players": 1,
+      "steps": 80,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 27,
+      "start": "U1",
+      "players": 3,
+      "steps": 462,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 28,
+      "start": "V1",
+      "players": 1,
+      "steps": 213,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 29,
+      "start": "O0",
+      "players": 1,
+      "steps": 144,
+      "ready": [],
+      "end": [],
+      "first": null
+    },
+    {
+      "id": 30,
+      "start": "T0",
+      "players": 3,
+      "steps": 197,
+      "ready": [],
+      "end": [],
+      "first": null
+    }
+  ],
+  "msgs": []
+}

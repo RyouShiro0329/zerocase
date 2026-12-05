@@ -1,0 +1,226 @@
+[
+  {
+    "id": "full-maggie-s3",
+    "原版符合原GOLDEN": true,
+    "相同": false,
+    "原版": {
+      "status": "PASS",
+      "actions": 44,
+      "result": "death",
+      "node": "Q2s",
+      "clock": 503,
+      "kills": 8,
+      "taken": 25,
+      "wounds": 0,
+      "rounds": 18,
+      "traceSha": "e7f8da97cfb4c73f"
+    },
+    "新版": {
+      "status": "PASS",
+      "actions": 72,
+      "result": "death",
+      "node": "J2s",
+      "clock": 678,
+      "kills": 10,
+      "taken": 30,
+      "wounds": 0,
+      "rounds": 28,
+      "traceSha": "3fa55e4810f671cc"
+    },
+    "首次差異步": 11,
+    "首次差異": [
+      {
+        "i": 11,
+        "node": "A4c",
+        "phase": "node",
+        "action": "選項 1 收拾推車上的東西就走"
+      },
+      {
+        "i": 11,
+        "node": "A4c",
+        "phase": "node",
+        "action": "選項 0 把屍體翻過來"
+      }
+    ]
+  },
+  {
+    "id": "full-dar-s5",
+    "原版符合原GOLDEN": true,
+    "相同": false,
+    "原版": {
+      "status": "PASS",
+      "actions": 57,
+      "result": "death",
+      "node": "ED3",
+      "clock": 642,
+      "kills": 5,
+      "taken": 16,
+      "wounds": 0,
+      "rounds": 13,
+      "traceSha": "596816ef065af05c"
+    },
+    "新版": {
+      "status": "PASS",
+      "actions": 9,
+      "result": "death",
+      "node": "B2p",
+      "clock": 97,
+      "kills": 0,
+      "taken": 2,
+      "wounds": 0,
+      "rounds": 0,
+      "traceSha": "f130a5fa9a677d84"
+    },
+    "首次差異步": 1,
+    "首次差異": [
+      {
+        "i": 1,
+        "node": "A1w",
+        "phase": "node",
+        "action": "選項 1 把窗簾縫拉緊，先把迷你吧裡能帶的塞進口袋"
+      },
+      {
+        "i": 1,
+        "node": "A1w",
+        "phase": "node",
+        "action": "選項 3 拿室內的椅子砸破窗戶"
+      }
+    ]
+  },
+  {
+    "id": "full-trio-s2",
+    "原版符合原GOLDEN": true,
+    "相同": true,
+    "原版": {
+      "status": "PASS",
+      "actions": 120,
+      "result": "action-cap",
+      "node": "GD2",
+      "clock": 1408,
+      "kills": 17,
+      "taken": 104,
+      "wounds": 2,
+      "rounds": 27,
+      "traceSha": "c9257559b99a91e9"
+    },
+    "新版": {
+      "status": "PASS",
+      "actions": 120,
+      "result": "action-cap",
+      "node": "GD2",
+      "clock": 1408,
+      "kills": 17,
+      "taken": 104,
+      "wounds": 2,
+      "rounds": 27,
+      "traceSha": "c9257559b99a91e9"
+    },
+    "首次差異步": 120,
+    "首次差異": [
+      null,
+      null
+    ]
+  },
+  {
+    "id": "arena-inf-mix-s7",
+    "原版符合原GOLDEN": true,
+    "相同": true,
+    "原版": {
+      "status": "PASS",
+      "actions": 13,
+      "result": "arena-victory",
+      "node": "A4",
+      "clock": 20,
+      "kills": 3,
+      "taken": 11,
+      "wounds": 1,
+      "rounds": 7,
+      "traceSha": "07ce284b0507379f"
+    },
+    "新版": {
+      "status": "PASS",
+      "actions": 13,
+      "result": "arena-victory",
+      "node": "A4",
+      "clock": 20,
+      "kills": 3,
+      "taken": 11,
+      "wounds": 1,
+      "rounds": 7,
+      "traceSha": "07ce284b0507379f"
+    },
+    "首次差異步": 13,
+    "首次差異": [
+      null,
+      null
+    ]
+  },
+  {
+    "id": "arena-v025-s9",
+    "原版符合原GOLDEN": true,
+    "相同": true,
+    "原版": {
+      "status": "PASS",
+      "actions": 4,
+      "result": "death",
+      "node": "OE11",
+      "clock": 20,
+      "kills": 2,
+      "taken": 38,
+      "wounds": 1,
+      "rounds": 4,
+      "traceSha": "2e637dfa1f553e90"
+    },
+    "新版": {
+      "status": "PASS",
+      "actions": 4,
+      "result": "death",
+      "node": "OE11",
+      "clock": 20,
+      "kills": 2,
+      "taken": 38,
+      "wounds": 1,
+      "rounds": 4,
+      "traceSha": "2e637dfa1f553e90"
+    },
+    "首次差異步": 4,
+    "首次差異": [
+      null,
+      null
+    ]
+  },
+  {
+    "id": "arena-acru-hum-s11",
+    "原版符合原GOLDEN": true,
+    "相同": true,
+    "原版": {
+      "status": "PASS",
+      "actions": 13,
+      "result": "arena-victory",
+      "node": "CA1",
+      "clock": 20,
+      "kills": 5,
+      "taken": 30,
+      "wounds": 1,
+      "rounds": 7,
+      "traceSha": "cc0b0c4d564a4df0"
+    },
+    "新版": {
+      "status": "PASS",
+      "actions": 13,
+      "result": "arena-victory",
+      "node": "CA1",
+      "clock": 20,
+      "kills": 5,
+      "taken": 30,
+      "wounds": 1,
+      "rounds": 7,
+      "traceSha": "cc0b0c4d564a4df0"
+    },
+    "首次差異步": 13,
+    "首次差異": [
+      null,
+      null
+    ]
+  }
+]

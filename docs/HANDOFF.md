@@ -1,5 +1,15 @@
 # 《零號病例》現況與交接（2026-12-03，Asia/Taipei）
 
+## 本次草稿：301固定卡窗與椅子破窗（GPT／Codex，v0.78.0／Build184）
+- 主人已逐次核准：查看窗外發現消防梯、固定卡窗、工具或紅字椅子破窗；最後定案力量12、成功傷害5／失敗7、兩者警戒均＋3，並說「可以」開工。最新main 8b1a7ad起分支feat/301-window-escape，尚無合併授權。
+- 正本修改：story_hotel_3f.js（A1看窗結果、ROUTE固定rwin、A6兩條窗路）、story_hotel_3f_scenes.js（A1w新增兩個固定ID選項、路線圖不解鎖、XP兩條折返），ui/head只加紅字選項支援。engine_c_surv增加可選alarmFixed，只有破窗精確＋3，其他聲響減免照舊。
+- 新旗標sawfireescape只由A1.0親眼查看窗外取得；map保留但不再用於消防梯。沒有新節點或存檔結構轉換。ROUTE.rwin固定1仍保留亂數抽取位置，避免改到rbar；即使舊檔rwin=0也不能免費通行。
+- 聚焦82項通過；兩尺寸6組DOM流程通過、10張截圖均親眼看過。FAST702：通過692／失敗7／未測試3（既有TODO）。失敗是保留中的舊內容／路線／重播／函式效果／全路線戰鬥GOLDEN／舊閱讀對照卡窗旗標；共用資料表檢查因步數前提不符中止，不是確認資料表被寫入。所有基準與guard均未動。完整證據與既有測試調整逐項清單：docs/qa/window301/README.md。
+- 追加唯讀查核：28／30組重播與最新main逐步相同，差異僅從A1起步的第1、21組；6組戰鬥中3組純戰鬥與full-trio相同。獨立30局7708步共用資料表沒有改寫，但正式基準測試仍記失敗。證據均在docs/qa/window301/。
+- 目前為草稿待審，不應合併。下一步先審查全部基準差異；fn-effects重記需主人明確核准，重播須逐步說明、封存並接證明鏈，不能直接覆蓋。沒有取得基準更新或合併授權。
+- 成品SHA-256：352045b0d7ca04df4853b88b84ae1a972e8d6595fb63e2ad7c4faa580c81f382。Android待主人實機驗收；正式Firebase未測試。雲端完整結果以PR最新提交的總結為準。
+
+
 ## 本次待審：301 號房場景背景＋全遊戲半透明面板（Grok Bot，v0.77.0／Build183）
 - 主人選「A＋C」並說「現在就接入遊戲」。從最新 main 3cc29be 開本機分支 feat/scene-bg-301；尚未推送、未開PR。
 - A：src/ui.js 的 SCENE_BG 對照表（圖 → 場景代號），sceneBgSync 在 draw() 開頭依 G.node 顯示；301 的 10 個場景（同 HZBAN）用 img/bg_301.webp，走出到 AN 就收掉。img/bg_ 開頭的圖在 build_assets 是 priority 2，走進才載入。要加新場景背景：放 img/bg_名稱.webp，在 SCENE_BG 加一行，跑 node tools/build_assets.cjs。

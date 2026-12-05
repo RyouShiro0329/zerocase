@@ -58,9 +58,9 @@ test('三樓牌庫：一般牌至少 30 張、條件牌至少 5 張',()=>{const 
  const norm=JSON.parse(g.run("JSON.stringify(dkList('A').filter(id=>!N[id].cc))"));assert.ok(norm.length>=30,'三樓一般牌只有 '+norm.length+' 張');/* v0.60.0 補到 30 張 */
  assert.ok(JSON.parse(g.run("JSON.stringify(dkList('A').filter(id=>N[id].cc))")).length>=5);
 });
-test('路況照種子決定，四種都會出現；三樓路線是 301 房間 → 情境探索 → 出口（v0.63.0 主人改了決定：取消四個基本行動）',()=>{const g=setup();const rd={r302:0,rlift:0,rwin:0,rbar:0};
+test('三種路況照種子決定，301固定卡窗；三樓路線是 301 房間 → 情境探索 → 出口（v0.63.0 主人改了決定：取消四個基本行動）',()=>{const g=setup();const rd={r302:0,rlift:0,rwin:0,rbar:0};
  for(let s=1;s<=100;s++){g.run(`G.sd=${s*31337};G.flags={};G.dk={on:{},seen:[],cc:{},ret:null};dkPrep('A')`);for(const k of Object.keys(rd))rd[k]+=g.run(`G.flags.rd_${k}`)}
- for(const k of Object.keys(rd))assert.ok(rd[k]>10&&rd[k]<90,k+' '+rd[k]);
+ for(const k of ['r302','rlift','rbar'])assert.ok(rd[k]>10&&rd[k]<90,k+' '+rd[k]);assert.equal(rd.rwin,100,'301每局都卡窗');
  g.run("G.sd=99;G.flags={};G.dk={on:{},seen:[],cc:{},ret:null};dkPrep('A');globalThis.O1=JSON.stringify([G.flags.rd_r302,G.flags.rd_rlift,G.flags.rd_rwin]);RNG();RNG();G.flags={};G.dk={on:{},seen:[],cc:{},ret:null};dkPrep('A')");
  assert.equal(g.run("JSON.stringify([G.flags.rd_r302,G.flags.rd_rlift,G.flags.rd_rwin])"),g.run('O1'));
  assert.deepEqual(JSON.parse(g.run("JSON.stringify(ROUTE.A.seq)")),['A1','AN','A6']);
@@ -69,9 +69,9 @@ test('路況：302 的門沒關好不用房卡；電梯門卡死只能撬；301 
  assert.ok(labels(g).includes('302：門沒關好的那間'));assert.ok(!labels(g).includes('302：有光的那間'));
  g.run("G.flags={rd_r302:0}");assert.ok(!labels(g).includes('302：門沒關好的那間'));assert.ok(labels(g).includes('302：有光的那間'));
  g.run("G.node='A6';G.flags={rd_rlift:1,map:1}");assert.ok(!labels(g).includes('徒手扳開電梯門'));assert.ok(labels(g).includes('撬開電梯門，爬電梯井'));
- g.run("G.flags={rd_rwin:1,map:1}");const w=g.run("choices().findIndex(c=>c.l==='從 301 的窗戶爬到消防梯'&&visible(c))");assert.ok(g.run(`!!choices()[${w}].req`),'卡住的窗戶要工具');
- g.run("G.flags={rd_rwin:0,map:1}");const w2=g.run("choices().findIndex(c=>c.l==='從 301 的窗戶爬到消防梯'&&visible(c))");assert.ok(g.run(`!choices()[${w2}].req`));
- g.run("G.flags={rd_rwin:1}");assert.ok(!labels(g).includes('從 301 的窗戶爬到消防梯'),'不知道有消防梯就看不到');
+ g.run("G.flags={sawfireescape:1,rd_rwin:0}");const w=g.run("choices().findIndex(c=>c.id==='A6.4'&&visible(c))");assert.ok(w>=0);assert.ok(g.run(`!!choices()[${w}].req`),'固定卡窗需要工具');
+ const w2=g.run("choices().findIndex(c=>c.id==='A6.3'&&visible(c))");assert.ok(w2>=0);assert.equal(g.run(`choices()[${w2}].k`),'STR','另可力量檢定破窗');assert.equal(g.run(`choices()[${w2}].d`),12);
+ g.run("G.flags={rd_rwin:1,map:1}");assert.ok(!g.run("choices().some(c=>['A6.3','A6.4'].includes(c.id)&&visible(c))"),'只看路線圖不知道有消防梯');
 });
 /* v0.64.0（主人 2026-11-24 20:52 改了決定：整座旅館都改成情境探索）：二樓以下不再照舊，旅館每一層都是選擇卡地點 */
 test('選擇卡地點（v2）：沒有停留選項、沒有繼續仔細翻；純運氣每層最多 2 個、不放重的壞結果；v0.64.0 起整座旅館都是',()=>{const g=setup();
