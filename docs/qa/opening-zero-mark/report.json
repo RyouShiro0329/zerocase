@@ -1,0 +1,74 @@
+[
+  {
+    "width": 844,
+    "height": 390,
+    "account": false,
+    "result": "通過",
+    "logoDecoded": true,
+    "logoVisible": true,
+    "copyRemoved": true,
+    "bothEntriesWorked": true,
+    "requiredErrors": [],
+    "screenshot": "844x390.png"
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "account": true,
+    "result": "通過",
+    "logoDecoded": true,
+    "logoVisible": true,
+    "copyRemoved": true,
+    "bothEntriesWorked": true,
+    "requiredErrors": [],
+    "screenshot": "844x390-account.png"
+  },
+  {
+    "width": 393,
+    "height": 690,
+    "account": false,
+    "result": "通過",
+    "logoDecoded": true,
+    "logoVisible": true,
+    "copyRemoved": true,
+    "bothEntriesWorked": true,
+    "requiredErrors": [],
+    "screenshot": "393x690.png"
+  },
+  {
+    "width": 393,
+    "height": 690,
+    "account": true,
+    "result": "通過",
+    "logoDecoded": true,
+    "logoVisible": true,
+    "copyRemoved": true,
+    "bothEntriesWorked": true,
+    "requiredErrors": [],
+    "screenshot": "393x690-account.png"
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "account": false,
+    "result": "通過",
+    "logoDecoded": true,
+    "logoVisible": true,
+    "copyRemoved": true,
+    "bothEntriesWorked": true,
+    "requiredErrors": [],
+    "screenshot": "1280x720.png"
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "account": true,
+    "result": "通過",
+    "logoDecoded": true,
+    "logoVisible": true,
+    "copyRemoved": true,
+    "bothEntriesWorked": true,
+    "requiredErrors": [],
+    "screenshot": "1280x720-account.png"
+  }
+]

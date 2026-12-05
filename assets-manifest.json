@@ -1326,6 +1326,15 @@
       "size": 1956329
     },
     {
+      "id": "img/opening-zero-mark.png",
+      "url": "img/opening-zero-mark.png",
+      "type": "image",
+      "priority": 2,
+      "required": false,
+      "hash": "1f17705c287c34f6fb0f87f8f2262136b4573332a305cab58370f76626d40eb0",
+      "size": 1680927
+    },
+    {
       "id": "img/owl.webp",
       "url": "img/owl.webp",
       "type": "image",
