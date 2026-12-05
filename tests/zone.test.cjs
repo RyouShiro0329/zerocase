@@ -41,8 +41,8 @@ test('條件卡：凱文死了才會在停車場坡道遇到他，否則直接�
   const id=g.run("xpGen('G')");if(dead)assert.equal(id,'P1k');else assert.notEqual(id,'P1k')}
 });
 
-test('301 的窗戶：沒看逃生路線圖整條不出現；上鎖的車門變灰，點了說明缺什麼',async()=>{const g=setup();
- g.run("G.node='A6';G.lv='A'");assert.ok(!labels(g).includes('從 301 的窗戶爬到消防梯'));g.run('G.flags.map=1');assert.ok(labels(g).includes('從 301 的窗戶爬到消防梯'));
+test('301 的窗戶：沒查看窗外整條不出現；上鎖的車門變灰，點了說明缺什麼',async()=>{const g=setup();
+ g.run("G.node='A6';G.lv='A'");const shown=()=>g.run("choices().filter(c=>['A6.3','A6.4'].includes(c.id)&&visible(c)).length");assert.equal(shown(),0);g.run('G.flags.map=1');assert.equal(shown(),0,'路線圖不解鎖消防梯');g.run('G.flags.sawfireescape=1');assert.equal(shown(),2);
  g.run("G.node='P4';G.lv='G';globalThis.SFXL=[];globalThis.TOAST='';sfx=(k)=>{SFXL.push(k);return 0};toast=t=>TOAST=t;act=a=>handle('p1',a)");
  const i=g.run("choices().findIndex(c=>c.l==='開車衝出去')");assert.equal(g.run(`visible(choices()[${i}])`),true);assert.equal(g.run(`choiceOk(choices()[${i}])`),false);
  g.run(`zLockClick(${i})`);await new Promise(r=>setTimeout(r,20));assert.equal(g.run('SFXL.join()'),'doorlocked');assert.match(g.run('TOAST'),/B2-17 的銀色轎車.*沒有車鑰匙/);

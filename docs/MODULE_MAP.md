@@ -10,7 +10,7 @@
 |---|---:|---:|---|
 | `src/version.json` | 5 | 68 B | 唯一版本來源（`v`、`b`、`t`），由 `tools/release.py` 更新 |
 | `src/manifest.json` | 42 | 1158 B | HTML 外殼前後綴與 JS 模組串接順序（**地點檔的順序有意義**：見下方第三節的說明） |
-| `src/head.html` | 758 | 71 KB | `<title>`、字型設定、全遊戲 CSS 樣式與舞台 DOM 骨架（素材雜湊由 `tools/build.cjs` 建置時注入）；v0.77.0 起 `#scbg` 場景背景圖層（在 `#app` 底下）、`.panel` 半透明 |
+| `src/head.html` | 759 | 71 KB | `<title>`、字型設定、全遊戲 CSS 樣式與舞台 DOM 骨架（素材雜湊由 `tools/build.cjs` 建置時注入）；v0.77.0 起 `#scbg` 場景背景圖層（在 `#app` 底下）、`.panel` 半透明 |
 
 ## 二、資料與角色模組
 
@@ -31,9 +31,9 @@
 | 檔案 | 行數 | 大小 | 主要段落與行號 |
 |---|---:|---:|---|
 | `src/story_hotel.js` | 87 | 10 KB | **旅館共用**（第一行是 split_index.py 認檔的固定標題）：L42 `CHAPTER`、L45 `XPMRG`（合併選項結果、保留 getter）、L52 資料表宣告（`LV`、`N`、`ROUTE`、`XPL`）、L56 隨機事件表 `EVPOOL` 宣告（空陣列；首次旅館的 8 張在技術債第 4 步刪除 PR（二）刪掉，事件都在 `story_events.js`）、L59 旅館出口結局 `END`（`END_main`～`END_roof`）、L87 `hGet` |
-| `src/story_hotel_3f.js` | 495 | 48 KB | **旅館三樓 A（一）骨架**：L24 地點規則 `LV.A`、L29 路線 `ROUTE.A`（`seq` 301 → 情境探索 `AN` → 出口；路況 `road`）、L51 301 `A1`、走廊與房間、出口、東側樓梯、L280 製冰機間 `A3x`、轉角的馬可、L332 四層重製的房務推車 `A3c`／303／307～310、L451 盡頭的窗戶 `A6b`、L480 `A4h`（技術債第 4 步刪掉了選路格 AK1～AK10、旅館通用牌 HG1～HG4、舊事件格 A5／A5x、_hid 選項；三樓卡片不再寫 `next`） |
+| `src/story_hotel_3f.js` | 498 | 48 KB | **旅館三樓 A（一）骨架**：L24 地點規則 `LV.A`、L29 路線 `ROUTE.A`（`seq` 301 → 情境探索 `AN` → 出口；路況 `road`）、L51 301 `A1`、走廊與房間、出口、東側樓梯、L280 製冰機間 `A3x`、轉角的馬可、L332 四層重製的房務推車 `A3c`／303／307～310、L451 盡頭的窗戶 `A6b`、L480 `A4h`（技術債第 4 步刪掉了選路格 AK1～AK10、旅館通用牌 HG1～HG4、舊事件格 A5／A5x、_hid 選項；三樓卡片不再寫 `next`） |
 | `src/story_hotel_3f_deck.js` | 558 | 49 KB | **旅館三樓 A（二）牌庫（接在骨架之後）**：L7 AM1 的共用結果常數、L9 三樓牌庫 `AD*`、L142 條件牌 `AE*`、L241 分段新卡 `AW*`（西）、L345 `AM*`（中）、L461 `AT*`（東）。牌庫照節點的載入順序抽，檔內先後不能動（`tests/order-lock.test.cjs`）；沒有用到情境檔的常數 |
-| `src/story_hotel_3f_scenes.js` | 277 | 29 KB | **旅館三樓 A（三）開場事件與情境探索（接在牌庫之後）**：L10 `XPFIX`／`XPSEGT`／`XP_WIN`／`XP_WIN2`／`XP_RUN`、L111 301 開場事件 `AO*`、L200 記號節點 `AN`、L202 繼續翻 `AQ`、L205 未知客房 `AU`／`AUl`／`AUe`／`AUs`、L214 301 開場房間 `A1w`／`A1m`／`A1d`／`A1z`、L249 情境探索設定 `XPL.A`（技術債第 4 步刪掉了 v0.62 的走廊 AH 與搜索卡、別名 A1r） |
+| `src/story_hotel_3f_scenes.js` | 281 | 29 KB | **旅館三樓 A（三）開場事件與情境探索（接在牌庫之後）**：L10 `XPFIX`／`XPSEGT`／`XP_WIN`／`XP_WIN2`／`XP_RUN`、L111 301 開場事件 `AO*`、L200 記號節點 `AN`、L202 繼續翻 `AQ`、L205 未知客房 `AU`／`AUl`／`AUe`／`AUs`、L216 301 開場房間 `A1w`／`A1m`／`A1d`／`A1z`、L249 情境探索設定 `XPL.A`（技術債第 4 步刪掉了 v0.62 的走廊 AH 與搜索卡、別名 A1r） |
 | `src/story_hotel_2f.js` | 245 | 28 KB | **旅館二樓 B**：L12 `LV.B`、L15 `ROUTE.B`、L20 走廊 `B1`～`B4`、L59 宴會廳 `B2x`、L72 窗邊、保全室、楓葉廳、落地窗、吧台（`B1w`、`B2p`、`B2m`、`B2w`、`B2b`）、L168 牌庫 `BD*`、L239 `XPL.B` |
 | `src/story_hotel_1f.js` | 458 | 50 KB | **旅館一樓 E＋接待大廳 I**（舊的廚房 F、洗衣房與員工宿舍 H 的節點 `L` 都是 E）：L16 `LV.E`／`LV.F`／`LV.I`／`LV.H`、L22 `ROUTE.E`／`ROUTE.I`、L28 一樓 `E1`～`E2s`、L70 廚房 `F1`～`F4`、L99 大廳 `I1`／`I2`、L128 行李寄放間 `E2x`、L161 洗衣房與宿舍 `H1`～`H4`（`H2` 的睡覺、小睡選項直接寫好；小睡不留在原地）、L238 員工樓梯底、員工通道（`E1s`、`E1g`、`E5`～`E7`、`F2y`、`H5`）、L336 牌庫 `ED*`、L449 `XPL.E`（一樓出口是 `F4`、`H4`；舊的 E4 在技術債第 4 步刪掉了） |
 | `src/story_hotel_b1.js` | 260 | 30 KB | **旅館地下 G**（舊的停車場 P 的節點 `L` 是 G）：L17 `LV.G`／`LV.P`、L21 `ROUTE.G`、L27 設備層 `G1`～`G4`、L92 停車場 `P1`～`P4`、L189 配電室 `G2g` 等情境卡、L256 `XPL.G` |
@@ -53,8 +53,8 @@
 | 檔案 | 行數 | 大小 | 主要職責與關鍵函式 |
 |---|---:|---:|---|
 | `src/engine_a.js` | 309 | 42 KB | L1 亂數種子（`RNG`、`reseed`）、工具函式、L19 劇情音效與結果標記的欄位說明（標記本身寫在各地點檔）、L41 遊戲狀態 `G` 與 `newRun`、L120 屬性影響 `statEffects`／`statMod`、L154 建角 `makePlayer`、L193 難度 `DIFF`、L210 素材載入器 `ZC_ASSET_LOADER`（`ZC_ASSET_INDEX` 由 `build.cjs` 注入） |
-| `src/engine_b.js` | 351 | 37 KB | L1 音效表（`SFILES`、`SFX_OFFSET`、`SYN` 合成音、`SCUE` 組合槍聲）、L118 戰鬥配樂 `beginEncounterBgm`／`BGM_MIX`、L154 `sfx`／`snd`、L216 擲骰序列演出（v0.76.0 老虎機式：L229 `DICE_FIRST`／`DICE_GAP`／`DICE_LAST`／`DICE_HOLD` 停骰時間、`dieSeq`、`showDice`、每顆骰的結果 `dieOf`）、`dice`／`check`、L320 敘事輸出 `out`／`outMe` |
-| `src/engine_c_surv.js` | 715 | 69 KB | L1 生存值與壓力（`loseSan`、`setFear`、`relax`）、L28 `addAlarm`／`alarmRaid`、L74 時間 `passTime`、L156 污染區與廢氣 `toxTime`／`chlorineExposure`／`hspAir`、L207 12 天階段 `STAGES`、L222 **隨機事件 `evById`（用事件代號取事件）／`evCands`（回傳事件代號）**、L279 搜索 `canSearch`／`deepSearchRes`、L305 **選項代號 `chId`／`usedKey`／`chIdx`（「做過了」記代號）、`evTag`**、L349 節點進入 `enterNode`（抽事件：`G.ev`、`G.evSeen` 記事件代號）、L404 察覺徵兆、L474 執行選項 `doChoice`／`doPlain`／`doCheck`／`applyRes`、L508 選項動作音 `optionFoley`、L666 商店 |
+| `src/engine_b.js` | 356 | 37 KB | L1 音效表（`SFILES`、`SFX_OFFSET`、`SYN` 合成音、`SCUE` 組合槍聲）、L118 戰鬥配樂 `beginEncounterBgm`／`BGM_MIX`、L154 `sfx`／`snd`、L216 擲骰序列演出（v0.76.0 老虎機式：L229 `DICE_FIRST`／`DICE_GAP`／`DICE_LAST`／`DICE_HOLD` 停骰時間、`dieSeq`、`showDice`、每顆骰的結果 `dieOf`）、`dice`／`check`、L320 敘事輸出 `out`／`outMe` |
+| `src/engine_c_surv.js` | 716 | 69 KB | L1 生存值與壓力（`loseSan`、`setFear`、`relax`）、L28 `addAlarm`／`alarmRaid`、L74 時間 `passTime`、L156 污染區與廢氣 `toxTime`／`chlorineExposure`／`hspAir`、L207 12 天階段 `STAGES`、L222 **隨機事件 `evById`（用事件代號取事件）／`evCands`（回傳事件代號）**、L279 搜索 `canSearch`／`deepSearchRes`、L305 **選項代號 `chId`／`usedKey`／`chIdx`（「做過了」記代號）、`evTag`**、L349 節點進入 `enterNode`（抽事件：`G.ev`、`G.evSeen` 記事件代號）、L404 察覺徵兆、L474 執行選項 `doChoice`／`doPlain`／`doCheck`／`applyRes`、L508 選項動作音 `optionFoley`、L666 商店 |
 | `src/engine_c_explore.js` | 273 | 29 KB | L1 單向路線檢視（停用的區域系統在技術債第 4 步刪除 PR（三）刪掉了；留下的 z 開頭名稱是上鎖提示 `zLockClick`／`zWhy`／`zPlace`／`zLockNote`／`ZLOCKT`／`zUsed`、警戒 `zSwap`／`zDepth`／`zFac` 等，名稱是歷史遺留）（L12 `buildRoute` 只建對照表 `RN`、不改節點／`rtView`）、L64 警戒狀態與波次組態（`ALV`／`smallWave`／`bigWave`）、L107 妲爾靈界橋樑 `darBridge`、L129 選擇卡共用（結果表 `pickRes`、藍色選項 `bluWho`、路況 `dkPrep`、牌庫 `dkList`／`dkOk`／`dkW`；v0.59～v0.62 的抽牌格、選路翻牌、走廊行動卡在技術債第 4 步刪掉了）、L166 探索主動技能 `exploreSense`／`exploreSearch`、L193 **情境探索引擎（`xpDraw`／`xpNext`）與 L262 多人分頭行動 `xpSplitResolve`** |
 | `src/engine_d_combat.js` | 749 | 89 KB | L9 存檔停在已刪除的節點或事件中途的舊格式 `saveGone`（讀檔、開房前擋下來）、L13 舊存檔轉換 **`migrateG`**、L151 開戰與先制 `startFight`／`rollInit`、L263 警戒亂入 `alarmJoin`、L279 回合結束 `roundEnd`、L298 敵人承傷 `applyDmg`、L318 **四部位傷勢 `wound*` 與抵抗 `resistCheck`**、L415 **玩家攻擊 `attack`（v0.76.0 單體連擊鎖定同一個目標：骰子一次擲完 `preJ`）／對策 `tactic`／技能 `charSkill`**、L607 指令佇列 `fightAct`／`execAct`（左右開弓 `dual`：第一下打死目標，第二下隨機轉移）、L699 撤離與結束 `evacuatePlayer`／`finishEvacuation`／`endFight` |
 | `src/engine_d_foes.js` | 320 | 36 KB | L1 **三陣營全部敵人 AI 與招式結算**：選招與軍方名額、L32 `foeDmg`／`hitFx`／`hurt`、L64 **戰鬥 QTE 與危險檢定（`qteHit`／`hzHit`／`foeHit`；v0.76.0 敵人多連擊一次擲完、一個面板）**、L147 隊長指令／索命客／軍方與主回合 `foeAct`、L231 v0.25 五種新敵人（`predAct`／`harvAct`／`qdAct`／`arsAct`／`ohAct`）、L283 陣營互打 `foeVsFoe`／擊殺掉落 `kill`／`foeLoot` |

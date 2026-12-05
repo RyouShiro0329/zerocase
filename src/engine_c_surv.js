@@ -25,7 +25,8 @@ function gainXP(p,n){if(!n||p.dead)return;p.xp+=n;while(p.lv-1<XPT.length&&p.xp>
 function teamXP(n){for(const p of able())if(!p.mad)gainXP(p,n)}
 function addInf(p,n){if(n>0){n=Math.round(n*DF().inf);if(tr(p,'immune'))n=Math.round(n*.7);if(tr(p,'sickly'))n=Math.round(n*1.3)}p.inf=clamp(p.inf+n,0,100)}
 function hurtP(p,d,why){p.hp-=d;out(`${why||''}${nm(p)}生命 −${d}。`,'dmg');rhyHurt(p)}
-function addAlarm(n,p){const fx=G.lv&&LV[G.lv]&&LV[G.lv].fx||{};if(n>0){if(fx.noAlarm)return;n-=(fx.alarmMinus||0);n+=(fx.alarmPlus||0);if(p&&hasNightowl(p))n--;if(n<=0)return;if(zDepth()>=2)n++;n=Math.ceil(n*alMul()-1e-9)}if(!n)return;
+// 固定劇情代價（301 破窗）不套聲響減免；一般呼叫維持原本規則。
+function addAlarm(n,p,fixed=false){const fx=G.lv&&LV[G.lv]&&LV[G.lv].fx||{};if(n>0&&!fixed){if(fx.noAlarm)return;n-=(fx.alarmMinus||0);n+=(fx.alarmPlus||0);if(p&&hasNightowl(p))n--;if(n<=0)return;if(zDepth()>=2)n++;n=Math.ceil(n*alMul()-1e-9)}if(!n)return;
   // v0.24.0：警戒每個區域各自計算，三個階段（3 有動靜／6 被盯上／10 驚動）
   // v0.55.0（主人 2026-11-23）：打最後一波的時候警戒鎖在 10；6 的小波一個區域一次、只在戰鬥外；戰鬥中到 10 就亂入
   if(G.alarmFt===2)return;
@@ -639,7 +640,7 @@ async function outcome(o,actor){
   if(p.frac&&!actor.frac&&LASTJ==='fumble'){actor.frac=1;out(`<b>骨折</b>：${MP()?nm(actor)+'的':''}腿使不上力。有效敏捷 −3，連帶影響相關攻防、先攻；用夾板固定或止痛藥生效期間解除。`,'dmg',true)}
   woundState(actor);
   LASTJ=null;
-  if(p.alarm)addAlarm(p.alarm,actor);
+  if(p.alarm)addAlarm(p.alarm,actor,!!o.alarmFixed);
   await deathCheck();
 }
 // v0.57.0 旅館一樓後場整層都是瓦斯（第三層「瓦斯」）：開槍、點火會引爆；扳掉總閥就沒事。炸過的話大廳會多一隻（hboom）

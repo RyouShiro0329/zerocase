@@ -1,0 +1,62 @@
+[
+  {
+    "width": 844,
+    "height": 390,
+    "case": "success",
+    "result": "通過",
+    "damage": 5,
+    "alarm": 3,
+    "screenshot": "844x390-success.png"
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "case": "failure",
+    "result": "通過",
+    "damage": 7,
+    "alarm": 3,
+    "screenshot": "844x390-failure.png"
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "case": "發現、工具、折返",
+    "result": "通過",
+    "screenshots": [
+      "844x390-window.png",
+      "844x390-tool.png",
+      "844x390-return.png"
+    ],
+    "requiredErrors": []
+  },
+  {
+    "width": 393,
+    "height": 690,
+    "case": "success",
+    "result": "通過",
+    "damage": 5,
+    "alarm": 3,
+    "screenshot": "393x690-success.png"
+  },
+  {
+    "width": 393,
+    "height": 690,
+    "case": "failure",
+    "result": "通過",
+    "damage": 7,
+    "alarm": 3,
+    "screenshot": "393x690-failure.png"
+  },
+  {
+    "width": 393,
+    "height": 690,
+    "case": "發現、工具、折返",
+    "result": "通過",
+    "screenshots": [
+      "393x690-window.png",
+      "393x690-tool.png",
+      "393x690-return.png"
+    ],
+    "requiredErrors": []
+  }
+]

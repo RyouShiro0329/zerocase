@@ -1,0 +1,154 @@
+{
+  "schema": 1,
+  "tool": "tests/run_all.sh",
+  "mode": "fast",
+  "args": {
+    "smokeSteps": 40,
+    "longSteps": 220,
+    "survivalSteps": 120,
+    "seed": 1474505041
+  },
+  "started": "2026-12-06T05:08:16+08:00",
+  "finished": "2026-12-06T05:10:32+08:00",
+  "seconds": 135.8,
+  "game": {
+    "version": "0.78.1",
+    "build": 185,
+    "versionTime": "2026-12-06T05:01:36+08:00",
+    "sha256": "99205857042ecb369a495c57e49cf2eb26be8342b054adafad9af3fd1ffd54d6",
+    "bytes": 1350998
+  },
+  "commit": "6afdd7c1352a7c25a958ad53823ff5e23937044c",
+  "branch": "feat/301-window-escape",
+  "dirty": true,
+  "ci": null,
+  "env": {
+    "node": "v24.22.3",
+    "playwright": "1.62.1",
+    "platform": "linux"
+  },
+  "stages": [
+    {
+      "id": "integrity",
+      "name": "防弱化檢查",
+      "status": "PASS",
+      "seconds": 0.5,
+      "note": "guard 沒改",
+      "detail": {
+        "base": "origin/main",
+        "baseSha": "8b1a7ad7274fbc4d626960bdec7d0a5a8a3a30e4",
+        "failed": [],
+        "warnings": [],
+        "info": {
+          "guardSame": true,
+          "testFiles": {
+            "base": 113,
+            "head": 115,
+            "added": [
+              "tests/window301-browser.cjs",
+              "tests/window301.test.cjs"
+            ]
+          },
+          "testCalls": {
+            "base": 640,
+            "head": 644
+          },
+          "indexSameAsBase": false
+        }
+      },
+      "warnings": [],
+      "failed": []
+    },
+    {
+      "id": "node",
+      "name": "Node 邏輯測試",
+      "status": "FAIL",
+      "seconds": 134.8,
+      "note": "失敗 7 項",
+      "counts": {
+        "tests": 703,
+        "pass": 693,
+        "fail": 7,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 3
+      },
+      "failed": [
+        "歸位等價鎖定：單人、小隊、三陣營與新敵人固定種子軌跡、回合、傷勢及時間與基準 100% 相同",
+        "最終內容和基準一字不差",
+        "閱讀與撿物品只用同一個等待，多人都準備好才走，撿完最後一件仍能前進",
+        "三樓不變：引擎拆開之後，同一個種子、同一套走法遇到的卡和 v0.63.1 一模一樣",
+        "重播比對：30 組固定種子，每一步都和基準相同",
+        "函式效果比對：每個節點的 onEnter／tx 執行結果和基準相同",
+        "重播基準的 30 局跑完，共用資料表都和剛載入時相同"
+      ],
+      "todo": [
+        "環境相容：遊戲現在對不上、等主人決定（3 組）",
+        "恐懼在畫面與紀錄都不顯示數字（2026-11-13 主人定案）",
+        "音效對應表：缺口等主人決定（意外沒聲音 1、躲開沒聲音 0、沒有備援 7、沒用到 1；詳見 docs/audio/SFX_MAP.md）"
+      ],
+      "skipped": []
+    },
+    {
+      "id": "smoke",
+      "name": "瀏覽器冒煙",
+      "status": "SKIP",
+      "seconds": 0,
+      "note": "FAST 模式不跑"
+    },
+    {
+      "id": "long",
+      "name": "長路線",
+      "status": "SKIP",
+      "seconds": 0,
+      "note": "FAST 模式不跑"
+    },
+    {
+      "id": "survival",
+      "name": "生存路線與戰鬥完整性",
+      "status": "SKIP",
+      "seconds": 0,
+      "note": "FAST 模式不跑"
+    },
+    {
+      "id": "qte",
+      "name": "QTE 固定情境",
+      "status": "SKIP",
+      "seconds": 0,
+      "note": "FAST 模式不跑"
+    },
+    {
+      "id": "audio",
+      "name": "真實瀏覽器音訊",
+      "status": "SKIP",
+      "seconds": 0,
+      "note": "FAST 模式不跑"
+    },
+    {
+      "id": "ui",
+      "name": "固定版面與基準截圖",
+      "status": "SKIP",
+      "seconds": 0,
+      "note": "FAST 模式不跑"
+    },
+    {
+      "id": "multiplayer",
+      "name": "多人演出與房主交接模擬",
+      "status": "SKIP",
+      "seconds": 0,
+      "note": "FAST 模式不跑"
+    }
+  ],
+  "summary": {
+    "overall": "FAIL",
+    "overallZh": "失敗",
+    "text": "有失敗：Node 邏輯測試",
+    "todo": [
+      "Node 邏輯測試：環境相容：遊戲現在對不上、等主人決定（3 組）",
+      "Node 邏輯測試：恐懼在畫面與紀錄都不顯示數字（2026-11-13 主人定案）",
+      "Node 邏輯測試：音效對應表：缺口等主人決定（意外沒聲音 1、躲開沒聲音 0、沒有備援 7、沒用到 1；詳見 docs/audio/SFX_MAP.md）"
+    ],
+    "exit": 1,
+    "warnings": []
+  }
+}

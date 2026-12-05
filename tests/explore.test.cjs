@@ -11,10 +11,10 @@ async function walk(seed,mode,rd){const g=setup();g.run(`G.sd=${seed};G.dk={on:{
  for(let k=0;k<90&&g.run('G.lv')==='A';k++){const id=g.run('G.node');seen.push(id);g.run('G.alarm=0;G.ground=[]');
   const i=g.run(`(()=>{const cs=choices();const ok=cs.map((c,i)=>i).filter(i=>visible(cs[i])&&choiceOk(cs[i]));const M=${JSON.stringify(mode)};
    const res=c=>c.tb?c.tb[0]:c.ok||{};const f=i=>ok.find(j=>f0(cs[j]));let f0;
-   if(G.node==='A1'){const m=ok.find(i=>cs[i].l==='摸黑走到門邊');if(m!=null)return m}
+   if(G.node==='A1'){const m=ok.find(i=>cs[i].l===(M==='win'?'掀開窗簾往外看':'摸黑走到門邊'));if(m!=null)return m}
    if(G.node==='A1d'){const m=ok.find(i=>/逃生路線圖/.test(cs[i].l));if(m!=null)return m}
    if(/^A1[wmz]$/.test(G.node)){const m=ok.find(i=>cs[i].opout||cs[i].opgo==='A1z');if(m!=null)return m}
-   if(G.node==='A6'){const m=ok.find(i=>M==='lift'?/電梯/.test(cs[i].l):M==='win'?/消防梯/.test(cs[i].l):cs[i].l==='東側樓梯');return m==null?-1:m}
+   if(G.node==='A6'){const m=ok.find(i=>M==='lift'?/電梯/.test(cs[i].l):M==='win'?/用工具撬開窗戶/.test(cs[i].l):cs[i].l==='東側樓梯');return m==null?-1:m}
    if(M==='win'){const w=ok.find(i=>cs[i].xpx&&/窗戶/.test(cs[i].l));if(w!=null)return w}
    if(M==='stairs'){const r=ok.find(i=>cs[i].xpx&&/東側樓梯/.test(cs[i].l));if(r!=null)return r}
    const calm=ok.filter(i=>!res(cs[i]).fight&&!cs[i].xpx);
@@ -82,8 +82,9 @@ test('E06／E08：310 的老夫妻、轉角的馬可不保證遇到；錯過不�
  await pickL(g,'叫他們把門鎖好，不要出來');assert.equal(g.run('G.flags.elderstay'),1);assert.ok(!g.run("G.xp.q.slice(G.xp.k).includes('?A4f')")||!g.run("xpCond('A4f')"),'見過就不再出現');
 });
 test('E07：西段知道窗外有消防梯才看得到退回 301；窗戶卡住要工具；東段看得到樓梯口才可以不再停留',async()=>{
- const g=setup();g.run("G.lv='A';G.sd=9;delete G.xp;xpSt();G.xp.seg='w';G.xp.k=4;G.node='A4';G.flags={}");assert.ok(!labels(g).some(l=>/退回 301/.test(l)),'沒看逃生路線圖');
- g.run("G.flags={map:1}");assert.ok(labels(g).includes('退回 301，從窗戶爬到消防梯'));g.run("G.flags={map:1,rd_rwin:1}");const i=g.run("choices().findIndex(c=>visible(c)&&/退回 301/.test(c.l))");assert.ok(g.run(`!!choices()[${i}].req`));
+ const g=setup();g.run("G.lv='A';G.sd=9;delete G.xp;xpSt();G.xp.seg='w';G.xp.k=4;G.node='A4';G.flags={}");assert.ok(!labels(g).some(l=>/退回 301/.test(l)),'沒看窗外');
+ g.run("G.flags={map:1}");assert.ok(!labels(g).some(l=>/退回 301/.test(l)),'只看圖不能知道窗戶捷徑');
+ g.run("G.flags={sawfireescape:1,rd_rwin:0}");const i=g.run("choices().findIndex(c=>visible(c)&&/用工具撬開窗戶/.test(c.l))");assert.ok(g.run(`!!choices()[${i}].req`));assert.ok(labels(g).some(l=>/椅子砸破窗戶/.test(l)),'不用工具仍可承擔代價破窗');
  g.run("G.xp.seg='e';G.xp.ne=0;G.node='AT2';G.flags={}");assert.ok(!labels(g).some(l=>/東側樓梯那頭/.test(l)),'剛進東段還看不到');g.run("G.flags={radiotip:1}");assert.ok(labels(g).some(l=>/東側樓梯那頭/.test(l)),'聽說東梯能走');
  await pickL(g,'不再停留，直接往東側樓梯那頭走');assert.equal(g.run('G.node'),'A6');
 });

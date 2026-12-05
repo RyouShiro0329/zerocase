@@ -13,10 +13,10 @@ async function walk3(seed,mode,rd){const g=setup();g.run(`G.sd=${seed};G.dk={on:
  for(let k=0;k<90&&g.run('G.lv')==='A';k++){const id=g.run('G.node');seen.push(id);g.run('G.alarm=0;G.ground=[]');
   const i=g.run(`(()=>{const cs=choices();const ok=cs.map((c,i)=>i).filter(i=>visible(cs[i])&&choiceOk(cs[i]));const M=${JSON.stringify(mode)};
    const res=c=>c.tb?c.tb[0]:c.ok||{};
-   if(G.node==='A1'){const m=ok.find(i=>cs[i].l==='摸黑走到門邊');if(m!=null)return m}
+   if(G.node==='A1'){const m=ok.find(i=>cs[i].l===(M==='win'?'掀開窗簾往外看':'摸黑走到門邊'));if(m!=null)return m}
    if(G.node==='A1d'){const m=ok.find(i=>/逃生路線圖/.test(cs[i].l));if(m!=null)return m}
    if(/^A1[wmz]$/.test(G.node)){const m=ok.find(i=>cs[i].opout||cs[i].opgo==='A1z');if(m!=null)return m}
-   if(G.node==='A6'){const m=ok.find(i=>M==='lift'?/電梯/.test(cs[i].l):M==='win'?/消防梯/.test(cs[i].l):cs[i].l==='東側樓梯');return m==null?-1:m}
+   if(G.node==='A6'){const m=ok.find(i=>M==='lift'?/電梯/.test(cs[i].l):M==='win'?/用工具撬開窗戶/.test(cs[i].l):cs[i].l==='東側樓梯');return m==null?-1:m}
    if(M==='win'){const w=ok.find(i=>cs[i].xpx&&/窗戶/.test(cs[i].l));if(w!=null)return w}
    if(M==='stairs'){const r=ok.find(i=>cs[i].xpx&&/東側樓梯/.test(cs[i].l));if(r!=null)return r}
    const calm=ok.filter(i=>!res(cs[i]).fight&&!cs[i].xpx);

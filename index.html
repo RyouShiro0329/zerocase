@@ -311,6 +311,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .strow .cost{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid #6b5e3e;border-radius:3px;color:var(--gold);font:11px/1.6 var(--label);vertical-align:middle}
 .vts{display:inline-flex;gap:3px;margin-left:auto;flex:none}
 /* v0.67.0：特殊選項只留藍字，外框、背景和一般選項一樣（主人實玩回饋） */.ch.blu .cl{color:#8fc4ff}
+.ch.red .cl{color:var(--redhi)}
 .ch.mine{border-color:var(--gold);box-shadow:inset 0 0 14px #000,0 0 8px rgba(200,173,112,.3)}
 .ch .vts+.tag{margin-left:6px}
 #log .nm{font-weight:700}#log .who{color:var(--muted);font-size:.82em}
@@ -758,7 +759,7 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 <div id="gate"><div class="in"><div class="mark" aria-hidden="true"><img src="img/opening-zero-mark.png" width="76" height="76" alt=""></div><span class="k">ZeroCase · Chapter One</span><h1>零號病例</h1><button class="btn go" id="gateGo"><b>進入遊戲</b></button><p class="note">會切換成橫向全螢幕並開啟音效。<br>若裝置不支援全螢幕，畫面仍會自動轉成橫向。</p><button class="ghost" id="gateNo">不要全螢幕，直接進入</button><div id="gacct" hidden></div></div></div>
 </div>
 <script>
-const ZC_VER={"v": "0.77.0", "b": 183, "t": "2026-12-05T22:14:25+08:00"};
+const ZC_VER={"v": "0.78.1", "b": 185, "t": "2026-12-06T05:01:36+08:00"};
 const ITEMS={
  // 醫療
  bandage:{n:'繃帶',t:'med',d:'止住流血，感染 −3，生命 +3。',stop:1,inf:3,hp:3,snd:'heal'},
@@ -1363,7 +1364,7 @@ const hGet=(o,d)=>{for(const k of Object.keys(d))Object.defineProperty(o,k,{get:
 /* 原本 story4_cards_3f.js 的說明： */
 /* ================= v0.59.0 選擇卡：旅館三樓試做（主人 2026-11-24 定案，Claude 專案 zerocase/PROPOSAL_CHOICE_CARDS_3F.md；文本由 Claude 寫） =================
    三樓（A）標 v2：一張卡一件事，做完就往前；結果用結果表 tb（好／普通／壞）；搜索點一開始就三選一（快速翻／仔細翻／不碰）；
-   路況 4 種（302 的門沒關好、電梯門卡死、301 的窗戶卡住、防火門的路障），進三樓時照種子決定。製冰機間（A3x）是牌庫卡。 */
+   302、電梯門與防火門的路況照種子決定；301 固定卡窗。製冰機間（A3x）是牌庫卡。 */
 /* ---- 原本寫在補丁旁邊、整理後沒有固定對應位置的說明（照原本的先後） ---- */
 /* 寫作守則（主人 2026-11-24 04:18）：表面上是旅館，走廊上沒有醫療設備；怪聲、怪狀況都在同一張卡寫出看得到的原因，不寫靈異。 */
 /* 載入時有程式會掃 N 的 c、t，那時 G 還沒宣告 */
@@ -1388,7 +1389,7 @@ A:{loc:'旅館',az:'hotel',d:1,seq:['A1','AN','A6'],v2:1,
  road:[
   {id:'r302',p:0.5},
   {id:'rlift',p:0.35},
-  {id:'rwin',p:0.35},
+  {id:'rwin',p:1}, // 固定卡窗；保留抽取位置，其他路況的種子結果不變
   {id:'rbar',p:0.5}]}
 });
 Object.assign(N,{
@@ -1421,7 +1422,9 @@ A1:{L:'A',n:'301 號房',next:'AN',
 
 正下方，旅館大廳的落地窗破了一個大洞。有人從洞裡爬進去，一個接一個。他們的動作不對，像是感覺不到玻璃在割他們。
 
-這不是喝醉的人。`,r:{flag:'sawstreet'},p:{fear:8},audio:'farshots'},opgo:'A1w',id:'A1.0'},
+這不是喝醉的人。
+
+窗台外一公尺就是生鏽的消防梯。你試著把窗戶往上推，窗框只滑開一指寬就卡住了，滑軌裡結著厚厚的油漆。`,r:{flag:['sawstreet','sawfireescape']},p:{fear:8},audio:'farshots'},opgo:'A1w',id:'A1.0'},
   {t:'sd',l:'摸黑翻迷你吧和抽屜',ok:{t:`小冰箱已經不冷了。裡面還有一瓶礦泉水和一小瓶旅館附的威士忌，上方抽屜躺著一個印著旅館名字的打火機。
 
 你把它們塞進口袋。手指碰到冰涼的瓶身時，你才發現自己的手一直在抖。`,r:{items:{water:1,whiskey:1,lighter:1}}},opgo:'A1m',id:'A1.1'},
@@ -1591,7 +1594,7 @@ A4c:{L:'A',n:'306 號房',
 /* 扳過一次，門縫被彈回來的門擋卡死了：跟路況「電梯門卡死」一樣，只能撬 */
 {const t0=`拖行聲越來越近了。你得離開這一層。
 
-你想到三條路：東側樓梯，紅色的逃生燈還亮著；走廊盡頭的電梯，門縫裡一片漆黑，聞得到機油味；還有 301 的窗戶，窗外如果真有消防梯的話。`;
+眼前有兩條路：東側樓梯，紅色的逃生燈還亮著；走廊盡頭的電梯，門縫裡一片漆黑，聞得到機油味。`;
 Object.assign(N,{
 A6:hGet({L:'A',n:'三樓・出口',t:0,
  c:[
@@ -1600,13 +1603,14 @@ A6:hGet({L:'A',n:'三樓・出口',t:0,
 逃生門在你身後慢慢闔上，喀的一聲。你回頭拉了一下：樓梯間這一側沒有門把。`,go:'A6e'},id:'A6.0'},
   {t:'mv',l:'撬開電梯門，爬電梯井',s:'需要鐵撬或消防斧',req:['g:fireaxe','g:crowbar'],reqAny:1,ok:{t:'你把工具卡進電梯門縫，用全身的重量往外扳。門慢慢滑開，一股機油和腐敗混在一起的氣味湧了出來。底下很深，纜繩在黑暗裡輕輕晃動。',go:'C1'},id:'A6.1'},
   {t:'mv',l:'徒手扳開電梯門',s:'力量檢定',k:'STR',d:14,ok:{t:'你把手指塞進門縫，咬緊牙關往外扳。門一寸一寸地滑開，一股機油和腐敗混在一起的氣味湧了出來。底下很深，纜繩在黑暗裡輕輕晃動。',go:'C1'},ng:{t:'門縫只開了一點，又猛地彈了回去，夾住你的手指。你抽出手，指甲已經發紫了。',p:{hp:-2,alarm:2},go:'A6',r:{flag:['liftfail','rd_rlift','rdn_rlift']},hs:'hurt'},id:'A6.2',hide:'rd_rlift'},
-  {t:'mv',l:'從 301 的窗戶爬到消防梯',s:'需要知道窗外有消防梯',need:'map',ok:{t:'你回到 301，推開窗戶。冷風灌進來，帶著焦味和遠處的警報聲。窗台外一公尺，就是生鏽的消防梯。',go:'D1'},id:'A6.3',hide:'rd_rwin'},
-  {t:'mv',l:'從 301 的窗戶爬到消防梯',vis:['map','rd_rwin'],s:'需要鐵撬或消防斧',req:['g:fireaxe','g:crowbar'],reqAny:1,ok:{t:`你回到 301，推開窗戶。窗框只往上滑了一指寬就卡死了，滑軌裡全是油漆。
+  {t:'mv',l:'退回 301，用椅子破窗爬到消防梯',vis:'sawfireescape',red:1,k:'STR',d:12,s:'力量檢定',
+   ok:{t:'你退回 301，掄起椅子砸向窗角。玻璃碎裂的聲音傳進走廊。你用椅腳清掉窗緣的碎片，翻出去時，殘留的尖角仍在手臂劃出一道口子。你抓住外面的消防梯。',p:{hp:-5,alarm:3},alarmFixed:1,go:'D1',audio:'glassbreak',hs:''},
+   ng:{t:'你退回 301，掄起椅子砸向玻璃。椅背撞歪了，碎玻璃朝你飛過來，在手臂和肩上劃出幾道傷口。巨響傳進走廊。你咬牙用椅腳清出缺口，翻到外面的消防梯上。',p:{hp:-7,alarm:3},alarmFixed:1,go:'D1',audio:'glassbreak',hs:''},id:'A6.3'},
+  {t:'mv',l:'退回 301，撬窗爬到消防梯',vis:'sawfireescape',s:'需要鐵撬或消防斧',req:['g:fireaxe','g:crowbar'],reqAny:1,
+   ok:{t:'你退回 301，把工具卡進窗縫，慢慢往上扳。窗框脫開結住的油漆，沿著滑軌升了上去。你跨過窗台，抓住外面的消防梯。',go:'D1'},id:'A6.4'}],
+ onEnter:function(){if(G.flags.rd_rlift&&!G.flags['rdn_rlift']){G.flags.rdn_rlift=1;out('電梯門的縫隙被一根變形的門檔卡住了。光靠手，扳不開這扇門。','rule',true)}if(G.flags.sawfireescape&&!G.flags['rdn_rwin']){G.flags.rdn_rwin=1;out('301 的窗框卡住了。房裡有張椅子，但砸窗的巨響會傳進走廊，窗緣也會留下碎玻璃。','rule',true)}}},{t:{get(){const g=GG();return g&&g.flags&&g.flags.liftfail?`電梯門又彈回去合上了，你的手指還在發麻。門縫闔得死緊，光靠手是扳不開了。
 
-你把工具卡進窗縫，用全身的重量往上撬。窗框嘎的一聲彈了上去。冷風灌進來，帶著焦味和遠處的警報聲。窗台外一公尺，就是生鏽的消防梯。`,go:'D1'},id:'A6.4'}],
- onEnter:function(){if(G.flags.rd_rlift&&!G.flags['rdn_rlift']){G.flags.rdn_rlift=1;out('電梯門的縫隙被一根變形的門檔卡住了。光靠手，扳不開這扇門。','rule',true)}if(G.flags.rd_rwin&&G.flags.map&&!G.flags['rdn_rwin']){G.flags.rdn_rwin=1;out('你想起 301 的窗戶：剛才推的時候就很緊，只開得了一條縫。','rule',true)}}},{t:{get(){const g=GG();return g&&g.flags&&g.flags.liftfail?`電梯門又彈回去合上了，你的手指還在發麻。門縫闔得死緊，光靠手是扳不開了。
-
-拖行聲越來越近。剩下的路：東側樓梯的逃生燈還亮著；手上有工具的話，電梯門還撬得開；301 的窗戶外面，如果真有消防梯的話。`:t0}}})
+拖行聲越來越近。剩下的路：東側樓梯的逃生燈還亮著；手上有工具的話，電梯門還撬得開。`:t0}}})
 });}
 Object.assign(N,{
 /* ---- 12. 東側樓梯 ---- */
@@ -2419,10 +2423,14 @@ AT5:{L:'A',n:'三樓走廊・行李推車',deck:'A',seg:'e',peek:'一台金色�
 const XPFIX=['A3','A3c','A4','A4d','A4e','A4f','A6d','AT1','A6','A6e'];
 const XPSEGT={w:'你把門推開一條縫，側身出去。走廊比房間更暗，緊急照明每隔幾秒閃一次紅光，紅地毯在光裡忽明忽暗。',m:'你貼著牆走到轉角。轉過去，307 到 310 那一排房門就在前面，空氣裡有一股悶悶的鐵鏽味。',e:'東段的走廊比較寬，盡頭的窗簾縫透進街上的白光，東側樓梯的綠色標示燈就在那一頭。'};
 // 卡片上依地理多出來的移動：西段知道窗外有消防梯，可以退回 301；東段已經看得到樓梯口，可以不再停留
-const XP_WIN={t:'mv',kind:'移動',l:'退回 301，從窗戶爬到消防梯',xpx:1,id:'$win',ok:{t:`你轉身沿著牆退回 301，把門在身後帶上。房間裡還是你離開時的樣子。
-你推開窗戶。冷風灌進來，帶著焦味和遠處的警報聲。窗台外一公尺，就是生鏽的消防梯。`,go:'D1'}};
-const XP_WIN2={t:'mv',kind:'移動',l:'退回 301，從窗戶爬到消防梯',xpx:1,id:'$win2',s:'需要鐵撬或消防斧',req:['g:fireaxe','g:crowbar'],reqAny:1,ok:{t:`你轉身沿著牆退回 301，把門在身後帶上。窗框只往上滑了一指寬就卡死了，滑軌裡全是油漆。
-你把工具卡進窗縫，用全身的重量往上撬。窗框嘎的一聲彈了上去。冷風灌進來，窗台外一公尺，就是生鏽的消防梯。`,go:'D1'}};
+// 開場與折返共用同一份破窗代價；只在本檔定義，不改寫其他檔案的節點。
+const WINDOW301_OK={t:'你掄起椅子砸向窗角。玻璃碎裂的聲音傳進走廊。你用椅腳清掉窗緣的碎片，翻出去時，殘留的尖角仍在手臂劃出一道口子。你抓住外面的消防梯。',p:{hp:-5,alarm:3},alarmFixed:1,go:'D1',audio:'glassbreak',hs:''};
+const WINDOW301_NG={t:'椅背撞歪了，碎玻璃朝你飛過來，在手臂和肩上劃出幾道傷口。巨響傳進走廊。你咬牙用椅腳清出缺口，翻到外面的消防梯上。',p:{hp:-7,alarm:3},alarmFixed:1,go:'D1',audio:'glassbreak',hs:''};
+const WINDOW301_PRY={t:'你把工具卡進窗縫，慢慢往上扳。窗框脫開結住的油漆，沿著滑軌升了上去。你跨過窗台，抓住外面的消防梯。',go:'D1'};
+const XP_WIN={t:'mv',kind:'移動',l:'退回 301，拿室內的椅子砸破窗戶',xpx:1,id:'$win',red:1,k:'STR',d:12,s:'力量檢定',
+ ok:{...WINDOW301_OK,t:'你沿著牆退回 301，把門帶上。'+WINDOW301_OK.t},ng:{...WINDOW301_NG,t:'你沿著牆退回 301，把門帶上，拿起室內的椅子砸向窗戶。'+WINDOW301_NG.t}};
+const XP_WIN2={t:'mv',kind:'移動',l:'退回 301，用工具撬開窗戶',xpx:1,id:'$win2',s:'需要鐵撬或消防斧',req:['g:fireaxe','g:crowbar'],reqAny:1,
+ ok:{...WINDOW301_PRY,t:'你沿著牆退回 301，把門帶上。'+WINDOW301_PRY.t}};
 const XP_RUN={t:'mv',kind:'移動',l:'不再停留，直接往東側樓梯那頭走',xpx:1,id:'$run',ok:{t:'你沒有再看兩邊的房門，貼著牆一路往綠色的標示燈走過去。'}};
 {
 // $ 開頭的常數：同一個物件原本就在好幾個地方共用（不是複製），名字是它第一次出現的位置。其他常數是節點的 getter、函式要用的（原本寫在同一個區塊裡）。
@@ -2621,14 +2629,18 @@ AUe:{L:'A',split:1,get n(){return RM().n+' 號房'},
  get c(){const b=AUECS[RM().v];if(!C2.has(b)){C2.set(b,b.concat([REST]))}return C2.get(b)}},
 AUs:{L:'A',split:1,get n(){return RM().n+' 號房'},get t(){return AUST[RM().v]},get c(){return AUSCS[RM().v]}},
 A1w:{L:'A',n:'301 號房・窗邊',op:1,
- t:`你把窗簾放下來，房間又暗了。底下的尖叫聲隔著玻璃，悶悶的。
+ t:`窗外的消防梯就在窗台旁。窗框卡在結住的油漆裡，徒手推不開。
+
+書桌前有張椅子。砸開玻璃就能出去，但巨響會傳進走廊，窗緣也會留下碎玻璃。
 
 走廊上有人在跑，跑過你的門口，一路往東邊去。跑步聲後面跟著另一種聲音：拖著腳，很慢，可是一直沒有停。`,
  c:[
   {t:'mv',kind:'移動',l:'趁那陣聲音還沒過來，摸到門邊',ok:{t:'你繞過床尾，摸到門邊。拖行聲經過你的門口，沒有停，往走廊另一頭去了。'},opgo:'A1d',id:'A1w.0'},
   {t:'q',l:'把窗簾縫拉緊，先把迷你吧裡能帶的塞進口袋',ok:{t:`你把窗簾的縫拉緊，蹲到迷你吧前面。小冰箱已經不冷了，裡面還有一瓶礦泉水和一小瓶旅館附的威士忌，旁邊的抽屜裡躺著一個印著旅館名字的打火機。
 
-你把它們塞進口袋。拖行聲經過你的門口，往走廊另一頭去了。`,r:{items:{water:1,whiskey:1,lighter:1}}},opgo:'A1z',id:'A1w.1'}]},
+你把它們塞進口袋。拖行聲經過你的門口，往走廊另一頭去了。`,r:{items:{water:1,whiskey:1,lighter:1}}},opgo:'A1z',id:'A1w.1'},
+  {t:'mv',kind:'移動',l:'用工具撬開窗戶，爬到消防梯',vis:'sawfireescape',s:'需要鐵撬或消防斧',req:['g:fireaxe','g:crowbar'],reqAny:1,ok:WINDOW301_PRY,id:'A1w.2'},
+  {t:'mv',kind:'移動',l:'拿室內的椅子砸破窗戶',vis:'sawfireescape',red:1,k:'STR',d:12,s:'力量檢定',ok:WINDOW301_OK,ng:WINDOW301_NG,id:'A1w.3'}]},
 A1m:{L:'A',n:'301 號房・書桌',op:1,
  t:`書桌就在門邊，桌上攤著一本旅館的服務手冊，椅背上掛著你傍晚脫下的外套。
 
@@ -2637,18 +2649,14 @@ A1m:{L:'A',n:'301 號房・書桌',op:1,
   {t:'q',l:'把書桌拖過去頂住門',ok:{t:`你把書桌拖過地毯，斜卡在門後，再把行李箱壓在桌腳上。桌腳在地毯上刮出長長的一道印子。
 
 門外還沒有東西過來。至少現在，這扇門不會被一下撞開。`,r:{flag:'barred'},p:{alarm:1}},opgo:'A1z',id:'A1m.0'},
-  {t:'q',l:'翻到服務手冊的最後一頁',ok:{t:`手冊最後一頁印著這一層的逃生路線圖，跟門背後貼的是同一張。你用手機的光照著看：三樓東側有一座逃生樓梯；電梯旁邊印著「火災時請勿搭乘」；301 的窗戶外面，標著一個小小的梯子符號。
-
-窗外有消防梯。`,r:{flag:'map'}},opgo:'A1z',id:'A1m.1'},
+  {t:'q',l:'翻到服務手冊的最後一頁',ok:{t:`手冊最後一頁印著這一層的逃生路線圖，跟門背後貼的是同一張。你用手機的光照著看：三樓東側有一座逃生樓梯；電梯旁邊印著「火災時請勿搭乘」。你記下了往東側樓梯的方向。`,r:{flag:'map'}},opgo:'A1z',id:'A1m.1'},
   {t:'q',l:'靠到門上，聽外面',k:'PER',d:11,s:'感知檢定',ok:$A1m_c_2_ok,ng:$A1m_c_2_ng,opgo:'A1z',id:'A1m.2'}]},
 A1d:{L:'A',n:'301 號房・門邊',op:1,
  t:`門背後貼著一張逃生路線圖，門鏈還扣著。貓眼透進一點紅光，一閃，一閃。
 
 走廊上很吵：有人在拍門，有人在跑，然後一下子全停了。`,
  c:[
-  {t:'q',l:'用手機的光看門背後的逃生路線圖',ok:{t:`每間旅館的房門背後都貼著一張逃生路線圖。你用手機的光照著看：三樓東側有一座逃生樓梯；電梯旁邊印著「火災時請勿搭乘」；301 的窗戶外面，標著一個小小的梯子符號。
-
-窗外有消防梯。`,r:{flag:'map'}},opgo:'A1z',id:'A1d.0'},
+  {t:'q',l:'用手機的光看門背後的逃生路線圖',ok:{t:`每間旅館的房門背後都貼著一張逃生路線圖。你用手機的光照著看：三樓東側有一座逃生樓梯；電梯旁邊印著「火災時請勿搭乘」。你記下了往東側樓梯的方向。`,r:{flag:'map'}},opgo:'A1z',id:'A1d.0'},
   {t:'q',l:'貼著門聽外面',k:'PER',d:11,s:'感知檢定',ok:$A1m_c_2_ok,ng:$A1m_c_2_ng,opgo:'A1z',id:'A1d.1'},
   {t:'q',l:'從貓眼看外面',k:'PER',d:11,s:'感知檢定',ok:{t:`你把眼睛湊上貓眼。走廊被魚眼鏡片拉得彎彎的，緊急照明一閃一閃。
 
@@ -2679,7 +2687,7 @@ A:{mark:'AN',aq:'AQ',ex:['A6','A6e'],last:'A6',cnt:'e',fix:XPFIX,
  segIn(X,t){if(t==='@e')return (G.flags.rd_rbar?'':'走廊中段的防火門開著一半，門擋卡在地毯上。你從門邊側身過去。')+XPSEGT.e;
   return X.seg==='w'&&G.node==='AO3'?XPSEGT.w.replace('你把門推開一條縫，側身出去。',''):XPSEGT[X.seg]},
  ch(X){const o=[];
-  if(X.seg==='w'&&X.k>2&&G.flags.map)o.push(G.flags.rd_rwin?XP_WIN2:XP_WIN);
+  if(X.seg==='w'&&X.k>2&&G.flags.sawfireescape)o.push(XP_WIN2,XP_WIN);
   if(X.seg==='e'&&(X.ne>=1||['radiotip','ph318','srvtip'].some(f=>G.flags[f])))o.push(XP_RUN);/* 聽說過東梯還能走的人，一進東段就直接過去 */
   return o}}
 });
@@ -6525,10 +6533,13 @@ function out(html,cls,instant){E('o',[html,cls||'',instant?1:0]);L_out(html,cls,
 function outMe(ps,html,cls){if(!MP()){if(ps.length){L_out(html,cls);LOG.pop()}return}for(const p of ps){if(p.pid===MYPID){L_out(html,cls);LOG.pop()}else E('pv',{to:p.pid,h:html,c:cls||''})}}
 // 純閱讀的準備提示保留在內部紀錄，畫面與重繪共用顯示規則。
 function logLineVisible(html,cls){return !(cls==='sys'&&html==='準備好了，再按「繼續往前」。')}
+// 地面物品提醒跟隨目前的按鈕名稱；內部LOG保留原文。
+function logLineText(html,cls){return cls==='sys'&&html==='地上還有東西。要撿的打開背包撿起來，好了再按「繼續往前」。'?'地上還有東西。要撿的打開背包撿起來，好了再按「繼續行動」。':html}
 function L_out(html,cls,instant){
   html=String(html).replace(/\n\n/g,'</p><p class="'+(cls||'')+'">').replace(/\n/g,'<br>');
   LOG.push([html,cls||'']);if(LOG.length>180)LOG.shift();
   const lg=$('#log');if(!lg||!logLineVisible(html,cls))return;
+  html=logLineText(html,cls);
   const p=document.createElement('p');if(cls)p.className=cls;lg.appendChild(p);
   if(instant||UI.spd<.5||FAST){p.innerHTML=html;scrollLog();return}
   typing=typing.then(()=>typeInto(p,html));
@@ -6580,7 +6591,8 @@ function gainXP(p,n){if(!n||p.dead)return;p.xp+=n;while(p.lv-1<XPT.length&&p.xp>
 function teamXP(n){for(const p of able())if(!p.mad)gainXP(p,n)}
 function addInf(p,n){if(n>0){n=Math.round(n*DF().inf);if(tr(p,'immune'))n=Math.round(n*.7);if(tr(p,'sickly'))n=Math.round(n*1.3)}p.inf=clamp(p.inf+n,0,100)}
 function hurtP(p,d,why){p.hp-=d;out(`${why||''}${nm(p)}生命 −${d}。`,'dmg');rhyHurt(p)}
-function addAlarm(n,p){const fx=G.lv&&LV[G.lv]&&LV[G.lv].fx||{};if(n>0){if(fx.noAlarm)return;n-=(fx.alarmMinus||0);n+=(fx.alarmPlus||0);if(p&&hasNightowl(p))n--;if(n<=0)return;if(zDepth()>=2)n++;n=Math.ceil(n*alMul()-1e-9)}if(!n)return;
+// 固定劇情代價（301 破窗）不套聲響減免；一般呼叫維持原本規則。
+function addAlarm(n,p,fixed=false){const fx=G.lv&&LV[G.lv]&&LV[G.lv].fx||{};if(n>0&&!fixed){if(fx.noAlarm)return;n-=(fx.alarmMinus||0);n+=(fx.alarmPlus||0);if(p&&hasNightowl(p))n--;if(n<=0)return;if(zDepth()>=2)n++;n=Math.ceil(n*alMul()-1e-9)}if(!n)return;
   // v0.24.0：警戒每個區域各自計算，三個階段（3 有動靜／6 被盯上／10 驚動）
   // v0.55.0（主人 2026-11-23）：打最後一波的時候警戒鎖在 10；6 的小波一個區域一次、只在戰鬥外；戰鬥中到 10 就亂入
   if(G.alarmFt===2)return;
@@ -7194,7 +7206,7 @@ async function outcome(o,actor){
   if(p.frac&&!actor.frac&&LASTJ==='fumble'){actor.frac=1;out(`<b>骨折</b>：${MP()?nm(actor)+'的':''}腿使不上力。有效敏捷 −3，連帶影響相關攻防、先攻；用夾板固定或止痛藥生效期間解除。`,'dmg',true)}
   woundState(actor);
   LASTJ=null;
-  if(p.alarm)addAlarm(p.alarm,actor);
+  if(p.alarm)addAlarm(p.alarm,actor,!!o.alarmFixed);
   await deathCheck();
 }
 // v0.57.0 旅館一樓後場整層都是瓦斯（第三層「瓦斯」）：開槍、點火會引爆；扳掉總閥就沒事。炸過的話大廳會多一隻（hboom）
@@ -10065,12 +10077,12 @@ function draw(){
       const zl=!ok&&G.ev==null&&(!!RN[G.node]||!!(c.lock&&c.door));
       const vts=MP()?voters().filter(q=>G.votes[q.pid]===i).map(q=>av(q)).join(''):'';
       const hn=G.hint&&G.hint[MYPID]&&G.hint[MYPID][i];const tl=G.told&&G.told[i];const hs=hn?`<em class="hint">你察覺：${hn}</em>`:tl?`<em class="hint">${esc(P(tl.pid).name)}說：${tl.t}</em>`:'';const why2=!ok&&c.usd&&teamUsd()<c.usd?`需要 $${c.usd}（全隊有 $${teamUsd()}）`:!ok&&c.karma&&!c.reqN&&!c.req?'他們還不夠信任你們。':!ok&&c.fat&&!able().some(q=>(q.fat||0)>=c.fat)?'還不睏':!ok&&c.reqN?'需要'+Object.entries(c.reqN).map(([k,q])=>ITEMS[k].n+' ×'+q).join('、'):'';
-      return chBtn(zl?`data-lock="${i}"`:`data-ch="${i}"`,`<span class="choice-prefix">【${choiceKind(c)}】</span>`+c.l,(why||why2||choiceNote(c))+hs,tag,tag?'t-ck':'',zl?G.busy:(!ok||G.busy),vts?`<span class="vts">${vts}</span>`:'',(G.votes[MYPID]===i?'mine':'')+(zl?' locked':'')+(c.blu?' blu':''))+(hn&&MP()&&!tl?`<button class="btn tellb" data-tell="${i}">告知隊友</button>`:'')}).join('')+(MP()?`<p class="note">${xpSplit()?'可以分頭做：每人各選一件，同一個地方只能一個人翻；離開、躲起來照多數決。':'多數決，同票隨機。'}再點一次自己投的選項可以取消。</p>`+hostCdBtn():'')+(G.ground.length?`<p class="note">地上有東西，打開背包可以撿。</p>`:'');
+      return chBtn(zl?`data-lock="${i}"`:`data-ch="${i}"`,`<span class="choice-prefix">【${choiceKind(c)}】</span>`+c.l,(why||why2||choiceNote(c))+hs,tag,tag?'t-ck':'',zl?G.busy:(!ok||G.busy),vts?`<span class="vts">${vts}</span>`:'',(G.votes[MYPID]===i?'mine':'')+(zl?' locked':'')+(c.blu?' blu':'')+(c.red?' red':''))+(hn&&MP()&&!tl?`<button class="btn tellb" data-tell="${i}">告知隊友</button>`:'')}).join('')+(MP()?`<p class="note">${xpSplit()?'可以分頭做：每人各選一件，同一個地方只能一個人翻；離開、躲起來照多數決。':'多數決，同票隨機。'}再點一次自己投的選項可以取消。</p>`+hostCdBtn():'')+(G.ground.length?`<p class="note">地上有東西，打開背包可以撿。</p>`:'');
   }else if(G.phase==='shop'&&G.shop){const S=G.shop,sh=SHOPS[S.id];if(S.key!==SHOPKEY){SHOPKEY=S.key;SHOPSHUT=false;SHOPSEL=0;SHOPMODE='buy'}if(OVK==='shop')setTimeout(()=>{if(OVK==='shop')panel('shop')},0);const rd=ctl().filter(q=>S.ready[q.pid]).length;T=sh.n;Pl=`$${m.usd||0}`;
     h=chBtn('data-openshop','回到商店','看看商品、買東西、賣東西','','')+chBtn('data-shopdone',S.ready[MYPID]?'已經準備好，等其他人':'買好了，繼續',`${rd}／${ctl().length} 人準備好`,'','',!!S.ready[MYPID]);
     if(OVK==null&&!SHOPSHUT)setTimeout(()=>{if(G&&G.phase==='shop'&&OVK==null)panel('shop')},0)
   }else if(G.phase==='gw'&&G.gw){const W=G.gw,rd=ctl().filter(q=>W.ready[q.pid]).length,hasGround=!!G.ground.length;T=hasGround?'地上還有東西':'準備往前走';Pl=MP()?'等大家':'行動';
-    h=chBtn('data-open="bag"','打開背包',hasGround?'撿地上的東西':'整理隨身物品','','',false)+chBtn('data-gwgo',W.ready[MYPID]?'已經準備好，等其他人':'繼續往前',MP()?`${rd}／${ctl().length} 人準備好`:'','','',!!W.ready[MYPID]||m.down||m.mad)+(hasGround?`<p class="note">地上有：${G.ground.map(groundName).join('、')}。</p>`:'');
+    h=chBtn('data-gwgo',W.ready[MYPID]?'已經準備好，等其他人':'繼續行動',MP()?`${rd}／${ctl().length} 人準備好`:'','','',!!W.ready[MYPID]||m.down||m.mad)+(hasGround?`<p class="note">地上有：${G.ground.map(groundName).join('、')}。</p>`:'');
   }else{T='……';Pl='';h=''}
   if(OVK==='shop'&&!(G.phase==='shop'&&G.shop))closeOv();
   if(OVK==='bag'&&!$('#ov').hidden)setTimeout(()=>{if(OVK==='bag'&&!$('#ov').hidden)panel('bag')},0);if(DD)setTimeout(()=>{if(DD)drawDD()},0);$('#chTitle').innerHTML=T;$('#chPill').textContent=Pl;$('#choices').innerHTML=h;/* v0.21.0 朋友回饋：拿掉數字鍵與 Shift 告知隊友，一律點按鈕 */
@@ -10155,7 +10167,7 @@ function drawDD(){const d=$('#tdd');if(!G){d.hidden=true;return}
    <div class="b2">${bar('hp','生命',Math.max(0,p.hp),p.max,' '+vbd(p.hp<p.max*.4,hpStg(p)),'p'+p.pid)}${shdBar(p,' ')}${bar('fe fs'+fstg(p),'壓力',fstg(p),4,` ${fstgN(p)}`)}${bar('in','感染',p.inf,100,' '+vbd(p.inf>=40,infStg(p)))}${bar('hu','飢餓',p.hun,10,' '+vbd(p.hun<=3,hunStg(p)))}${bar('th','口渴',p.thi,10,' '+vbd(p.thi<=3,thiStg(p)))}${bar('fg','疲勞',p.fat||0,8,' '+vbd((p.fat||0)>=4,fatStg(p)))}</div>
    <div class="chips"><span>${handTxt(p)}</span>${p.bleed?`<span class="bad">${p.bleed>1?'重度流血':'流血'}</span>`:''}${p.unbal?'<span class="bad">失衡</span>':''}${p.frac?'<span class="bad">骨折</span>':''}${p.humus?`<span class="bad">腐殖 ${p.humus}</span>`:''}${p.burn?`<span class="bad">燃燒 ${p.burn}</span>`:''}${p.held?'<span class="bad">被抓住</span>':''}${G.alarm&&p.pid===MYPID?`<span>警戒 ${G.alarm}／10</span>`:''}${p.pts&&p.pid===MYPID?`<span style="color:var(--gold)">可加點 ${p.pts}</span>`:''}</div>${teamExtra(p)}</div></div>`).join('');d.hidden=false;hpRun(d)}
 /* ---- 面板 ---- */
-function renderLog(){const l=$('#log');if(!l)return;l.innerHTML=LOG.filter(([h,c])=>logLineVisible(h,c)&&(c!=='hd'||h&&!/^[\s—─–-]+$/.test(h))).map(([h,c])=>`<p class="${c}">${h}</p>`).join('');scrollLog()}
+function renderLog(){const l=$('#log');if(!l)return;l.innerHTML=LOG.filter(([h,c])=>logLineVisible(h,c)&&(c!=='hd'||h&&!/^[\s—─–-]+$/.test(h))).map(([h,c])=>`<p class="${c}">${logLineText(h,c)}</p>`).join('');scrollLog()}
 function openOv(h){const box=$('#ov .box');const st=box?box.scrollTop:0;const lists=[...document.querySelectorAll('#ov .scr2, #ov .codex-body')].map(e=>e.scrollTop);
   $('#ov').innerHTML=`<div class="box wide">${h}</div>`;$('#ov').hidden=false;hpRun($('#ov'));
   if(OVK===OVK_LAST){const nb=$('#ov .box');if(nb)nb.scrollTop=st;[...document.querySelectorAll('#ov .scr2, #ov .codex-body')].forEach((e,i)=>{if(lists[i]!=null)e.scrollTop=lists[i]})}OVK_LAST=OVK}
