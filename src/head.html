@@ -167,12 +167,13 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #gate{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#050505 url(img/opening-case-cover.png) center/cover no-repeat;text-align:center;padding:20px}
 #gate .in{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:460px}
 #gate h1{margin:0;font-size:2.2rem;letter-spacing:.3em;font-weight:900;text-shadow:0 3px 10px #000}
-#gate .mark{width:52px;height:52px;border:1px solid #706a5c;border-radius:4px;display:grid;place-items:center;font:12px var(--label);letter-spacing:3px;color:var(--gold);box-shadow:inset 0 0 15px #000}
+#gate .mark{width:76px;height:76px;flex:none}
+#gate .mark img{display:block;width:100%;height:100%;object-fit:contain}
 #gate .go{padding:12px 30px;font-size:1.05rem;border-color:#8a7a52;background:linear-gradient(180deg,#3a3426,#15130e)}
 #gacct{margin-top:6px;padding:8px 12px;border:1px solid #3d3b35;border-radius:4px;background:rgba(10,10,9,.7);font:12px/1.5 var(--label);color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:6px}#gacct b{color:var(--ink);font-size:.85rem}#gacct .row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}#gacct .btn{padding:4px 14px;min-height:32px;font-size:.82rem}#gacct .bad{color:#d9918b}
-@media (max-height:480px){#gate{padding:10px;overflow-y:auto}#gate .in{gap:6px}#gate .mark{display:none}#gate h1{font-size:1.7rem}#gate .go{padding:8px 26px}#gate .note{margin:0;font-size:.74rem}#gate .ghost{padding:2px}#gacct{margin-top:2px;padding:6px 10px;gap:4px}}
+@media (max-height:480px){#gate{padding:10px;overflow-y:auto}#gate .in{gap:6px}#gate .mark{width:56px;height:56px}#gate h1{font-size:1.7rem}#gate .go{padding:8px 26px}#gate .note{margin:0;font-size:.74rem}#gate .ghost{padding:2px}#gacct{margin-top:2px;padding:6px 10px;gap:4px}}
 /* v0.55.1 直拿轉成橫向時，開頭畫面也用矮螢幕的排法（媒體查詢看的是直的視窗高度，抓不到） */
-#stage.short #gate{padding:10px;overflow-y:auto}#stage.short #gate .in{gap:6px}#stage.short #gate .mark{display:none}#stage.short #gate h1{font-size:1.7rem}#stage.short #gate .go{padding:8px 26px}#stage.short #gate .note{margin:0;font-size:.74rem}#stage.short #gate .ghost{padding:2px}#stage.short #gacct{margin-top:2px;padding:6px 10px;gap:4px}
+#stage.short #gate{padding:10px;overflow-y:auto}#stage.short #gate .in{gap:6px}#stage.short #gate .mark{width:56px;height:56px}#stage.short #gate h1{font-size:1.7rem}#stage.short #gate .go{padding:8px 26px}#stage.short #gate .note{margin:0;font-size:.74rem}#stage.short #gate .ghost{padding:2px}#stage.short #gacct{margin-top:2px;padding:6px 10px;gap:4px}
 #gate .ghost{background:none;border:none;box-shadow:none;color:var(--muted);font-size:.84rem;padding:6px;text-decoration:underline}
 #stage.short .topbar{min-height:36px;gap:10px;padding-bottom:3px}
 #stage.short .lvl b{font-size:1.02rem}
@@ -750,5 +751,5 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 <div id="toast" hidden></div>
 <div id="lvcard" hidden></div><div id="cfm" hidden></div><div id="enc" hidden></div><div id="stg" hidden></div><div id="vig"></div><div id="vig2"></div>
 <div id="zc-asset-panel" hidden aria-live="polite"><div class="zc-asset-box"><h2>正在初始化資源</h2><p id="zc-asset-status">正在準備音效與圖像</p><progress id="zc-asset-progress" max="1" value="0"></progress><div class="row"><button class="btn" id="zc-asset-retry" hidden>重新載入資源</button><button class="btn" id="zc-asset-continue" hidden>繼續遊戲</button></div></div></div><button class="btn" id="zc-asset-audio" hidden>按這裡啟用音訊</button>
-<div id="gate"><div class="in"><div class="mark">ZC</div><span class="k">ZeroCase · Chapter One</span><h1>零號病例</h1><p class="note">2038 年。你在一間陌生的旅館房間裡醒來，床頭的手機顯示 20:00。</p><button class="btn go" id="gateGo"><b>進入遊戲</b></button><p class="note">會切換成橫向全螢幕並開啟音效。<br>若裝置不支援全螢幕，畫面仍會自動轉成橫向。</p><button class="ghost" id="gateNo">不要全螢幕，直接進入</button><div id="gacct" hidden></div></div></div>
+<div id="gate"><div class="in"><div class="mark" aria-hidden="true"><img src="img/opening-zero-mark.png" width="76" height="76" alt=""></div><span class="k">ZeroCase · Chapter One</span><h1>零號病例</h1><button class="btn go" id="gateGo"><b>進入遊戲</b></button><p class="note">會切換成橫向全螢幕並開啟音效。<br>若裝置不支援全螢幕，畫面仍會自動轉成橫向。</p><button class="ghost" id="gateNo">不要全螢幕，直接進入</button><div id="gacct" hidden></div></div></div>
 </div>
