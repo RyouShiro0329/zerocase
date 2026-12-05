@@ -1,5 +1,13 @@
 # 《零號病例》現況與交接（2026-12-03，Asia/Taipei）
 
+## 本次待審：開始畫面封面（GPT／Codex，v0.76.6／Build181）
+- 主人已選定紅黑檢驗桌圖並授權開始。從最新main c89eb81（v0.76.5／Build180）開分支 feat/opening-case-cover。
+- 只改src/head.html原有#gate背景；img/opening-case-cover.png是主人提供的原始PNG，沒有重畫、改色或壓縮。來源摘要、尺寸與SHA在docs/qa/opening-case-cover/README.md。
+- 標題／說明／兩個入口／帳號區實際DOM座標逐項和原版一致，三尺寸含帳號區隱藏／顯示共6組通過；圖片解碼與入口操作通過，6張截圖已親眼看過。FAST696項：通過693、失敗0、未測試3（既有TODO）。建置一致性、237素材索引與防弱化檢查通過。
+- 成品SHA-256：1ca574c66bfb87a88d2dea8de9f194bdb53fec2edbad0191848f86c46d5b6c9d。沒有新增文字或變更原設計規則；guard、內容快照、重播及UI舊基準完全未改。新封面與舊開始畫面截圖有刻意差異，須保留並回報雲端結果。
+- Android待主人實機驗收；正式Google登入／Firebase多人未測試（測試隔離網路）。完整雲端測試總結待本PR；尚未合併或部署。
+
+
 ## 本次待審：訪客選角不同步（GPT／Codex，v0.76.5／Build180）
 - 主人回報訪客直接確認變麥琪，另要求單一訪客看似選中卻按確認無反應也一起修正。分支fix/guest-roster-selection，從最新main dc5c669開始（v0.76.4／Build179）。
 - 原因是showRoster只用區域變數sel顯示預選，rpick卻讀舊CB.kind。src/scr.js原函式只補同步預選這一處，既有顯示、解鎖、碎片購買與確認流程共用相同角色。
