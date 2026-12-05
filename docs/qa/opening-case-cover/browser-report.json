@@ -1,0 +1,56 @@
+[
+  {
+    "width": 844,
+    "height": 390,
+    "account": false,
+    "result": "通過",
+    "controlPositionsUnchanged": true,
+    "imageDecoded": true,
+    "entryWorked": true
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "account": true,
+    "result": "通過",
+    "controlPositionsUnchanged": true,
+    "imageDecoded": true,
+    "entryWorked": true
+  },
+  {
+    "width": 393,
+    "height": 690,
+    "account": false,
+    "result": "通過",
+    "controlPositionsUnchanged": true,
+    "imageDecoded": true,
+    "entryWorked": true
+  },
+  {
+    "width": 393,
+    "height": 690,
+    "account": true,
+    "result": "通過",
+    "controlPositionsUnchanged": true,
+    "imageDecoded": true,
+    "entryWorked": true
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "account": false,
+    "result": "通過",
+    "controlPositionsUnchanged": true,
+    "imageDecoded": true,
+    "entryWorked": true
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "account": true,
+    "result": "通過",
+    "controlPositionsUnchanged": true,
+    "imageDecoded": true,
+    "entryWorked": true
+  }
+]

@@ -1317,6 +1317,15 @@
       "size": 54838
     },
     {
+      "id": "img/opening-case-cover.png",
+      "url": "img/opening-case-cover.png",
+      "type": "image",
+      "priority": 1,
+      "required": false,
+      "hash": "fde248cacbc5658520870d437cf4c1f3d31cdf6ffe10a3ec5eff6b1dc0d7fba0",
+      "size": 1956329
+    },
+    {
       "id": "img/owl.webp",
       "url": "img/owl.webp",
       "type": "image",
