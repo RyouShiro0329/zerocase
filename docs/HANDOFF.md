@@ -4,7 +4,7 @@
 - 主人選「A＋C」並說「現在就接入遊戲」。從最新 main 3cc29be 開本機分支 feat/scene-bg-301；尚未推送、未開PR。
 - A：src/ui.js 的 SCENE_BG 對照表（圖 → 場景代號），sceneBgSync 在 draw() 開頭依 G.node 顯示；301 的 10 個場景（同 HZBAN）用 img/bg_301.webp，走出到 AN 就收掉。img/bg_ 開頭的圖在 build_assets 是 priority 2，走進才載入。要加新場景背景：放 img/bg_名稱.webp，在 SCENE_BG 加一行，跑 node tools/build_assets.cjs。
 - C：.panel 全遊戲改 72～76% 不透明；彈出視窗 .box 不變。
-- 本機完整測試只有「固定版面與基準截圖」失敗 8 張：exploration／combat 6 張（固定畫面在 A2，現在有背景）、844×390 與 1280×720 gate 2 張（實驗證實只升版號就會出現）。沒有更新任何基準，等主人決定。before／after 比對圖在 Grok Bot 機器 /workspace/bg301-impl/baseline-diff/。
+- 主人看過比對圖說「可以」，已只更新那 8 張畫面基準（exploration／combat 各三尺寸中的 6 張；844×390、1280×720 的 gate 2 張，實驗證實只升版號就會出現）並同步 manifest 的 indexSha256；其他基準、門檻、快照、重播完全未動。比對圖在 Grok Bot 機器 /workspace/bg301-impl/baseline-diff/。
 - 成品SHA-256：c7d80830ccc7f1c20d296f10e54d6cc7c22d067ff59c74bfa6cee067499f13c0。Android 待主人實機驗收。
 
 ## 本次待審：封面38號圖案與刪句（GPT／Codex，v0.76.7／Build182）

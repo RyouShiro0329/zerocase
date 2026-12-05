@@ -1,3 +1,8 @@
+v0.77.0 基準截圖核准補充（Grok Bot；遊戲版本仍 v0.77.0／Build183）
+- 主人看過 before／after 比對圖後說「可以」，核准只更新 8 張畫面基準：tests/baselines/ui/ 的 {844x390,1280x720}-{exploration,combat,gate}、393x690-{exploration,combat}。manifest.json 只同步 indexSha256 為 c7d80830ccc7f1c20d296f10e54d6cc7c22d067ff59c74bfa6cee067499f13c0。
+- 原因：exploration／combat 6 張的固定畫面在 301 號房 A2，現在有場景背景；gate 2 張只升版號就會變（用只升版號的 origin/main 實測同樣失敗），與背景無關。圖片取本機 tests/ui-regression.cjs 的實際截圖，逐張親眼看過；另 7 張（393x690-gate、三尺寸 character 與 bag）未動，仍通過。
+- 沒有放寬任何比較門檻；guard、內容快照、重播、函式效果、戰鬥基準、其他測試完全未動。雲端結果待補，若雲端環境截圖差異超過門檻，會誠實回報而不是放寬。
+
 零號病例 v0.77.0・Build183（Grok Bot，301 號房場景背景＋全遊戲半透明面板）
 Build時間：2026-12-05T22:14:25+08:00（Asia/Taipei）。上一版 v0.76.7・Build182；開工最新main 3cc29be，本機分支 feat/scene-bg-301（尚未推送、未開PR）。
 - 主人選「A＋C」。A：新增場景背景對照表 SCENE_BG（src/ui.js），第一筆是 301 號房 10 個場景（A1、A1w、A1m、A1d、A1z、A2、AO2～AO5，和 HZBAN 同一份）；走出房門到三樓走廊（AN）就收掉。圖 img/bg_301.webp（1280×720、20916 bytes，主人選定的 v3 A 圖），只在走進 301 時才載入；tools/build_assets.cjs 把 img/bg_ 開頭的圖設為 priority 2，不進開局必載清單。背景層 #scbg 在 #app 底下，用 <img> 顯示，載入器自動視為使用中、不會被回收。只看 G.node，不寫存檔、不改劇情資料。
