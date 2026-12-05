@@ -120,6 +120,15 @@
       "size": 53900
     },
     {
+      "id": "img/bg_301.webp",
+      "url": "img/bg_301.webp",
+      "type": "image",
+      "priority": 2,
+      "required": false,
+      "hash": "c5f86e067725683c0b7498df14ce21f195265e59a73df0a1e1b4bc05070eb3dd",
+      "size": 20916
+    },
+    {
       "id": "img/bloat.webp",
       "url": "img/bloat.webp",
       "type": "image",

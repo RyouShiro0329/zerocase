@@ -1,5 +1,12 @@
 # 《零號病例》現況與交接（2026-12-03，Asia/Taipei）
 
+## 本次待審：301 號房場景背景＋全遊戲半透明面板（Grok Bot，v0.77.0／Build183）
+- 主人選「A＋C」並說「現在就接入遊戲」。從最新 main 3cc29be 開本機分支 feat/scene-bg-301；尚未推送、未開PR。
+- A：src/ui.js 的 SCENE_BG 對照表（圖 → 場景代號），sceneBgSync 在 draw() 開頭依 G.node 顯示；301 的 10 個場景（同 HZBAN）用 img/bg_301.webp，走出到 AN 就收掉。img/bg_ 開頭的圖在 build_assets 是 priority 2，走進才載入。要加新場景背景：放 img/bg_名稱.webp，在 SCENE_BG 加一行，跑 node tools/build_assets.cjs。
+- C：.panel 全遊戲改 72～76% 不透明；彈出視窗 .box 不變。
+- 本機完整測試只有「固定版面與基準截圖」失敗 8 張：exploration／combat 6 張（固定畫面在 A2，現在有背景）、844×390 與 1280×720 gate 2 張（實驗證實只升版號就會出現）。沒有更新任何基準，等主人決定。before／after 比對圖在 Grok Bot 機器 /workspace/bg301-impl/baseline-diff/。
+- 成品SHA-256：c7d80830ccc7f1c20d296f10e54d6cc7c22d067ff59c74bfa6cee067499f13c0。Android 待主人實機驗收。
+
 ## 本次待審：封面38號圖案與刪句（GPT／Codex，v0.76.7／Build182）
 - 主人選38號、核准清單並說「可以」，後續明確要求直接重畫獨立38號。從最新main c2c4d75開分支 feat/opening-zero-mark。紅黑檢驗桌封面沿用；只改封面圖案和刪除一段開場句。時間線A尚未實作，瀏覽器／Android捷徑圖示不在本次範圍。
 - img/opening-zero-mark.png是依38號參考重畫的1254×1254透明PNG，米白書寫「零」＋斜向鮮紅菌絲。不是截圖放大、也不是原提案逐像素複製。桌面76px、矮畫面56px；原本手機隱藏ZC改為顯示選定圖案。兩個入口、操作說明、帳號區與橫向規則保留。

@@ -362,8 +362,17 @@ function battlePlayerCards(){
     return `<div class="foe battle-player ${current?'battle-current':''} ${p.dead||p.down||p.away||!teamHere(p)?'battle-inactive':''}"><div class="fpic">${pr&&pr.img?`<img data-zc-src="img/${esc(pr.img)}.webp" alt="">`:av(p,1)}</div><div class="fin"><div class="fh"><b>${esc(p.name)}</b></div><div class="fhp"><small>生命</small><div class="hpb" data-hk="p${esc(p.pid)}"><s style="width:${hp/p.max*100}%"></s><u style="width:${hp/p.max*100}%"></u></div><span>${hp}/${p.max}</span></div>${maxShield>0?`<div class="fhp"><small>護盾</small><div class="hpb battle-shield"><u style="width:${shield/maxShield*100}%"></u></div><span>${shield}/${maxShield}</span>${shield<=0?'<small>已破</small>':!shdOn(p)?'<small>離手</small>':''}</div>`:''}${rhyMarkup(p)}<div class="fk"><span>基礎防禦 ${baseDef(p)}</span>${armorOf(p)?`<span>減傷 ${armorOf(p)}</span>`:''}${strBlock(p)?`<span>近戰格擋 ${strBlock(p)}</span>`:''}</div>${status.some(Boolean)?`<div class="fst">${status.filter(Boolean).map(t=>`<span class="bd">${t}</span>`).join('')}</div>`:''}</div></div>`;
   }).join('');
 }
+/* v0.77.0（主人 2026-12-05 選 A＋C）：場景背景圖對照表（圖 → 場景代號）。圖只在走進對應場景時才載入（不進開局必載清單），沒有對照的場景維持原本暗底。
+   301 號房：房間卡 A1、A1w、A1m、A1d、A1z 與開場事件 A2、AO2～AO5；走出房門到三樓走廊（AN）就收掉。只看 G.node，不寫進存檔。 */
+const SCENE_BG={'img/bg_301.webp':['A1','A1w','A1m','A1d','A1z','A2','AO2','AO3','AO4','AO5']};
+let SCENE_BG_CUR='';
+function sceneBgOf(node){for(const [p,list] of Object.entries(SCENE_BG))if(list.includes(node))return p;return ''}
+function sceneBgSync(){const el=$('#scbg'),im=el&&el.querySelector?el.querySelector('img'):null;if(!im)return;
+  const p=G&&!G.over?sceneBgOf(G.node):'';if(p===SCENE_BG_CUR)return;SCENE_BG_CUR=p;el.classList.remove('on');
+  if(!p){im.removeAttribute('src');return}
+  ZC_ASSET_LOADER.image(p,1).then(v=>{if(SCENE_BG_CUR!==p)return;if(!v){SCENE_BG_CUR='';return}im.src=v.src;el.classList.add('on')}).catch(()=>{if(SCENE_BG_CUR===p)SCENE_BG_CUR=''})}
 function draw(){
-  ZC_ASSET_LOADER.scene();
+  ZC_ASSET_LOADER.scene();sceneBgSync();
   codexDraw();syncAmbience();syncBgmState();stgDraw();
   if(!G||!$('#app'))return;
   const m=me(),Lv=LV[G.lv]||LV.A;
