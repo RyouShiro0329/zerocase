@@ -1,0 +1,26 @@
+{
+  "run": 47502434036,
+  "artifact": 15925092711,
+  "sourceCommit": "0a4dadcf932e3a4205120263591f23a5aaa2b61f",
+  "sourceIndexSha256": "1019c90a1ab9a8a93b2eb538acd2151b96762d7cf88fc32d31124abcf5972c08",
+  "currentIndexSha256": "713e5d73ac7901e08fa5aa46d6f426bbe2af42a95b35fe6e36ef14e34d21809a",
+  "sourceResult": {
+    "pass": 42,
+    "fail": 3
+  },
+  "files": [
+    {
+      "file": "844x390-gate.png",
+      "sha256": "72a175e3ad8d720ba82a2b999cf48d6778b14a8791cc57e1ded082a3fe9ce777"
+    },
+    {
+      "file": "393x690-gate.png",
+      "sha256": "a3fe038801fc4f27d8452949ba87079c8f36828799195f997393ddc49365a192"
+    },
+    {
+      "file": "1280x720-gate.png",
+      "sha256": "9b43d1318e2f0b4bba1744a770ede78dbc3698bc76bdb5c0b3c0845ab035207c"
+    }
+  ],
+  "note": "主人明確核准只更新三張封面基準；後續只修載入分類與加強選單驗證，六張專項截圖逐位元不變。"
+}

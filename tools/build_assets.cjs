@@ -13,7 +13,8 @@ function computeAssets(){
     const type=/sfx\/bgm/.test(url)?'media':url.startsWith('sfx/')?'audio':url.startsWith('fonts/')?'font':'image';
     return {
       id:url,url,type,
-      priority:type==='font'||/cat_/.test(url)?0:type==='image'?(url.startsWith('img/item/')?2:(url.startsWith('img/')||/fx\/(slash|blunt)-/.test(url)?1:2)):type==='audio'?(/radio|gen|pump|waterpipe/.test(url)?3:2):2,
+      // 封面圖案由HTML顯示，不加入開局必需解碼清單，以免擠掉48MiB預算內的戰鬥圖片。
+      priority:type==='font'||/cat_/.test(url)?0:type==='image'?(url==='img/opening-zero-mark.png'||url.startsWith('img/item/')?2:(url.startsWith('img/')||/fx\/(slash|blunt)-/.test(url)?1:2)):type==='audio'?(/radio|gen|pump|waterpipe/.test(url)?3:2):2,
       required:type==='font',
       hash:crypto.createHash('sha256').update(data).digest('hex'),
       size:data.length

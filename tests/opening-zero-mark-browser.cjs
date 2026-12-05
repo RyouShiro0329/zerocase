@@ -26,9 +26,9 @@ assert.match(await p.locator('#gate .note').textContent(),/會切換成橫向全
 for(const el of await p.locator('#gate .mark,#gate h1,#gateGo,#gateNo,#gate .note,#gacct:not([hidden])').all()){
 const b=await el.boundingBox();assert(b&&b.x>=0&&b.y>=0&&b.x+b.width<=width+.1&&b.y+b.height<=height+.1,await el.textContent());}
 const shot=`${width}x${height}${account?'-account':''}.png`;await p.screenshot({path:OUT+'/'+shot});
-await p.locator('#gateNo').click();assert.equal(await p.evaluate(()=>BOOTED),true);assert.equal(await p.locator('#gate').isVisible(),false);
+await p.locator('#gateNo').click();assert.equal(await p.evaluate(()=>BOOTED),true);assert.equal(await p.locator('#gate').isVisible(),false);await p.locator('[data-cat="story"]').waitFor({state:'visible',timeout:10000});assert.equal(await p.evaluate(()=>SCR),'menu');
 // 重載後走另一個真實入口；正式Google登入與Android全螢幕另待實機。
-await p.reload();await settled(p);await p.locator('#gateGo').click();assert.equal(await p.evaluate(()=>BOOTED),true);assert.equal(await p.locator('#gate').isVisible(),false);
+await p.reload();await settled(p);await p.locator('#gateGo').click();assert.equal(await p.evaluate(()=>BOOTED),true);assert.equal(await p.locator('#gate').isVisible(),false);await p.locator('[data-cat="story"]').waitFor({state:'visible',timeout:10000});assert.equal(await p.evaluate(()=>SCR),'menu');
 assert.equal(errors.required.length,0,JSON.stringify(errors.required));
 report.push({width,height,account,result:'通過',logoDecoded:true,logoVisible:true,copyRemoved:true,bothEntriesWorked:true,requiredErrors:errors.required,screenshot:shot});await ctx.close();
 }}finally{await browser.close()}
