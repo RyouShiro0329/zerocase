@@ -10,7 +10,8 @@ async function finishLiveChoice(p,{from,seed,step}){
  assert.ok(state.reading||state.ground>0,'等待必須有閱讀結果或地面物品');
  assert.ok(typeof state.go==='string'&&state.go,'等待必須保留前進目的地');
  assert.equal(await p.locator('#choices [data-gwgo]:not([disabled])').count(),1,'只能有一個可按的前進確認');
- assert.equal(await p.locator('#choices [data-open="bag"]').count(),1,'必須沿用既有背包按鈕');
+ assert.equal(await p.locator('#choices [data-open="bag"]').count(),0,'確認區不再顯示重複背包按鈕');
+ assert.equal(await p.locator('.topbar [data-open="bag"]').count(),1,'頂列背包必須保留');
  await p.locator('#choices [data-gwgo]:not([disabled])').click();
  await idle(p);
  const end=await p.evaluate(()=>({node:G.node,phase:G.phase,sd:G.sd}));

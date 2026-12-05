@@ -1,0 +1,246 @@
+{
+  "說明": "唯讀對照v0.78.0與v0.78.1的30組完整重播，沒有更新任何基準。",
+  "same": 30,
+  "cases": [
+    {
+      "id": 1,
+      "steps": [
+        220,
+        220
+      ],
+      "same": true
+    },
+    {
+      "id": 2,
+      "steps": [
+        48,
+        48
+      ],
+      "same": true
+    },
+    {
+      "id": 3,
+      "steps": [
+        435,
+        435
+      ],
+      "same": true
+    },
+    {
+      "id": 4,
+      "steps": [
+        125,
+        125
+      ],
+      "same": true
+    },
+    {
+      "id": 5,
+      "steps": [
+        307,
+        307
+      ],
+      "same": true
+    },
+    {
+      "id": 6,
+      "steps": [
+        364,
+        364
+      ],
+      "same": true
+    },
+    {
+      "id": 7,
+      "steps": [
+        420,
+        420
+      ],
+      "same": true
+    },
+    {
+      "id": 8,
+      "steps": [
+        271,
+        271
+      ],
+      "same": true
+    },
+    {
+      "id": 9,
+      "steps": [
+        142,
+        142
+      ],
+      "same": true
+    },
+    {
+      "id": 10,
+      "steps": [
+        55,
+        55
+      ],
+      "same": true
+    },
+    {
+      "id": 11,
+      "steps": [
+        422,
+        422
+      ],
+      "same": true
+    },
+    {
+      "id": 12,
+      "steps": [
+        394,
+        394
+      ],
+      "same": true
+    },
+    {
+      "id": 13,
+      "steps": [
+        436,
+        436
+      ],
+      "same": true
+    },
+    {
+      "id": 14,
+      "steps": [
+        168,
+        168
+      ],
+      "same": true
+    },
+    {
+      "id": 15,
+      "steps": [
+        206,
+        206
+      ],
+      "same": true
+    },
+    {
+      "id": 16,
+      "steps": [
+        67,
+        67
+      ],
+      "same": true
+    },
+    {
+      "id": 17,
+      "steps": [
+        478,
+        478
+      ],
+      "same": true
+    },
+    {
+      "id": 18,
+      "steps": [
+        405,
+        405
+      ],
+      "same": true
+    },
+    {
+      "id": 19,
+      "steps": [
+        202,
+        202
+      ],
+      "same": true
+    },
+    {
+      "id": 20,
+      "steps": [
+        38,
+        38
+      ],
+      "same": true
+    },
+    {
+      "id": 21,
+      "steps": [
+        444,
+        444
+      ],
+      "same": true
+    },
+    {
+      "id": 22,
+      "steps": [
+        152,
+        152
+      ],
+      "same": true
+    },
+    {
+      "id": 23,
+      "steps": [
+        443,
+        443
+      ],
+      "same": true
+    },
+    {
+      "id": 24,
+      "steps": [
+        160,
+        160
+      ],
+      "same": true
+    },
+    {
+      "id": 25,
+      "steps": [
+        210,
+        210
+      ],
+      "same": true
+    },
+    {
+      "id": 26,
+      "steps": [
+        80,
+        80
+      ],
+      "same": true
+    },
+    {
+      "id": 27,
+      "steps": [
+        462,
+        462
+      ],
+      "same": true
+    },
+    {
+      "id": 28,
+      "steps": [
+        213,
+        213
+      ],
+      "same": true
+    },
+    {
+      "id": 29,
+      "steps": [
+        144,
+        144
+      ],
+      "same": true
+    },
+    {
+      "id": 30,
+      "steps": [
+        197,
+        197
+      ],
+      "same": true
+    }
+  ]
+}

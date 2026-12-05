@@ -5,7 +5,7 @@ function page({state={},end={},counts={}}={}){
  let clicked=0,waits=0;
  const before={node:'A1',phase:'gw',sd:seed,reading:true,go:'A1w',ground:0,...state};
  const after={node:'A1w',phase:'node',sd:seed,...end};
- return {evaluate:async()=>clicked?after:before,waitForFunction:async()=>{waits++},locator:s=>({count:async()=>counts[s]??1,click:async()=>{clicked++}}),stats:()=>({clicked,waits})};
+ return {evaluate:async()=>clicked?after:before,waitForFunction:async()=>{waits++},locator:s=>({count:async()=>(counts[s]??(s==='#choices [data-open="bag"]'?0:1)),click:async()=>{clicked++}}),stats:()=>({clicked,waits})};
 }
 test('正式站閱讀確認：實際按既有前進按鈕一次，種子與三個原探索動作不被取代',async()=>{
  const p=page(),r=await finishLiveChoice(p,{from,seed,step:1});
@@ -21,7 +21,8 @@ test('反向檢查：錯種子、假等待、缺目的地、提早移動、重�
   {state:{go:null}},
   {state:{node:'A1w'}},
   {counts:{'#choices [data-gwgo]:not([disabled])':2}},
-  {counts:{'#choices [data-open="bag"]':0}},
+  {counts:{'#choices [data-open="bag"]':1}},
+  {counts:{'.topbar [data-open="bag"]':0}},
   {end:{node:'A1'}},
   {end:{sd:seed+1}},
   {end:{phase:'fight'}}
