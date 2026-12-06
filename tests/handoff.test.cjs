@@ -88,3 +88,123 @@ test('第 4 項反向：30 KB 以內沒有警告、超過才有',()=>{
  assert.match(H.sizeWarning(H.WARN_BYTES+1),/超過 30 KB/);
  assert.match(H.sizeWarning(74444),/74444 位元組/,'改版前的 74 KB HANDOFF 會被警告');
 });
+
+// ---- 第 5 項：tools/handoff-sync.cjs（主人 2026-12-07 定案）----
+// 上面 4 項用 tests/helpers/handoff.cjs 獨立判斷，不呼叫 handoff-sync 的程式；
+// 下面反向檢查反過來，拿那 4 項的獨立判斷驗收工具的輸出，工具出錯時兩邊不會一起錯。
+const os=require('node:os'),fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process'),crypto=require('node:crypto');
+const ROOT=path.join(__dirname,'..'),SYNC=path.join(ROOT,'tools','handoff-sync.cjs');
+const S=require(SYNC);
+const runSync=(args,cwd=ROOT)=>cp.spawnSync(process.execPath,[SYNC,...args],{cwd,encoding:'utf8'});
+const TODAY='2026-12-07';
+const HO=(items={})=>['# 測試','','## 1. 目前版本','- 版本：v0.1.0','- Build：1','- index.html SHA-256：`'+'a'.repeat(64)+'`','- main commit：`1234567`（PR #1 合併；正式站 https://ryoushiro0329.github.io/zerocase/）','','## 2. 進行中的 PR','','## 3. 待主人決定',...(items.D||[]),'','## 4. 待辦',...(items.T||[]),'','## 5. 已知問題',...(items.K||[]),''].join('\n');
+const VER=(rows,tail='')=>'# 版本\n\n'+H.CLOSE_HEAD+'\n\n說明\n\n| 編號 | 結果 | 日期 | PR／依據 |\n|---|---|---|---|\n'+(rows||'')+'\n## 後面\n'+tail;
+const ctx=o=>({handoff:HO(),versions:VER(),archives:{},base:null,ver:{v:'0.1.0',b:1},sha:'a'.repeat(64),main:{hash:'1234567',pr:'1'},today:TODAY,check:false,...o});
+
+test('第 5 項：handoff-sync --check 通過（HANDOFF 已經同步過）',()=>{
+ const r=runSync(['--check']);
+ assert.equal(r.status,0,'請先跑 node tools/handoff-sync.cjs：\n'+r.stdout+r.stderr);
+});
+
+test('第 5 項反向（目前版本）：版本、Build、SHA、main commit 改寫；check 模式只列不改、不比 main commit；少一行報錯',()=>{
+ const c=ctx({ver:{v:'0.2.0',b:2},sha:'b'.repeat(64),main:{hash:'89abcde',pr:'7'}});
+ const r=S.sync(c);
+ assert.deepEqual(r.errors,[]);
+ assert.equal(r.changes.length,4);
+ assert.match(r.handoff,/^- 版本：v0\.2\.0$/m);assert.match(r.handoff,/^- Build：2$/m);
+ assert.match(r.handoff,new RegExp('^- index\\.html SHA-256：`'+'b'.repeat(64)+'`$','m'));
+ assert.match(r.handoff,/^- main commit：`89abcde`（PR #7 合併；正式站 /m);
+ assert.deepEqual(H.checkStructure(r.handoff,{v:'0.2.0',b:2},'b'.repeat(64)),[],'獨立檢查認可工具的輸出');
+ const k=S.sync({...c,check:true});
+ assert.equal(k.changes.length,3,'check 模式不比 main commit');
+ assert.ok(!k.changes.some(x=>x.includes('main commit')));
+ assert.deepEqual(S.sync(ctx({main:null})).changes,[],'抓不到 git 時 main commit 那一行不動');
+ assert.ok(S.sync(ctx({handoff:HO().replace(/^- Build：1\n/m,'')})).errors.length,'少了 Build 那一行要報錯');
+ assert.equal(S.sync(ctx()).changes.length,0,'已經同步就沒有變化');
+});
+
+test('第 5 項反向（配號）：T-? 換成沒用過的下一號（結案、封存、origin/main 的都算），放錯段報錯',()=>{
+ const c=ctx({handoff:HO({T:['- **T-004**：甲','- **T-?**：新一','- **T-?**：新二'],D:['- **D-?**：新決定']}),
+  versions:VER('| T-009 | 完成（#3） | 2026-12-01 | #3 |\n'),archives:{'2026-11.md':'- **D-012**：舊的'},base:HO({K:['- **K-020**：main 上的']})});
+ const r=S.sync(c);
+ assert.deepEqual(r.errors,[]);
+ assert.match(r.handoff,/^- \*\*T-010\*\*：新一$/m,'跳過結案過的 T-009');
+ assert.match(r.handoff,/^- \*\*T-011\*\*：新二$/m);
+ assert.match(r.handoff,/^- \*\*D-013\*\*：新決定$/m,'封存檔裡的 D-012 也不重用');
+ assert.match(S.sync({...c,handoff:HO({K:['- **K-?**：x']})}).handoff,/K-021/,'origin/main 上的 K-020 也不重用');
+ assert.equal(S.sync({...c,handoff:HO({T:['- **T-?**：x']}),versions:VER('','- T-050 只是內文提到\n')}).handoff.match(/T-(\d+)/)[1],'051','VERSIONS 內文提到的號碼也算用過');
+ assert.deepEqual(H.checkStructure(r.handoff,c.ver,c.sha),[],'獨立檢查認可配號結果');
+ assert.ok(H.checkStructure(c.handoff,c.ver,c.sha).length,'沒配號前獨立檢查會失敗');
+ const bad=S.sync(ctx({handoff:HO({T:['- **K-?**：放錯段']})}));
+ assert.equal(bad.errors.length,1,'放錯段要報錯');assert.equal(bad.handoff,HO({T:['- **K-?**：放錯段']}),'報錯時什麼都不改');
+ assert.ok(S.sync({...c,check:true}).changes.some(x=>x.startsWith('配號')),'check 模式列出未配號');
+});
+
+test('第 5 項反向（結案搬移）：完成／不做搬進 VERSIONS 與封存，獨立檢查第 2、3 項認可；標記寫錯報錯不改',()=>{
+ const base=HO({T:['- **T-001**：舊寫法','- **T-002**：留著','- **T-003**：有子項目','  - 子項目一'],D:['- **D-001**：要不要做']});
+ const now=HO({T:['- **T-001**：新寫法 [完成 #143]','- **T-002**：留著','- **T-003**：有子項目 [完成 #143]','  - 子項目一'],D:['- **D-001**：要不要做 [不做 主人 2026-12-06 太複雜]']});
+ const c=ctx({handoff:now,base,archives:{'2026-12.md':'# 舊封存\n'}});
+ const r=S.sync(c);
+ assert.deepEqual(r.errors,[]);
+ assert.ok(!/T-001|T-003|D-001|子項目一/.test(r.handoff),'從 HANDOFF 拿掉（含子項目）');
+ assert.match(r.handoff,/^- \*\*T-002\*\*：留著$/m,'沒標記的留著');
+ assert.match(r.versions,/^\| T-001 \| 完成（#143） \| 2026-12-07 \| #143 \|$/m);
+ assert.match(r.versions,/^\| D-001 \| 主人 2026-12-06 決定不做：太複雜 \| 2026-12-06 \| 對話 \|$/m);
+ assert.ok(r.versions.indexOf('| D-001 |')<r.versions.indexOf('## 後面'),'寫在結案紀錄表裡');
+ const a=r.archives['2026-12.md'];
+ assert.ok(a.startsWith('# 舊封存\n'),'接在原本的封存檔後面');
+ for(const l of ['- **T-001**：新寫法','- **T-001**：舊寫法','- **T-003**：有子項目','  - 子項目一','- **D-001**：要不要做'])assert.ok(a.split('\n').includes(l),'封存原文：'+l);
+ assert.ok(!a.includes('[完成'),'封存的是去掉標記的原文');
+ // 用獨立的第 2、3 項檢查驗收
+ assert.deepEqual(H.checkRemovedLines(base,r.handoff,[a,r.versions]),[],'第 2 項認可');
+ assert.deepEqual(H.checkIds(base,r.handoff,r.versions),[],'第 3 項認可');
+ assert.ok(H.checkIds(base,r.handoff,c.versions).length,'沒寫 VERSIONS 時第 3 項會失敗');
+ assert.ok(H.checkRemovedLines(base,r.handoff,[r.versions]).length,'沒封存時第 2 項會失敗');
+ // 新月份的封存檔自動建立
+ assert.match(S.sync({...c,archives:{},today:'2027-01-02'}).archives['2027-01.md'],/^# HANDOFF 封存：2027-01/);
+ // 先配號再結案
+ const nn=S.sync(ctx({handoff:HO({T:['- **T-?**：一做就完 [完成 #150]']})}));
+ assert.deepEqual(nn.errors,[]);assert.match(nn.versions,/\| T-001 \| 完成（#150）/);
+ // 標記寫錯：報錯、三個檔都不改
+ for(const m of ['[完成]','[完成 #?]','[完成 143]','[不做 2026-12-06 原因]','[不做 主人 2026-12-06]']){
+  const h=HO({T:['- **T-001**：x '+m]}),e=S.sync(ctx({handoff:h}));
+  assert.equal(e.errors.length,1,'要報錯：'+m);
+  assert.equal(e.handoff,h);assert.deepEqual(e.archives,{});
+ }
+ assert.ok(S.sync(ctx({handoff:now,versions:'# 沒有表\n'})).errors.length,'VERSIONS 沒有結案表要報錯');
+ assert.ok(S.sync({...c,check:true}).changes.some(x=>x.startsWith('結案')),'check 模式列出待搬移');
+});
+
+test('第 5 項反向（指令）：--check 不改檔、需要同步就失敗；寫入後 --check 通過、再跑一次沒有變化',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'handoff-sync-'));
+ try{
+  fs.mkdirSync(path.join(dir,'docs','archive','handoff'),{recursive:true});fs.mkdirSync(path.join(dir,'src'));
+  fs.writeFileSync(path.join(dir,'index.html'),'<!doctype html>測試');
+  fs.writeFileSync(path.join(dir,'src','version.json'),JSON.stringify({v:'0.1.0',b:1}));
+  const sha=crypto.createHash('sha256').update(fs.readFileSync(path.join(dir,'index.html'))).digest('hex');
+  const ho=HO({T:['- **T-001**：做完了 [完成 #143]','- **T-?**：新的']});
+  fs.writeFileSync(path.join(dir,'docs','HANDOFF.md'),ho);fs.writeFileSync(path.join(dir,'docs','VERSIONS.md'),VER());
+  const snap=()=>['docs/HANDOFF.md','docs/VERSIONS.md'].map(f=>fs.readFileSync(path.join(dir,f),'utf8')).concat(fs.readdirSync(path.join(dir,'docs','archive','handoff')).join(','));
+  const before=snap();
+  const k=runSync(['--check','--root',dir,'--today',TODAY],dir);
+  assert.equal(k.status,1,'需要同步要失敗');
+  for(const w of ['SHA-256','T-? → T-002','結案：T-001'])assert.ok(k.stderr.includes(w),'列出：'+w+'\n'+k.stderr);
+  assert.deepEqual(snap(),before,'--check 不改任何檔案');
+  const w=runSync(['--root',dir,'--today',TODAY],dir);
+  assert.equal(w.status,0,w.stderr);
+  const out=fs.readFileSync(path.join(dir,'docs','HANDOFF.md'),'utf8');
+  assert.ok(out.includes(sha)&&out.includes('- **T-002**：新的')&&!out.includes('T-001'));
+  assert.ok(fs.existsSync(path.join(dir,'docs','archive','handoff','2026-12.md')));
+  assert.equal(runSync(['--check','--root',dir,'--today',TODAY],dir).status,0,'寫入後 --check 通過');
+  const again=snap();
+  assert.equal(runSync(['--root',dir,'--today',TODAY],dir).status,0);
+  assert.deepEqual(snap(),again,'再跑一次沒有變化');
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+});
+
+test('第 5 項：tools/release.py 升版重建後會執行 handoff-sync（反向：拿掉那一行要抓到）',()=>{
+ const src=fs.readFileSync(path.join(ROOT,'tools','release.py'),'utf8');
+ const ok=t=>{const b=t.indexOf("'build.cjs'), '--check']"),h=t.indexOf("'handoff-sync.cjs')], cwd=root, check=True)");return b>=0&&h>b};
+ assert.ok(ok(src),'release.py 要在 build.cjs --check 之後呼叫 tools/handoff-sync.cjs（check=True）');
+ assert.equal(ok(src.replace(/^subprocess\.run\(\['node', str\(root \/ 'tools' \/ 'handoff-sync\.cjs'\)\].*\n/m,'')),false,'拿掉呼叫要抓到');
+});

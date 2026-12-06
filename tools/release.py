@@ -6,6 +6,7 @@
   1. 更新唯一版本來源 src/version.json（版本照等級加一、Build 加一、時間寫現在 Asia/Taipei）
   2. 呼叫 node tools/build_assets.cjs 核對字型／素材雜湊，並由 src/ 重建根目錄 index.html
   3. 印出新版本、Build、時間和 index.html 的 SHA-256（回報、更新說明用這個）
+  4. 呼叫 node tools/handoff-sync.cjs 同步 docs/HANDOFF.md（目前版本、配號、結案搬移；主人 2026-12-07 定案）
 不會做的事：不寫 CHANGELOG、不動劇情或規則。下一次跑 node tools/build.cjs 仍保持此新版本，不會倒退。"""
 import sys, json, hashlib, datetime, pathlib, subprocess
 
@@ -24,6 +25,7 @@ ver_path.write_text(json.dumps(new, ensure_ascii=False, indent=2) + '\n', encodi
 
 subprocess.run(['node', str(root / 'tools' / 'build_assets.cjs')], cwd=root, check=True)
 subprocess.run(['node', str(root / 'tools' / 'build.cjs'), '--check'], cwd=root, check=True)
+subprocess.run(['node', str(root / 'tools' / 'handoff-sync.cjs')], cwd=root, check=True)
 
 font = hashlib.sha256((root / 'fonts' / 'tw-kai-game.woff2').read_bytes()).hexdigest()[:8]
 index_sha = hashlib.sha256((root / 'index.html').read_bytes()).hexdigest()

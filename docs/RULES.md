@@ -66,12 +66,18 @@
 - 列出：版本／Build／上一版、時間、遊戲檔 SHA-256、改了什麼、實際通過的測試、未測試和原因、待主人決定的事。
 - 主人問「是什麼意思」時，直接用遊戲裡的具體例子回答，不重貼工程流程。
 
-## 七、`docs/HANDOFF.md` 的寫法（2026-12-07 主人定案）
+## 七、`docs/HANDOFF.md` 的寫法（2026-12-07 主人定案；同日改成半自動）
 1. HANDOFF 只寫現況，固定 5 段，標題和順序不變：`## 1. 目前版本`、`## 2. 進行中的 PR`、`## 3. 待主人決定`、`## 4. 待辦`、`## 5. 已知問題`。每個 PR 是**改寫**這 5 段，不是往後加新段落。
-2. 「目前版本」寫版本、Build、`index.html` SHA-256、main commit，格式照現有那幾行；版本、Build、SHA-256 必須和 `src/version.json`、根目錄 `index.html` 一致（升版的 PR 要在同一個 commit 改）。
-3. 每版的詳細經過寫在 `docs/VERSIONS.md` 和 `更新說明.txt`，不寫進 HANDOFF。以後開發要用的參考（架構、規則、做法）寫進 `docs/MODULE_MAP.md`、`docs/RULES.md`、`docs/DESIGN.md`、`docs/BASELINES.md`，不放 HANDOFF。
-4. 待決定、待辦、已知問題每一條開頭都有固定編號：`D-001`、`T-001`、`K-001`（三位數，往上加，不重複使用）。
-5. **拿掉文字**：「目前版本」以外，從 HANDOFF 拿掉或改掉的每一行，原文要一字不差放進 `docs/archive/handoff/<搬走那天的年-月>.md`（或 `docs/VERSIONS.md`）。改一條的進度也算改掉，舊的那一行要封存。
-6. **拿掉編號**：拿掉一個 D-／T-／K- 編號時，在 `docs/VERSIONS.md`「待辦、待決定與已知問題的結案紀錄」表加一列，寫「完成（#PR 號碼）」或「主人 年-月-日 決定…」（例如決定不做、改成某個待辦）。
+2. 每版的詳細經過寫在 `docs/VERSIONS.md` 和 `更新說明.txt`，不寫進 HANDOFF。以後開發要用的參考（架構、規則、做法）寫進 `docs/MODULE_MAP.md`、`docs/RULES.md`、`docs/DESIGN.md`、`docs/BASELINES.md`，不放 HANDOFF。
+3. **新增**待決定、待辦、已知問題：照段落寫 `- **D-?**：…`、`- **T-?**：…`、`- **K-?**：…`，不要自己挑號碼。
+4. **結案**：在那一條第一行的行尾加標記，不要自己刪：
+   - 做完：`[完成 #PR號碼]`（先開 PR 拿到號碼再加），例如 `- **T-013**：封存改成指向 git 紀錄 [完成 #143]`。
+   - 主人決定不做：`[不做 主人 年-月-日 原因]`，例如 `- **D-004**：地圖紀錄排序 [不做 主人 2026-12-07 改用造訪順序]`。
+5. 改完 HANDOFF 跑 **`node tools/handoff-sync.cjs`**（`python3 tools/release.py` 升版時會自動跑）。它會：
+   - 改寫「目前版本」：版本、Build 取自 `src/version.json`，SHA-256 取自根目錄 `index.html`，main commit 取自 `origin/main`（先 `git fetch origin main`）。
+   - 把 `?` 換成下一個沒用過的三位數號碼（取 HANDOFF、`origin/main` 的 HANDOFF、`docs/VERSIONS.md`、封存檔裡出現過的最大號碼加 1；結案過的號碼不重用）。
+   - 把有結案標記的條目（連同底下縮排的行）從 HANDOFF 拿掉，在 `docs/VERSIONS.md`「待辦、待決定與已知問題的結案紀錄」表加一列，原文（去掉標記；`origin/main` 上寫法不同時也一起存）放進 `docs/archive/handoff/<當月>.md`。
+   - 標記寫錯、編號放錯段時報錯，什麼都不改。`node tools/handoff-sync.cjs --check` 只檢查不改，有需要同步的就失敗並列出。
+6. 工具管不到的地方要自己處理：「進行中的 PR」那一段；改掉一條的進度（舊的那一行原文要一字不差放進 `docs/archive/handoff/<搬走那天的年-月>.md` 或 `docs/VERSIONS.md`）；「完成」「不做」以外的結案（例如主人決定改成某個待辦）照舊手動拿掉、封存原文，並在結案紀錄表寫「主人 年-月-日 決定…」。
 7. HANDOFF 超過 30 KB 時測試報告會警告（不會失敗），代表又有東西寫錯地方，要搬走。
-8. 以上由 `tests/handoff.test.cjs` 檢查（比對對象是 `origin/main` 的 HANDOFF；本機抓不到時寫未測試，CI 上直接失敗）。
+8. 以上由 `tests/handoff.test.cjs` 檢查（比對對象是 `origin/main` 的 HANDOFF；本機抓不到時寫未測試，CI 上直接失敗）。原有 4 項檢查用 `tests/helpers/handoff.cjs` 獨立判斷，不呼叫 `handoff-sync` 的程式；另一項要求 `handoff-sync --check` 通過，等於確認改完有跑過工具。`--check` 不要求 main commit 是最新，只確認它存在、是目前分支的祖先（淺層 clone 查不到時只警告）。
