@@ -40,7 +40,7 @@ async function walkF(seed,start,W,pre,flags){const g=setup();g.run(`G.sd=${seed}
 test('三樓不變：引擎拆開之後，同一個種子、同一套走法遇到的卡和 v0.63.1 一模一樣',async()=>{
  const want={stairs1:["A1","A2","A1d","A1z","A3","A4d","A4","AE1","A3c","AD6","A6d","AM3","A4e","AD4","AD7","A6","A6e"],
   deep2:["A1","AO2","A1d","A1z","A3","A3c","AW2","AQ","A4d","AW3","A4","A6d","AD3","A4e","AE5","AD6","AQ","A6","A6e"],
-  win3:["A1","A1d","A1z","A3","A4"],
+  win3:["A1","A1w","A1z","A3","A4"],/* v0.78.0 301 窗戶捷徑（主人 2026-12-06 選 A）：窗戶改成「親眼看窗外」（A1w）才打開，不再靠看路線圖；這一局因此從 A1 看窗外（A1w）而不是 A1d，其餘照舊 */
   lift4:["A1","AO2","A1d","A1z","A3","A3c","A4","AD2","A4d","AW4","AW3","A6d","AM4","AU","A4e","A4f","AT5","AT2","A6"]};
  for(const [k,seq] of Object.entries(want)){const m=k.replace(/\d+$/,''),s=+k.match(/\d+$/)[0];
   assert.deepEqual(await walk3(s*7919,m,{rd_rwin:s&1,rd_rlift:s>>1&1,rd_r302:s>>2&1,rd_rbar:s>>3&1}),seq,k)}

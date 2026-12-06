@@ -3,7 +3,7 @@
 // 每個節點的 onEnter／tx 在 24 組固定狀態下執行的結果也要和基準相同。
 // 基準是在整理補丁之前記的（tests/baselines/replay/）。內容是刻意改的時候才重記：node tools/replay-compare.cjs --record，PR 寫原因。
 // 主人 2026-12-01 定案：重記只限差異已逐項解釋清楚的情況；舊基準封存在 tests/baselines/replay/archive/（不覆蓋），差異說明用 tools/replay-diff.cjs 產生，
-// 記在 archive/chain.json，這裡檢查舊基準 → 差異說明 → 新基準的總雜湊接得上（每段的「種類」：drop 拿掉看不到的選項、ev-id 事件編號換成代號、seed 事件子種子改用代號、drop-field 遊戲狀態少了沒有用的欄位、combat-rule v0.76.0 骰子與連擊規則（只適用 v0.76.0、只能有一段），見 tools/replay-diff.cjs）。
+// 記在 archive/chain.json，這裡檢查舊基準 → 差異說明 → 新基準的總雜湊接得上（每段的「種類」：drop 拿掉看不到的選項、ev-id 事件編號換成代號、seed 事件子種子改用代號、drop-field 遊戲狀態少了沒有用的欄位、combat-rule v0.76.0 骰子與連擊規則（只適用 v0.76.0、只能有一段）、window301 v0.78.0 301 窗戶捷徑（只適用 v0.78.0、只能有一段），見 tools/replay-diff.cjs）。
 // 函式效果基準（fn-effects.json）只在技術債第 4 步刪除 PR（三）重記過一次（主人 2026-12-02 選 1B，條件同重播）：那一段另外寫「函式效果舊基準／函式效果差異／函式效果新基準」（tools/fn-effects-diff.cjs），這裡一樣檢查接得上。
 const test=require('node:test'),assert=require('node:assert');
 const fs=require('node:fs');
@@ -55,6 +55,26 @@ test('重記過的重播基準接得上舊基準：每一段的差異都有逐�
     const k=r.子種子.第一個不同的步驟;assert.equal(r.相同步數,k);
     assert.deepEqual(o.steps.slice(0,k),n.steps.slice(0,k),'第 '+r.id+' 組在第一次在事件裡做選擇之前就不同');assert.notEqual(o.steps[k],n.steps[k]);
     continue}
+   if(kind==='window301'){
+    // v0.78.0 301 窗戶捷徑（主人 2026-12-06 選 A）：舊 v0.77.0、新 v0.78.1，綁定兩份成品的 SHA-256。
+    // 第一個動作不同的步驟之前：相同，或只差在白名單（套用後雜湊相同、套用的項目都在白名單內）；那一步新版選了 v0.78.0 的窗戶選項，之後連帶不同。
+    const W_CH=['A1w.2','A1w.3','A6.3','A6.4','$win','$win2'],W_TX=['N.A1.c[0].ok.t','N.A1w.t','N.A1m.c[1].ok.t','N.A1d.c[0].ok.t'],W_FLAG=['sawfireescape 新增','rd_rwin 0→1'];
+    assert.equal(c.適用版本,'v0.78.0');assert.equal(d.適用版本,'v0.78.0');assert.equal(d.舊版本,'v0.77.0');assert.equal(d.新版本,'v0.78.1');
+    assert.deepEqual(d.允許新增的旗標,['sawfireescape']);assert.deepEqual(d.允許改成固定值的旗標,{rd_rwin:1});assert.deepEqual(d.允許的選項代號,W_CH);assert.deepEqual(d.文字白名單,W_TX);
+    const crypto=require('node:crypto');
+    for(const [p,hash] of [[c.舊成品,d.舊成品SHA256],[c.新成品,d.新成品SHA256]])assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(dir,p))).digest('hex'),hash);
+    assert.equal(d.舊成品SHA256,'c7d80830ccc7f1c20d296f10e54d6cc7c22d067ff59c74bfa6cee067499f13c0');assert.equal(d.新成品SHA256,'99205857042ecb369a495c57e49cf2eb26be8342b054adafad9af3fd1ffd54d6');
+    const k=r.分歧?r.分歧.步:o.steps.length;
+    assert.equal(r.相同步數+r.白名單步驟.length,k,'第 '+r.id+' 組在第一個動作不同的步驟之前的步數對不上');
+    for(let i=0;i<k;i++){const s=r.白名單步驟.find(x=>x.步===i);
+     if(o.steps[i]===n.steps[i]){assert.equal(s,undefined);continue}
+     assert.ok(s&&s.一致&&s.刪除前雜湊===o.steps[i]&&s.刪除後雜湊===n.steps[i],'第 '+r.id+' 組第 '+i+' 步不是只差在 v0.78.0 白名單');
+     const u=s.套用;assert.ok(u.旗標.length||u.文字.length||u.規則提示||u.選項.length||u.窗戶選項的徵兆,'第 '+r.id+' 組第 '+i+' 步沒有套用任何白名單');
+     assert.ok(u.旗標.every(x=>W_FLAG.includes(x))&&u.文字.every(x=>W_TX.includes(x))&&u.選項.every(x=>W_CH.includes(x)),'第 '+r.id+' 組第 '+i+' 步套用了白名單以外的項目');
+     assert.deepEqual(Object.keys(u).filter(x=>!['旗標','文字','規則提示','選項','窗戶選項的徵兆'].includes(x)),[])}
+    if(r.分歧){assert.ok(k>=1&&r.分歧.是窗戶選項&&W_CH.includes(r.分歧.代號)&&r.分歧.畫面在第幾步<k,'第 '+r.id+' 組第一個動作不同的步驟不是選了 v0.78.0 的窗戶選項');assert.notEqual(o.steps[k],n.steps[k])}
+    else assert.equal(o.steps.length,n.steps.length);
+    continue}
    if(kind==='combat-rule'){
     // v0.76.0 骰子與連擊規則：相同、只差負血量（換回 0 後等於舊的那一步），第一個實質差異的那一步新版實際觸發第 2、3、4 條
     const k=r.第一個規則差異?r.第一個規則差異.步:o.steps.length;
@@ -73,6 +93,9 @@ test('重記過的重播基準接得上舊基準：每一段的差異都有逐�
  // combat-rule 只適用 v0.76.0：全部只能有一段，綁定版本，以後不能沿用
  const cr=chain.filter(c=>c.種類==='combat-rule');assert.ok(cr.length<=1,'combat-rule 只能用一次（v0.76.0）');
  for(const c of cr){const d=JSON.parse(fs.readFileSync(path.join(dir,c.差異),'utf8'));assert.equal(c.適用版本,'v0.76.0');assert.equal(d.適用版本,'v0.76.0');assert.equal(d.新版本,'v0.76.0');assert.equal(d.舊版本,'v0.75.11')}
+ // window301 只適用 v0.78.0：全部只能有一段，綁定版本，以後不能沿用
+ const w3=chain.filter(c=>c.種類==='window301');assert.ok(w3.length<=1,'window301 只能用一次（v0.78.0）');
+ for(const c of w3){const d=JSON.parse(fs.readFileSync(path.join(dir,c.差異),'utf8'));assert.equal(c.適用版本,'v0.78.0');assert.equal(d.適用版本,'v0.78.0');assert.equal(d.新版本,'v0.78.1');assert.equal(d.舊版本,'v0.77.0')}
  // 最後一段的新基準就是現在用的 replay.json
  assert.equal(chain.at(-1).新基準,'replay.json');
  // drop-field 那一段：差異說明允許拿掉的欄位就是 chain.json 列的
@@ -80,6 +103,16 @@ test('重記過的重播基準接得上舊基準：每一段的差異都有逐�
  // 函式效果基準重記過的段：舊基準 → 差異說明 → 新基準接得上（旗標清單相同、每一筆差異都只是拿掉列出的欄位）
  const fc=chain.filter(c=>c.函式效果差異);
  for(const c of fc){const rd=p=>JSON.parse(fs.readFileSync(path.join(dir,p),'utf8'));const old=rd(c.函式效果舊基準).結果,nu=rd(c.函式效果新基準==='fn-effects.json'?'fn-effects.json':c.函式效果新基準).結果,d=rd(c.函式效果差異);
+  if(c.種類==='window301'){
+   // v0.78.0 301 窗戶捷徑：只允許 A6.onEnter 不同，每一筆只差在 A6 規則提示換句（舊版那句連同它寫的 rdn_rwin、新版那句）
+   assert.deepEqual(d.沒有解釋的差異,[],c.函式效果差異+' 有沒有解釋的差異');assert.equal(d.種類,'window301');assert.equal(d.適用版本,'v0.78.0');assert.deepEqual(d.允許不同的函式,['A6.onEnter']);assert.deepEqual(d.允許拿掉的欄位,[]);
+   assert.deepEqual(nu.旗標,old.旗標,'旗標清單要沿用舊基準');
+   assert.deepEqual(Object.keys(d.函式).sort(),Object.keys(old.函式).sort());assert.deepEqual(Object.keys(nu.函式).sort(),Object.keys(old.函式).sort());
+   for(const [k,r] of Object.entries(d.函式)){assert.deepEqual(r.刪除前,old.函式[k].結果,k+' 接不上函式效果舊基準');assert.deepEqual(r.刪除後,nu.函式[k].結果,k+' 接不上函式效果新基準');
+    assert.equal(r.差異.length,r.刪除前.filter((h,i)=>h!==r.刪除後[i]).length,k+' 差異筆數對不上');
+    if(k!=='A6.onEnter')assert.deepEqual(r.差異,[],k+' 不應該不同');
+    for(const s of r.差異){assert.ok(s.一致,k+' 第 '+s.組+' 組拿掉 A6 規則提示後仍不同');assert.ok(Object.keys(s.拿掉的欄位).length&&Object.keys(s.拿掉的欄位).every(x=>['舊版規則提示','新版規則提示','舊版 G.flags.rdn_rwin','新版 G.flags.rdn_rwin'].includes(x)))}}
+   continue}
   assert.deepEqual(d.沒有解釋的差異,[],c.函式效果差異+' 有沒有解釋的差異');assert.deepEqual(d.允許拿掉的欄位,c.拿掉的欄位);assert.deepEqual(nu.旗標,old.旗標,'旗標清單要沿用舊基準');
   assert.deepEqual(Object.keys(d.函式).sort(),Object.keys(old.函式).sort());assert.deepEqual(Object.keys(nu.函式).sort(),Object.keys(old.函式).sort());
   for(const [k,r] of Object.entries(d.函式)){assert.deepEqual(r.刪除前,old.函式[k].結果,k+' 接不上函式效果舊基準');assert.deepEqual(r.刪除後,nu.函式[k].結果,k+' 接不上函式效果新基準');
