@@ -1,5 +1,9 @@
 # 《零號病例》現況與交接（2026-12-06，Asia/Taipei）
 
+## 本次追加：v0.78.0 301 窗戶捷徑的基準與證明（Grok Bot，fix/baseline-window301，主人選 A）
+- 只改測試／基準／證明工具／文件，不改遊戲程式、不升版本。內容快照 31 處、GOLDEN 2 組、hotel-xp win3、exploration-reading 固定 rd_rwin=1，逐項原因在 docs/qa/window301/baseline-update.md。
+- 新的證明種類 window301（tools/replay-diff.cjs、tools/fn-effects-diff.cjs）只適用舊 v0.77.0／新 v0.78.1；chain.json 接上新的一段，既有斷言都沒放寬。詳見 docs/BASELINES.md 第七節。
+
 ## 本次追加：確認按鈕改「繼續行動」（GPT／Codex，v0.78.1／Build185，草稿PR136）
 - 主人核准清單：結果閱讀／地面物品確認的「繼續往前」改「繼續行動」，移除其上方「打開背包」，頂列背包保留，單人與多人一起改。接續6afdd7c，同分支feat/301-window-escape；最新main仍8b1a7ad。尚未合併或部署。
 - src/ui.js只改gw確認區；地面物品提醒用engine_b.logLineText與ui_panels.renderLog同步顯示新名稱，內部LOG與傳輸原文保留。沒有改301玩法或任何閱讀／多人結算規則。

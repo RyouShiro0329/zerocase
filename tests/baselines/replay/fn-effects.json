@@ -1,5 +1,5 @@
 {
- "說明": "函式效果基準：tools/replay-compare.cjs --record 產生，請勿手改。每個節點的 onEnter／tx 在固定狀態下執行後的結果雜湊。（技術債第 4 步刪除 PR（三）由 tools/fn-effects-diff.cjs --save-new 重記，旗標清單沿用舊基準）",
+ "說明": "函式效果基準：tools/replay-compare.cjs --record 產生，請勿手改。每個節點的 onEnter／tx 在固定狀態下執行後的結果雜湊。（v0.78.0 301 窗戶捷徑由 tools/fn-effects-diff.cjs --kind window301 --save-new 重記，旗標清單沿用舊基準）",
  "結果": {
   "旗標": [
    "P",
@@ -428,7 +428,7 @@
      "c645bd7fa07b4c80305c734d",
      "7ff42b9be16daa27a9e342be",
      "04f5f644970c3e5f91fa1cd9",
-     "c1f7b3c07a668fa842f1ee1e",
+     "9ebd2306b4b2d1b14c93f130",
      "b6b7b4a0e852e262879d7449",
      "8fd3dba4c33fdb2bfe387c68",
      "8d6744e5357fa394f6836626",
