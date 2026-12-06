@@ -1,25 +1,85 @@
 {
  "說明": "重播基準重記紀錄（主人 2026-12-01 定案：舊基準不覆蓋、另外保留；重記只限差異已逐項解釋清楚的情況）。每一段：舊基準＋差異說明（tools/replay-diff.cjs 產生）＋新基準，tests/replay.test.cjs 檢查三者的總雜湊接得上。下一次重記時，把最後一段的「新基準」改成封存後的路徑，再加一段。 每一段的「種類」：沒寫＝拿掉看不到的選項（drop）；ev-id＝事件編號換成代號；seed＝事件子種子改用代號（同一份遊戲，對照組對正式版）；drop-field＝遊戲狀態 G 少了幾個沒有用的欄位（逐步拿掉後相同）。函式效果基準（fn-effects.json）只有在某一段寫了「函式效果舊基準／函式效果差異」時才重記過，同樣要接得上。 combat-rule＝v0.76.0 骰子與連擊規則（只適用 v0.76.0，「適用版本」綁定，以後不能沿用）：新版裝記錄鉤子逐步記下實際觸發的規則；每一步相同、或只差死掉的敵人血量是負數（換回 0 後相同），第一個實質差異的那一步新版必須實際觸發第 2、3、4 條。",
+ "封存做法": "2026-12-07 起（主人定案，HANDOFF T-013）：舊基準、舊成品不再複製進倉庫，改記 git 紀錄 {名稱, commit, 路徑, sha256}；commit 必須是 origin/main 的祖先（tools/archive-ref.cjs 產生紀錄時拒絕，每週排程逐一檢查）。測試用 tests/helpers/archive-git.cjs 取出並先驗 SHA-256，不符就失敗；CI 先跑 node tools/archive-fetch.cjs 只抓被引用的那幾個 commit。名稱是原本封存的資料夾路徑（archive/ 底下）。差異說明檔瘦身（tools/archive-slim.cjs：只存不同的步驟和總雜湊），瘦身前的完整版記在每段的「差異完整版」「函式效果差異完整版」。每個 PR 檢查整條鏈的結構和最新一段；每週排程（tests/archive-chain-full.cjs）檢查每一段、瘦身檔＝從完整版推出來的、每個 commit 都是 main 的祖先。",
+ "每個PR要用的封存檔": [
+  "v0.75.11/fn-effects.json",
+  "v0.76.0/index.html",
+  "v0.76.1/index.html",
+  "v0.76.1/replay.json",
+  "v0.76.2/index.html",
+  "v0.76.2/replay.json",
+  "v0.76.3/index.html",
+  "v0.77.0/index.html",
+  "v0.78.1/index.html"
+ ],
  "紀錄": [
   {
    "原因": "技術債第 4 步刪除 PR（一）（v0.75.7）：刪掉 _hid 選項 A3c.3、A6b.3（玩家本來就看不到）。重播紀錄的畫面選項清單連看不到的也記，所以第 1、21 組第 7 步少了 A3c.3 這一筆；其他 5,740 步完全相同，拿掉那一筆後兩步的雜湊也和新基準相同。",
-   "舊基準": "archive/v0.75.6/replay.json",
+   "舊基準": {
+    "名稱": "v0.75.6/replay.json",
+    "commit": "d80337acb762d296e8f372219b478471271c0d06",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "964c067e54c635c8a32daf1c1ced7e40789a8495ac5ab01b1112bff8c66bf7e7"
+   },
    "差異": "archive/tech-debt-4-1-diff.json",
-   "新基準": "archive/v0.75.7/replay.json"
+   "差異完整版": {
+    "名稱": "完整版/tech-debt-4-1-diff.json",
+    "commit": "3ff8fcd25792362437c383bc2cb1e11547f4376c",
+    "路徑": "tests/baselines/replay/archive/tech-debt-4-1-diff.json",
+    "sha256": "a8d5b49d0c23b88df1d93e9f1cda2f6128608f2684b118ec5ec48e8a460f56fa"
+   },
+   "新基準": {
+    "名稱": "v0.75.7/replay.json",
+    "commit": "5304fdf6931dbbf4f1e00fa1b03d4deffca0bfdf",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "ba25948d7ae2844cb24dbf51ad3f69d431807ba9c72d0448350ddd062b9508a9"
+   }
   },
   {
    "原因": "技術債第 4 步刪除 PR（二）第一段（主人 2026-12-02 選 A）：存檔的 G.ev、G.evSeen 從 EVPOOL 的「第幾張」改記事件代號（還沒刪任何事件）。用「對照組」跑（事件的子種子在測試機器裡換回 v0.75.7 的第幾張，tools/legacy-ev-seed.cjs，不在遊戲程式裡），和 v0.75.7 只差在 G.ev／G.evSeen 的寫法：照 v0.75.7 的 EVPOOL 順序（archive/v0.75.7/evpool-order.json）把編號換成代號後，5,742 步每一步都相同（不同的 4,530 步全部是這個寫法差異）。",
    "種類": "ev-id",
-   "舊基準": "archive/v0.75.7/replay.json",
+   "舊基準": {
+    "名稱": "v0.75.7/replay.json",
+    "commit": "5304fdf6931dbbf4f1e00fa1b03d4deffca0bfdf",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "ba25948d7ae2844cb24dbf51ad3f69d431807ba9c72d0448350ddd062b9508a9"
+   },
    "差異": "archive/tech-debt-4-2-evid-diff.json",
-   "新基準": "archive/tech-debt-4-2-control/replay.json"
+   "差異完整版": {
+    "名稱": "完整版/tech-debt-4-2-evid-diff.json",
+    "commit": "3ff8fcd25792362437c383bc2cb1e11547f4376c",
+    "路徑": "tests/baselines/replay/archive/tech-debt-4-2-evid-diff.json",
+    "sha256": "036f239032e86baf6340ea5ec01450a967cd771ee76d6c35e23fa100d02e0b40"
+   },
+   "新基準": {
+    "名稱": "tech-debt-4-2-control/replay.json",
+    "commit": "2451ba06c182fe4c218c81a2fd5de485101065f6",
+    "路徑": "tests/baselines/replay/archive/tech-debt-4-2-control/replay.json",
+    "sha256": "bbd433238f3f5e7c7513c3aac9474d208ae408c12020f76a604832e67e9601db"
+   }
   },
   {
    "原因": "技術債第 4 步刪除 PR（二）第二段（主人 2026-12-02 選 A：事件裡的子種子改用事件代號）：同一份遊戲，對照組（舊子種子）對正式版（子種子用事件代號）。26 組在「第一次在事件裡做選擇」那一步開始不同（之前逐步相同），之後擲骰結果不同、整局連帶不同；另外 4 組（第 10、16、20、30 組）沒有在事件裡做過選擇，完全相同。這一段的差異沒辦法逐步列出，靠對照組證明「除了子種子以外遊戲行為完全一樣」（第一段）。新基準用正式版記；之後刪掉第一章 36 張旅館事件，重播必須和它完全相同。",
    "種類": "seed",
-   "舊基準": "archive/tech-debt-4-2-control/replay.json",
+   "舊基準": {
+    "名稱": "tech-debt-4-2-control/replay.json",
+    "commit": "2451ba06c182fe4c218c81a2fd5de485101065f6",
+    "路徑": "tests/baselines/replay/archive/tech-debt-4-2-control/replay.json",
+    "sha256": "bbd433238f3f5e7c7513c3aac9474d208ae408c12020f76a604832e67e9601db"
+   },
    "差異": "archive/tech-debt-4-2-seed-diff.json",
-   "新基準": "archive/v0.75.8/replay.json"
+   "差異完整版": {
+    "名稱": "完整版/tech-debt-4-2-seed-diff.json",
+    "commit": "3ff8fcd25792362437c383bc2cb1e11547f4376c",
+    "路徑": "tests/baselines/replay/archive/tech-debt-4-2-seed-diff.json",
+    "sha256": "26ca9f8afd46a708cbea871aa2c37d4779e24b6cb0493b1edc461994ccae0954"
+   },
+   "新基準": {
+    "名稱": "v0.75.8/replay.json",
+    "commit": "2451ba06c182fe4c218c81a2fd5de485101065f6",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "de2a9c7d8bc6b895c87b1150d8cc0873b6212dae9eaaee9b35303e336e68d173"
+   }
   },
   {
    "原因": "技術債第 4 步刪除 PR（三）（v0.75.9；主人 2026-12-02 選 1B：停用的區域系統刪掉後，新局不再寫 G.zv、G.zd、G.zc，並允許這次重記函式效果基準，條件同重播的證明鏈）。刪除前（v0.75.8）／刪除後各跑一次 30 組重播：5,489 步每一步都不同，而且每一步都只差在刪除前的 G 多了 zv=1、zd={}、zc={}（值每一步都一樣：區域系統從 v0.39.0 起沒有寫過任何東西）；拿掉這三個欄位後每一步的雜湊都和新基準相同，動作、其他遊戲狀態、全部敘事文字、畫面選項都沒有差異。函式效果：119 個函式 × 24 組狀態（旗標清單沿用舊基準）共 2,856 筆紀錄全部不同，同樣只差在這三個欄位，拿掉後逐字相同；刪除前的結果和舊基準完全相同。",
@@ -29,43 +89,175 @@
     "zd",
     "zc"
    ],
-   "舊基準": "archive/v0.75.8/replay.json",
+   "舊基準": {
+    "名稱": "v0.75.8/replay.json",
+    "commit": "2451ba06c182fe4c218c81a2fd5de485101065f6",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "de2a9c7d8bc6b895c87b1150d8cc0873b6212dae9eaaee9b35303e336e68d173"
+   },
    "差異": "archive/tech-debt-4-3-diff.json",
-   "新基準": "archive/v0.75.11/replay.json",
-   "函式效果舊基準": "archive/v0.75.8/fn-effects.json",
+   "差異完整版": {
+    "名稱": "完整版/tech-debt-4-3-diff.json",
+    "commit": "3ff8fcd25792362437c383bc2cb1e11547f4376c",
+    "路徑": "tests/baselines/replay/archive/tech-debt-4-3-diff.json",
+    "sha256": "de295d9a2afb08bd53dc29d0e21ea5d92ecb1c5b19464dacb54641869629bba4"
+   },
+   "新基準": {
+    "名稱": "v0.75.11/replay.json",
+    "commit": "535dc37c0390c1816b648c64dabcf56bc95f7581",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "928140455af99f22ae1f83bf85f08869c2cafd8b0f4e349220b51c84b28878e9"
+   },
+   "函式效果舊基準": {
+    "名稱": "v0.75.8/fn-effects.json",
+    "commit": "d80337acb762d296e8f372219b478471271c0d06",
+    "路徑": "tests/baselines/replay/fn-effects.json",
+    "sha256": "39f948103138c27f292c400eef1a8a81225c70e1f80e9b40559094794fd6c6a9"
+   },
    "函式效果差異": "archive/tech-debt-4-3-fn-diff.json",
-   "函式效果新基準": "archive/v0.75.11/fn-effects.json"
+   "函式效果差異完整版": {
+    "名稱": "完整版/tech-debt-4-3-fn-diff.json",
+    "commit": "3ff8fcd25792362437c383bc2cb1e11547f4376c",
+    "路徑": "tests/baselines/replay/archive/tech-debt-4-3-fn-diff.json",
+    "sha256": "9128dda8d41a2c370b1a51ad0ba9386a1b2dec63e596015f67908e153ce6b877"
+   },
+   "函式效果新基準": {
+    "名稱": "v0.75.11/fn-effects.json",
+    "commit": "535dc37c0390c1816b648c64dabcf56bc95f7581",
+    "路徑": "tests/baselines/replay/fn-effects.json",
+    "sha256": "c0585943f4eedbfeb52aa715fe55095c7959be50be8aa86923e3780ae2898fd3"
+   }
   },
   {
    "原因": "v0.76.0 骰子與連擊規則（搬自 PR #101；主人 2026-11-30 定案、2026-12-02 確認四條照舊，重播差異的說明方式 2026-12-02 選 A 並收緊）。舊基準 v0.75.11，新版 v0.76.0，各跑一次 30 組重播（tools/replay-diff.cjs --kind combat-rule）：4 組（第 10、14、20、28 組）完全相同；19 組只差在死掉的敵人血量是負數（第 2 條「血量照實顯示負數」，舊版歸 0；換回 0 後每一步都和舊基準相同）；7 組（第 4、6、12、16、18、24、30 組）第一個實質差異的那一步，新版都實際記到觸發第 2 條「單體連擊鎖定目標」（6 組）或第 4 條「敵人連擊合併成一個面板」（1 組，一次擲完、亂數順序改變），之後整局連帶不同。沒有任何和戰鬥規則無關的差異。函式效果基準沒有差異、沒有重記（舊的一份照規定一起封存在 archive/v0.75.11/）。",
    "種類": "combat-rule",
    "適用版本": "v0.76.0",
-   "舊基準": "archive/v0.75.11/replay.json",
+   "舊基準": {
+    "名稱": "v0.75.11/replay.json",
+    "commit": "535dc37c0390c1816b648c64dabcf56bc95f7581",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "928140455af99f22ae1f83bf85f08869c2cafd8b0f4e349220b51c84b28878e9"
+   },
    "差異": "archive/v0.76.0-combat-rule-diff.json",
-   "新基準": "archive/v0.76.1/replay.json"
+   "差異完整版": {
+    "名稱": "完整版/v0.76.0-combat-rule-diff.json",
+    "commit": "3ff8fcd25792362437c383bc2cb1e11547f4376c",
+    "路徑": "tests/baselines/replay/archive/v0.76.0-combat-rule-diff.json",
+    "sha256": "e938c9269caeeca4ef6008d9943ccf30ff91b11ac04100c0b4d30a9597675140"
+   },
+   "新基準": {
+    "名稱": "v0.76.1/replay.json",
+    "commit": "8992d2b64864a630607fbc95889059861f4fb3be",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "012f5a4d022d5c46bd6a81f0593d3b9005f444b89c4a00f9bff27cd63455cf79"
+   }
   },
   {
    "原因": "主人於本次對話核可嚴格對照：舊版30組5446步與新版逐步對齊，新增2417次純閱讀確認；相同決策後完整G（僅統一無等待的gw=null／未設）、RSTATE、選項及非格式敘述一致。標題僅加【】、無名事件加既有地點名、移除新增的閱讀提示後敘述順序完全相同。修回閱讀後的原疲勞檢查，保留原投票／檢定暫存；測試機器人不在純閱讀多補續命／整備，原遊戲行動覆蓋額度照舊，新增步驟完整保留。戰鬥GOLDEN與fn-effects未改。",
    "種類": "reading-pace",
    "適用版本": "v0.76.2",
-   "舊基準": "archive/v0.76.1/replay.json",
+   "舊基準": {
+    "名稱": "v0.76.1/replay.json",
+    "commit": "8992d2b64864a630607fbc95889059861f4fb3be",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "012f5a4d022d5c46bd6a81f0593d3b9005f444b89c4a00f9bff27cd63455cf79"
+   },
    "差異": "archive/v0.76.2-reading-pace-diff.json",
-   "新基準": "archive/v0.76.2/replay.json",
-   "舊成品": "archive/v0.76.1/index.html",
-   "新成品": "archive/v0.76.2/index.html"
+   "差異完整版": {
+    "名稱": "完整版/v0.76.2-reading-pace-diff.json",
+    "commit": "3ff8fcd25792362437c383bc2cb1e11547f4376c",
+    "路徑": "tests/baselines/replay/archive/v0.76.2-reading-pace-diff.json",
+    "sha256": "29bf6f7cd90ea4c8f0d237f5788904e0d40ebbcfc4a3b990f86e2bf81636c39d"
+   },
+   "新基準": {
+    "名稱": "v0.76.2/replay.json",
+    "commit": "7a4a913f3dd189c2922e37462f1e833f42bf372e",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "2cb7c0204f2b3fbb6a0533756a30fa815434a02e78afeaf4c9b0f7a6fd6e2337"
+   },
+   "舊成品": {
+    "名稱": "v0.76.1/index.html",
+    "commit": "92d4445fc9df0c6c02336c06f635f355d18449c7",
+    "路徑": "index.html",
+    "sha256": "e95df50d9364ca89f5a8acdf4adc731c173b5639fd835c110c3dfc31223b4716"
+   },
+   "新成品": {
+    "名稱": "v0.76.2/index.html",
+    "commit": "7a4a913f3dd189c2922e37462f1e833f42bf372e",
+    "路徑": "tests/baselines/replay/archive/v0.76.2/index.html",
+    "sha256": "75dd6565f9d77daf8361e0d73a0ab4691498f413ed9fd4da100dd1e9b42cad07"
+   }
   },
   {
    "原因": "v0.78.0 301 窗戶捷徑（主人 2026-12-06 選 A：只補基準與證明，不改遊戲程式）。v0.78.0 刻意的內容改動：A1 看窗外會記 sawfireescape、ROUTE.A.road 的 rwin 機率 0.35→1（rd_rwin 一定是 1）、A1w／A1m／A1d 與 A1 看窗外結果的四段固定文字改寫、A1w 新增撬窗（A1w.2）與砸窗（A1w.3）、A6 新增 A6.3／A6.4、西段新增 $win／$win2、A6 規則提示換句。舊版 v0.77.0（重播結果和 v0.76.2 基準逐步相同）對新版 v0.78.1（v0.78.0 內容＋只改按鈕名稱，和 v0.78.0 的重播逐步相同）各跑一次 30 組重播（tools/replay-diff.cjs --kind window301）：28 組完全相同；第 1 組前 12 步只差在上述白名單（套用後雜湊完全相同），第 12 步測試機器人選了新增的「退回 301，拿室內的椅子砸破窗戶」（$win），之後連帶不同；第 21 組前 2 步只差在白名單，第 2 步選了新增的「拿室內的椅子砸破窗戶」（A1w.3），之後連帶不同。函式效果（tools/fn-effects-diff.cjs --kind window301）：119 個函式 × 24 組狀態只有 A6.onEnter 第 20 組不同，拿掉舊版規則提示（和它寫的 rdn_rwin）後逐字相同。",
    "種類": "window301",
    "適用版本": "v0.78.0",
-   "舊基準": "archive/v0.76.2/replay.json",
+   "舊基準": {
+    "名稱": "v0.76.2/replay.json",
+    "commit": "7a4a913f3dd189c2922e37462f1e833f42bf372e",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "2cb7c0204f2b3fbb6a0533756a30fa815434a02e78afeaf4c9b0f7a6fd6e2337"
+   },
    "差異": "archive/v0.78.0-window301-diff.json",
+   "差異完整版": {
+    "名稱": "完整版/v0.78.0-window301-diff.json",
+    "commit": "3ff8fcd25792362437c383bc2cb1e11547f4376c",
+    "路徑": "tests/baselines/replay/archive/v0.78.0-window301-diff.json",
+    "sha256": "c33e60ba615d970a80c0be8cb9e575c386125e24844848dce6538b0d13408aaf"
+   },
    "新基準": "replay.json",
-   "舊成品": "archive/v0.77.0/index.html",
-   "新成品": "archive/v0.78.1/index.html",
-   "函式效果舊基準": "archive/v0.75.11/fn-effects.json",
+   "舊成品": {
+    "名稱": "v0.77.0/index.html",
+    "commit": "8b1a7ad7274fbc4d626960bdec7d0a5a8a3a30e4",
+    "路徑": "index.html",
+    "sha256": "c7d80830ccc7f1c20d296f10e54d6cc7c22d067ff59c74bfa6cee067499f13c0"
+   },
+   "新成品": {
+    "名稱": "v0.78.1/index.html",
+    "commit": "a0b6dec0776fa8189c1f72d7b3c2b879d659f576",
+    "路徑": "index.html",
+    "sha256": "99205857042ecb369a495c57e49cf2eb26be8342b054adafad9af3fd1ffd54d6"
+   },
+   "函式效果舊基準": {
+    "名稱": "v0.75.11/fn-effects.json",
+    "commit": "535dc37c0390c1816b648c64dabcf56bc95f7581",
+    "路徑": "tests/baselines/replay/fn-effects.json",
+    "sha256": "c0585943f4eedbfeb52aa715fe55095c7959be50be8aa86923e3780ae2898fd3"
+   },
    "函式效果差異": "archive/v0.78.0-window301-fn-diff.json",
+   "函式效果差異完整版": {
+    "名稱": "完整版/v0.78.0-window301-fn-diff.json",
+    "commit": "3ff8fcd25792362437c383bc2cb1e11547f4376c",
+    "路徑": "tests/baselines/replay/archive/v0.78.0-window301-fn-diff.json",
+    "sha256": "e7d11b514448b3bb1da58f3fb2575ddb94002e0b84cdf797ed0c3189e106350e"
+   },
    "函式效果新基準": "fn-effects.json"
   }
- ]
+ ],
+ "其他封存檔": {
+  "v0.76.0/index.html": {
+   "commit": "8992d2b64864a630607fbc95889059861f4fb3be",
+   "路徑": "index.html",
+   "sha256": "567419cf6da98112b69354f1660f74702e66cf8a53e328f0684a23f1803f8b8d",
+   "用途": "tests/replay-diff-combat-rule.test.cjs（combat-rule 工具的固定測試素材）"
+  },
+  "v0.76.3/index.html": {
+   "commit": "7a4a913f3dd189c2922e37462f1e833f42bf372e",
+   "路徑": "index.html",
+   "sha256": "5d9a16889345b1574c7ea887df2cfe56d00418fe166c2dd990b4c5041ce6da31",
+   "用途": "tests/exploration-reading-diff.test.cjs（reading-split 唯讀查核）"
+  },
+  "v0.76.1/fn-effects.json": {
+   "commit": "535dc37c0390c1816b648c64dabcf56bc95f7581",
+   "路徑": "tests/baselines/replay/fn-effects.json",
+   "sha256": "c0585943f4eedbfeb52aa715fe55095c7959be50be8aa86923e3780ae2898fd3",
+   "用途": "沒有被引用（和 v0.75.11/fn-effects.json 內容相同，當時照規定一起封存）"
+  },
+  "v0.76.2/fn-effects.json": {
+   "commit": "535dc37c0390c1816b648c64dabcf56bc95f7581",
+   "路徑": "tests/baselines/replay/fn-effects.json",
+   "sha256": "c0585943f4eedbfeb52aa715fe55095c7959be50be8aa86923e3780ae2898fd3",
+   "用途": "沒有被引用（和 v0.75.11/fn-effects.json 內容相同，當時照規定一起封存）"
+  }
+ }
 }

@@ -208,3 +208,63 @@ test('第 5 項：tools/release.py 升版重建後會執行 handoff-sync（反�
  assert.ok(ok(src),'release.py 要在 build.cjs --check 之後呼叫 tools/handoff-sync.cjs（check=True）');
  assert.equal(ok(src.replace(/^subprocess\.run\(\['node', str\(root \/ 'tools' \/ 'handoff-sync\.cjs'\)\].*\n/m,'')),false,'拿掉呼叫要抓到');
 });
+
+// ---- 第 6 項（主人 2026-12-07 定案）：「進行中的 PR」只列其他還開著的 PR；已合併的由 handoff-sync 讀 origin/main 的合併紀錄自動拿掉並封存原文 ----
+const HOP=prs=>HO().replace('## 2. 進行中的 PR\n','## 2. 進行中的 PR\n'+prs.join('\n')+'\n');
+test('第 6 項：已合併的 PR 從「進行中的 PR」拿掉（連同縮排的下一行），原文封存；沒合併的、只是提到號碼的都不動',()=>{
+ const c=ctx({handoff:HOP(['- #142（`chore/a`）：做甲。等完整測試。','  - 補充：第二行','- #150（`chore/b`）：做乙。','- 參考 #142 的寫法（不是 PR 條目）']),merged:[141,142]});
+ const r=S.sync(c);
+ assert.deepEqual(r.errors,[]);
+ const sec=r.handoff.split('## 2. 進行中的 PR')[1].split('## 3.')[0];
+ assert.ok(!sec.includes('- #142')&&!sec.includes('補充：第二行'),'#142 和它縮排的下一行要拿掉');
+ assert.ok(sec.includes('- #150')&&sec.includes('- 參考 #142 的寫法'),'沒合併的、不是「- #N」開頭的都不動');
+ assert.ok(!sec.includes(S.NO_PR),'還有其他 PR 時不寫「目前沒有」');
+ const a=r.archives['2026-12.md'];
+ assert.ok(a&&a.includes('#142 已合併進 main')&&a.includes('- #142（`chore/a`）：做甲。等完整測試。\n  - 補充：第二行'),'原文一字不差封存');
+ assert.ok(r.changes.some(x=>x.startsWith('已合併：#142')));
+ // check 模式：列出來（CLI 會因此失敗），不封存以外的東西也一樣算
+ assert.ok(S.sync({...c,check:true}).changes.some(x=>x.startsWith('已合併：#142')));
+ // 再跑一次沒有變化
+ assert.deepEqual(S.sync({...c,handoff:r.handoff,archives:r.archives}).changes,[]);
+});
+test('第 6 項反向：號碼要完全相同（#14 不是 #142、#1420 不是 #142），沒給合併紀錄就不判斷',()=>{
+ for(const [line,merged] of [['- #142（x）：甲',[14]],['- #14（x）：甲',[142]],['- #1420（x）：甲',[142]],['- #142（x）：甲',[]]]){
+  const r=S.sync(ctx({handoff:HOP([line]),merged}));
+  assert.deepEqual(r.changes,[],line+' 對 '+JSON.stringify(merged)+' 不該有變化');
+ }
+ assert.deepEqual(S.sync(ctx({handoff:HOP(['- #142（x）：甲'])})).changes,[],'ctx 沒有 merged 不判斷');
+});
+test('第 6 項：拿掉最後一條時寫「目前沒有其他還開著的 PR」；之後有新的 PR 寫進來就拿掉這一句；本來就空的段落不動',()=>{
+ const r=S.sync(ctx({handoff:HOP(['- #142（x）：甲']),merged:[142]}));
+ const sec=r.handoff.split('## 2. 進行中的 PR\n')[1].split('## 3.')[0];
+ assert.equal(sec,S.NO_PR+'\n\n','只剩那一句，後面的空行保留');
+ const r2=S.sync(ctx({handoff:r.handoff.replace(S.NO_PR,S.NO_PR+'\n- #160（x）：新的'),merged:[142]}));
+ assert.ok(!r2.handoff.includes(S.NO_PR)&&r2.handoff.includes('- #160'));
+ assert.deepEqual(S.sync(ctx({merged:[142]})).changes,[],'本來就空的段落不動');
+ assert.deepEqual(H.checkStructure(r.handoff,{v:'0.1.0',b:1},'a'.repeat(64)),[],'獨立檢查認可工具的輸出');
+});
+test('第 6 項（指令）：讀 origin/main 的「Merge pull request #N」，--check 失敗並列出、寫入後通過',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'handoff-merged-'));
+ const g=(...a)=>cp.execFileSync('git',a,{cwd:dir,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+ try{
+  g('init','-q','-b','main');g('config','user.email','t@t');g('config','user.name','t');
+  fs.mkdirSync(path.join(dir,'docs','archive','handoff'),{recursive:true});fs.mkdirSync(path.join(dir,'src'));
+  fs.writeFileSync(path.join(dir,'index.html'),'測試');fs.writeFileSync(path.join(dir,'src','version.json'),JSON.stringify({v:'0.1.0',b:1}));
+  const sha=crypto.createHash('sha256').update('測試').digest('hex');
+  fs.writeFileSync(path.join(dir,'docs','HANDOFF.md'),HOP(['- #7（`chore/x`）：做完了，等合併。','- #8（`chore/y`）：還開著。']).replace('a'.repeat(64),sha));
+  fs.writeFileSync(path.join(dir,'docs','VERSIONS.md'),VER());
+  g('add','.');g('commit','-q','-m','開始');
+  g('checkout','-q','-b','x');g('commit','-q','--allow-empty','-m','x');g('checkout','-q','main');
+  g('merge','-q','--no-ff','x','-m','Merge pull request #7 from someone/chore/x');
+  g('update-ref','refs/remotes/origin/main','HEAD');
+  const main=g('rev-parse','--short=7','HEAD');
+  fs.writeFileSync(path.join(dir,'docs','HANDOFF.md'),fs.readFileSync(path.join(dir,'docs','HANDOFF.md'),'utf8').replace('`1234567`（PR #1','`'+main+'`（PR #7'));
+  const k=runSync(['--check','--root',dir,'--today',TODAY],dir);
+  assert.equal(k.status,1,'#7 已合併還留著，--check 要失敗\n'+k.stdout+k.stderr);assert.match(k.stderr,/已合併：#7/);assert.doesNotMatch(k.stderr,/#8/);
+  assert.equal(runSync(['--root',dir,'--today',TODAY],dir).status,0);
+  const out=fs.readFileSync(path.join(dir,'docs','HANDOFF.md'),'utf8');
+  assert.ok(!out.includes('- #7')&&out.includes('- #8'));
+  assert.ok(fs.readFileSync(path.join(dir,'docs','archive','handoff','2026-12.md'),'utf8').includes('- #7（`chore/x`）：做完了，等合併。'));
+  const k2=runSync(['--check','--root',dir,'--today',TODAY],dir);assert.equal(k2.status,0,k2.stdout+k2.stderr);
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+});

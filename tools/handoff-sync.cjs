@@ -10,6 +10,10 @@
 //   2. 自動配號：第 3～5 段寫成「- **T-?**：…」（D-?、K-? 同理）的條目，換成下一個沒用過的號碼（取所有出現過的最大號碼加 1，結案過的不重用）
 //   3. 結案搬移：第 3～5 段行尾標「[完成 #PR號]」或「[不做 主人 YYYY-MM-DD 原因]」的條目（連同底下縮排的行）
 //      從 HANDOFF 拿掉 → docs/VERSIONS.md 結案紀錄表加一列 → 原文（去掉標記；origin/main 上寫法不同時也一起存）寫進 docs/archive/handoff/<當月>.md
+//   4. 已合併的 PR（主人 2026-12-07 定案）：「## 2. 進行中的 PR」裡「- #N…」開頭的條目（連同底下縮排的行），只要 origin/main 有
+//      「Merge pull request #N from …」的合併紀錄，就從 HANDOFF 拿掉，原文寫進 docs/archive/handoff/<當月>.md；
+//      這次拿到一條都不剩時寫「- 目前沒有其他還開著的 PR。」（第 2 段只列其他還開著的 PR，不寫本 PR，見 docs/RULES.md 第七節）。
+//      讀得到多少合併紀錄就判斷多少：淺層 clone 只看得到抓下來的那幾個合併（CLI 會警告）。
 // 注意：tests/handoff.test.cjs 原有的 4 項檢查用 tests/helpers/handoff.cjs 獨立判斷，這支工具不引用它、它也不引用這支工具，
 //       避免工具出錯時測試跟著一起錯（主人 2026-12-07 指定）。
 'use strict';
@@ -20,6 +24,9 @@ const H_VER='## 1. 目前版本';
 const SEC_PREFIX={'## 3. 待主人決定':'D','## 4. 待辦':'T','## 5. 已知問題':'K'};
 const CLOSE_HEAD='## 待辦、待決定與已知問題的結案紀錄';
 const ITEM=/^- \*\*([DTK])-(\d{3,}|\?)\*\*/;
+const H_PR='## 2. 進行中的 PR';
+const PR_ITEM=/^- #(\d+)(?!\d)/;
+const NO_PR='- 目前沒有其他還開著的 PR。';
 const MARK=/\s*\[(完成|不做)([^\]]*)\]\s*$/;
 
 // 切成 [{h, lines}]；第一段（標題前）h 是 null
@@ -65,7 +72,8 @@ const pad=n=>String(n).padStart(3,'0');
 /**
  * 純函式：輸入目前的文字，輸出同步後的文字與要做的事。不碰檔案、不叫 git。
  * ctx：{handoff, versions, archives:{檔名:文字}, base（origin/main 的 HANDOFF，可為 null）, ver:{v,b}, sha,
- *       main:{hash, pr}|null（null＝抓不到 git，main commit 那一行不動）, today:'YYYY-MM-DD', check:boolean}
+ *       main:{hash, pr}|null（null＝抓不到 git，main commit 那一行不動）, today:'YYYY-MM-DD', check:boolean,
+ *       merged:[PR 號碼]（origin/main 上「Merge pull request #N」的 N；沒給＝不判斷）}
  * 回傳：{handoff, versions, archives（有改的才放）, changes:[說明], errors:[說明]}
  * check 模式不比對 main commit 是否最新（由 CLI 另外確認是祖先）。
  */
@@ -135,6 +143,30 @@ function sync(ctx){
   if(cut.size)s.lines=s.lines.filter((_,i)=>!cut.has(i));
  }
 
+ // 4. 第 2 段：已合併的 PR 拿掉
+ const gone=[];
+ const ps=secs.find(s=>s.h===H_PR);
+ if(!ps)errors.push('找不到「'+H_PR.slice(3)+'」段');
+ else{
+  const merged=new Set((ctx.merged||[]).map(Number));
+  const cut=new Set();
+  for(const it of itemsOf(ps.lines)){
+   const m=ps.lines[it.start].match(PR_ITEM);
+   if(m&&merged.has(+m[1])){gone.push({pr:+m[1],orig:ps.lines.slice(it.start,it.end)});for(let i=it.start;i<it.end;i++)cut.add(i)}
+  }
+  if(cut.size)ps.lines=ps.lines.filter((_,i)=>!cut.has(i));
+  const items=itemsOf(ps.lines).map(it=>ps.lines[it.start]);
+  if(!items.length&&gone.length){
+   // 這次拿掉以後一條都不剩（本來就空的段落不動，照 RULES 第七節手寫）：放在段落開頭，後面留一個空行
+   const at=ps.lines.findIndex(l=>l.trim()!=='');
+   ps.lines.splice(at<0?0:at,0,NO_PR);if(ps.lines.at(-1)!=='')ps.lines.push('');
+   changes.push('「進行中的 PR」沒有其他還開著的 PR，寫上「'+NO_PR.slice(2)+'」');
+  }else if(items.length>1&&items.includes(NO_PR)){
+   ps.lines=ps.lines.filter(l=>l!==NO_PR);changes.push('「進行中的 PR」有其他 PR，拿掉「'+NO_PR.slice(2)+'」');
+  }
+  for(const g of gone)changes.push(`已合併：#${g.pr} 從「進行中的 PR」拿掉（原文寫進 docs/archive/handoff/${ctx.today.slice(0,7)}.md）`);
+ }
+
  let versions=ctx.versions;
  const archives={};
  if(closed.length&&!errors.length){
@@ -165,6 +197,15 @@ function sync(ctx){
   for(const c of closed)changes.push(`結案：${c.id} ${c.result}（從 HANDOFF 拿掉、寫進 VERSIONS.md 與 docs/archive/handoff/${name}）`);
  }
 
+ if(gone.length&&!errors.length){
+  const name=ctx.today.slice(0,7)+'.md';
+  let a=archives[name]!=null?archives[name]:ctx.archives[name];
+  if(a==null)a='# HANDOFF 封存：'+ctx.today.slice(0,7)+'\n\n依搬走那天的月份分檔。現行的現況與待辦看 `docs/HANDOFF.md`；結案紀錄在 `docs/VERSIONS.md`。\n';
+  if(!a.endsWith('\n'))a+='\n';
+  a+='\n## '+ctx.today+' handoff-sync 搬出（「進行中的 PR」：'+gone.map(g=>'#'+g.pr).join('、')+' 已合併進 main）\n\n'+gone.map(g=>g.orig.join('\n')).join('\n')+'\n';
+  archives[name]=a;
+ }
+
  if(errors.length)return {handoff:ctx.handoff,versions:ctx.versions,archives:{},changes,errors};
  return {handoff:join(secs),versions,archives,changes,errors};
 }
@@ -185,6 +226,14 @@ function mainInfo(root){
 }
 
 // check 模式：main commit 只確認存在、是 HEAD 的祖先；淺層 clone 查不到時只警告（不算通過也不算失敗）
+// origin/main 上所有「Merge pull request #N」的 N（抓得到多少歷史就看多少；淺層 clone 另外警告）
+function mergedPRs(root){
+ if(!inRepo(root))return null;
+ const log=git(root,['log','--format=%s','origin/main']);
+ if(log==null)return null;
+ return [...log.matchAll(/^Merge pull request #(\d+) /gm)].map(m=>+m[1]);
+}
+
 function checkCommit(root,text,errors,warnings){
  const m=text.match(/^- main commit：`([0-9a-f]{7,40})`/m);
  if(!m)return;
@@ -212,8 +261,11 @@ function main(argv){
   ver:JSON.parse(fs.readFileSync(P.ver,'utf8')),
   sha:crypto.createHash('sha256').update(fs.readFileSync(P.index)).digest('hex'),
   main:check?null:mainInfo(root),today,check,
+  merged:mergedPRs(root)||[],
  };
  const r=sync(ctx),warnings=[];
+ if(!inRepo(root)||git(root,['rev-parse','--verify','--quiet','origin/main'])==null)warnings.push('抓不到 origin/main，沒有判斷「進行中的 PR」裡哪些已合併');
+ else if(git(root,['rev-parse','--is-shallow-repository'])==='true')warnings.push('淺層 clone：只看得到抓下來的 '+ctx.merged.length+' 個合併紀錄，更早合併的 PR 判斷不到（需要時 git fetch --depth=100 origin main）');
  if(check)checkCommit(root,ctx.handoff,r.errors,warnings);
  else if(!ctx.main)warnings.push('抓不到 origin/main，main commit 那一行沒有更新（先 git fetch origin main）');
  for(const w of warnings)console.log('警告：'+w);
@@ -230,5 +282,5 @@ function main(argv){
  return 0;
 }
 
-module.exports={sync,split,itemsOf,maxIds,CLOSE_HEAD};
+module.exports={sync,split,itemsOf,maxIds,CLOSE_HEAD,NO_PR,mergedPRs};
 if(require.main===module)process.exitCode=main(process.argv.slice(2));

@@ -37,11 +37,11 @@
 5. **實驗被放棄時，同一個 PR 或下一個 PR 必須拆掉舊做法。**
 6. **改任何節點之前，先跑 `node tools/show-node.cjs <代號>` 看完整定義**（每個欄位、每個選項在哪個檔案哪一行），不只讀局部。
 7. **內容快照基準**：內容是刻意改的才更新，PR 寫原因。純整理時快照只准「函式原文」與「表內順序」兩類差異，要先盤點依順序在跑的程式（`N` 的順序影響抽牌、`EVPOOL` 的順序影響抽事件，`tests/order-lock.test.cjs` 鎖住），並用工具分類證明。刪內容時被刪的路徑逐項列清單，證明沒有其他差異。
-8. **重播與函式效果基準**：重記只限差異已逐項解釋清楚的情況；舊基準先封存、不准覆蓋，差異逐步說明並接進證明鏈（`tests/replay.test.cjs` 檢查接得上）。函式效果基準預設不准重記，主人明確允許才重記，只能用 `tools/fn-effects-diff.cjs --save-new`（`tools/replay-compare.cjs --record` 不會寫 `fn-effects.json`，`tests/replay-record.test.cjs` 擋）。固定種子戰鬥基準（`tests/combat-characterization.test.cjs`）要維持。
+8. **重播與函式效果基準**：重記只限差異已逐項解釋清楚的情況；舊基準先封存、不准覆蓋，差異逐步說明並接進證明鏈（`tests/replay.test.cjs` 檢查接得上）。2026-12-07 起（主人定案）封存不再複製檔案，改在 `tests/baselines/replay/archive/chain.json` 記 git 紀錄（commit、路徑、SHA-256），**commit 必須是 `origin/main` 的祖先**（已合併進 main；只在分支上的 commit 分支刪掉後可能被清掉），用 `tools/archive-ref.cjs` 產生，不是 main 祖先的它會拒絕；做法見 `docs/BASELINES.md` 第二節。函式效果基準預設不准重記，主人明確允許才重記，只能用 `tools/fn-effects-diff.cjs --save-new`（`tools/replay-compare.cjs --record` 不會寫 `fn-effects.json`，`tests/replay-record.test.cjs` 擋）。固定種子戰鬥基準（`tests/combat-characterization.test.cjs`）要維持。
 9. **刪內容**：先用 `node tools/reach-measure.cjs` 實際量測，列清單給主人逐項同意才刪；要留下來作素材的先封存到 `docs/archive/`。
 10. **刪測試或改測試**：PR 逐項列出刪了哪段、測的是哪個被刪的功能；一段測試裡混著別的檢查時，那部分要留下來改成獨立一段。**不准為了讓測試通過去改基準、快照、重播紀錄，也不准刪測試或放寬檢查**；需要改時 PR 逐項說明原因。`tests/guard.test.cjs` 永遠不改。
 11. **舊存檔**：遊戲還沒公開，不做轉換。會讓遊戲當機或空白的舊存檔用 `saveGone` 擋下（選單不給讀、讀檔與多人開房都擋、提示開新局），`tests/save-fixtures.test.cjs` 補檢查；沒用的舊欄位讀檔時忽略或清掉（有兩種以上做法時先問主人）。改存檔結構才在 `migrateG` 加轉換。
-12. **只為證明舊版行為而存在的工具與基準**（例如 `tools/legacy-ev-seed.cjs`、`LEGACY_SEED_GOLDEN`，v0.76.0 已照這一條刪掉）：保留到它第一次因為刻意改動而對不上為止，在那個 PR 一起刪掉（工具、測試段落、相關旗標），照第 10 條逐項列；`tests/baselines/replay/archive/` 裡的證明檔永久保留。**不准為了讓它繼續通過去改它的舊基準。**
+12. **只為證明舊版行為而存在的工具與基準**（例如 `tools/legacy-ev-seed.cjs`、`LEGACY_SEED_GOLDEN`，v0.76.0 已照這一條刪掉）：保留到它第一次因為刻意改動而對不上為止，在那個 PR 一起刪掉（工具、測試段落、相關旗標），照第 10 條逐項列；`tests/baselines/replay/archive/` 裡的證明檔永久保留（2026-12-07 主人同意差異說明檔瘦身：只存不同的步驟和總雜湊，瘦身前的完整版留在 git，`chain.json` 每段的「差異完整版」「函式效果差異完整版」記它的 commit，每週排程確認瘦身檔＝從完整版推出來的；舊基準、舊成品也只留 git 紀錄，見第 8 條）。**不准為了讓它繼續通過去改它的舊基準。**
 13. **刻意改動造成基準不同時**（2026-12-07 主人定案）：先停下來，逐項列出要換的基準和原因回報主人。畫面基準（`tests/baselines/ui/`）要附舊圖、新圖給主人看。主人核准後，只換核准的那幾項。重播、函式效果基準照 `docs/BASELINES.md` 逐項說明，不准直接重記。固定版面截圖要涵蓋 844×390、393×690、1280×720。
 
 ## 四、測試（省流量，只跑需要的）
@@ -66,7 +66,7 @@
 - 列出：版本／Build／上一版、時間、遊戲檔 SHA-256、改了什麼、實際通過的測試、未測試和原因、待主人決定的事。
 - 主人問「是什麼意思」時，直接用遊戲裡的具體例子回答，不重貼工程流程。
 
-## 七、`docs/HANDOFF.md` 的寫法（2026-12-07 主人定案；同日改成半自動）
+## 七、`docs/HANDOFF.md` 的寫法（2026-12-07 主人定案；同日改成半自動；同日第 2 段改成只列其他 PR、已合併自動拿掉）
 1. HANDOFF 只寫現況，固定 5 段，標題和順序不變：`## 1. 目前版本`、`## 2. 進行中的 PR`、`## 3. 待主人決定`、`## 4. 待辦`、`## 5. 已知問題`。每個 PR 是**改寫**這 5 段，不是往後加新段落。
 2. 每版的詳細經過寫在 `docs/VERSIONS.md` 和 `更新說明.txt`，不寫進 HANDOFF。以後開發要用的參考（架構、規則、做法）寫進 `docs/MODULE_MAP.md`、`docs/RULES.md`、`docs/DESIGN.md`、`docs/BASELINES.md`，不放 HANDOFF。
 3. **新增**待決定、待辦、已知問題：照段落寫 `- **D-?**：…`、`- **T-?**：…`、`- **K-?**：…`，不要自己挑號碼。
@@ -78,6 +78,7 @@
    - 把 `?` 換成下一個沒用過的三位數號碼（取 HANDOFF、`origin/main` 的 HANDOFF、`docs/VERSIONS.md`、封存檔裡出現過的最大號碼加 1；結案過的號碼不重用）。
    - 把有結案標記的條目（連同底下縮排的行）從 HANDOFF 拿掉，在 `docs/VERSIONS.md`「待辦、待決定與已知問題的結案紀錄」表加一列，原文（去掉標記；`origin/main` 上寫法不同時也一起存）放進 `docs/archive/handoff/<當月>.md`。
    - 標記寫錯、編號放錯段時報錯，什麼都不改。`node tools/handoff-sync.cjs --check` 只檢查不改，有需要同步的就失敗並列出。
-6. 工具管不到的地方要自己處理：「進行中的 PR」那一段；改掉一條的進度（舊的那一行原文要一字不差放進 `docs/archive/handoff/<搬走那天的年-月>.md` 或 `docs/VERSIONS.md`）；「完成」「不做」以外的結案（例如主人決定改成某個待辦）照舊手動拿掉、封存原文，並在結案紀錄表寫「主人 年-月-日 決定…」。
-7. HANDOFF 超過 30 KB 時測試報告會警告（不會失敗），代表又有東西寫錯地方，要搬走。
-8. 以上由 `tests/handoff.test.cjs` 檢查（比對對象是 `origin/main` 的 HANDOFF；本機抓不到時寫未測試，CI 上直接失敗）。原有 4 項檢查用 `tests/helpers/handoff.cjs` 獨立判斷，不呼叫 `handoff-sync` 的程式；另一項要求 `handoff-sync --check` 通過，等於確認改完有跑過工具。`--check` 不要求 main commit 是最新，只確認它存在、是目前分支的祖先（淺層 clone 查不到時只警告）。
+6. **「進行中的 PR」只列其他還開著的 PR，不寫本 PR**（2026-12-07 主人定案：本 PR 合併後那一行就過時了）。一條寫成 `- #號碼（分支）：…`；沒有其他 PR 時寫 `- 目前沒有其他還開著的 PR。`。`handoff-sync` 讀 `origin/main` 的「Merge pull request #N」合併紀錄，第 2 段裡已合併的 PR（連同底下縮排的行）自動拿掉、原文封存到 `docs/archive/handoff/<當月>.md`，拿到一條都不剩時寫上那一句；`--check` 遇到已合併的 PR 還留著就失敗。淺層 clone 只看得到抓下來的合併紀錄（工具會警告）。
+7. 工具管不到的地方要自己處理：新增其他 PR 的那一行；改掉一條的進度（舊的那一行原文要一字不差放進 `docs/archive/handoff/<搬走那天的年-月>.md` 或 `docs/VERSIONS.md`）；「完成」「不做」以外的結案（例如主人決定改成某個待辦）照舊手動拿掉、封存原文，並在結案紀錄表寫「主人 年-月-日 決定…」。
+8. HANDOFF 超過 30 KB 時測試報告會警告（不會失敗），代表又有東西寫錯地方，要搬走。
+9. 以上由 `tests/handoff.test.cjs` 檢查（比對對象是 `origin/main` 的 HANDOFF；本機抓不到時寫未測試，CI 上直接失敗）。原有 4 項檢查用 `tests/helpers/handoff.cjs` 獨立判斷，不呼叫 `handoff-sync` 的程式；另一項要求 `handoff-sync --check` 通過，等於確認改完有跑過工具。`--check` 不要求 main commit 是最新，只確認它存在、是目前分支的祖先（淺層 clone 查不到時只警告）。第 6 項（已合併的 PR 自動拿掉）另有單元測試、暫存 git 倉庫的指令測試和反向檢查（號碼要完全相同、沒合併的不動）。

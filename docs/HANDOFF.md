@@ -6,10 +6,10 @@
 - 版本：v0.80.0
 - Build：187
 - index.html SHA-256：`c5bc485bec53ec78963fa10e8fb46dcf859fe3b1d6f9a9538da8bf98088c0c2f`
-- main commit：`a5c2d2f`（PR #141 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
+- main commit：`3ff8fcd`（PR #142 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
 
 ## 2. 進行中的 PR
-- #142（`chore/handoff-sync`）：HANDOFF 半自動同步 `tools/handoff-sync.cjs`、`release.py` 升版後自動執行、`tests/handoff.test.cjs` 第 5 項、`docs/RULES.md` 第七節改寫（只改工具、測試、文件，不升版）。等完整測試「總結」，主人說「可以合併」才合併。
+- 目前沒有其他還開著的 PR。
 
 ## 3. 待主人決定
 - **D-001**：貨車警報器沒有聲音。不是載入問題，是沒有汽車警報的素材（v0.80.0 留下）。
@@ -31,7 +31,6 @@
 - **T-010**：麥琪的質詢、「辨識供詞矛盾」、律師證 NPC 加成，地圖重製後再做。
 - **T-011**：三樓卡 `AD3`「把偵測器拆下來」關警報沒有效果（結果有 `audioStop:'firealarm'`，但沒有任何地方為 AD3 播持續的警報聲），旅館重做時處理（主人 2026-12-02）。
 - **T-012**：合成頁的材料格加「詳情」。
-- **T-013**：封存改成指向 git 紀錄（主人 2026-12-07 選 A，下一個 PR）。
 
 ## 5. 已知問題
 - **K-001**：授權待確認：`ng`、`fumble` 兩款音效（處理見 T-001）。

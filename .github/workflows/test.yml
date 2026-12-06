@@ -6,6 +6,8 @@
 #     少一個必要階段、少一份結果、commit 或 index.html SHA-256 對不上、步數被調低，總結都會失敗（見 docs/QA_SYSTEM.md「CI 三個工作與總結」）。
 #   看結果只要看「總結」：它是綠的才算完整測試通過。報告整包上傳成「test-results」（Actions 頁面下載，保留 14 天）。
 # 必要階段與工作清單在 tests/stages.json；tests/ci-workflow.test.cjs 會核對這份設定沒有少工作、總結有等每一個工作。
+# 2026-12-07（HANDOFF T-013）：重播證明鏈的舊基準、舊成品改成指向 git 紀錄，主體工作先跑 tools/archive-fetch.cjs --pr 只抓被引用的 commit；
+#   整條鏈的完整驗證在每週排程 archive-chain.yml。
 # 本機只要跑 FAST（bash tests/run_all.sh fast）；瀏覽器各項交給這裡跑，看結果就好。
 name: 完整測試
 on:
@@ -27,6 +29,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --prefix tests --ignore-scripts
+      - name: 取得封存的舊 commit（只抓 chain.json 引用、每個 PR 要用的那幾個；取不到直接失敗）
+        run: node tools/archive-fetch.cjs --pr
       - name: 原始碼與成品一致性檢查（禁止手改 index.html 或漏跑建置）
         run: node tools/build.cjs --check
       - run: npm install --global playwright@1.58.2

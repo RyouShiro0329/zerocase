@@ -44,7 +44,7 @@
 ## 二、重播基準（`tests/baselines/replay/replay.json`）
 - 30 組固定種子，每一步的動作、遊戲狀態 `G`、全部敘事文字、畫面選項都要和基準相同。測試：`tests/replay.test.cjs`。比對：`node tools/replay-compare.cjs`（`--only N` 只跑一組；`--html 檔 --dump 資料夾` 寫出每一步找差異）。
 - **重記只限差異已逐項解釋清楚的情況**，步驟：
-  1. 舊基準（含 `fn-effects.json`）複製到 `tests/baselines/replay/archive/<舊版本>/`，**不准覆蓋已有的封存**。
+  1. 舊基準（含 `fn-effects.json`）**不再複製**（2026-12-07 起，見下面「二之二」）：用 `node tools/archive-ref.cjs <commit> tests/baselines/replay/replay.json` 產生 git 紀錄（`{commit, 路徑, sha256}`，再加 `名稱`），寫進 `chain.json`；commit 必須是 `origin/main` 的祖先。**不准覆蓋已有的紀錄**。
   2. 用 `tools/replay-diff.cjs` 對新、舊兩份 `index.html` 逐步說明差異，只接受下面四種：
      - `drop`（預設）：畫面選項清單少了看不到的選項（`--drop-choice 代號,…`）。
      - `ev-id`：`G.ev`／`G.evSeen` 從「第幾張」換成事件代號（`--ev-order`）。
@@ -52,11 +52,25 @@
      - `drop-field`：`G` 少了幾個欄位（`--drop-field 欄位,…`）。
      - `combat-rule`：**只適用 v0.76.0**（骰子與連擊規則，主人 2026-12-02 選 A 並收緊；工具擋下其他版本，`chain.json` 只能有一段、寫 `適用版本`）。新版裝記錄鉤子逐步記下實際觸發的規則；每一步相同、或只差死掉的敵人血量是負數（換回 0 後相同），第一個實質差異的那一步新版必須實際觸發第 2、3、4 條。以後改戰鬥規則要另外跟主人定差異說明的方式，不能沿用。
      - `window301`：**只適用 v0.78.0**（301 窗戶捷徑，主人 2026-12-06 選 A；舊的一邊必須是 v0.77.0、新的一邊必須是 v0.78.1，工具擋下其他版本，`chain.json` 只能有一段、寫 `適用版本`）。每一步相同；或動作相同、只差在 v0.78.0 白名單（新增旗標 `sawfireescape`、`rd_rwin` 0→1、四段改寫的固定文字、A6 規則提示換句、窗戶選項 `A1w.2`／`A1w.3`／`A6.3`／`A6.4`／`$win`／`$win2` 以及指向它們的徵兆提示），套用後雜湊完全相同；第一個動作不同的步驟，新版必須是在上一個畫面選了上述窗戶選項，之後連帶不同。以後的內容改動不能沿用。
-  3. 結果（`--out`）放進 `archive/`，在 `archive/chain.json` 加一段（舊基準 → 差異說明 → 新基準）。`tests/replay.test.cjs` 檢查整條鏈接得上，最後一段的新基準就是現在的 `replay.json`。
+  3. 結果（`--out`）用 `tools/archive-slim.cjs` 的 `slim()` 瘦身後放進 `archive/`（完整版先 commit、合併進 main，記成這一段的「差異完整版」），在 `archive/chain.json` 加一段（舊基準 → 差異說明 → 新基準）。`tests/replay.test.cjs` 檢查整條鏈接得上，最後一段的新基準就是現在的 `replay.json`。
   4. 有任何解釋不了的差異，就停下來回報，不重記。
 
+## 二之二、封存做法：指向 git 紀錄（主人 2026-12-07 定案，HANDOFF T-013）
+- **為什麼**：`archive/` 5 天內從 7.7 MB 長到 22 MB，大部分是複製的舊版 `index.html`、`replay.json`，這些本來就在 git 歷史裡；main 已禁止強制推送，歷史不會被改寫，可以當作封存。
+- **紀錄格式**：`chain.json` 每一段的 `舊基準`、`新基準`、`舊成品`、`新成品`、`函式效果舊基準`、`函式效果新基準` 寫 `{"名稱":"v0.77.0/index.html","commit":"<40 碼>","路徑":"index.html","sha256":"<64 碼>"}`；現在用的寫字串 `replay.json`／`fn-effects.json`。`名稱` 是原本封存的資料夾路徑。不在鏈上、測試要用的寫在 `其他封存檔`（附 `用途`）；每個 PR 要用的列在 `每個PR要用的封存檔`。
+- **commit 必須是 `origin/main` 的祖先**（已合併進 main 的歷史；只在分支上的 commit，分支刪掉後 GitHub 可能清掉）。`node tools/archive-ref.cjs <commit> <路徑>` 產生紀錄，不是 main 祖先就拒絕，淺層 clone 判斷不了也拒絕；`--find <檔案>` 在 main 歷史裡找內容相同的檔（優先原本的位置），並印出它來自哪個 PR 的合併。
+- **取檔**：測試用 `tests/helpers/archive-git.cjs`（`AG.load([名稱…])`、`AG.json(紀錄)`）：`git cat-file` 取出、**先驗 SHA-256，不符就失敗**，寫到暫存資料夾給要檔案路徑的工具。本機缺 commit：寫「未測試」，原因寫要先跑 `node tools/archive-fetch.cjs --pr`；CI（`CI=true`）直接失敗。
+- **CI 取得舊 commit**：完整測試的主體工作先跑 `node tools/archive-fetch.cjs --pr`：只對被引用的 commit 做 `git fetch --no-tags --depth=1 --filter=blob:none origin <sha…>`（不抓整段歷史），再把每個檔取出來驗 SHA-256。`tests/helpers/ci-contract.cjs` 擋「主體工作拿掉這一步或放到測試之後」。
+- **兩層驗證**：
+  - 每個 PR（`tests/replay.test.cjs`）：整條鏈的結構（`tests/helpers/archive-chain.cjs` 的 `structure()`：紀錄格式、段與段接得上、子種子前面接對照組、combat-rule／window301 只能一段並綁版本、drop-field 欄位、每段都有完整版）＋最新一段的 `segment()`／`fnSegment()`。`tests/archive-chain.test.cjs`：最新一段的竄改案例全部擋下、取檔驗 SHA-256、`archive-ref` 拒絕非 main 祖先、測試用到的封存檔都在 `--pr` 清單、結構反向案例。
+  - 每週日台北 04:17＋手動觸發（`.github/workflows/archive-chain.yml`，完整歷史）：`node tools/archive-fetch.cjs --all --check-main`，再 `node --test tests/archive-chain-full.cjs`：每一段、瘦身檔＝從完整版推出來的、每個 commit 都是 main 的祖先、檢查力對照（`tools/archive-equivalence.cjs`）。檔名不是 `*.test.cjs`，`run_all.sh` 不會在 PR 跑它。
+- **差異說明檔瘦身**（`tools/archive-slim.cjs`）：拿掉可以從基準推出來的「刪除前／刪除後逐步雜湊」、頂層「差異清單」（要看用 `node tools/archive-slim.cjs --list <差異檔>`）、函式差異的完整結果陣列（換成每個函式的總雜湊）；reading-pace 的逐步證明拿掉「舊雜湊／新雜湊」，成對雜湊兩邊相同只存一個值（不同就存兩個，測試擋下）。不同的步驟、每一步的說明、總雜湊都保留。檢查改成「基準總雜湊＝逐步雜湊接起來的 SHA-256」「差異檔總雜湊＝基準總雜湊」「從兩份基準算出哪些步驟不同，必須和差異檔列的完全一致」。
+- **檢查力相同的證明**：`node tools/archive-equivalence.cjs` 把同一組 20 種竄改丟給舊檢查（PR #142 合併時的 `tests/replay.test.cjs` 原文，讀完整檔）與新檢查，7 段共 86 項兩邊都擋下、沒竄改兩邊都通過；結果在 `docs/qa/archive-git/equivalence.md`。
+- **轉換紀錄**（2026-12-07）：每個 commit 都來自 PR 的合併：`d80337a` #111、`5304fdf` #117、`2451ba0` #118、`535dc37` #119、`8992d2b` #127、`92d4445` #128、`7a4a913` #129、`8b1a7ad` #135、`a0b6dec` #136、`3ff8fcd` #142（瘦身前的完整差異檔）。對應的名稱見 `chain.json`；`tests/archive-chain-full.cjs` 每週印出同一份對照。
+- `archive/v0.75.7/evpool-order.json` 不是複製檔（`tools/replay-diff.cjs` 直接讀的資料），留在倉庫。
+
 ### v0.76.0 戰鬥差異工具的固定測試素材（主人 2026/12/03 定案）
-- `tests/baselines/replay/archive/v0.76.0/index.html` 是 `git show 8992d2b:index.html` 原封封存；SHA-256 必須為 `567419cf6da98112b69354f1660f74702e66cf8a53e328f0684a23f1803f8b8d`。`tests/replay-diff-combat-rule.test.cjs` 載入前先驗雜湊，不對立即失敗。
+- 封存名稱 `v0.76.0/index.html`（2026-12-07 起只留 git 紀錄 `8992d2b:index.html`，見二之二）；SHA-256 必須為 `567419cf6da98112b69354f1660f74702e66cf8a53e328f0684a23f1803f8b8d`。`tests/replay-diff-combat-rule.test.cjs` 載入前先驗雜湊，不對立即失敗。
 - 三個歷史測試只讀這份成品，不讀目前根目錄 `index.html`。第三個「對照」的總雜湊只比既有 `archive/v0.76.0-combat-rule-diff.json` 的 `刪除後總雜湊`，不比會隨未來版本更新的 `replay.json`。
 - 所有原斷言、三個測試段落、反向案例、工具「只適用 v0.76.0」限制都保留；不重記或覆蓋任何既有基準。修正與音效整合分成兩個 commit。
 - 本次用目前 v0.76.1 執行三項皆通過；暫存副本實際執行 `release.py patch` 到 v0.76.2 後三項仍通過。記憶體內竄改封存一個位元組會被 SHA-256 擋下，磁碟封存沒有修改。
@@ -76,11 +90,11 @@
 
 ## 五、只為證明舊版行為而存在的工具
 - 目前沒有。`tools/legacy-ev-seed.cjs`、`tests/combat-characterization.test.cjs` 的 `LEGACY_SEED_GOLDEN` 和用它的那一段測試、`tools/replay-compare.cjs --legacy-ev-seed`、`tools/replay-diff.cjs` 的 `--kind seed`／`--old-legacy-ev-seed`／`--new-legacy-ev-seed`：v0.76.0 改了戰鬥規則，對照組實際跑出來和 v0.75.7 的基準對不上，照這一條在同一個 PR 刪掉（`--kind ev-id` 用的 v0.75.7 事件順序改由 `replay-diff.cjs` 直接讀 `archive/v0.75.7/evpool-order.json`）。
-- 保留到它第一次因為刻意改動（例如改了 `doChoice`／`reseed`）而對不上為止，在那個 PR 一起刪掉，逐項列在 PR。`archive/` 裡的證明檔永久保留。
+- 保留到它第一次因為刻意改動（例如改了 `doChoice`／`reseed`）而對不上為止，在那個 PR 一起刪掉，逐項列在 PR。`archive/` 裡的證明檔永久保留（差異說明檔已瘦身，完整版在 git，見二之二）。
 - **不准為了讓它繼續通過去改它的舊基準。**
 
 ## 六、v0.76.2 閱讀節奏的嚴格對照（主人於 PR #129 開發對話核可）
-- `node tools/exploration-reading-diff.cjs --old tests/baselines/replay/archive/v0.76.1/index.html --new tests/baselines/replay/archive/v0.76.2/index.html --base tests/baselines/replay/archive/v0.76.1/replay.json --out <差異.json> [--save-new <新版紀錄.json>]`。
+- （2026-12-07 起舊檔只在 git：先用 `AG.file('v0.76.1/index.html')` 等取出到暫存檔）`node tools/exploration-reading-diff.cjs --old <v0.76.1/index.html> --new <v0.76.2/index.html> --base <v0.76.1/replay.json> --out <差異.json> [--save-new <新版紀錄.json>]`。
 - 只適用這兩個歷史版本，不對未來根目錄成品綁版本。舊成品 SHA-256 固定 e95df50d9364ca89f5a8acdf4adc731c173b5639fd835c110c3dfc31223b4716；新成品雜湊見差異檔。舊 replay／fn-effects 原封保留，不覆蓋。
 - 舊版先與原基準逐步雜湊相同才可對照；每個原動作對齊新增至多一次純閱讀確認，完整G、RSTATE、選項與非格式敘述必須一致。G只統一無等待的gw未設／null；內容雜湊排序物件鍵但不動陣列與值，原始完整紀錄不變。
 - 30組、5446原動作＋2417閱讀確認；所有新增步驟仍完整記錄。新原始紀錄7863步與差異檔接進chain.json，replay.test.cjs逐步檢查，未說明的數值／文字／選項／亂數改動由反向測試擋下。
@@ -92,7 +106,7 @@
 - 原30組未走到這個獨立純分頭分支，另外使用原場景A4b，對照前一候選與新版完成閱讀後的全部G及敘述；只多閱讀提示與無等待gw未設／null，不放寬數值檢查。原歷史成品與差異檔不覆蓋。
 
 ## 七、v0.78.0 301 窗戶捷徑的基準更新（主人 2026-12-06 選 A：只補基準與證明，不改遊戲程式）
-- 封存：`archive/v0.77.0/index.html`＝`git show 8b1a7ad:index.html`（SHA-256 `c7d80830ccc7f1c20d296f10e54d6cc7c22d067ff59c74bfa6cee067499f13c0`），`archive/v0.78.1/index.html`＝`git show a0b6dec:index.html`（SHA-256 `99205857042ecb369a495c57e49cf2eb26be8342b054adafad9af3fd1ffd54d6`）。舊 `replay.json`／`fn-effects.json` 和既有封存 `archive/v0.76.2/replay.json`、`archive/v0.75.11/fn-effects.json` 逐位元相同，`chain.json` 前兩段的路徑改指那兩份封存（內容不變），再接新的一段。
+- 封存（2026-12-07 起只留 git 紀錄，路徑寫法照當時；見二之二）：`archive/v0.77.0/index.html`＝`git show 8b1a7ad:index.html`（SHA-256 `c7d80830ccc7f1c20d296f10e54d6cc7c22d067ff59c74bfa6cee067499f13c0`），`archive/v0.78.1/index.html`＝`git show a0b6dec:index.html`（SHA-256 `99205857042ecb369a495c57e49cf2eb26be8342b054adafad9af3fd1ffd54d6`）。舊 `replay.json`／`fn-effects.json` 和既有封存 `archive/v0.76.2/replay.json`、`archive/v0.75.11/fn-effects.json` 逐位元相同，`chain.json` 前兩段的路徑改指那兩份封存（內容不變），再接新的一段。
 - 重播：`node tools/replay-diff.cjs --kind window301 --old tests/baselines/replay/archive/v0.77.0/index.html --new tests/baselines/replay/archive/v0.78.1/index.html --out tests/baselines/replay/archive/v0.78.0-window301-diff.json`。28 組完全相同；第 1 組前 12 步只差白名單、第 12 步選了 `$win`；第 21 組前 2 步只差白名單、第 2 步選了 `A1w.3`。v0.77.0 這一邊和舊基準逐步雜湊相同；新的 `replay.json` 用 `replay-compare.cjs --record` 記，和工具 `--save-new` 的紀錄完全相同；v0.78.0（6afdd7c）的成品對新基準重播也逐步相同。
 - 函式效果：`node tools/fn-effects-diff.cjs --kind window301 --old …v0.77.0… --new …v0.78.1… --base tests/baselines/replay/archive/v0.75.11/fn-effects.json --out tests/baselines/replay/archive/v0.78.0-window301-fn-diff.json --save-new tests/baselines/replay/fn-effects.json`：119 個函式 × 24 組狀態只有 `A6.onEnter` 第 20 組不同，拿掉舊版規則提示和它寫的 `rdn_rwin` 後逐字相同；旗標清單沿用舊基準。
 - 反向測試：`tests/replay-diff-window301.test.cjs`（版本拒絕、改無關文字／多一個旗標／別的節點 onEnter 都必須判定為沒有解釋的差異、白名單單元檢查）。

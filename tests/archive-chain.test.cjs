@@ -1,0 +1,95 @@
+// 封存改成指向 git 紀錄的檢查（主人 2026-12-07 定案，HANDOFF T-013）——每個 PR 都跑
+// 1. 反向案例：最新一段套用 tools/archive-equivalence.cjs 的竄改案例，新檢查每一項都要擋下（整條鏈每一段、和舊檢查的對照在每週排程 tests/archive-chain-full.cjs）
+// 2. 取檔：SHA-256 不符一定失敗；缺 commit 本機寫未測試、CI 直接失敗
+// 3. tools/archive-ref.cjs：不是 origin/main 祖先的 commit 一律拒絕；淺層 clone 判斷不了也拒絕
+// 4. 每個 PR 要用的封存檔：測試檔 AG.load([...]) 用到的名稱都在 chain.json「每個PR要用的封存檔」或最新一段裡（CI 只抓這些）
+// 5. 結構反向案例：舊檔寫回路徑字串、同一個名稱兩種紀錄、子種子前面沒有對照組、段與段接不上、沒有完整版，都必須失敗
+const test=require('node:test'),assert=require('node:assert');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),cp=require('node:child_process');
+const AG=require('./helpers/archive-git.cjs'),CH=require('./helpers/archive-chain.cjs');
+const AR=require('../tools/archive-ref.cjs'),AF=require('../tools/archive-fetch.cjs');
+const ROOT=path.join(__dirname,'..');
+const ch=AG.chain(),last=ch.紀錄.at(-1);
+
+test('反向案例：最新一段的竄改每一項都擋下，沒竄改時通過',t=>{
+ const EQ=require('../tools/archive-equivalence.cjs');
+ let store;
+ try{store=EQ.newStore([last])}catch(e){if(e instanceof AG.Missing&&!AG.inCI()){t.skip('未測試：'+e.message);return}throw e}
+ assert.doesNotThrow(()=>EQ.runNew(store,ch.紀錄,[last]));
+ const r=EQ.mutateNew(last,store);
+ assert.ok(r.length>=15,'最新一段套用的竄改案例太少：'+r.length);
+ const miss=r.filter(x=>!x.訊息);
+ assert.deepEqual(miss.map(x=>x.id+' '+x.說明),[],'這些竄改沒有被擋下');
+ // 沒有讀不到檔這種假的「擋下」
+ for(const x of r)assert.ok(!/讀不到/.test(x.訊息),x.id+' 是因為讀不到檔才失敗：'+x.訊息);
+});
+
+test('取檔：SHA-256 不符一定失敗；缺 commit 本機寫未測試、CI 直接失敗',()=>{
+ const good=AG.named('v0.77.0/index.html');
+ assert.throws(()=>AG.buf({...good,名稱:'測試',sha256:'0'.repeat(64)}),e=>!(e instanceof AG.Missing)&&/SHA-256 不符/.test(e.message));
+ assert.throws(()=>AG.buf({...good,commit:good.commit.slice(0,7)}),/完整 40 碼/);
+ const gone={名稱:'不存在',commit:'0'.repeat(40),路徑:'index.html',sha256:'1'.repeat(64)};
+ assert.throws(()=>AG.buf(gone),AG.Missing);
+ const ci=process.env.CI;
+ try{
+  // load() 只認 chain.json 裡的名稱；用假的 index 測不到，所以直接測判斷式：本機回傳未測試、CI 丟錯
+  delete process.env.CI;
+  const local=(()=>{try{AG.buf(gone)}catch(e){if(e instanceof AG.Missing&&!AG.inCI())return '未測試';throw e}})();
+  assert.equal(local,'未測試');
+  process.env.CI='true';
+  assert.throws(()=>{try{AG.buf(gone)}catch(e){if(e instanceof AG.Missing&&!AG.inCI())return;throw e}},AG.Missing);
+ }finally{if(ci===undefined)delete process.env.CI;else process.env.CI=ci}
+});
+
+test('archive-ref：不是 origin/main 祖先的 commit 一律拒絕；淺層 clone 判斷不了也拒絕',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'zc-aref-'));
+ const g=(...a)=>cp.execFileSync('git',a,{cwd:dir,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+ try{
+  g('init','-q','-b','main');g('config','user.email','t@t');g('config','user.name','t');
+  fs.writeFileSync(path.join(dir,'a.txt'),'一');g('add','.');g('commit','-q','-m','一');const A=g('rev-parse','HEAD');
+  g('checkout','-q','-b','topic');fs.writeFileSync(path.join(dir,'a.txt'),'二');g('commit','-q','-am','二');const B=g('rev-parse','HEAD');
+  g('update-ref','refs/remotes/origin/main',A);
+  const r=AR.makeRef(A,'a.txt',dir);
+  assert.equal(r.commit,A);assert.equal(r.sha256,AR.sha256(Buffer.from('一')));
+  assert.throws(()=>AR.makeRef(B,'a.txt',dir),/不是 origin\/main 的祖先/);
+  // 合併進 main 之後就可以
+  g('update-ref','refs/remotes/origin/main',B);assert.equal(AR.makeRef(B,'a.txt',dir).commit,B);
+  // 淺層 clone：判斷不了一律拒絕
+  const sh=dir+'-shallow';cp.execFileSync('git',['clone','-q','--depth=1','--branch','main','file://'+dir,sh]);
+  const gs=(...a)=>cp.execFileSync('git',a,{cwd:sh,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+  gs('fetch','-q','--depth=1','origin','topic');gs('update-ref','refs/remotes/origin/main',gs('rev-parse','HEAD'));
+  assert.throws(()=>AR.makeRef(gs('rev-parse','FETCH_HEAD'),'a.txt',sh),/淺層 clone 判斷不了|不是 origin\/main 的祖先/);
+  fs.rmSync(sh,{recursive:true,force:true});
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+ // 命令列也一樣拒絕（結束碼 2）
+ const r=cp.spawnSync(process.execPath,[path.join(ROOT,'tools/archive-ref.cjs'),'0'.repeat(40),'index.html'],{cwd:ROOT,encoding:'utf8'});
+ assert.equal(r.status,2);assert.match(r.stderr,/archive-ref 拒絕/);
+});
+
+test('每個 PR 要用的封存檔：測試檔用到的名稱都會被 archive-fetch --pr 抓到',()=>{
+ const want=new Set(AF.wanted('pr').map(r=>r.名稱));
+ const used=[];
+ for(const f of fs.readdirSync(__dirname).filter(f=>f.endsWith('.test.cjs'))){
+  const src=fs.readFileSync(path.join(__dirname,f),'utf8');
+  for(const m of src.matchAll(/AG\.load\(\[([^\]]*)\]\)/g))for(const n of m[1].matchAll(/'([^']+)'/g))used.push([f,n[1]]);
+ }
+ assert.ok(used.length>=10,'找到的封存檔用量太少，掃描可能壞了：'+used.length);
+ assert.deepEqual(used.filter(([,n])=>!want.has(n)).map(x=>x.join('：')),[],'這些測試用到的封存檔不在 --pr 會抓的清單裡');
+ // 最新一段的每一筆紀錄都在 --pr 清單裡
+ for(const k of AG.REF_KEYS)if(AG.isRef(last[k]))assert.ok(want.has(last[k].名稱),k);
+ // --all 涵蓋每一個名稱
+ assert.equal(AF.wanted('all').length,Object.keys(AG.index()).length);
+});
+
+test('結構反向案例：舊檔寫回路徑、名稱兩種紀錄、子種子沒接對照組、段接不上、沒有完整版，都失敗',()=>{
+ assert.doesNotThrow(()=>CH.structure(ch));
+ const bad=f=>{const c=structuredClone(ch);f(c);return c};
+ assert.throws(()=>CH.structure(bad(c=>{c.紀錄[0].舊基準='archive/v0.75.6/replay.json'})),/舊檔要寫成 git 紀錄/);
+ assert.throws(()=>CH.structure(bad(c=>{c.紀錄[1].舊基準={...c.紀錄[1].舊基準,sha256:'0'.repeat(64)}})),/兩種不同的紀錄|接不上/);
+ assert.throws(()=>CH.structure(bad(c=>{c.紀錄[1].種類='drop'})),/子種子那一段前面沒有接對照組/);
+ assert.throws(()=>CH.structure(bad(c=>{c.紀錄[3].舊基準=c.紀錄[0].舊基準})),/接不上/);
+ assert.throws(()=>CH.structure(bad(c=>{delete c.紀錄[2].差異完整版})),/差異完整版/);
+ assert.throws(()=>CH.structure(bad(c=>{delete c.紀錄.at(-1).函式效果差異完整版})),/函式效果差異完整版/);
+ assert.throws(()=>CH.structure(bad(c=>{c.紀錄.push(structuredClone(c.紀錄[4]))})),/combat-rule 只能用一次|接不上/);
+ assert.throws(()=>CH.structure(bad(c=>{c.每個PR要用的封存檔.push('不存在/index.html')})),/不在 chain\.json/);
+});

@@ -1,0 +1,150 @@
+// 重播基準證明鏈的檢查（主人 2026-12-07 定案，HANDOFF T-013：封存改成指向 git 紀錄、差異說明檔瘦身）
+// 原本寫在 tests/replay.test.cjs 的斷言原樣搬過來，只改兩件事：
+//   1. 舊基準、新基準、舊成品、新成品、函式效果基準：chain.json 寫 {名稱, commit, 路徑, sha256} 的，用 tests/helpers/archive-git.cjs 從 git 取出（先驗 SHA-256）；
+//      寫字串的（replay.json、fn-effects.json、差異檔）照舊讀倉庫裡的檔。
+//   2. 差異檔瘦身（tools/archive-slim.cjs）後沒有逐步雜湊清單：原本「差異檔的逐步清單＝基準的逐步清單」改成
+//      「基準自己的總雜湊＝sha256(逐步雜湊接起來)」＋「差異檔的總雜湊＝基準的總雜湊」＋「從兩份基準算出哪些步驟不同，必須和差異檔列的步驟完全一致」。
+// 分兩層（主人 2026-12-07）：每個 PR 跑 structure()（整條鏈的結構，不用 git）＋最新一段的 segment()／fnSegment()；
+// 每週排程（tests/archive-chain-full.cjs）跑每一段，加上「瘦身檔＝從完整版推出來的」「每個 commit 都是 origin/main 的祖先」。
+'use strict';
+const assert=require('node:assert');
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const AG=require('./archive-git.cjs');
+const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const rdRepo=p=>JSON.parse(fs.readFileSync(path.join(AG.DIR,p),'utf8'));
+
+// 整條鏈的結構：不用 git，每個 PR 都跑
+function structure(ch){
+ const chain=ch.紀錄;
+ assert.ok(chain.length>=1);
+ AG.index(ch); // 同一個名稱不能有兩種紀錄
+ for(const [i,c] of chain.entries()){
+  for(const k of AG.REF_KEYS.concat(AG.FULL_KEYS)){const v=c[k];if(v===undefined)continue;
+   if(typeof v==='string'){assert.ok(['replay.json','fn-effects.json'].includes(v),`第 ${i+1} 段「${k}」只能是現在用的 replay.json／fn-effects.json，舊檔要寫成 git 紀錄`);continue}
+   assert.ok(AG.isRef(v)&&/^[0-9a-f]{40}$/.test(v.commit)&&/^[0-9a-f]{64}$/.test(v.sha256)&&v.路徑&&v.名稱,`第 ${i+1} 段「${k}」的紀錄格式不對`)}
+  assert.ok(AG.isRef(c.差異完整版),`第 ${i+1} 段沒有「差異完整版」（瘦身檔要指回 git 完整版）`);
+  if(c.函式效果差異)assert.ok(AG.isRef(c.函式效果差異完整版),`第 ${i+1} 段沒有「函式效果差異完整版」`);
+ }
+ for(const n of ch.每個PR要用的封存檔||[])assert.ok(AG.index(ch)[n],'每個PR要用的封存檔 '+n+' 不在 chain.json');
+ // 段與段接得上：前一段的新基準就是這一段的舊基準
+ chain.forEach((c,i)=>{if(i)assert.ok(same(chain[i-1].新基準,c.舊基準),`第 ${i} 段的新基準和第 ${i+1} 段的舊基準不同（接不上）`)});
+ // 子種子那一段（沒辦法逐步列出差異）前面一定要緊接著「事件編號換成代號」那一段，而且那一段的新基準就是子種子那一段的舊基準（對照組）
+ chain.forEach((c,i)=>{if((c.種類||'drop')==='seed'){const p=chain[i-1];assert.ok(p&&p.種類==='ev-id'&&same(p.新基準,c.舊基準),'子種子那一段前面沒有接對照組的證明')}});
+ // combat-rule 只適用 v0.76.0：全部只能有一段，綁定版本，以後不能沿用
+ const cr=chain.filter(c=>c.種類==='combat-rule');assert.ok(cr.length<=1,'combat-rule 只能用一次（v0.76.0）');
+ for(const c of cr){const d=rdRepo(c.差異);assert.equal(c.適用版本,'v0.76.0');assert.equal(d.適用版本,'v0.76.0');assert.equal(d.新版本,'v0.76.0');assert.equal(d.舊版本,'v0.75.11')}
+ // window301 只適用 v0.78.0：全部只能有一段，綁定版本，以後不能沿用
+ const w3=chain.filter(c=>c.種類==='window301');assert.ok(w3.length<=1,'window301 只能用一次（v0.78.0）');
+ for(const c of w3){const d=rdRepo(c.差異);assert.equal(c.適用版本,'v0.78.0');assert.equal(d.適用版本,'v0.78.0');assert.equal(d.新版本,'v0.78.1');assert.equal(d.舊版本,'v0.77.0')}
+ // 最後一段的新基準就是現在用的 replay.json
+ assert.equal(chain.at(-1).新基準,'replay.json');
+ // drop-field 那一段：差異說明允許拿掉的欄位就是 chain.json 列的
+ for(const c of chain.filter(c=>c.種類==='drop-field')){const d=rdRepo(c.差異);assert.ok(Array.isArray(c.拿掉的欄位)&&c.拿掉的欄位.length);assert.deepEqual(d.允許拿掉的欄位,c.拿掉的欄位)}
+ const fc=chain.filter(c=>c.函式效果差異);
+ if(fc.length)assert.equal(fc.at(-1).函式效果新基準,'fn-effects.json','最後一次重記的函式效果新基準就是現在用的 fn-effects.json');
+ fc.forEach((c,i)=>{if(i)assert.ok(same(fc[i-1].函式效果新基準,c.函式效果舊基準),'函式效果基準的前後兩段接不上')});
+}
+
+// 載入器：J(值) → 解析後的 JSON；H(紀錄) → 內容的 SHA-256（從 git 取出並驗過）
+const J0=x=>AG.isRef(x)?AG.json(x):rdRepo(x);
+const H0=x=>sha(AG.buf(x));
+
+// 從兩份逐步雜湊算出哪些步驟不同（位置對齊；長度不同時多出來的也算）
+const diffSteps=(a,b)=>{const out=[];for(let i=0;i<Math.max(a.length,b.length);i++)if(a[i]!==b[i])out.push(i);return out};
+
+// 重播鏈的一段
+function segment(c,J=J0,H=H0){
+ const old=J(c.舊基準).紀錄,nu=J(c.新基準).紀錄,d=J(c.差異);
+ assert.deepEqual(d.沒有解釋的差異,[],c.差異+' 有沒有解釋的差異');
+ assert.equal(d.組.length,30);assert.equal(old.length,30);assert.equal(nu.length,30);
+ // 基準本身：總雜湊＝逐步雜湊接起來的 SHA-256（差異檔不再存逐步清單，靠這一條把總雜湊和每一步綁在一起）
+ for(const [w,b] of [['舊基準',old],['新基準',nu]])for(const x of b)assert.equal(x.all,sha(x.steps.join('')),`${w}第 ${x.id} 組的總雜湊和逐步雜湊對不上`);
+ const kind=c.種類||'drop';assert.equal(d.種類||'drop',kind,c.差異+' 的種類和 chain.json 不同');
+ for(const r of d.組){const o=old.find(x=>x.id===r.id),n=nu.find(x=>x.id===r.id);
+  assert.ok(o&&n,c.差異+' 第 '+r.id+' 組在基準裡找不到');
+  assert.equal(r.刪除前總雜湊,o.all,c.差異+' 第 '+r.id+' 組接不上舊基準');assert.equal(r.刪除後總雜湊,n.all,c.差異+' 第 '+r.id+' 組接不上新基準');
+  assert.ok(!('刪除前逐步雜湊' in r)&&!('刪除後逐步雜湊' in r),c.差異+' 沒有瘦身（tools/archive-slim.cjs）');
+  if(kind==='reading-pace'){
+   assert.equal(c.適用版本,'v0.76.2');assert.equal(d.適用版本,'v0.76.2');assert.equal(d.舊版本,'v0.76.1');assert.equal(d.新版本,'v0.76.2');
+   assert.equal(r.逐步證明.length,o.steps.length);let cursor=0,added=0;
+   for(const [i,s] of r.逐步證明.entries()){
+    assert.equal(s.舊步,i);assert.equal(s.新步[0],cursor);
+    assert.equal(s.新步[1]-s.新步[0],s.閱讀確認?1:0);assert.ok(s.新步[1]<n.steps.length,`第 ${r.id} 組第 ${i} 步的新步超出新基準`);
+    // 瘦身：兩邊相同只存一個值；存成兩個就是不同（原本的「[0] 等於 [1]」）
+    for(const k of ['狀態雜湊','選項雜湊','敘述雜湊']){assert.ok(!Array.isArray(s[k]),`第 ${r.id} 組第 ${i} 步 ${k} 不同`);assert.match(s[k],/^[a-f0-9]{64}$/)}
+    assert.ok(!Array.isArray(s.亂數狀態)&&s.亂數狀態!==undefined,`第 ${r.id} 組第 ${i} 步 亂數狀態 不同`);
+    assert.equal(s.閱讀提示數,s.閱讀確認?1:0);assert.ok(Number.isInteger(s.標題數)&&s.標題數>=0);
+    if(s.閱讀確認)added++;cursor=s.新步[1]+1;
+   }
+   assert.equal(added,r.閱讀確認數);assert.equal(cursor,n.steps.length);assert.equal(n.steps.length,o.steps.length+added);
+   for(const [p,hash] of [[c.舊成品,d.舊成品SHA256],[c.新成品,d.新成品SHA256]])assert.equal(H(p),hash);
+   assert.equal(d.舊成品SHA256,'e95df50d9364ca89f5a8acdf4adc731c173b5639fd835c110c3dfc31223b4716');
+   continue;
+  }
+  if(kind==='seed'){
+   // 事件子種子改用代號（技術債第 4 步刪除 PR（二））：同一份遊戲，對照組對正式版。第一個不同的步驟之前逐步相同，那一步一定是在事件裡做選擇
+   if(r.刪除前總雜湊===r.刪除後總雜湊){assert.equal(r.子種子,null);assert.equal(r.相同步數,o.steps.length);continue}
+   assert.ok(r.子種子&&r.子種子.在事件裡做選擇,'第 '+r.id+' 組第一個不同的步驟不是在事件裡做選擇');
+   const k=r.子種子.第一個不同的步驟;assert.equal(r.相同步數,k);
+   assert.deepEqual(o.steps.slice(0,k),n.steps.slice(0,k),'第 '+r.id+' 組在第一次在事件裡做選擇之前就不同');assert.notEqual(o.steps[k],n.steps[k]);
+   continue}
+  if(kind==='window301'){
+   // v0.78.0 301 窗戶捷徑（主人 2026-12-06 選 A）：舊 v0.77.0、新 v0.78.1，綁定兩份成品的 SHA-256。
+   const W_CH=['A1w.2','A1w.3','A6.3','A6.4','$win','$win2'],W_TX=['N.A1.c[0].ok.t','N.A1w.t','N.A1m.c[1].ok.t','N.A1d.c[0].ok.t'],W_FLAG=['sawfireescape 新增','rd_rwin 0→1'];
+   assert.equal(c.適用版本,'v0.78.0');assert.equal(d.適用版本,'v0.78.0');assert.equal(d.舊版本,'v0.77.0');assert.equal(d.新版本,'v0.78.1');
+   assert.deepEqual(d.允許新增的旗標,['sawfireescape']);assert.deepEqual(d.允許改成固定值的旗標,{rd_rwin:1});assert.deepEqual(d.允許的選項代號,W_CH);assert.deepEqual(d.文字白名單,W_TX);
+   for(const [p,hash] of [[c.舊成品,d.舊成品SHA256],[c.新成品,d.新成品SHA256]])assert.equal(H(p),hash);
+   assert.equal(d.舊成品SHA256,'c7d80830ccc7f1c20d296f10e54d6cc7c22d067ff59c74bfa6cee067499f13c0');assert.equal(d.新成品SHA256,'99205857042ecb369a495c57e49cf2eb26be8342b054adafad9af3fd1ffd54d6');
+   const k=r.分歧?r.分歧.步:o.steps.length;
+   assert.equal(r.相同步數+r.白名單步驟.length,k,'第 '+r.id+' 組在第一個動作不同的步驟之前的步數對不上');
+   for(let i=0;i<k;i++){const s=r.白名單步驟.find(x=>x.步===i);
+    if(o.steps[i]===n.steps[i]){assert.equal(s,undefined);continue}
+    assert.ok(s&&s.一致&&s.刪除前雜湊===o.steps[i]&&s.刪除後雜湊===n.steps[i],'第 '+r.id+' 組第 '+i+' 步不是只差在 v0.78.0 白名單');
+    const u=s.套用;assert.ok(u.旗標.length||u.文字.length||u.規則提示||u.選項.length||u.窗戶選項的徵兆,'第 '+r.id+' 組第 '+i+' 步沒有套用任何白名單');
+    assert.ok(u.旗標.every(x=>W_FLAG.includes(x))&&u.文字.every(x=>W_TX.includes(x))&&u.選項.every(x=>W_CH.includes(x)),'第 '+r.id+' 組第 '+i+' 步套用了白名單以外的項目');
+    assert.deepEqual(Object.keys(u).filter(x=>!['旗標','文字','規則提示','選項','窗戶選項的徵兆'].includes(x)),[])}
+   if(r.分歧){assert.ok(k>=1&&r.分歧.是窗戶選項&&W_CH.includes(r.分歧.代號)&&r.分歧.畫面在第幾步<k,'第 '+r.id+' 組第一個動作不同的步驟不是選了 v0.78.0 的窗戶選項');assert.notEqual(o.steps[k],n.steps[k])}
+   else assert.equal(o.steps.length,n.steps.length);
+   continue}
+  if(kind==='combat-rule'){
+   // v0.76.0 骰子與連擊規則：相同、只差負血量（換回 0 後等於舊的那一步），第一個實質差異的那一步新版實際觸發第 2、3、4 條
+   const k=r.第一個規則差異?r.第一個規則差異.步:o.steps.length;
+   assert.equal(r.相同步數+r.負血量步驟.length,k,'第 '+r.id+' 組在第一個實質差異之前的步數對不上');
+   for(let i=0;i<k;i++)if(o.steps[i]!==n.steps[i]){const s=r.負血量步驟.find(x=>x.步===i);assert.ok(s&&s.一致&&s.換回0後雜湊===o.steps[i]&&s.負血量.length&&s.負血量.every(x=>x.血量<0),'第 '+r.id+' 組第 '+i+' 步不是只差負血量')}
+   if(r.第一個規則差異){assert.ok(r.第一個規則差異.觸發.length&&r.第一個規則差異.觸發.every(e=>[2,3,4].includes(e.條)),'第 '+r.id+' 組第一個實質差異沒有實際觸發第 2、3、4 條');assert.notEqual(o.steps[k],n.steps[k])}
+   else assert.equal(o.steps.length,n.steps.length);
+   continue}
+  assert.equal(r.相同步數+r.差異步驟.length,o.steps.length,'第 '+r.id+' 組步數對不上');
+  // 瘦身後補上：差異檔列的步驟＝兩份基準實際不同的步驟，每一步的前後雜湊就是基準的那一步
+  assert.deepEqual(r.差異步驟.map(s=>s.步),diffSteps(o.steps,n.steps),'第 '+r.id+' 組差異檔列的步驟和基準實際不同的步驟不一致');
+  for(const s of r.差異步驟)assert.ok(s.刪除前雜湊===o.steps[s.步]&&s.刪除後雜湊===n.steps[s.步],'第 '+r.id+' 組第 '+s.步+' 步的雜湊和基準不同');
+  for(const s of r.差異步驟){
+   if(kind==='ev-id'){assert.ok(s.一致,'第 '+r.id+' 組第 '+s.步+' 步事件編號換成代號後仍不同');assert.ok(s.換成代號&&(s.換成代號.ev||s.換成代號.evSeen))}
+   else if(kind==='drop-field'){assert.ok(s.一致,'第 '+r.id+' 組第 '+s.步+' 步拿掉欄位後仍不同');assert.ok(s.拿掉的欄位&&Object.keys(s.拿掉的欄位).length&&Object.keys(s.拿掉的欄位).every(k=>c.拿掉的欄位.includes(k)),'第 '+r.id+' 組第 '+s.步+' 步拿掉的欄位不在 chain.json 列的範圍裡')}
+   else{assert.ok(s.一致,'第 '+r.id+' 組第 '+s.步+' 步拿掉後仍不同');assert.ok(s.拿掉看不到的選項.length>0)}}}
+}
+
+// 函式效果基準重記過的那一段：舊基準 → 差異說明 → 新基準接得上（旗標清單相同、每一筆差異都只是拿掉列出的欄位）
+function fnSegment(c,J=J0){
+ const old=J(c.函式效果舊基準).結果,nu=J(c.函式效果新基準).結果,d=J(c.函式效果差異);
+ assert.deepEqual(d.沒有解釋的差異,[],c.函式效果差異+' 有沒有解釋的差異');assert.deepEqual(nu.旗標,old.旗標,'旗標清單要沿用舊基準');
+ if(c.種類==='window301'){assert.equal(d.種類,'window301');assert.equal(d.適用版本,'v0.78.0');assert.deepEqual(d.允許不同的函式,['A6.onEnter']);assert.deepEqual(d.允許拿掉的欄位,[])}
+ else assert.deepEqual(d.允許拿掉的欄位,c.拿掉的欄位);
+ assert.deepEqual(Object.keys(d.函式).sort(),Object.keys(old.函式).sort());assert.deepEqual(Object.keys(nu.函式).sort(),Object.keys(old.函式).sort());
+ for(const [k,r] of Object.entries(d.函式)){
+  const a=old.函式[k].結果,b=nu.函式[k].結果;
+  assert.ok(!('刪除前' in r)&&!('刪除後' in r),c.函式效果差異+' 沒有瘦身（tools/archive-slim.cjs）');
+  assert.equal(r.刪除前總雜湊,sha(JSON.stringify(a)),k+' 接不上函式效果舊基準');assert.equal(r.刪除後總雜湊,sha(JSON.stringify(b)),k+' 接不上函式效果新基準');
+  const idx=diffSteps(a,b);
+  assert.equal(r.差異.length,idx.length,k+' 差異筆數對不上');
+  assert.deepEqual(r.差異.map(s=>s.組-1),idx,k+' 差異檔列的組和基準實際不同的組不一致');
+  if(c.種類==='window301'){
+   // v0.78.0 301 窗戶捷徑：只允許 A6.onEnter 不同，每一筆只差在 A6 規則提示換句（舊版那句連同它寫的 rdn_rwin、新版那句）
+   if(k!=='A6.onEnter')assert.deepEqual(r.差異,[],k+' 不應該不同');
+   for(const s of r.差異){assert.ok(s.一致,k+' 第 '+s.組+' 組拿掉 A6 規則提示後仍不同');assert.ok(Object.keys(s.拿掉的欄位).length&&Object.keys(s.拿掉的欄位).every(x=>['舊版規則提示','新版規則提示','舊版 G.flags.rdn_rwin','新版 G.flags.rdn_rwin'].includes(x)))}
+  }else for(const s of r.差異){assert.ok(s.一致,k+' 第 '+s.組+' 組拿掉欄位後仍不同');assert.ok(Object.keys(s.拿掉的欄位).length)}
+ }
+}
+
+module.exports={structure,segment,fnSegment,diffSteps,J0,H0};

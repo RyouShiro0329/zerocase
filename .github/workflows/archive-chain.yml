@@ -1,0 +1,28 @@
+# 重播證明鏈的完整驗證（主人 2026-12-07 定案，HANDOFF T-013）
+# 每個 PR 的「完整測試」只驗整條鏈的結構和最新一段；這裡每週一次（週日台北 04:17）加手動觸發，驗整條鏈：
+#   每一段的差異說明、瘦身檔＝從 git 完整版推出來的、引用的每個 commit 都是 main 的祖先（要完整歷史）、舊檢查與新檢查的檢查力對照。
+# 失敗時 GitHub 會寄信給倉庫擁有者；結果在 Actions 頁面。
+name: 證明鏈完整驗證（每週）
+on:
+  schedule:
+    - cron: '17 20 * * 6'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chain:
+    name: 整條證明鏈
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 取得並驗證所有封存檔，逐一確認是 main 的祖先
+        run: node tools/archive-fetch.cjs --all --check-main
+      - name: 整條鏈、瘦身檔、main 祖先、檢查力對照
+        run: CI=true node --test tests/archive-chain-full.cjs
