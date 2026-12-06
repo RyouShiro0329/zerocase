@@ -38,6 +38,8 @@ test('閱讀與撿物品只用同一個等待，多人都準備好才走，撿�
  assert.equal(g.run(`P('p1').items.bandage`)>0,true);
  // 全員分頭做的結果也共用同一個確認；不是只涵蓋多數決選項。
  const h=setup();h.run(`G.players.push({...JSON.parse(JSON.stringify(P('p1'))),pid:'p2',name:'乙'});ROLE='host';push=()=>{};G.node='A4b';G.lv='A';G.phase='busy';RNG=()=>0;check=async()=>({ok:true});const solo=choices().map((c,i)=>({c,i})).filter(x=>x.c.solo);const first=solo[0],second=solo.find(x=>x.c.spot!==first.c.spot);G.votes={p1:first.i,p2:second.i}`);
+ // v0.78.0 起 ROUTE.A.road 的 rwin 機率 0.35→1（新版開局一定是 rd_rwin=1）；舊版 v0.76.2 會用同一份 G，把旗標固定成新版的值，兩邊才是同一個起點（主人 2026-12-06 選 A）
+ h.run(`G.flags.rd_rwin=1`);
  const prior=setup(require('node:path').join(__dirname,'baselines/replay/archive/v0.76.2/index.html'));
  prior.run('G='+h.run('JSON.stringify(G)')+`;ROLE='host';push=()=>{};RNG=()=>0;check=async()=>({ok:true});E=()=>{}`);h.run('E=()=>{}');
  for(const x of [prior,h])x.c.Date=class extends Date{static now(){return 1795737600000}};

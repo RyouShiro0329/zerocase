@@ -6,6 +6,10 @@
 - 升 minor。tests/scene-bg.test.cjs 依新決定改寫（5 張對照），guard 未動。FAST 702項：通過692／失敗7／未測試3；7項失敗與 main a0b6dec 同機器結果完全相同，非本次造成；另 tests/exploration-reading.test.cjs 有一項時好時壞（main 同樣會，14次失敗10次），有時總數變失敗8，與本次無關。
 - 畫面基準：主人看過 before／after 後核准部署，只更新 6 張：tests/baselines/ui/ 的 {844x390,1280x720,393x690}-{exploration,combat}，圖片取自雲端 ui_quick（run 47645283944）實際截圖（與本機相同）。manifest.json 只同步 indexSha256 為 1aad8f17d08b0f4eed00a93d56510eb0f46d34b1e60e9e69037cf53f466ddb7c。gate 三張雲端差異 0 像素，未更新。其餘基準、快照、重播、guard 未動。A6e 左上小字「旅館　三樓・客房」這次不動。圖片來源見 docs/qa/scene-bg-hotel-3f/README.md。SHA-256：1aad8f17d08b0f4eed00a93d56510eb0f46d34b1e60e9e69037cf53f466ddb7c。Android 待主人實機驗收。
 
+## 本次追加：v0.78.0 301 窗戶捷徑的基準與證明（Grok Bot，fix/baseline-window301，主人選 A）
+- 只改測試／基準／證明工具／文件，不改遊戲程式、不升版本。內容快照 31 處、GOLDEN 2 組、hotel-xp win3、exploration-reading 固定 rd_rwin=1，逐項原因在 docs/qa/window301/baseline-update.md。
+- 新的證明種類 window301（tools/replay-diff.cjs、tools/fn-effects-diff.cjs）只適用舊 v0.77.0／新 v0.78.1；chain.json 接上新的一段，既有斷言都沒放寬。詳見 docs/BASELINES.md 第七節。
+
 ## 本次追加：確認按鈕改「繼續行動」（GPT／Codex，v0.78.1／Build185，草稿PR136）
 - 主人核准清單：結果閱讀／地面物品確認的「繼續往前」改「繼續行動」，移除其上方「打開背包」，頂列背包保留，單人與多人一起改。接續6afdd7c，同分支feat/301-window-escape；最新main仍8b1a7ad。尚未合併或部署。
 - src/ui.js只改gw確認區；地面物品提醒用engine_b.logLineText與ui_panels.renderLog同步顯示新名稱，內部LOG與傳輸原文保留。沒有改301玩法或任何閱讀／多人結算規則。

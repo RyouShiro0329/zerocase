@@ -7,11 +7,20 @@
 //      拿掉前那一筆一定真的有這些欄位（記下原本的值）。有任何其他差異就失敗（結束碼 1）。
 //   --save-new 路徑：把刪除後的結果寫成函式效果基準的格式（旗標清單沿用舊基準，所以測的狀態完全一樣）。
 // 用法：node tools/fn-effects-diff.cjs --old 舊.html --new 新.html --base 舊基準.json --drop-field zv,zd,zc [--out 結果.json] [--save-new 新基準.json]
+// --kind window301（只適用 v0.78.0 的 301 窗戶捷徑，主人 2026-12-06 選 A；舊的一邊必須是 v0.77.0、新的一邊必須是 v0.78.1，其他版本拒絕）：
+//   只允許 A6.onEnter 不同，而且每一筆不同的紀錄只差在 A6 的規則提示換句——舊版那句（連同它寫的 G.flags.rdn_rwin）／新版那句各自拿掉之後，整筆紀錄必須逐字相同。
+//   用法：node tools/fn-effects-diff.cjs --kind window301 --old v0.77.0.html --new v0.78.1.html --base 舊基準.json [--out 結果.json] [--save-new 新基準.json]
 const fs=require('node:fs'),path=require('node:path');
 const FE=require('../tests/helpers/fn-equivalence.cjs');
 const args=process.argv.slice(2),val=k=>{const i=args.indexOf(k);return i<0?undefined:args[i+1]};
 const oldHtml=val('--old'),newHtml=val('--new'),baseP=val('--base'),fields=(val('--drop-field')||'').split(',').filter(Boolean),outP=val('--out'),saveNew=val('--save-new');
-if(!oldHtml||!newHtml||!baseP||!fields.length){console.error('用法：node tools/fn-effects-diff.cjs --old 舊.html --new 新.html --base 舊基準.json --drop-field zv,zd,zc [--out 結果.json] [--save-new 新基準.json]');process.exit(2)}
+const kind=val('--kind')||'drop-field';
+if(kind!=='drop-field'&&kind!=='window301'){console.error('--kind 只能是 drop-field 或 window301');process.exit(2)}
+const W301=kind==='window301'?require('./replay-diff.cjs'):null,W301_FN=['A6.onEnter'];
+if(W301){if(fields.length){console.error('--kind window301 不能和 --drop-field 一起用');process.exit(2)}
+ if(!oldHtml||!newHtml||!baseP){console.error('用法：node tools/fn-effects-diff.cjs --kind window301 --old v0.77.0.html --new v0.78.1.html --base 舊基準.json [--out 結果.json] [--save-new 新基準.json]');process.exit(2)}
+ try{W301.checkW301Versions(path.resolve(oldHtml),path.resolve(newHtml))}catch(e){console.error(e.message);process.exit(2)}}
+else if(!oldHtml||!newHtml||!baseP||!fields.length){console.error('用法：node tools/fn-effects-diff.cjs --old 舊.html --new 新.html --base 舊基準.json --drop-field zv,zd,zc [--out 結果.json] [--save-new 新基準.json]');process.exit(2)}
 const base=JSON.parse(fs.readFileSync(baseP,'utf8')).結果;
 const A=FE.raw(path.resolve(oldHtml),base),B=FE.raw(path.resolve(newHtml),base);
 const bad=[],rows={};let same=0,diff=0;
@@ -22,7 +31,18 @@ for(const key of Object.keys(base.函式)){
  const st=[];
  for(let i=0;i<A[key].length;i++){
   if(A[key][i]===B[key][i]){same++;continue}
-  diff++;const o=JSON.parse(A[key][i]),had={};
+  diff++;
+  if(W301){const o=JSON.parse(A[key][i]),n=JSON.parse(B[key][i]),had={};let ok=W301_FN.includes(key);
+   const cut=(r,line,tag)=>{if(!Array.isArray(r.LOG))return 0;const k=r.LOG.length;r.LOG=r.LOG.filter(x=>!(Array.isArray(x)&&x[0]===line&&x[1]==='rule'));const m=k-r.LOG.length;if(m)had[tag]=m;return m};
+   const mo=cut(o,W301.W301_RULE_OLD,'舊版規則提示'),mn=cut(n,W301.W301_RULE_NEW,'新版規則提示');
+   const fo=o.G&&o.G.flags,fn=n.G&&n.G.flags;
+   if(mo&&fo&&fo.rdn_rwin===1&&!(fn&&Object.prototype.hasOwnProperty.call(fn,'rdn_rwin'))){delete fo.rdn_rwin;had['舊版 G.flags.rdn_rwin']=1}
+   if(mn&&fn&&fn.rdn_rwin===1&&!(fo&&Object.prototype.hasOwnProperty.call(fo,'rdn_rwin'))){delete fn.rdn_rwin;had['新版 G.flags.rdn_rwin']=1}
+   ok=ok&&(mo+mn)>0&&JSON.stringify(o)===JSON.stringify(n);
+   st.push({組:i+1,拿掉的欄位:had,一致:ok});
+   if(!ok)bad.push(W301_FN.includes(key)?`${key} 第 ${i+1} 組狀態：拿掉 A6 規則提示之後還是不同`:`${key} 第 ${i+1} 組狀態：v0.78.0 只允許 A6.onEnter 不同`);
+   continue}
+  const o=JSON.parse(A[key][i]),had={};
   for(const f of fields)if(o.G&&Object.prototype.hasOwnProperty.call(o.G,f)){had[f]=o.G[f];delete o.G[f]}
   const ok=Object.keys(had).length>0&&JSON.stringify(o)===B[key][i];
   st.push({組:i+1,拿掉的欄位:had,一致:ok});
@@ -31,11 +51,12 @@ for(const key of Object.keys(base.函式)){
  rows[key]={刪除前:oh,刪除後:nh,差異:st};
 }
 for(const key of Object.keys(B))if(!base.函式[key])bad.push(key+'：舊基準沒有這個函式');
-const res={說明:'tools/fn-effects-diff.cjs 產生：同一份旗標清單（舊基準的），刪除前／刪除後各執行一次每個節點的 onEnter／tx。刪除前的結果必須等於舊基準；每一組狀態只接受「刪除前的 G 多了 --drop-field 列出的欄位」，拿掉後整筆紀錄必須和刪除後逐字相同。',
+const res=W301?{說明:'tools/fn-effects-diff.cjs --kind window301 產生（只適用 v0.78.0 的 301 窗戶捷徑，主人 2026-12-06 選 A）：同一份旗標清單（舊基準的），v0.77.0／v0.78.1 各執行一次每個節點的 onEnter／tx。v0.77.0 的結果必須等於舊基準；只允許 A6.onEnter 不同，每一筆只接受 A6 規則提示換句（舊版那句連同它寫的 G.flags.rdn_rwin、新版那句），拿掉後整筆紀錄必須逐字相同。',
+ 種類:'window301',適用版本:'v0.78.0',允許不同的函式:W301_FN,允許拿掉的欄位:[],舊版規則提示:W301.W301_RULE_OLD,新版規則提示:W301.W301_RULE_NEW,函式數:Object.keys(base.函式).length,每個函式的狀態數:FE.STATES,相同:same,不同:diff,沒有解釋的差異:bad,函式:rows}:{說明:'tools/fn-effects-diff.cjs 產生：同一份旗標清單（舊基準的），刪除前／刪除後各執行一次每個節點的 onEnter／tx。刪除前的結果必須等於舊基準；每一組狀態只接受「刪除前的 G 多了 --drop-field 列出的欄位」，拿掉後整筆紀錄必須和刪除後逐字相同。',
  允許拿掉的欄位:fields,函式數:Object.keys(base.函式).length,每個函式的狀態數:FE.STATES,相同:same,不同:diff,沒有解釋的差異:bad,函式:rows};
 if(outP){fs.mkdirSync(path.dirname(path.resolve(outP)),{recursive:true});fs.writeFileSync(outP,JSON.stringify(res,null,1)+'\n')}
 if(saveNew&&!bad.length){const fx={};for(const [k,r] of Object.entries(rows))fx[k]={結果:r.刪除後};
- fs.writeFileSync(saveNew,JSON.stringify({說明:'函式效果基準：tools/replay-compare.cjs --record 產生，請勿手改。每個節點的 onEnter／tx 在固定狀態下執行後的結果雜湊。（技術債第 4 步刪除 PR（三）由 tools/fn-effects-diff.cjs --save-new 重記，旗標清單沿用舊基準）',結果:{旗標:base.旗標,函式:fx}},null,1)+'\n')}
+ fs.writeFileSync(saveNew,JSON.stringify({說明:'函式效果基準：tools/replay-compare.cjs --record 產生，請勿手改。每個節點的 onEnter／tx 在固定狀態下執行後的結果雜湊。'+(W301?'（v0.78.0 301 窗戶捷徑由 tools/fn-effects-diff.cjs --kind window301 --save-new 重記，旗標清單沿用舊基準）':'（技術債第 4 步刪除 PR（三）由 tools/fn-effects-diff.cjs --save-new 重記，旗標清單沿用舊基準）'),結果:{旗標:base.旗標,函式:fx}},null,1)+'\n')}
 console.log(`${Object.keys(base.函式).length} 個函式 × ${FE.STATES} 組狀態：相同 ${same}、不同 ${diff}`);
 if(bad.length){console.error('沒有解釋的差異：\n  '+bad.slice(0,30).join('\n  '));process.exit(1)}
-console.log(`其他差異：沒有（每一筆不同的紀錄，刪除前的 G 拿掉 ${fields.join('、')} 之後都和刪除後逐字相同）`+(saveNew?'；已寫出新基準 '+saveNew:''));
+console.log((W301?'其他差異：沒有（只有 A6.onEnter 不同，每一筆拿掉 A6 規則提示之後都逐字相同）':`其他差異：沒有（每一筆不同的紀錄，刪除前的 G 拿掉 ${fields.join('、')} 之後都和刪除後逐字相同）`)+(saveNew?'；已寫出新基準 '+saveNew:''));

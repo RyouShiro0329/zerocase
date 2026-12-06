@@ -33,6 +33,7 @@
      - `seed`：同一份遊戲，對照組對正式版，只差在事件裡的子種子（技術債第 4 步刪除 PR（二）用過；v0.76.0 已連同對照組工具刪掉，`archive/` 的證明檔保留）。
      - `drop-field`：`G` 少了幾個欄位（`--drop-field 欄位,…`）。
      - `combat-rule`：**只適用 v0.76.0**（骰子與連擊規則，主人 2026-12-02 選 A 並收緊；工具擋下其他版本，`chain.json` 只能有一段、寫 `適用版本`）。新版裝記錄鉤子逐步記下實際觸發的規則；每一步相同、或只差死掉的敵人血量是負數（換回 0 後相同），第一個實質差異的那一步新版必須實際觸發第 2、3、4 條。以後改戰鬥規則要另外跟主人定差異說明的方式，不能沿用。
+     - `window301`：**只適用 v0.78.0**（301 窗戶捷徑，主人 2026-12-06 選 A；舊的一邊必須是 v0.77.0、新的一邊必須是 v0.78.1，工具擋下其他版本，`chain.json` 只能有一段、寫 `適用版本`）。每一步相同；或動作相同、只差在 v0.78.0 白名單（新增旗標 `sawfireescape`、`rd_rwin` 0→1、四段改寫的固定文字、A6 規則提示換句、窗戶選項 `A1w.2`／`A1w.3`／`A6.3`／`A6.4`／`$win`／`$win2` 以及指向它們的徵兆提示），套用後雜湊完全相同；第一個動作不同的步驟，新版必須是在上一個畫面選了上述窗戶選項，之後連帶不同。以後的內容改動不能沿用。
   3. 結果（`--out`）放進 `archive/`，在 `archive/chain.json` 加一段（舊基準 → 差異說明 → 新基準）。`tests/replay.test.cjs` 檢查整條鏈接得上，最後一段的新基準就是現在的 `replay.json`。
   4. 有任何解釋不了的差異，就停下來回報，不重記。
 
@@ -44,7 +45,7 @@
 
 ## 三、函式效果基準（`tests/baselines/replay/fn-effects.json`）
 - 每個節點的 `onEnter`／`tx` 在 24 組固定狀態下的執行結果。由 `tests/replay.test.cjs` 檢查。
-- **預設不准重記。** 主人明確允許時，用 `node tools/fn-effects-diff.cjs --old 舊.html --new 新.html --base 舊基準.json --drop-field … --save-new 新基準.json`（旗標清單沿用舊基準，測的狀態完全一樣），同樣封存舊基準、接進證明鏈。
+- **預設不准重記。** 主人明確允許時，用 `node tools/fn-effects-diff.cjs --old 舊.html --new 新.html --base 舊基準.json --drop-field … --save-new 新基準.json`（旗標清單沿用舊基準，測的狀態完全一樣），同樣封存舊基準、接進證明鏈。v0.78.0 301 窗戶捷徑用 `--kind window301`（只適用舊 v0.77.0／新 v0.78.1，只允許 `A6.onEnter` 不同，而且只差在 A6 規則提示換句），見第七節。
 - `node tools/replay-compare.cjs --record` 只寫 `replay.json`，**拒絕寫 `fn-effects.json`**（2026-12-02 起；`tests/replay-record.test.cjs` 擋）：照現在的原始碼重抓旗標清單，刪掉程式時清單一變，所有狀態都跟著變。要重記函式效果只能用上面的 `fn-effects-diff.cjs --save-new`。
 
 ## 三之二、遊戲進行中不寫共用資料表
@@ -71,3 +72,10 @@
 - 同一工具另只接受old=v0.76.2、new=v0.76.3，種類reading-split；用各自歷史index及archive/v0.76.2/replay.json做唯讀對照。其他版本組合拒絕。
 - 原30組7863步的完整原始雜湊全部相同，因此沒有更新任何既有重播或證明鏈；摘要在docs/qa/exploration-reading/split-regression.json。
 - 原30組未走到這個獨立純分頭分支，另外使用原場景A4b，對照前一候選與新版完成閱讀後的全部G及敘述；只多閱讀提示與無等待gw未設／null，不放寬數值檢查。原歷史成品與差異檔不覆蓋。
+
+## 七、v0.78.0 301 窗戶捷徑的基準更新（主人 2026-12-06 選 A：只補基準與證明，不改遊戲程式）
+- 封存：`archive/v0.77.0/index.html`＝`git show 8b1a7ad:index.html`（SHA-256 `c7d80830ccc7f1c20d296f10e54d6cc7c22d067ff59c74bfa6cee067499f13c0`），`archive/v0.78.1/index.html`＝`git show a0b6dec:index.html`（SHA-256 `99205857042ecb369a495c57e49cf2eb26be8342b054adafad9af3fd1ffd54d6`）。舊 `replay.json`／`fn-effects.json` 和既有封存 `archive/v0.76.2/replay.json`、`archive/v0.75.11/fn-effects.json` 逐位元相同，`chain.json` 前兩段的路徑改指那兩份封存（內容不變），再接新的一段。
+- 重播：`node tools/replay-diff.cjs --kind window301 --old tests/baselines/replay/archive/v0.77.0/index.html --new tests/baselines/replay/archive/v0.78.1/index.html --out tests/baselines/replay/archive/v0.78.0-window301-diff.json`。28 組完全相同；第 1 組前 12 步只差白名單、第 12 步選了 `$win`；第 21 組前 2 步只差白名單、第 2 步選了 `A1w.3`。v0.77.0 這一邊和舊基準逐步雜湊相同；新的 `replay.json` 用 `replay-compare.cjs --record` 記，和工具 `--save-new` 的紀錄完全相同；v0.78.0（6afdd7c）的成品對新基準重播也逐步相同。
+- 函式效果：`node tools/fn-effects-diff.cjs --kind window301 --old …v0.77.0… --new …v0.78.1… --base tests/baselines/replay/archive/v0.75.11/fn-effects.json --out tests/baselines/replay/archive/v0.78.0-window301-fn-diff.json --save-new tests/baselines/replay/fn-effects.json`：119 個函式 × 24 組狀態只有 `A6.onEnter` 第 20 組不同，拿掉舊版規則提示和它寫的 `rdn_rwin` 後逐字相同；旗標清單沿用舊基準。
+- 反向測試：`tests/replay-diff-window301.test.cjs`（版本拒絕、改無關文字／多一個旗標／別的節點 onEnter 都必須判定為沒有解釋的差異、白名單單元檢查）。
+- 內容快照照 `--update-snapshot` 更新（31 處，全部是 v0.78.0 的窗戶改動，清單在 `docs/qa/window301/baseline-update.md`）；`GOLDEN` 的 full-maggie-s3、full-dar-s5 兩組、`hotel-xp` 的 win3 路線逐項在該行寫原因；`exploration-reading` 把 `rd_rwin` 固定成新版的 1（舊版 0.35 機率造成時好時壞）。

@@ -34,6 +34,7 @@ const evToId=(st,ids)=>{const G=st&&st.G;if(!G)return {st,ch:null};const ch={};c
 const dropFields=(st,fields)=>{const G=st&&st.G;if(!G)return {st,had:null};const had={};const n=JSON.parse(JSON.stringify(st));for(const f of fields)if(Object.prototype.hasOwnProperty.call(G,f)){had[f]=G[f];delete n.G[f]}return {st:n,had:Object.keys(had).length?had:null}};
 async function diffAll({oldHtml,newHtml,drop,kind='drop',evOrder,fields=[],only}){
  if(kind==='combat-rule')return combatRuleDiff({oldHtml,newHtml,only});
+ if(kind==='window301')return window301Diff({oldHtml,newHtml,only});
  if(kind==='seed')throw new Error('--kind seed 已在 v0.76.0 隨對照組工具一起刪掉（docs/RULES.md 三之二第 12 條）');
  const ids=kind==='ev-id'?legacyOrder(evOrder):null;
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'zc-replay-diff-'));
@@ -124,6 +125,104 @@ async function combatRuleDiff({oldHtml,newHtml,only}){
  return out;
 }
 
+// --kind window301（只適用 v0.78.0 的 301 窗戶捷徑；主人 2026-12-06 選 A）
+// 舊的一邊必須是 v0.77.0（改動前），新的一邊必須是 v0.78.1（v0.78.0 內容＋只改按鈕名稱的 v0.78.1，現行 main 成品）。其他版本一律拒絕，以後不能沿用。
+// 逐步比對：(1) 相同；(2) 只差在 v0.78.0 刻意改的地方（白名單，下面逐項列出出處）：套用後雜湊必須完全相同；
+// (3) 第一個套用白名單後還是不同的步驟，必須是測試機器人在上一個畫面選了 v0.78.0 新增或改寫的窗戶選項（W301_CHOICES），之後的步驟算連帶不同。
+// 白名單以外的任何差異（其他旗標、其他文字、其他選項、數值）一律算沒有解釋。
+const W301_OLD='0.77.0',W301_NEW='0.78.1';
+// 旗標：A1.0 親眼看窗外才記 sawfireescape（內容快照 N.A1.c[0].ok.r.flag）；ROUTE.A.road rwin 的機率 0.35→1（ROUTE.A.road[2].p），新版一定是 1
+const W301_FLAG_ADDED=['sawfireescape'],W301_FLAG_FORCED={rd_rwin:1};
+// 選項：v0.78.0 新增或改寫的窗戶選項代號（N.A1w.c[2]、N.A1w.c[3]、N.A6.c[3]、N.A6.c[4]、XPL.A 西段的 $win／$win2）
+const W301_CHOICES=['A1w.2','A1w.3','A6.3','A6.4','$win','$win2'];
+// 文字：內容快照裡 v0.78.0 改寫的固定文字（值從兩份成品實際讀出，不手抄）
+const W301_TEXT_PATHS=['N.A1.c[0].ok.t','N.A1w.t','N.A1m.c[1].ok.t','N.A1d.c[0].ok.t'];
+// A6.onEnter 的規則提示：舊版「看圖＋rd_rwin」時出現，新版改成「看過窗外」才出現的另一句（N.A6.onEnter）
+const W301_RULE_OLD='你想起 301 的窗戶：剛才推的時候就很緊，只開得了一條縫。',W301_RULE_NEW='301 的窗框卡住了。房裡有張椅子，但砸窗的巨響會傳進走廊，窗緣也會留下碎玻璃。';
+function checkW301Versions(oldHtml,newHtml){
+ const ov=htmlVer(oldHtml),nv=htmlVer(newHtml);
+ if(ov!==W301_OLD)throw new Error(`--kind window301 只適用 v0.78.0 的 301 窗戶捷徑：舊的一邊必須是 v${W301_OLD}，現在是 v${ov}`);
+ if(nv!==W301_NEW)throw new Error(`--kind window301 只適用 v0.78.0 的 301 窗戶捷徑：新的一邊必須是 v${W301_NEW}，現在是 v${nv}`);
+ const o=fs.readFileSync(oldHtml,'utf8'),n=fs.readFileSync(newHtml,'utf8');
+ if(!o.includes(W301_RULE_OLD)||n.includes(W301_RULE_OLD))throw new Error('舊版規則提示對不上（應只在舊的一邊）');
+ if(!n.includes(W301_RULE_NEW)||o.includes(W301_RULE_NEW))throw new Error('新版規則提示對不上（應只在新的一邊）');
+ return {ov,nv}}
+function w301Texts(oldHtml,newHtml){
+ const {load}=require('../tests/helpers/game-vm.cjs');const read=h=>{const g=load(h);return W301_TEXT_PATHS.map(p=>g.run(p))};
+ const a=read(oldHtml),b=read(newHtml),pairs=[];
+ W301_TEXT_PATHS.forEach((p,i)=>{if(typeof a[i]!=='string'||typeof b[i]!=='string'||a[i]===b[i])throw new Error(`${p} 不是 v0.78.0 改寫的文字`);pairs.push({路徑:p,舊:a[i],新:b[i]})});
+ return pairs}
+// 一步的白名單套用：回傳套用後的兩邊紀錄與套用了哪些項目。只動白名單列的東西，其他原樣保留。
+function w301Norm(A,B,pairs){
+ const o=JSON.parse(JSON.stringify(A)),n=JSON.parse(JSON.stringify(B)),used={旗標:[],文字:[],規則提示:0,選項:[]};
+ const fo=o.state&&o.state.G&&o.state.G.flags,fn=n.state&&n.state.G&&n.state.G.flags;
+ if(fo&&fn){
+  for(const f of W301_FLAG_ADDED)if(fn[f]===1&&!Object.prototype.hasOwnProperty.call(fo,f)){delete fn[f];used.旗標.push(f+' 新增')}
+  for(const [f,v] of Object.entries(W301_FLAG_FORCED))if(fn[f]===v&&fo[f]===0){fo[f]=v;used.旗標.push(f+' 0→'+v)}
+  // 舊版提示寫的 rdn_rwin（只在舊版那句規則提示出現時才算）
+ }
+ const lo=o.state&&o.state.LOG,ln=n.state&&n.state.LOG;
+ if(Array.isArray(lo)&&Array.isArray(ln)){
+  const ko=lo.filter(x=>!(x[0]===W301_RULE_OLD&&x[1]==='rule')),kn=ln.filter(x=>!(x[0]===W301_RULE_NEW&&x[1]==='rule'));
+  if(ko.length!==lo.length||kn.length!==ln.length){used.規則提示=(lo.length-ko.length)+(ln.length-kn.length);
+   if(fo&&fn&&lo.length!==ko.length&&fo.rdn_rwin&&!fn.rdn_rwin)delete fo.rdn_rwin;
+   if(fo&&fn&&ln.length!==kn.length&&fn.rdn_rwin&&!fo.rdn_rwin)delete fn.rdn_rwin}
+  if(ko.length===kn.length)for(let i=0;i<ko.length;i++){
+   if(ko[i][0]===kn[i][0])continue;
+   const p=pairs.find(x=>x.舊===ko[i][0]&&x.新===kn[i][0]);
+   if(p&&ko[i][1]===kn[i][1]){ko[i]=kn[i].slice();used.文字.push(p.路徑)}}
+  o.state.LOG=ko;n.state.LOG=kn}
+ // 徵兆提示：makeHints() 對畫面上每個選項（用選項序號當鍵）可能給一句徵兆；新增的窗戶選項也會有自己的徵兆。
+ // 只拿掉「鍵指向的選項是窗戶選項」的那幾條（用同一步自己的 ch 對照序號），其他序號的提示必須完全一樣。
+ const dropHint=(rec,key)=>{const h=rec.state&&rec.state.G&&rec.state.G[key],ch=rec.state&&rec.state.ch;if(!h||!Array.isArray(ch))return 0;let k=0;
+  if(key==='hint'){for(const pid of Object.keys(h)){for(const i of Object.keys(h[pid]))if(ch[+i]&&W301_CHOICES.includes(ch[+i][0])){delete h[pid][i];k++}if(!Object.keys(h[pid]).length)delete h[pid]}}
+  else for(const i of Object.keys(h))if(ch[+i]&&W301_CHOICES.includes(ch[+i][0])){delete h[i];k++}
+  return k};
+ {const k=dropHint(o,'hint')+dropHint(n,'hint')+dropHint(o,'told')+dropHint(n,'told');if(k)used.窗戶選項的徵兆=k}
+ const co=o.state&&o.state.ch,cn=n.state&&n.state.ch;
+ if(Array.isArray(co)&&Array.isArray(cn)){
+  const fo2=co.filter(x=>!W301_CHOICES.includes(x[0])),fn2=cn.filter(x=>!W301_CHOICES.includes(x[0]));
+  const gone=[...co,...cn].filter(x=>W301_CHOICES.includes(x[0])).map(x=>x[0]);
+  if(gone.length){used.選項=[...new Set(gone)];o.state.ch=fo2;n.state.ch=fn2}}
+ return {o,n,used,一致:stepHash(o)===stepHash(n)}}
+// 第 k 步的動作是不是在上一個畫面選了 v0.78.0 新增或改寫的窗戶選項
+function w301Pick(B,k){
+ const m=String(B[k]&&B[k].a||'').match(/^選項 (\d+) (.*)$/);if(!m)return null;
+ let j=k-1;while(j>=0&&!Array.isArray(B[j].state&&B[j].state.ch))j--;if(j<0)return null;
+ const c=B[j].state.ch[+m[1]];if(!c||c[1]!==m[2])return null;
+ return {步:k,畫面在第幾步:j,選項序號:+m[1],代號:c[0],文字:c[1],是窗戶選項:W301_CHOICES.includes(c[0])}}
+async function window301Diff({oldHtml,newHtml,only}){
+ const {ov,nv}=checkW301Versions(oldHtml,newHtml);const pairs=w301Texts(oldHtml,newHtml);
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'zc-replay-w301-'));
+ const out={舊版本:'v'+ov,新版本:'v'+nv,舊成品SHA256:sha(fs.readFileSync(oldHtml)),新成品SHA256:sha(fs.readFileSync(newHtml)),文字白名單:pairs.map(p=>p.路徑),組:[],沒有解釋的差異:[]};
+ try{
+  for(const c of R.cases().filter(c=>!only||only.includes(c.id))){
+   const a=await R.runCase(c,{html:oldHtml,dumpDir:path.join(tmp,'old')}),b=await R.runCase(c,{html:newHtml,dumpDir:path.join(tmp,'new')});
+   const f=`case${String(c.id).padStart(2,'0')}.jsonl`;
+   const rd=d=>fs.readFileSync(path.join(tmp,d,f),'utf8').trim().split('\n').map(l=>JSON.parse(l));
+   const A=rd('old'),B=rd('new');
+   for(let i=0;i<A.length;i++)if(stepHash(A[i])!==a.steps[i])out.沒有解釋的差異.push(`第 ${c.id} 組第 ${i} 步：舊紀錄和雜湊對不上（工具問題）`);
+   for(let i=0;i<B.length;i++)if(stepHash(B[i])!==b.steps[i])out.沒有解釋的差異.push(`第 ${c.id} 組第 ${i} 步：新紀錄和雜湊對不上（工具問題）`);
+   const row={id:c.id,種子:c.seed,起點:c.startNode,步數:[A.length,B.length],刪除前總雜湊:a.all,刪除後總雜湊:b.all,相同步數:0,白名單步驟:[],分歧:null};
+   const n=Math.min(A.length,B.length);let i=0;
+   for(;i<n;i++){
+    if(a.steps[i]===b.steps[i]){row.相同步數++;continue}
+    const sameAct=A[i].a===B[i].a&&A[i].node===B[i].node&&A[i].phase===B[i].phase;
+    if(sameAct){const r=w301Norm(A[i],B[i],pairs);
+     if(r.一致){row.白名單步驟.push({步:i,刪除前雜湊:a.steps[i],刪除後雜湊:b.steps[i],套用:r.used,一致:true});continue}
+     out.沒有解釋的差異.push(`第 ${c.id} 組第 ${i} 步：動作相同，但套用 v0.78.0 白名單之後還是不同`);break}
+    const p=w301Pick(B,i);row.分歧=Object.assign({之後連帶不同的步數:[A.length-i,B.length-i],舊的動作:A[i].a},p||{步:i,新的動作:B[i].a});
+    if(!p||!p.是窗戶選項)out.沒有解釋的差異.push(`第 ${c.id} 組第 ${i} 步：動作不同，但新版不是選了 v0.78.0 的窗戶選項（${JSON.stringify(B[i].a)}）`);
+    else if(i<1)out.沒有解釋的差異.push(`第 ${c.id} 組第 0 步就分歧`);
+    break}
+   if(i===n&&A.length!==B.length)out.沒有解釋的差異.push(`第 ${c.id} 組：前 ${n} 步都解釋得了，但步數不同（${A.length}／${B.length}）`);
+   row.結果=row.分歧?`第 ${row.分歧.步} 步開始選了窗戶選項，之後連帶不同`:row.白名單步驟.length?'只差在 v0.78.0 白名單':'完全相同';
+   row.刪除前逐步雜湊=a.steps;row.刪除後逐步雜湊=b.steps;row._new=b;out.組.push(row);
+  }
+ }finally{fs.rmSync(tmp,{recursive:true,force:true})}
+ return out;
+}
+
 if(require.main===module){
  const args=process.argv.slice(2),val=k=>{const i=args.indexOf(k);return i<0?undefined:args[i+1]};
  const oldHtml=val('--old'),newHtml=val('--new'),drop=(val('--drop-choice')||'').split(',').filter(Boolean),outP=val('--out');
@@ -133,11 +232,13 @@ if(require.main===module){
  (async()=>{
   if(kind==='drop-field'&&!fields.length){console.error('用法：node tools/replay-diff.cjs --kind drop-field --drop-field zv,zd,zc --old 舊.html --new 新.html [--out 結果.json] [--save-new 路徑]');process.exit(2)}
   if(kind==='combat-rule'){try{checkCrVersions(path.resolve(oldHtml),path.resolve(newHtml))}catch(e){console.error(e.message);process.exit(2)}}
+  if(kind==='window301'){try{checkW301Versions(path.resolve(oldHtml),path.resolve(newHtml))}catch(e){console.error(e.message);process.exit(2)}}
   const r=await diffAll({oldHtml:path.resolve(oldHtml),newHtml:path.resolve(newHtml),drop,kind,evOrder,fields});
   const news=r.組.map(x=>{const b=x._new;delete x._new;return b});
   if(saveNew){fs.mkdirSync(path.dirname(path.resolve(saveNew)),{recursive:true});fs.writeFileSync(saveNew,JSON.stringify({說明:'tools/replay-diff.cjs --save-new 產生（證明鏈中間的一段，請勿手改）：新的那一邊的 30 組重播紀錄，格式同 replay.json。',組數:news.length,紀錄:news},null,1)+'\n')}
   const steps=r.組.reduce((s,x)=>s+x.步數[0],0);
-  const dif=kind==='combat-rule'?r.組.map(x=>`第 ${x.id} 組（${x.起點}）：${x.結果}${x.負血量步驟.length?`；只差負血量 ${x.負血量步驟.length} 步`:''}${x.第一個規則差異?`；第 ${x.第一個規則差異.步} 步觸發 ${x.第一個規則差異.觸發.map(e=>'第'+e.條+'條「'+e.規則+'」'+(e.面板?e.面板:'')).join('、')||'（沒有）'}，之後連帶不同 ${x.第一個規則差異.之後連帶不同的步數.join('／')} 步`:''}`)
+  const dif=kind==='window301'?r.組.filter(x=>x.白名單步驟.length||x.分歧).map(x=>`第 ${x.id} 組（${x.起點}）：${x.結果}；白名單步驟 ${x.白名單步驟.length} 個${x.分歧?`；第 ${x.分歧.步} 步選了「${x.分歧.文字||''}」（${x.分歧.代號||'?'}），之後連帶不同 ${x.分歧.之後連帶不同的步數.join('／')} 步`:''}`)
+   :kind==='combat-rule'?r.組.map(x=>`第 ${x.id} 組（${x.起點}）：${x.結果}${x.負血量步驟.length?`；只差負血量 ${x.負血量步驟.length} 步`:''}${x.第一個規則差異?`；第 ${x.第一個規則差異.步} 步觸發 ${x.第一個規則差異.觸發.map(e=>'第'+e.條+'條「'+e.規則+'」'+(e.面板?e.面板:'')).join('、')||'（沒有）'}，之後連帶不同 ${x.第一個規則差異.之後連帶不同的步數.join('／')} 步`:''}`)
    :kind==='seed'?r.組.filter(x=>x.子種子).map(x=>`第 ${x.id} 組：前 ${x.相同步數} 步相同；第 ${x.子種子.第一個不同的步驟} 步在事件 ${x.子種子.事件}（節點 ${x.子種子.做選擇時的節點}）裡做選擇「${String(x.子種子.這一步的動作).slice(0,30)}」開始不同，之後連帶不同 ${x.子種子.之後連帶不同的步數.join('／')} 步`)
    :kind==='drop-field'?r.組.flatMap(x=>x.差異步驟.map(d=>`第 ${x.id} 組第 ${d.步} 步：G 拿掉 ${d.拿掉的欄位?Object.entries(d.拿掉的欄位).map(([k,v])=>k+'='+JSON.stringify(v)).join('、'):'（沒有可拿掉的欄位）'}`))
    :kind==='ev-id'?r.組.flatMap(x=>x.差異步驟.map(d=>`第 ${x.id} 組第 ${d.步} 步：${d.換成代號?Object.entries(d.換成代號).map(([k,v])=>k+' '+JSON.stringify(v[0])+'→'+JSON.stringify(v[1])).join('；'):'（沒有可換的編號）'}`))
@@ -145,13 +246,14 @@ if(require.main===module){
   const DESC={drop:'tools/replay-diff.cjs 產生：刪除前／刪除後各跑一次 30 組重播，逐步比對完整紀錄。只接受「畫面選項清單少了 --drop-choice 列出、刪除前就看不到的選項」，拿掉後每一步的雜湊必須等於刪除後那一步。',
    'drop-field':'tools/replay-diff.cjs --kind drop-field 產生：刪除前／刪除後各跑一次 30 組重播，逐步比對完整紀錄。只接受「刪除前那一步的遊戲狀態 G 多了 --drop-field 列出的欄位」：拿掉這些欄位後每一步的雜湊必須等於刪除後那一步（動作、其他遊戲狀態、全部敘事文字、畫面選項都相同）。',
    'ev-id':'tools/replay-diff.cjs --kind ev-id 產生：舊的一邊（「刪除前」欄位）是 v0.75.7，新的一邊（「刪除後」欄位）是事件改記代號後的遊戲（當時用對照組跑：事件的子種子換回 v0.75.7 的第幾張）。只接受「G.ev／G.evSeen 從第幾張變成事件代號」：照 v0.75.7 的 EVPOOL 順序（--ev-order）換成代號後，每一步的雜湊（動作、遊戲狀態、全部敘事文字、畫面選項）必須等於新的那一步。',
+   window301:'tools/replay-diff.cjs --kind window301 產生（只適用 v0.78.0 的 301 窗戶捷徑，主人 2026-12-06 選 A）：舊的一邊（「刪除前」欄位）是 v0.77.0，新的一邊（「刪除後」欄位）是 v0.78.1（v0.78.0 內容＋只改按鈕名稱）。每一步：相同；或動作相同、只差在 v0.78.0 白名單（新增旗標 sawfireescape、rd_rwin 0→1、四段改寫的固定文字、A6 規則提示換句、窗戶選項 A1w.2／A1w.3／A6.3／A6.4／$win／$win2 以及畫面上指向這些選項的徵兆提示），套用後雜湊完全相同；第一個動作不同的步驟，新版必須是在上一個畫面選了上述窗戶選項，之後整局連帶不同。白名單以外的任何差異都算沒有解釋。',
    'combat-rule':'tools/replay-diff.cjs --kind combat-rule 產生（只適用 v0.76.0）：舊的一邊（「刪除前」欄位）是 v0.75.11，新的一邊（「刪除後」欄位）是 v0.76.0（骰子與連擊規則）。新的一邊在測試機器裡裝記錄鉤子，逐步記下實際觸發的第 2 條（單體連擊鎖定目標）、第 3 條（左右開弓第二下轉移）、第 4 條（敵人連擊合併成一個面板）。每一步：相同；或只差在死掉的敵人血量是負數（換回 0 後雜湊等於舊的那一步）；第一個換回 0 之後還是不同的步驟，新版在那一步必須實際記到觸發，之後算連帶不同。'};
-  const res={說明:DESC[kind],種類:kind,...(kind==='combat-rule'?{適用版本:'v'+CR_VER,舊版本:r.舊版本,新版本:r.新版本}:{}),
+  const res={說明:DESC[kind],種類:kind,...(kind==='combat-rule'?{適用版本:'v'+CR_VER,舊版本:r.舊版本,新版本:r.新版本}:{}),...(kind==='window301'?{適用版本:'v0.78.0',舊版本:r.舊版本,新版本:r.新版本,舊成品SHA256:r.舊成品SHA256,新成品SHA256:r.新成品SHA256,允許新增的旗標:['sawfireescape'],允許改成固定值的旗標:{rd_rwin:1},允許的選項代號:W301_CHOICES,文字白名單:r.文字白名單}:{}),
    允許拿掉的選項:drop,允許拿掉的欄位:fields,組數:r.組.length,總步數:steps,差異步驟數:dif.length,差異清單:dif,沒有解釋的差異:r.沒有解釋的差異,組:r.組};
   if(outP){fs.mkdirSync(path.dirname(path.resolve(outP)),{recursive:true});fs.writeFileSync(outP,JSON.stringify(res,null,1)+'\n')}
   console.log(`${r.組.length} 組、${steps} 步；不同的步驟 ${dif.length} 個${dif.length?'：\n  '+dif.join('\n  '):''}`);
   if(r.沒有解釋的差異.length){console.error('沒有解釋的差異：\n  '+r.沒有解釋的差異.join('\n  '));process.exit(1)}
-  console.log(kind==='combat-rule'?'其他差異：沒有（每一組都只差負血量，或第一個實質差異的那一步新版實際觸發了第 2、3、4 條）':kind==='seed'?'其他差異：沒有（每一組在第一次在事件裡做選擇之前逐步相同，第一個不同的步驟都是在事件裡做選擇）':'其他差異：沒有（每一步的動作、遊戲狀態、全部敘事文字、看得到的選項都相同）');
+  console.log(kind==='window301'?'其他差異：沒有（每一組都相同、只差 v0.78.0 白名單，或第一個動作不同的步驟是選了 v0.78.0 的窗戶選項）':kind==='combat-rule'?'其他差異：沒有（每一組都只差負血量，或第一個實質差異的那一步新版實際觸發了第 2、3、4 條）':kind==='seed'?'其他差異：沒有（每一組在第一次在事件裡做選擇之前逐步相同，第一個不同的步驟都是在事件裡做選擇）':'其他差異：沒有（每一步的動作、遊戲狀態、全部敘事文字、看得到的選項都相同）');
  })().catch(e=>{console.error('工具出錯：'+(e&&e.stack||e));process.exit(2)});
 }
-module.exports={diffAll,combatRuleDiff,checkCrVersions,CR_VER};
+module.exports={diffAll,combatRuleDiff,checkCrVersions,CR_VER,window301Diff,checkW301Versions,w301Norm,w301Pick,w301Texts,W301_CHOICES,W301_RULE_OLD,W301_RULE_NEW,W301_TEXT_PATHS,W301_OLD,W301_NEW};
