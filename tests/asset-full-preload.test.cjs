@@ -11,6 +11,8 @@ const ALT=/^sfx\/(genloop|rain_[a-z_]+)\.mp3$/;
 function setup(){const g=game();g.run(`UI.bgm=0;globalThis.URL={createObjectURL:()=>'blob:x',revokeObjectURL(){}};globalThis.Blob=class{};globalThis.Image=class{set src(v){this._s=v;if(v)setTimeout(()=>this.onload&&this.onload(),0)}get src(){return this._s}decode(){return Promise.resolve()}get naturalWidth(){return 4}get naturalHeight(){return 4}}`);return g}
 const tasks=(g,snd=1)=>JSON.parse(g.run(`UI.snd=${snd};JSON.stringify(ZC_ASSET_LOADER.fullTasks().map(t=>({id:t.id,kind:t.kind,size:t.size,soft:!!t.soft})))`));
 const urlOf=id=>id.replace(/^(image|font|file):/,'');
+// 遊戲 VM 的計時器是 unref 的：等遊戲內的 Promise 時用一個正常計時器撐住事件迴圈，否則 node:test 會判「事件迴圈已結束」而中斷
+async function hold(pr){const t=setInterval(()=>{},20);try{return await pr}finally{clearInterval(t)}}
 
 test('全部預載清單：涵蓋素材清單裡每一個遊戲會用到的檔案（配樂串流除外），背景要解碼、備用格式只下載',()=>{
  const g=setup();const T=tasks(g);
@@ -36,7 +38,7 @@ test('音效關閉時只下載不解碼；素材清單 priority／required 沒�
 });
 test('預載完成：進度從 0 走到全部，位元組數對得上，回報 ok',async()=>{
  const g=setup();g.run('UI.snd=1;audio();globalThis.PR=[]');
- const r=JSON.parse(await g.run('ZC_ASSET_LOADER.foreground(p=>PR.push(p)).then(x=>JSON.stringify(x))'));
+ const r=JSON.parse(await hold(g.run('ZC_ASSET_LOADER.foreground(p=>PR.push(p)).then(x=>JSON.stringify(x))')));
  const PR=JSON.parse(g.run('JSON.stringify(PR)'));const last=PR[PR.length-1];
  assert.equal(r.ok,true,'失敗：'+JSON.stringify(r.failed));assert.equal(r.skipped,false);
  assert.equal(last.done,last.total);assert.equal(last.bytes,last.totalBytes);assert.ok(last.coreReady);
@@ -53,7 +55,7 @@ test('網路很慢：核心好了以後可以先進遊戲（skip），回報 ski
 });
 test('入口最多等 25 秒：核心好了但背景還沒好 → 自動進遊戲（auto），其餘交給背景繼續下載',async()=>{
  const g=setup();g.run(`UI.snd=1;audio();ZC_ASSET_LOADER.policy.foreground=1500;const F=fetch;fetch=async u=>{if(/bg_/.test(u))return new Promise(()=>{});return F(u)}`);
- const r=JSON.parse(await g.run('ZC_ASSET_LOADER.foreground(()=>{}).then(x=>JSON.stringify(x))'));
+ const r=JSON.parse(await hold(g.run('ZC_ASSET_LOADER.foreground(()=>{}).then(x=>JSON.stringify(x))')));
  assert.equal(r.ok,false);assert.equal(r.auto,true);assert.equal(r.safe,true);assert.equal(r.skipped,false);
  assert.ok(r.failed.length&&r.failed.some(id=>/bg_/.test(id)),'背景還沒好');
  assert.ok(r.failed.every(id=>/^(file:|image:img\/bg_)/.test(id)),'沒好的都是非核心（背景或只下載進快取的檔案）：'+r.failed.filter(id=>!/^(file:|image:img\/bg_)/.test(id)).join(','));
@@ -61,12 +63,12 @@ test('入口最多等 25 秒：核心好了但背景還沒好 → 自動進遊�
 test('原本的限制沒有變：入口上限仍是 25 秒；核心完全沒進度 → 停下來出現重試（不會自動進遊戲、不會卡死）',async()=>{
  const g0=setup();assert.equal(g0.run('ZC_ASSET_LOADER.policy.foreground'),25000);
  const g=setup();g.run(`UI.snd=1;audio();ZC_ASSET_LOADER.policy.foreground=400;ZC_ASSET_LOADER.policy.timeout=300;fetch=async()=>new Promise(()=>{})`);
- const t0=Date.now();const r=JSON.parse(await g.run('ZC_ASSET_LOADER.foreground(()=>{}).then(x=>JSON.stringify(x))'));
+ const t0=Date.now();const r=JSON.parse(await hold(g.run('ZC_ASSET_LOADER.foreground(()=>{}).then(x=>JSON.stringify(x))')));
  assert.equal(r.ok,false);assert.equal(r.auto,false);assert.ok(r.failed.length>0);assert.ok(Date.now()-t0<15000,'有停下來');
 });
 test('必要素材失敗：照原本立刻停下來（不等 25 秒），不自動進遊戲',async()=>{
  const g=setup();g.run(`UI.snd=1;audio();ZC_ASSET_LOADER.policy.attempts=1;fetch=async u=>{if(/font|woff2/.test(u))return {ok:false,status:503,headers:{get:()=>null},blob:async()=>({size:0,type:''}),arrayBuffer:async()=>new ArrayBuffer(0)};return new Promise(()=>{})}`);
- const t0=Date.now();const r=JSON.parse(await g.run('ZC_ASSET_LOADER.foreground(()=>{}).then(x=>JSON.stringify(x))'));
+ const t0=Date.now();const r=JSON.parse(await hold(g.run('ZC_ASSET_LOADER.foreground(()=>{}).then(x=>JSON.stringify(x))')));
  assert.equal(r.ok,false);assert.equal(r.auto,false);assert.ok(Date.now()-t0<20000,'失敗就停：'+(Date.now()-t0)+'ms');
 });
 test('載入畫面：MB 進度、先進遊戲按鈕、重試與繼續都在',()=>{
