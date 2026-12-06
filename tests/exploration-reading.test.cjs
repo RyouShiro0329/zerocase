@@ -1,6 +1,9 @@
 // 主人定案：場景標題、移動停頓、沿用地上物品的前進確認。保留既有基準與測試。
 const test=require('node:test'),assert=require('node:assert/strict');
 const {load}=require('./helpers/game-vm.cjs');
+// 2026-12-07（HANDOFF T-013）：封存成品改從 git 紀錄取出（tests/helpers/archive-git.cjs 先驗 chain.json 記的 SHA-256）；本機缺 commit 寫未測試，CI 直接失敗
+const AG=require('./helpers/archive-git.cjs'),ARC=AG.load(['v0.76.1/index.html','v0.76.2/index.html']);
+if(!ARC.ok){require('node:test')('探索閱讀節奏（和 v0.76.1／v0.76.2 對照）',{skip:ARC.reason},()=>{});return}
 function setup(html){const g=load(html);g.run(`newRun([{kind:'custom',pid:'p1',name:'甲',st:{STR:2,AGI:2,CON:2,PER:2,INT:2,CHA:2},load:{}}],{diff:'normal'},'solo');G.node='J2';G.lv='J';G.ev=null;LOG=[];FAST=1;card=async()=>{};chapterCard=async()=>{};hazard=async()=>false;startCd=()=>{};reportEffects=()=>{};reportGround=()=>{};tickAll=async()=>true;alarmCheck=async()=>false;woundDeteriorate=async()=>{}`);return g}
 const logs=g=>JSON.parse(g.run('JSON.stringify(LOG)'));
 
@@ -18,7 +21,7 @@ test('探索結果先等閱讀：空地沿用前進確認，結果只結算一�
  await g.run(`applyRes({go:'J4'},{t:'感染者衝了過來。',fight:{n:1}},P('p1'),false)`);
  assert.equal(g.run('G.phase'),'fight','立即危險不插入閱讀確認');
  // 舊版抵達休息點會因疲勞睡著；閱讀確認不能略過這個檢查或重扣行動時間。
- const path=require('node:path'),old=setup(path.join(__dirname,'baselines/replay/archive/v0.76.1/index.html')),now=setup();
+ const path=require('node:path'),old=setup(ARC.files['v0.76.1/index.html']),now=setup();
  for(const x of [old,now]){x.run(`G.node='Z0';G.lv='Z';P('p1').fat=8;RNG=()=>0`);await x.run(`doChoice(choices().findIndex(c=>(c.go||(c.ok&&c.ok.go))==='T0'),P('p1'))`)}
  assert.equal(now.run('G.phase'),'gw');assert.equal(now.run('G.gw.doze'),1);
  await now.run(`groundGo(P('p1'))`);
@@ -40,7 +43,7 @@ test('閱讀與撿物品只用同一個等待，多人都準備好才走，撿�
  const h=setup();h.run(`G.players.push({...JSON.parse(JSON.stringify(P('p1'))),pid:'p2',name:'乙'});ROLE='host';push=()=>{};G.node='A4b';G.lv='A';G.phase='busy';RNG=()=>0;check=async()=>({ok:true});const solo=choices().map((c,i)=>({c,i})).filter(x=>x.c.solo);const first=solo[0],second=solo.find(x=>x.c.spot!==first.c.spot);G.votes={p1:first.i,p2:second.i}`);
  // v0.78.0 起 ROUTE.A.road 的 rwin 機率 0.35→1（新版開局一定是 rd_rwin=1）；舊版 v0.76.2 會用同一份 G，把旗標固定成新版的值，兩邊才是同一個起點（主人 2026-12-06 選 A）
  h.run(`G.flags.rd_rwin=1`);
- const prior=setup(require('node:path').join(__dirname,'baselines/replay/archive/v0.76.2/index.html'));
+ const prior=setup(ARC.files['v0.76.2/index.html']);
  prior.run('G='+h.run('JSON.stringify(G)')+`;ROLE='host';push=()=>{};RNG=()=>0;check=async()=>({ok:true});E=()=>{}`);h.run('E=()=>{}');
  for(const x of [prior,h])x.c.Date=class extends Date{static now(){return 1795737600000}};
  await prior.run('xpSplitResolve()');

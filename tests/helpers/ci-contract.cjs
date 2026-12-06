@@ -38,6 +38,8 @@ function checkWorkflow(yml,cfg,runAllSh){
   if(!m)P.push('主體工作沒有跑 bash tests/run_all.sh full <冒煙步數> <長路線動作數>');
   else{if(+m[1]<C.minArgs.smokeSteps)P.push(`冒煙步數 ${m[1]} 少於規定 ${C.minArgs.smokeSteps}`);if(+m[2]<C.minArgs.longSteps)P.push(`長路線動作數 ${m[2]} 少於規定 ${C.minArgs.longSteps}`)}
  }
+ // 2026-12-07（HANDOFF T-013）：重播證明鏈的舊檔在 git 紀錄裡，主體工作要先抓被引用的 commit，而且要在跑測試之前
+ if(J.run_all){const f=J.run_all.indexOf('node tools/archive-fetch.cjs --pr'),r=J.run_all.indexOf('bash tests/run_all.sh full');if(f<0)P.push('主體工作沒有先跑 node tools/archive-fetch.cjs --pr（重播證明鏈的舊檔取不到）');else if(r>=0&&f>r)P.push('主體工作的 archive-fetch 要在 run_all.sh 之前')}
  if(J.selfcheck&&!/bash tests\/qa-selfcheck\.sh/.test(J.selfcheck))P.push('自我驗收工作沒有跑 tests/qa-selfcheck.sh');
  for(const s of cfg.runAll){
   const ok=s.id==='node'?/\$REP node /.test(runAllSh):new RegExp(`(\\$REP stage ${s.id} |'${s.id}\\|)`).test(runAllSh);

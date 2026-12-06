@@ -31,3 +31,20 @@ test('合併：工作同時有失敗和被略過時，狀態是失敗，說明�
  assert.equal(j.status,'FAIL');
  assert.match(j.note,/工作失敗：run_all/);assert.match(j.note,/工作沒有跑完：selfcheck（skipped）/);
 });
+test('archive-chain.yml：每週日台北 04:17＋手動觸發，完整歷史，抓全部封存檔並確認 main 祖先，跑完整驗證（主人 2026-12-07）',()=>{
+ const y=rd('.github/workflows/archive-chain.yml');
+ assert.match(y,/^\s*schedule:\s*\n\s*- cron: '17 20 \* \* 6'/m,'排程要是 UTC 週六 20:17（台北週日 04:17）');
+ assert.match(y,/^\s*workflow_dispatch:/m);
+ assert.match(y,/fetch-depth: 0/,'要完整歷史才能確認 main 祖先');
+ assert.match(y,/node tools\/archive-fetch\.cjs --all --check-main/);
+ assert.match(y,/node --test tests\/archive-chain-full\.cjs/);
+ assert.doesNotMatch(y,/continue-on-error|^\s{4}if:/m,'不能吞掉失敗或加條件略過');
+ // run_all.sh 每個 PR 不跑完整驗證（檔名不是 *.test.cjs），但檔案要在
+ assert.ok(fs.existsSync(path.join(ROOT,'tests/archive-chain-full.cjs'))&&!/\.test\.cjs$/.test('archive-chain-full.cjs'));
+});
+test('ci-contract：主體工作拿掉 archive-fetch 或放到測試之後都要抓到',()=>{
+ const y=rd('.github/workflows/test.yml'),sh=rd('tests/run_all.sh');
+ assert.match(checkWorkflow(y.replace(/\n\s*- name: 取得封存的舊 commit[^\n]*\n\s*run: node tools\/archive-fetch\.cjs --pr/,''),cfg,sh).join('\n'),/archive-fetch/);
+ const moved=y.replace('run: node tools/archive-fetch.cjs --pr','run: echo x').replace('bash tests/run_all.sh full 40 480','bash tests/run_all.sh full 40 480 && node tools/archive-fetch.cjs --pr');
+ assert.match(checkWorkflow(moved,cfg,sh).join('\n'),/之前/);
+});

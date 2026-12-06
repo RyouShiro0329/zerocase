@@ -6,9 +6,12 @@ const test=require('node:test'),assert=require('node:assert');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),cp=require('node:child_process'),crypto=require('node:crypto');
 const D=require('../tools/replay-diff.cjs');
 const R=require('../tools/replay-compare.cjs');
-const ROOT=path.join(__dirname,'..'),A=path.join(ROOT,'tests/baselines/replay/archive');
+const ROOT=path.join(__dirname,'..');
+// 2026-12-07（HANDOFF T-013）：封存成品改從 git 紀錄取出（tests/helpers/archive-git.cjs 先驗 chain.json 記的 SHA-256）；本機缺 commit 寫未測試，CI 直接失敗
+const AG=require('./helpers/archive-git.cjs'),ARC=AG.load(['v0.77.0/index.html','v0.78.1/index.html','v0.75.11/fn-effects.json']);
+if(!ARC.ok){require('node:test')('window301 歷史工具檢查',{skip:ARC.reason},()=>{});return}
 // 封存成品：v0.77.0＝git show 8b1a7ad:index.html，v0.78.1＝git show a0b6dec:index.html；先驗證內容，不能藉換檔案讓檢查通過。
-const OLD=path.join(A,'v0.77.0/index.html'),NEW=path.join(A,'v0.78.1/index.html');
+const OLD=ARC.files['v0.77.0/index.html'],NEW=ARC.files['v0.78.1/index.html'];
 const sha=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 assert.equal(sha(OLD),'c7d80830ccc7f1c20d296f10e54d6cc7c22d067ff59c74bfa6cee067499f13c0','v0.77.0 封存成品 SHA-256 不符');
 assert.equal(sha(NEW),'99205857042ecb369a495c57e49cf2eb26be8342b054adafad9af3fd1ffd54d6','v0.78.1 封存成品 SHA-256 不符');
@@ -16,7 +19,7 @@ const oldHtml=fs.readFileSync(OLD,'utf8'),newHtml=fs.readFileSync(NEW,'utf8');
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'zc-w301-'));
 const put=(n,s)=>{const p=path.join(tmp,n);fs.writeFileSync(p,s);return p};
 const setVer=(h,from,to)=>{const a=`const ZC_VER={"v": "${from}"`;assert.ok(h.includes(a));return h.replace(a,`const ZC_VER={"v": "${to}"`)};
-const RD=path.join(ROOT,'tools/replay-diff.cjs'),FD=path.join(ROOT,'tools/fn-effects-diff.cjs'),BASE=path.join(A,'v0.75.11/fn-effects.json');
+const RD=path.join(ROOT,'tools/replay-diff.cjs'),FD=path.join(ROOT,'tools/fn-effects-diff.cjs'),BASE=ARC.files['v0.75.11/fn-effects.json'];
 
 test('window301 只適用 v0.78.0：其他版本一律拒絕',()=>{
  assert.doesNotThrow(()=>D.checkW301Versions(OLD,NEW));

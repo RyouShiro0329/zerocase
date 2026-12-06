@@ -1,0 +1,140 @@
+#!/usr/bin/env node
+// 證明「差異說明檔瘦身＋舊檔改指向 git」之後，證明鏈的檢查力和原本相同（主人 2026-12-07，HANDOFF T-013 第 3 項）
+// 做法：同一組竄改案例，分別丟給
+//   舊檢查：PR #142 合併時（3ff8fcd）tests/replay.test.cjs 的「重記過的重播基準接得上舊基準」原文，讀原本的完整差異檔與複製檔（都從 git 取出、先驗 SHA-256）
+//   新檢查：tests/helpers/archive-chain.cjs（structure＋每一段 segment／fnSegment），讀瘦身檔與 git 紀錄
+// 每一個案例兩邊都必須擋下；沒有竄改時兩邊都必須通過。結果印成表格（--md 檔名 另外寫成 Markdown）。
+// 用法：node tools/archive-equivalence.cjs [--md docs/qa/archive-git/equivalence.md]
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto'),cp=require('node:child_process');
+const ROOT=path.join(__dirname,'..');
+const AG=require('../tests/helpers/archive-git.cjs'),C=require('../tests/helpers/archive-chain.cjs');
+const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+const git=a=>cp.execFileSync('git',a,{cwd:ROOT,maxBuffer:512*1024*1024});
+
+// ---- 兩種格式的檔案庫 ----
+const ch=AG.chain();
+// 舊格式：3ff8fcd 的 chain.json＋完整差異檔＋複製檔（路徑相對 tests/baselines/replay/）
+const OLD_REV='3ff8fcd25792362437c383bc2cb1e11547f4376c';
+let oldChain;
+function oldStore(){
+ oldChain=JSON.parse(git(['show',OLD_REV+':tests/baselines/replay/archive/chain.json']).toString());
+ const s={'archive/chain.json':oldChain};
+ const idx=AG.index(ch);
+ for(const c of oldChain.紀錄)for(const k of ['舊基準','新基準','差異','舊成品','新成品','函式效果舊基準','函式效果新基準','函式效果差異']){
+  const p=c[k];if(!p||s[p])continue;
+  if(p==='replay.json'||p==='fn-effects.json'){s[p]=JSON.parse(fs.readFileSync(path.join(AG.DIR,p),'utf8'));continue}
+  const name=p.slice('archive/'.length);
+  // 差異檔：完整版；其他：複製檔（git 紀錄，先驗 SHA-256）
+  const ref=idx['完整版/'+name]||idx[name];if(!ref)throw new Error('找不到 '+p);
+  const b=AG.buf(ref);s[p]=p.endsWith('.html')?b:JSON.parse(b.toString('utf8'));
+ }
+ return s;
+}
+// 新格式：鍵是 chain.json 的值（名稱或檔名）
+function newStore(segs=ch.紀錄){
+ const s={};const add=v=>{if(v===undefined)return;const k=AG.isRef(v)?v.名稱:v;if(s[k])return;
+  s[k]=AG.isRef(v)?(v.路徑.endsWith('.html')?AG.buf(v):AG.json(v)):JSON.parse(fs.readFileSync(path.join(AG.DIR,v),'utf8'))};
+ for(const c of segs)for(const k of ['舊基準','新基準','差異','舊成品','新成品','函式效果舊基準','函式效果新基準','函式效果差異'])add(c[k]);
+ return s;
+}
+
+// ---- 舊檢查：照 3ff8fcd 的 tests/replay.test.cjs 原文執行那一段測試，fs 換成讀檔案庫 ----
+function runOld(store){
+ const oldSrc=git(['show',OLD_REV+':tests/replay.test.cjs']).toString();
+ const tests={};
+ const fakeFs={readFileSync:(p,enc)=>{const k=path.relative('/R',p).split(path.sep).join('/');if(!(k in store))throw new Error('舊檢查讀不到 '+k);const v=store[k];
+  if(Buffer.isBuffer(v))return enc?v.toString(enc):v;const t=JSON.stringify(v);return enc?t:Buffer.from(t)}};
+ const req=m=>({'node:test':(n,f)=>{tests[n]=f},'node:assert':require('node:assert'),'node:fs':fakeFs,'node:path':path,'node:crypto':crypto,'node:os':require('node:os'),
+  '../tools/replay-compare.cjs':{BASELINE:'/R/replay.json',FE_BASELINE:'/R/fn-effects.json'},'./helpers/fn-equivalence.cjs':{}})[m]||(()=>{throw new Error('舊檢查不該 require '+m)})();
+ vm.runInNewContext(oldSrc,{require:req,__dirname:'/tests',console,Buffer});
+ const name=Object.keys(tests).find(n=>n.startsWith('重記過的重播基準接得上舊基準'));
+ tests[name]();
+}
+// ---- 新檢查 ----
+// segs：要逐段檢查的段（每個 PR 只檢查最新一段；結構永遠檢查整條鏈）
+function runNew(store,chain,segs=chain){
+ const key=v=>AG.isRef(v)?v.名稱:v;
+ const J=v=>{const k=key(v);if(!(k in store))throw new Error('新檢查讀不到 '+k);return store[k]};
+ const H=v=>sha(J(v));
+ C.structure({...ch,紀錄:chain});
+ for(const c of segs){C.segment(c,J,H);if(c.函式效果差異)C.fnSegment(c,J)}
+}
+// 對某一段套用竄改案例（只跑新檢查）；回傳 [{id, 說明, 訊息}]，訊息是 null 表示沒擋下
+function mutateNew(seg,store){
+ const out=[];
+ for(const m of CASES){
+  if(seg[m.role]===undefined)continue;
+  const nk=AG.isRef(seg[m.role])?seg[m.role].名稱:seg[m.role];
+  if(m.when&&!m.when(store[nk]))continue;
+  const ns=Object.assign({},store);ns[nk]=m.buf?store[nk]:structuredClone(store[nk]);m.f(ns[nk],'new',ns,nk);
+  out.push({id:m.id,說明:m.說明,訊息:caught(()=>runNew(ns,ch.紀錄,[seg]))});
+ }
+ return out;
+}
+
+// ---- 竄改案例：role（舊基準、新基準、差異…）＋怎麼改；fmt 是 'old' 或 'new'（只有格式不同的地方才分開寫） ----
+const ff='f'.repeat(20);
+const recalc=r=>{r.all=sha(r.steps.join(''))};
+const stepLists=g=>g.差異步驟||g.負血量步驟||g.白名單步驟||g.逐步證明||null;
+const CASES=[
+ {id:'M01',說明:'舊基準某一組改一步（總雜湊照著重算）',role:'舊基準',f:(o)=>{const r=o.紀錄[0];r.steps[0]=ff;recalc(r)}},
+ {id:'M02',說明:'新基準某一組改一步（總雜湊照著重算）',role:'新基準',f:(o)=>{const r=o.紀錄[1];r.steps[r.steps.length-1]=ff;recalc(r)}},
+ {id:'M03',說明:'舊基準某一組的總雜湊被改',role:'舊基準',f:(o)=>{o.紀錄[2].all='0'.repeat(64)}},
+ {id:'M04',說明:'差異檔某一組「刪除前總雜湊」被改',role:'差異',f:(o)=>{o.組[0].刪除前總雜湊='0'.repeat(64)}},
+ {id:'M05',說明:'差異檔某一組「刪除後總雜湊」被改',role:'差異',f:(o)=>{o.組[0].刪除後總雜湊='0'.repeat(64)}},
+ {id:'M06',說明:'差異檔少列一筆不同的步驟',role:'差異',when:o=>o.組.some(g=>(stepLists(g)||[]).length),f:(o)=>{const g=o.組.find(g=>(stepLists(g)||[]).length);stepLists(g).splice(0,1)}},
+ {id:'M07',說明:'差異檔某一步標成「不一致」',role:'差異',when:o=>o.組.some(g=>(g.差異步驟||g.負血量步驟||g.白名單步驟||[]).length),f:(o)=>{const g=o.組.find(g=>(g.差異步驟||g.負血量步驟||g.白名單步驟||[]).length);(g.差異步驟||g.負血量步驟||g.白名單步驟)[0].一致=false}},
+ {id:'M08',說明:'差異檔「種類」被改',role:'差異',f:(o)=>{o.種類=(o.種類||'drop')==='drop'?'ev-id':'drop'}},
+ {id:'M09',說明:'差異檔「沒有解釋的差異」多一筆',role:'差異',f:(o)=>{o.沒有解釋的差異=['x']}},
+ {id:'M10',說明:'舊基準少一組',role:'舊基準',f:(o)=>{o.紀錄.pop()}},
+ {id:'M11',說明:'差異檔多列一筆不存在的不同步驟',role:'差異',when:o=>o.組.some(g=>(g.差異步驟||[]).length),f:(o)=>{const g=o.組.find(g=>(g.差異步驟||[]).length);const s={...g.差異步驟[0],步:g.差異步驟[0].步+100000};g.差異步驟.push(s)}},
+ {id:'M12',說明:'reading-pace：某一步的狀態雜湊兩邊不同',role:'差異',when:o=>o.種類==='reading-pace',f:(o,fmt)=>{const s=o.組[0].逐步證明[0];s.狀態雜湊=fmt==='old'?[s.狀態雜湊[0],'0'.repeat(64)]:[s.狀態雜湊,'0'.repeat(64)]}},
+ {id:'M13',說明:'reading-pace：亂數狀態兩邊不同',role:'差異',when:o=>o.種類==='reading-pace',f:(o,fmt)=>{const s=o.組[0].逐步證明[5];s.亂數狀態=fmt==='old'?[s.亂數狀態[0],s.亂數狀態[0]+1]:[s.亂數狀態,s.亂數狀態+1]}},
+ {id:'M14',說明:'reading-pace：把閱讀確認拿掉一筆',role:'差異',when:o=>o.種類==='reading-pace',f:(o)=>{const s=o.組[0].逐步證明.find(s=>s.閱讀確認);s.閱讀確認=false}},
+ {id:'M15',說明:'舊成品內容改一個位元組',role:'舊成品',f:(o,fmt,store,k)=>{const b=Buffer.from(o);b[100]^=1;store[k]=b},buf:true},
+ {id:'M16',說明:'新成品內容改一個位元組',role:'新成品',f:(o,fmt,store,k)=>{const b=Buffer.from(o);b[100]^=1;store[k]=b},buf:true},
+ {id:'M17',說明:'函式效果舊基準某個函式改一筆結果',role:'函式效果舊基準',f:(o)=>{const r=Object.values(o.結果.函式)[0];r.結果[0]='x'}},
+ {id:'M18',說明:'函式效果差異少列一筆',role:'函式效果差異',when:o=>Object.values(o.函式).some(r=>r.差異.length),f:(o)=>{Object.values(o.函式).find(r=>r.差異.length).差異.pop()}},
+ {id:'M19',說明:'函式效果差異某一筆標成「不一致」',role:'函式效果差異',when:o=>Object.values(o.函式).some(r=>r.差異.length),f:(o)=>{Object.values(o.函式).find(r=>r.差異.length).差異[0].一致=false}},
+ {id:'M20',說明:'函式效果新基準的旗標清單改掉',role:'函式效果新基準',f:(o)=>{o.結果.旗標=o.結果.旗標.slice(1)}},
+];
+
+function caught(fn){try{fn();return null}catch(e){return String(e.message).split('\n')[0].slice(0,80)}}
+
+function main(argv){
+ const t0=Date.now();
+ // 舊檢查要用 3ff8fcd 的 tests/replay.test.cjs 與 chain.json（每週排程的 --all 會抓這個 commit）
+ if(!AG.has(OLD_REV))throw new AG.Missing('本機缺 commit '+OLD_REV.slice(0,7)+'，請先跑 node tools/archive-fetch.cjs --all');
+ const OS=oldStore(),NS=newStore();
+ const rows=[];
+ const base=[caught(()=>runOld(OS)),caught(()=>runNew(NS,ch.紀錄))];
+ rows.push({id:'M00',說明:'沒有竄改',段:'全部',舊:base[0]?'失敗：'+base[0]:'通過',新:base[1]?'失敗：'+base[1]:'通過',ok:!base[0]&&!base[1]});
+ for(const [i,c] of ch.紀錄.entries()){
+  const oc=oldChain.紀錄[i];
+  for(const m of CASES){
+   if(c[m.role]===undefined)continue;
+   const nk=AG.isRef(c[m.role])?c[m.role].名稱:c[m.role],ok=oc[m.role];
+   if(m.when&&!m.when(NS[nk]))continue;
+   const os=Object.assign({},OS),ns=Object.assign({},NS);
+   os[ok]=m.buf?OS[ok]:structuredClone(OS[ok]);ns[nk]=m.buf?NS[nk]:structuredClone(NS[nk]);
+   m.f(os[ok],'old',os,ok);m.f(ns[nk],'new',ns,nk);
+   const a=caught(()=>runOld(os)),b=caught(()=>runNew(ns,ch.紀錄));
+   rows.push({id:m.id,說明:m.說明,段:`第 ${i+1} 段（${c.種類||'drop'}）`,舊:a?'擋下':'沒擋下',新:b?'擋下':'沒擋下',ok:!!a&&!!b,舊訊息:a,新訊息:b});
+  }
+ }
+ const bad=rows.filter(r=>!r.ok);
+ const lines=['| 案例 | 竄改 | 哪一段 | 舊檢查（完整檔） | 新檢查（瘦身＋git） |','|---|---|---|---|---|',...rows.map(r=>`| ${r.id} | ${r.說明} | ${r.段} | ${r.舊} | ${r.新} |`)];
+ console.log(lines.join('\n'));
+ console.log(`\n共 ${rows.length} 項：${bad.length?bad.length+' 項兩邊不一致或沒擋下':'兩邊結果相同，竄改全部擋下、沒竄改全部通過'}（${((Date.now()-t0)/1000).toFixed(1)} 秒）`);
+ const mi=argv.indexOf('--md');
+ if(mi>=0){fs.mkdirSync(path.dirname(argv[mi+1]),{recursive:true});fs.writeFileSync(argv[mi+1],
+  '# 差異說明檔瘦身＋舊檔改指向 git：檢查力對照（HANDOFF T-013）\n\n由 `node tools/archive-equivalence.cjs --md '+argv[mi+1]+'` 產生（'+new Date(Date.now()+8*3600e3).toISOString().slice(0,16).replace('T',' ')+' 台北時間）。\n\n'+
+  '- 舊檢查：`3ff8fcd`（PR #142 合併）`tests/replay.test.cjs`「重記過的重播基準接得上舊基準」原文，讀完整差異檔與原本的複製檔（從 git 取出、驗過 SHA-256）。\n'+
+  '- 新檢查：`tests/helpers/archive-chain.cjs`，讀瘦身檔與 git 紀錄。\n'+
+  '- 只有舊格式才有的欄位（逐步雜湊清單、成對雜湊的第二份、函式結果陣列）新格式不存，沒有對應案例；它們能推出來的東西改由新檢查從基準直接算（見 `tests/helpers/archive-chain.cjs` 開頭）。\n\n'+
+  lines.join('\n')+`\n\n共 ${rows.length} 項：${bad.length?bad.length+' 項不一致':'兩邊結果相同，竄改全部擋下、沒竄改全部通過'}。\n`)}
+ return bad.length?1:0;
+}
+module.exports={CASES,newStore,runNew,mutateNew,main,OLD_REV};
+if(require.main===module)process.exitCode=main(process.argv.slice(2));

@@ -9,7 +9,10 @@ const R=require('../tools/replay-compare.cjs');
 const ROOT=path.join(__dirname,'..');
 // 主人 2026-12-03 定案：測歷史工具時固定讀 v0.76.0 成品，不綁住目前遊戲的版本。
 // 原檔來自 git show 8992d2b:index.html；先驗證封存內容，不能藉換檔案讓歷史檢查通過。
-const archived=fs.readFileSync(path.join(ROOT,'tests/baselines/replay/archive/v0.76.0/index.html'));
+// 2026-12-07（HANDOFF T-013）：封存成品改從 git 紀錄取出（tests/helpers/archive-git.cjs 先驗 chain.json 記的 SHA-256）；本機缺 commit 寫未測試，CI 直接失敗
+const AG=require('./helpers/archive-git.cjs'),ARC=AG.load(['v0.76.0/index.html']);
+if(!ARC.ok){require('node:test')('combat-rule 歷史工具檢查',{skip:ARC.reason},()=>{});return}
+const archived=fs.readFileSync(ARC.files['v0.76.0/index.html']);
 assert.equal(crypto.createHash('sha256').update(archived).digest('hex'),'567419cf6da98112b69354f1660f74702e66cf8a53e328f0684a23f1803f8b8d','v0.76.0 封存成品 SHA-256 不符');
 const html=archived.toString('utf8');
 const VER=`const ZC_VER={"v": "${D.CR_VER}"`;
