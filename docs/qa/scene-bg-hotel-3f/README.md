@@ -15,3 +15,5 @@
 
 - 顯示規則：只看 `G.node`，不寫存檔；走進才載入（priority 2、required false）。
 - 原 v0.77.0 的 `img/bg_301.webp`（20916 bytes，SHA-256 `c5f86e06…b3dd`）已被覆蓋移除；倉庫內沒有它的其他尺寸或副本。
+
+- 畫面基準（2026-12-06 主人核准部署）：只更新 6 張 `tests/baselines/ui/` 的 `{844x390,1280x720,393x690}-{exploration,combat}`，取自雲端 ui_quick（run 47645283944）實際截圖，與本機相同。gate 三張雲端差異 0 像素，未更新。`manifest.json` 的 `indexSha256` 同步為 `1aad8f17d08b0f4eed00a93d56510eb0f46d34b1e60e9e69037cf53f466ddb7c`。

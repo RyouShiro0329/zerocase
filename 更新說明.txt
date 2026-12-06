@@ -1,11 +1,11 @@
 零號病例 v0.79.0・Build186（Grok Bot，旅館三樓場景背景 5 張，風格 C）
-Build時間：2026-12-06T19:22:55+08:00（Asia/Taipei）。上一版 v0.78.1・Build185；開工最新main a0b6dec，本機分支 feat/scene-bg-hotel-3f（尚未推送、未開PR）。
+Build時間：2026-12-06T19:22:55+08:00（Asia/Taipei）。上一版 v0.78.1・Build185；開工最新main a0b6dec，分支 feat/scene-bg-hotel-3f（已推送；合併仍等主人說「可以合併」）。
 - 主人說「開始」，並要求原本的 301 背景刪掉。依主人提供的交接說明 HANDOFF_3F_BG.md 接入 5 張背景，圖檔改用主人傳來的高解析單張 JPEG（各 2752×1536；不用交接說明附的壓縮檔 WebP），只做 Lanczos 縮成 1280×720、WebP quality 85，沒有調色或裁切（比例略寬，直接拉成 16:9）。大小：301 26,984、走廊 29,908、路障 34,514、出口 34,054、樓梯 67,998 bytes（交接說明的大小與 SHA-256 作廢，實測值在 docs/qa/scene-bg-hotel-3f/README.md）：img/bg_301.webp 直接覆蓋舊圖（舊圖已移除，倉庫沒有其他尺寸或副本）；新增 img/bg_3f_corridor.webp、bg_3f_barricade.webp、bg_3f_exit.webp、bg_3f_stairs.webp。圖片來源與雜湊見 docs/qa/scene-bg-hotel-3f/README.md。
 - src/ui.js 的 SCENE_BG 照交接表：301 的 10 個場景；三樓走廊 31 個場景；AT1 路障；A6、A6b 出口；A6e 東側樓梯。獨立小空間維持暗底：A4b、A4c、A4h、AUe、AUs、A3x、AE1、AM2、AW3、AT2、AT3、AT4、AQ。只看 G.node，不寫存檔、不改劇情、選項、數值。5 張都是 priority 2、required false（走進才載入）。
 - 升 minor（新增 4 張背景內容；AGENTS.md「新內容＝minor」）。tests/scene-bg.test.cjs 依主人這次新增三樓背景的決定改寫：原本寫死「AN／A3／A6 無背景」「SCENE_BG 只有一筆」，改為驗證 5 張對照、獨立小空間無背景、B1／E1 仍無背景、5 張都在素材清單且為 priority 2／required false；其餘兩項不變。guard 未動。docs/DESIGN.md 補一條主人決定；docs/MODULE_MAP.md 行號同步。
 - 844×390、393×690 實拍 301、三樓走廊、AT1、A6、A6e 與 A4b（暗底），文字清楚沒被擋；A6e 左上角小字「旅館 三樓・客房」被紅光背景壓得偏淡，仍可辨認。
-- 測試：FAST 702項：通過692／失敗7／未測試3（既有TODO）。7項失敗與 main a0b6dec 在同一台機器上完全相同（同樣7項）；另有 tests/exploration-reading.test.cjs「閱讀與撿物品只用同一個等待…」是時好時壞的既有不穩定測試（同機器反覆跑，main 14次失敗10次、本分支14次失敗9次，原因是比對 v0.76.2 舊版時 rd_rwin 旗標隨機不同），有時會讓總數變成失敗8，是 v0.78.0 留下的既有基準差異，本次沒有新增失敗，也沒有碰這些基準。畫面基準截圖（本機 ui-regression，只比較不更新）：探索、戰鬥 6 張因 301 換新背景而刻意不同（待主人核准後才更新）；844x390、1280x720 的 gate 與 main 相同的本機渲染差異（與本次無關，雲端為準）；其餘同 main。完整雲端測試開 PR 後以「總結」為準；本機未跑 full（倉庫內沒有 playwright）。Android 待主人實機驗收。
-- 未改任何基準、快照、重播、函式效果、門檻。原設計規則：新增主人決定「三樓其餘場景背景」，取代 v0.77.0「走出房門到走廊就收掉」；其餘不變。SHA-256：1aad8f17d08b0f4eed00a93d56510eb0f46d34b1e60e9e69037cf53f466ddb7c。
+- 測試：FAST 702項：通過692／失敗7／未測試3（既有TODO）。7項失敗與 main a0b6dec 在同一台機器上完全相同（同樣7項）；另有 tests/exploration-reading.test.cjs「閱讀與撿物品只用同一個等待…」是時好時壞的既有不穩定測試（同機器反覆跑，main 14次失敗10次、本分支14次失敗9次，原因是比對 v0.76.2 舊版時 rd_rwin 旗標隨機不同），有時會讓總數變成失敗8，是 v0.78.0 留下的既有基準差異，本次沒有新增失敗，也沒有碰這些基準。畫面基準：主人看過 before／after 後核准，只更新 6 張探索／戰鬥（三尺寸），圖片取自雲端 ui_quick 實際截圖（run 47645283944，與本機相同）；844x390、1280x720 的 gate 本機有渲染差異，雲端為 0 像素故不更新。完整雲端測試開 PR 後以「總結」為準；本機未跑 full（倉庫內沒有 playwright）。Android 待主人實機驗收。
+- 只更新上述 6 張畫面基準與 manifest 的 indexSha256；其餘基準、快照、重播、函式效果、門檻、guard 未動。原設計規則：新增主人決定「三樓其餘場景背景」，取代 v0.77.0「走出房門到走廊就收掉」；其餘不變。SHA-256：1aad8f17d08b0f4eed00a93d56510eb0f46d34b1e60e9e69037cf53f466ddb7c。
 
 零號病例 v0.78.1・Build185（GPT／Codex，確認按鈕改「繼續行動」）
 Build時間：2026-12-06T05:01:36+08:00（Asia/Taipei）。上一候選v0.78.0／Build184；正式main仍v0.77.0／Build183。接續PR136同分支feat/301-window-escape，未合併或部署。
