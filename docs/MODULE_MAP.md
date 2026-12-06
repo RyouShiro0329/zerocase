@@ -4,6 +4,15 @@
 所有 `src/*.js`（模組清單以 `src/manifest.json` 為準，**全專案單檔皆 ≤ 93 KB**（技術債第 3b 步旅館依地點重新分檔後，最大的是 `engine_d_combat.js` 約 89 KB，劇情檔最大是醫院 `story_hospital.js` 約 74 KB；旅館三樓 2026-12-02 照 `N` 順序的段落重切成三個檔，最大的是牌庫 `story_hotel_3f_deck.js` 約 49 KB），且各自語法獨立完整）依 `src/manifest.json` 順序串接至單一 `<script>`，共用全域範圍。
 跨模組相依與狀態流見 `docs/ENGINE_DEPS.md`；單一符號或節點修補鏈可用 `node tools/audit_deps.cjs --symbol <名稱>` 或 `--node <節點代號>` 秒查。哪些節點、選項、隨機事件實際走不到，用 `node tools/reach-measure.cjs` 量（技術債第 4 步；結果清單在 Claude 專案 `zerocase/MEASURE_UNUSED.md`）。第 4 步的刪除：PR（一）刪掉的內容逐項列在 `tests/baselines/content/removals/tech-debt-4-1.json`（`node tools/snapshot-classify.cjs <刪除前的快照> --removed 該檔` 驗證除了這些之外沒有其他差異）；重播比對的差異說明用 `node tools/replay-diff.cjs`。
 
+## 零、架構現況
+
+> 原文搬自 `docs/HANDOFF.md`（2026-12-07，commit `67c5995`）。會過時的版本號、SHA-256、檔案大小與數量已改成查詢方法；原文與當時的數字在 `docs/archive/handoff/2026-12.md`。
+
+- **架構與角色體系現況（方案 B+、第二階段工程改善、QA-10 可信度結案與三層角色能力體系第一階段皆已完成）**：
+  - 唯一可編輯原始碼正本在 `src/`（`version.json`、`manifest.json`、`head.html` 與 **語法獨立完整的 `.js` 模組（清單以 `src/manifest.json` 為準），全專案單檔皆 ≤ 93 KB（各檔大小用 `wc -c src/*.js` 查）、零重複頂層宣告；城市、設施、中樞、醫院、事件、旅館都已是「一個地點一個檔案」（旅館三樓太大，照 `N` 順序的連續段落切成三個檔：骨架、牌庫、開場事件與情境探索），見 `docs/MODULE_MAP.md` 第三節**），素材雜湊改由建置時從 `assets-manifest.json` 自動注入。
+  - 唯一建置指令：`node tools/build.cjs`（檢查一致性：`node tools/build.cjs --check`）；根目錄 `index.html`（版本查 `src/version.json`，SHA-256 用 `node tools/build.cjs --check` 或 `sha256sum index.html` 查）維持隨 PR 提交以直接服務 GitHub Pages 與既有瀏覽器測試。
+  - 開發規則統一為 `docs/RULES.md` 與 `docs/MODULE_MAP.md`；相依與測試工具見 `tools/audit_deps.cjs`、`docs/ENGINE_DEPS.md`、`tests/data-schema.test.cjs`、`tests/talent-skill-three-layer.test.cjs` 與 `tests/balance.cjs`（`docs/QA10_RELIABILITY.md`）。
+
 ## 一、建置設定與介面外殼
 
 | 檔案 | 行數 | 大小 | 職責與關鍵符號 |
@@ -19,6 +28,13 @@
 | `src/items.js` | 142 | 16 KB | L1 `ITEMS`（道具、防具）、合成配方 `RECIPES`、L114 商店貨物表 `SHOPS` |
 | `src/chars.js` | 353 | 54 KB | L1 能力與傷害類型、L7 `WEAP`（武器）、L53 技能 `SKILL`、L86 `FOES`（敵人）、L123 第一層通用天賦 `TALENT` 與主動技能 `CSKILL`、L171 第二層職業專屬 `JTAL`／`JSKILL`、L192 初始配裝 `LOADOUT`、L204 七位劇情角色 `PRESETS`／`JOBS`、L226 第三層訪客 `GUESTS`（含兌換碼雜湊 `rc`）、L288 `MOVES`（敵人招式） |
 | `src/rules_sleep.js` | 12 | 2 KB | **睡覺與小睡的共用寫法**（排在所有地點檔之前）：`SLPING`／`SLPWAKE` 等睡眠狀態、`wakeLine`、`slpText`（睡前文字照醒來的時間改寫）、`napC`（接在睡覺選項後面的「小睡一下」）。第 3c-1 步起不再事後轉換任何節點 |
+
+
+### 三層角色現況
+
+> 原文搬自 `docs/HANDOFF.md`（2026-12-07，commit `67c5995`）。會過時的版本號、SHA-256、檔案大小與數量已改成查詢方法；原文與當時的數字在 `docs/archive/handoff/2026-12.md`。
+
+  - **三層角色能力體系已上線（`v0.72.0`）**：第一層自訂倖存者（通用天賦 `TALENT` × 通用主動技能 `CSKILL`，數量看 `src/chars.js`）、第二層七位具名劇情角色（`PRESETS`：麥琪・雷爾戈、奈勒爾・克勞德；`JOBS` 專屬 `JTAL／JSKILL`：艾琳・貝內特、漢克・霍爾、盧卡・貝里尼、艾德加・貝克、文森特・韋伯）、第三層訪客角色（`GUESTS`：妲爾）。劇情角色立繪（`v0.72.2` 起規格同妲爾）：奈勒爾、麥琪已有（`PRESETS.*.img`，選角頁詳細資料與戰鬥隊員卡片都會顯示，檔名 `img/s_<代號>.webp`、高 560 px 透明 webp）；其餘五位職業角色尚無立繪（`JOBS` 的 `charDetail` 目前有 `!J` 條件不吃 img，做職業立繪時要一併處理）。9,600 局 QA-10 配對與橫向驗證報告收錄於 `docs/BALANCE_THREE_LAYER_V0720.md`。
 
 ## 三、劇情與地圖模組（`N` 節點、`EVPOOL` 事件、`XPL` 情境探索）
 

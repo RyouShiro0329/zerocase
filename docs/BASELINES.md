@@ -30,6 +30,17 @@
 3. `node tools/snapshot-classify.cjs <刪除前的快照.json> --removed tests/baselines/content/removals/<名稱>.json` 證明除此之外沒有其他差異，再 `--update-snapshot`。
 4. 被刪的選項、事件、節點代號加一組在 `tests/baselines/retired-ids.json` 最後面（版本、刪除清單）。`tests/retired-ids.test.cjs` 會拿倉庫裡的快照基準、基準分支（`origin/main`）的快照基準和現在的遊戲比，刪了沒登記就失敗；現在的代號用到清單裡的也失敗。
 
+## 一之二、依資料表順序在跑的遊戲行為
+
+> 原文搬自 `docs/HANDOFF.md`（2026-12-07，commit `67c5995`）。會過時的版本號、SHA-256、檔案大小與數量已改成查詢方法；原文與當時的數字在 `docs/archive/handoff/2026-12.md`。
+
+- **依資料表順序在跑的遊戲行為（主人 2026-12-01 要求鎖住；這次不改行為）**：`tests/order-lock.test.cjs` 把目前的順序寫死，以後搬檔案、分檔、改表順序時會失敗；真的要改順序要先問主人。**標【N】的是依 `N` 的表內順序**——內容快照把 `N`、`LV`、`ROUTE`、`END` 的表內順序列為允許的差異（`tools/snapshot-classify.cjs` 的第二類），快照抓不到，只有這支測試會擋：
+  1. 【N】妲爾「靈界的橋樑」指路（`engine_c_explore.js` `restNodes`）：照 `N` 的順序列休息點（數量與清單以 `tests/order-lock.test.cjs` 為準），同一個地點有好幾個去過的休息點時挑第一個。
+  2. 【N】選擇卡牌庫（`engine_c_explore.js` `dkList`）：照 `N` 的順序把有 `deck` 的牌分進牌庫（牌庫清單以 `tests/order-lock.test.cjs` 為準；旅館通用牌 hotel 在第 4 步刪除 PR（一）刪掉），抽牌時照這個順序配權重抽。
+  3. 隨機事件候選（`engine_c_surv.js` `evCands`）：照 `EVPOOL` 的順序（全部在 `story_events.js`，清單以 `tests/order-lock.test.cjs` 為準；第 4 步刪除 PR（二）刪掉第一章 36 張，剩下的先後順序不變）。`EVPOOL` 順序在快照裡不是允許差異，這裡再鎖一次。存檔記事件代號，刪事件不會讓其他事件的紀錄錯位，但順序仍影響同一個種子抽到哪一張。
+  4. 撿材料（天賦「拾荒者」、探索主動技能「搜索」）：`Object.keys(ITEMS)` 篩出的材料順序；`ITEMS` 由 `items.js` 定義，`story_infra.js` 另外加了 `gloves`、`diesel`、`tapraw`。
+  - `LV`、`ROUTE`、`END` 目前沒有任何遊戲行為依表內順序在跑（`buildRoute` 只建對照表、`merchOk` 只收集合、`codexState` 補地點已改成固定清單）。
+
 ## 二、重播基準（`tests/baselines/replay/replay.json`）
 - 30 組固定種子，每一步的動作、遊戲狀態 `G`、全部敘事文字、畫面選項都要和基準相同。測試：`tests/replay.test.cjs`。比對：`node tools/replay-compare.cjs`（`--only N` 只跑一組；`--html 檔 --dump 資料夾` 寫出每一步找差異）。
 - **重記只限差異已逐項解釋清楚的情況**，步驟：
