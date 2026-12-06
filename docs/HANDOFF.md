@@ -9,7 +9,7 @@
 - main commit：`67c5995`（PR #140 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
 
 ## 2. 進行中的 PR
-- `chore/handoff-structure`：HANDOFF 改成固定 5 段、舊內容封存、加 `tests/handoff.test.cjs`（只改文件與測試，不升版）。等完整測試「總結」，主人說「可以合併」才合併。
+- #141（`chore/handoff-structure`）：HANDOFF 改成固定 5 段、舊內容封存、加 `tests/handoff.test.cjs`（只改文件與測試，不升版）。等完整測試「總結」，主人說「可以合併」才合併。
 
 ## 3. 待主人決定
 - **D-001**：貨車警報器沒有聲音。不是載入問題，是沒有汽車警報的素材（v0.80.0 留下）。
