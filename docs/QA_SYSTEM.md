@@ -93,7 +93,7 @@
 先執行 `npm ci --prefix tests --ignore-scripts`、`tests/node_modules/.bin/playwright install chromium`。相依固定為 Playwright 1.58.2（Chromium 145.0.7632.6）、pngjs 7.0.0；CI 使用 Ubuntu 24.04、Node 22。既有測試不減少，完整模式新增第 8、9 階段；FAST 新增樣式與存檔的 Node 測試。
 
 - `tests/ui-regression.cjs`：入口、角色分類選單、探索、玩家戰鬥回合、背包，844×390、1280×720、393×690（轉向後 690×393），共 15 張。每個畫面檢查主要區塊四邊、所有按鈕（含第 4 個之後）、文字裁切、按鈕及雙欄重疊；有捲動區的內容以完整捲動範圍檢查，不把正常捲動當裁切。
-- `tests/helpers/fixed-scenes.cjs`：種子 777、固定日期、時區、語系、DPR、角色與遊戲狀態；只有測試頁注入，不修改遊戲。關閉音訊、動畫與轉場，等待字型和圖片解碼；每個畫面各開 context，從 checkout 回應素材並封鎖外部連線與 Service Worker。
+- `tests/helpers/fixed-scenes.cjs`：種子 777、固定日期、時區、語系、DPR、角色與遊戲狀態；只有測試頁注入，不修改遊戲。關閉音訊、動畫與轉場，等待字型和圖片解碼（`settled()` 會先等看得到的延遲載入圖片——敵人頭像等 `data-zc-src` 空殼、場景背景 `#scbg`——載完才截圖，上限 10 秒，逾時不丟錯、交給像素比對判定，不放寬任何門檻）；每個畫面各開 context，從 checkout 回應素材並封鎖外部連線與 Service Worker。
 - `tests/baselines/ui/`：有提交的 PNG 基準及環境／遊戲 SHA-256 清單。差異超過 0.1% 像素即失敗（單通道差異超過 24 才計）；失敗同時上傳 expected、actual、紅色 diff。報告為 `test-results/ui-regression.json`，含各區塊／按鈕座標。首次基準已人工檢視。
 - 基準不存在會失敗，測試不會自動接受。畫面刻意變動時，先用相同 Linux／瀏覽器版本執行 `node tests/ui-regression.cjs --update`，人工看過 15 張及差異後，再將基準與 manifest 隨 PR 提交；CI 禁止 `--update`。不要為通過測試而提高容忍值。
 - `tests/style-guard.test.cjs`：比對 `tests/baselines/styles.json` 的重要 CSS 規則（hidden、舞台與旋轉、安全區、雙欄、紀錄、選項、彈窗、QTE）。新增覆寫或刪除規則都會失敗。刻意改樣式時應先驗證實際畫面，再審查及更新該基準；不能直接接受所有 CSS 修改。

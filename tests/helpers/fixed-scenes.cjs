@@ -24,7 +24,22 @@ async function scene(p,name){
  if(name==='bag')await p.evaluate(()=>panel('bag'));
 }
 async function settled(p){
- await p.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})))});
+ // 畫面上的圖片是延遲載入的（遊戲先放 data-zc-src 和 zc-asset-image 空殼，素材載完才設 src）。
+ // 以前這裡只對「當下已有的圖」呼叫 decode()，空殼的 decode() 會立刻失敗被吞掉，結果有時在敵人頭像出現之前就截圖。
+ // 現在先等：看得到的 <img> 全部載入（沒有 zc-asset-image 空殼、complete 且有寬度）並 decode 完；上限 10 秒，逾時不丟錯，
+ // 讓後面的像素比對照實判定（不放寬任何門檻）。
+ await p.evaluate(async()=>{await document.fonts.ready;
+  const shown=i=>i.getClientRects().length>0&&getComputedStyle(i).visibility!=='hidden';
+  // 沒有 src 也沒有 data-zc-src 的 <img> 是沒有圖的空殼（例如封面的佔位），不用等
+  const ready=i=>!(i.hasAttribute('data-zc-src')||i.getAttribute('src'))||(!i.classList.contains('zc-asset-image')&&i.complete&&i.naturalWidth>0);
+  // 場景背景（#scbg）：遊戲決定這個場景要背景（SCENE_BG_CUR 不是空的）之後，素材載完才加 on；沒有背景的場景不用等
+  const bgPending=()=>{const el=document.querySelector('#scbg');return !!el&&typeof SCENE_BG_CUR==='string'&&SCENE_BG_CUR!==''&&!el.classList.contains('on')};
+  const t0=performance.now();
+  while(performance.now()-t0<10000&&([...document.images].some(i=>shown(i)&&!ready(i))||bgPending()))await new Promise(r=>setTimeout(r,50));
+  await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));
+  // decode 完之後遊戲可能又因為圖片載入重排或換圖，再確認一次
+  while(performance.now()-t0<10000&&([...document.images].some(i=>shown(i)&&!ready(i))||bgPending()))await new Promise(r=>setTimeout(r,50));
+  await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})))});
  await p.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}'});
  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 }
