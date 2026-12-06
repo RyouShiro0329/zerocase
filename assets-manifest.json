@@ -120,6 +120,87 @@
       "size": 53900
     },
     {
+      "id": "img/bg_2f_banquet.webp",
+      "url": "img/bg_2f_banquet.webp",
+      "type": "image",
+      "priority": 2,
+      "required": false,
+      "hash": "0a7197a1f96608645ced689f33c8dbbaf495de01b9fff7c7b2a255fc5843a0d0",
+      "size": 54922
+    },
+    {
+      "id": "img/bg_2f_bar.webp",
+      "url": "img/bg_2f_bar.webp",
+      "type": "image",
+      "priority": 2,
+      "required": false,
+      "hash": "eb3e82c46ac9cfcbb8668c48f29487147d234b3fbcc90491ace2ff342d24d943",
+      "size": 43840
+    },
+    {
+      "id": "img/bg_2f_bridal_door.webp",
+      "url": "img/bg_2f_bridal_door.webp",
+      "type": "image",
+      "priority": 2,
+      "required": false,
+      "hash": "2cff5384dc9cdb81e60784276b2f5d69baa9efb332149f6f631a6fdb772ec350",
+      "size": 56290
+    },
+    {
+      "id": "img/bg_2f_cloakroom.webp",
+      "url": "img/bg_2f_cloakroom.webp",
+      "type": "image",
+      "priority": 2,
+      "required": false,
+      "hash": "892615b182190d6d0fa610581246aedc8ce9f0b3abf43ac17efc9873a907ebe7",
+      "size": 57672
+    },
+    {
+      "id": "img/bg_2f_corridor_guard.webp",
+      "url": "img/bg_2f_corridor_guard.webp",
+      "type": "image",
+      "priority": 2,
+      "required": false,
+      "hash": "ac91543563d8b0c5b87a163b528f2fe54be5a591b262bfbad9054bd184f7f75d",
+      "size": 87262
+    },
+    {
+      "id": "img/bg_2f_corridor_mid.webp",
+      "url": "img/bg_2f_corridor_mid.webp",
+      "type": "image",
+      "priority": 2,
+      "required": false,
+      "hash": "1186dccba7389550ff985a1b6de30cd9f7d00a6f0af350b8962fcd1743396903",
+      "size": 61454
+    },
+    {
+      "id": "img/bg_2f_exit.webp",
+      "url": "img/bg_2f_exit.webp",
+      "type": "image",
+      "priority": 2,
+      "required": false,
+      "hash": "f79b158786906cedbff51629d672e2ef7086913d92d038ceaae3a431daab1cdc",
+      "size": 42672
+    },
+    {
+      "id": "img/bg_2f_maple.webp",
+      "url": "img/bg_2f_maple.webp",
+      "type": "image",
+      "priority": 2,
+      "required": false,
+      "hash": "1eeb391b40c80355acea590f03c5043e303259c693c017fa10edbad1bc234570",
+      "size": 74692
+    },
+    {
+      "id": "img/bg_2f_security.webp",
+      "url": "img/bg_2f_security.webp",
+      "type": "image",
+      "priority": 2,
+      "required": false,
+      "hash": "949897f400e140f5ecfeda3566b830a57836a1eb21d23183c49f50b4f5a8c7d4",
+      "size": 51984
+    },
+    {
       "id": "img/bg_301.webp",
       "url": "img/bg_301.webp",
       "type": "image",

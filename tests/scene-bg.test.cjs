@@ -8,12 +8,13 @@ const ROOT=path.join(__dirname,'..');
 const g=load(path.join(ROOT,'index.html'));
 const J=e=>JSON.parse(g.run('JSON.stringify('+e+')'));
 
-test('301 號房的 10 個場景都對到 301 背景（B1、E1 沒有背景）', ()=>{
+// v0.81.0：主人明確新增二樓 9 張背景，B1 改有背景（保全走廊），這裡只留 E1 驗證暗底；B1 的對照在下面二樓的測試驗證。
+test('301 號房的 10 個場景都對到 301 背景（E1 沒有背景）', ()=>{
   const room=J("Object.keys(N).filter(k=>N[k].L==='A'&&N[k].op).sort()");
   assert.deepEqual(room,['A1','A1d','A1m','A1w','A1z','A2','AO2','AO3','AO4','AO5']);
   assert.deepEqual(J('HZBAN.slice().sort()'),room,'和 301 不出通用意外的清單一致');
   for(const k of room)assert.equal(g.run(`sceneBgOf('${k}')`),'img/bg_301.webp',k);
-  for(const k of ['B1','E1'])assert.equal(g.run(`sceneBgOf('${k}')`),'',k+' 不該有背景');
+  assert.equal(g.run(`sceneBgOf('E1')`),'','E1 不該有背景');
 });
 
 // v0.79.0：主人明確新增三樓其餘 4 張背景，原測試寫死「AN／A3／A6 無背景」「SCENE_BG 只有一筆」，依新決定改為驗證 5 張對照。
@@ -24,12 +25,25 @@ const BG3F={
   'img/bg_3f_exit.webp':['A6','A6b'],
   'img/bg_3f_stairs.webp':['A6e']
 };
+// v0.81.0：主人 2026-12-07 新增旅館二樓 9 張背景（逐張審核定案），BXQ（二樓・繼續翻）維持暗底。
+const BG2F={
+  'img/bg_2f_corridor_guard.webp':['B1','B2','B1w'],
+  'img/bg_2f_corridor_mid.webp':['BXN','BD1','BD2','BD6'],
+  'img/bg_2f_security.webp':['B2p'],
+  'img/bg_2f_maple.webp':['B2m'],
+  'img/bg_2f_cloakroom.webp':['BD3'],
+  'img/bg_2f_bridal_door.webp':['BD5'],
+  'img/bg_2f_banquet.webp':['B2x','B2w','BD4'],
+  'img/bg_2f_bar.webp':['B2b'],
+  'img/bg_2f_exit.webp':['B4']
+};
+const ALLBG={...BG3F,...BG2F};
 const NOBG=['A4b','A4c','A4h','AUe','AUs','A3x','AE1','AM2','AW3','AT2','AT3','AT4','AQ'];
 
-test('三樓 5 張背景的對照正確，每個節點都存在、只對到一張', ()=>{
-  assert.deepEqual(J('Object.keys(SCENE_BG)'),Object.keys(BG3F));
+test('三樓 5 張＋二樓 9 張背景的對照正確，每個節點都存在、只對到一張', ()=>{
+  assert.deepEqual(J('Object.keys(SCENE_BG)'),Object.keys(ALLBG));
   const seen={};
-  for(const [p,list] of Object.entries(BG3F)){
+  for(const [p,list] of Object.entries(ALLBG)){
     for(const k of list){
       assert.ok(J(`!!N['${k}']`),k+' 節點要存在');
       assert.equal(g.run(`sceneBgOf('${k}')`),p,k);
@@ -37,12 +51,19 @@ test('三樓 5 張背景的對照正確，每個節點都存在、只對到一�
     }
   }
   for(const k of NOBG){assert.ok(J(`!!N['${k}']`),k+' 節點要存在');assert.equal(g.run(`sceneBgOf('${k}')`),'',k+' 是獨立小空間，維持暗底');}
-  for(const k of ['B1','E1'])assert.equal(g.run(`sceneBgOf('${k}')`),'',k+' 不該有背景');
+  for(const k of ['BXQ','E1'])assert.equal(g.run(`sceneBgOf('${k}')`),'',k+' 不該有背景');
 });
 
-test('5 張背景圖都在素材清單裡、不在開局必載清單', ()=>{
+test('二樓 17 個節點：16 個有背景、只有 BXQ 維持暗底', ()=>{
+  const floor=J("Object.keys(N).filter(k=>N[k].L==='B').sort()");
+  const mapped=Object.values(BG2F).flat().sort();
+  assert.deepEqual(floor.filter(k=>k!=='BXQ'),mapped);
+  assert.ok(floor.includes('BXQ'));
+});
+
+test('14 張背景圖都在素材清單裡、不在開局必載清單', ()=>{
   const m=JSON.parse(fs.readFileSync(path.join(ROOT,'assets-manifest.json'),'utf8'));
-  for(const p of Object.keys(BG3F)){
+  for(const p of Object.keys(ALLBG)){
     const a=m.assets.find(x=>x.url===p);
     assert.ok(a,'素材清單要有 '+p);
     assert.equal(a.priority,2,p);assert.equal(a.required,false,p);

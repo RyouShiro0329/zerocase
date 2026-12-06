@@ -78,7 +78,7 @@
 | `src/engine_d_items.js` | 268 | 31 KB | L1 背包物品使用 `useItem`、防具穿脫與武器修理 `repair`、L61 失控亂打 `madAct`／復活 `revive`、L98 合成 `craft`、L132 房主多人指令分派 `handle`、L176 **v0.65.0 戰鬥重拍演出（`stgOpen`／`stgWait`）**、L257 妲爾箱中靈護盾 `darStart` |
 | `src/qte.js` | 178 | 20 KB | L1 QTE 產生序列 `qteSeq`、本機互動 `qteLocal`、多人同步 `qte`、L70 **隨機意外 `HAZ`／`hazard`**、L142 劇情 QTE／危險檢定／密碼輸入 `storyQte`／`storyHz`／`askCode` |
 | `src/net.js` | 472 | 47 KB | L1 Firebase 幽靈／Google 帳號、雲端存檔、多人房間同步 `push`／`pump`、L201 探索紀錄：L204 地圖出口表 `CODEX_ROUTES`（用選項代號）、L304 任務掛載 `acceptCodexQuest`、L309 選項分類 `choiceKind`、L325 舊存檔補地點的固定順序 `CODEX_AREA_ORDER`／`codexFixedOrder`、L332 `codexState`、L386 `syncCodex`、L418 `codexGroup`、L431 地圖 `mapTree` |
-| `src/ui.js` | 541 | 68 KB | L1 **五類武器攻擊特效動畫**（`slashAttack`／`bluntAttack`／`pierceAttack`／`arrowAttack`／`gunAttack`）、L367 **場景背景對照表 `SCENE_BG`**（v0.77.0 起；v0.79.0 擴為 5 張；`sceneBgOf`、`sceneBgSync`；v0.80.0 淡出→換圖→淡入 `sceneBgRun`）、L403 舞台繪製 `draw`、頂列、敵人卡與傷害飄字、L496 戰鬥選單 `fightMenu` |
+| `src/ui.js` | 551 | 68 KB | L1 **五類武器攻擊特效動畫**（`slashAttack`／`bluntAttack`／`pierceAttack`／`arrowAttack`／`gunAttack`）、L367 **場景背景對照表 `SCENE_BG`**（v0.77.0 起；v0.79.0 擴為三樓 5 張；v0.81.0 加二樓 9 張共 14 張；`sceneBgOf`、`sceneBgSync`；v0.80.0 淡出→換圖→淡入 `sceneBgRun`）、L413 舞台繪製 `draw`、頂列、敵人卡與傷害飄字、L506 戰鬥選單 `fightMenu` |
 | `src/ui_panels.js` | 257 | 35 KB | L1 小隊狀態下拉 `drawDD`、L24 背包／裝備修理／商店／合成／探索紀錄面板 `panel`、L148 **自動存檔 `autoSave`／`dropSave`**、L243 鍵盤快捷鍵 |
 | `src/ui_detail.js` | 31 | 3 KB | L1 **詳情視窗**：`shT`（短說明取 `s` 否則 `d`）、`dtBtn`、`showDetail`／`dtBack`、`dtDual`（v0.76.0 左右開弓完整規則）、`dtBody`（武器、道具、防具、戰鬥中的武器與角色技能完整說明） |
 | `src/scr.js` | 265 | 40 KB | 主選單、建立角色畫面、多人房間大廳、Credits、開場素材載入畫面 `zcAssetEntry`、L209 強制橫向 `layout` 與啟動入口 |

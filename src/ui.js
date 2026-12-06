@@ -369,7 +369,17 @@ const SCENE_BG={
   'img/bg_3f_corridor.webp':['AN','A3','A3c','A4','A4d','A4e','A4f','A6d','AU','AUl','AD1','AD2','AD3','AD4','AD5','AD6','AD7','AD8','AE2','AE3','AE4','AE5','AW1','AW2','AW4','AM1','AM3','AM4','AM5','AM6','AT5'],
   'img/bg_3f_barricade.webp':['AT1'],
   'img/bg_3f_exit.webp':['A6','A6b'],
-  'img/bg_3f_stairs.webp':['A6e']
+  'img/bg_3f_stairs.webp':['A6e'],
+  /* v0.81.0（主人 2026-12-07 定案）：旅館二樓 9 張；BXQ（二樓・繼續翻）維持暗底 */
+  'img/bg_2f_corridor_guard.webp':['B1','B2','B1w'],
+  'img/bg_2f_corridor_mid.webp':['BXN','BD1','BD2','BD6'],
+  'img/bg_2f_security.webp':['B2p'],
+  'img/bg_2f_maple.webp':['B2m'],
+  'img/bg_2f_cloakroom.webp':['BD3'],
+  'img/bg_2f_bridal_door.webp':['BD5'],
+  'img/bg_2f_banquet.webp':['B2x','B2w','BD4'],
+  'img/bg_2f_bar.webp':['B2b'],
+  'img/bg_2f_exit.webp':['B4']
 };
 let SCENE_BG_CUR='';
 function sceneBgOf(node){for(const [p,list] of Object.entries(SCENE_BG))if(list.includes(node))return p;return ''}
