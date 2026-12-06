@@ -125,8 +125,44 @@
       "type": "image",
       "priority": 2,
       "required": false,
-      "hash": "c5f86e067725683c0b7498df14ce21f195265e59a73df0a1e1b4bc05070eb3dd",
-      "size": 20916
+      "hash": "33fd262594cefe8052a05bc28e2bee07932e5fe6967e78557b3f440d7db84d5d",
+      "size": 26984
+    },
+    {
+      "id": "img/bg_3f_barricade.webp",
+      "url": "img/bg_3f_barricade.webp",
+      "type": "image",
+      "priority": 2,
+      "required": false,
+      "hash": "c377cddfab03f0eb1c915b303c1095caada72e01892fbd6888006a0fde01e46a",
+      "size": 34514
+    },
+    {
+      "id": "img/bg_3f_corridor.webp",
+      "url": "img/bg_3f_corridor.webp",
+      "type": "image",
+      "priority": 2,
+      "required": false,
+      "hash": "5cb609b3aa3fdbc0ad44347e570e4cbf8506c233817fec955c4103b7b33c41cc",
+      "size": 29908
+    },
+    {
+      "id": "img/bg_3f_exit.webp",
+      "url": "img/bg_3f_exit.webp",
+      "type": "image",
+      "priority": 2,
+      "required": false,
+      "hash": "62c6af303fc2b7d5255d2c4e8b99aff8513333d9228bc8c823d66cf22e1eb224",
+      "size": 34054
+    },
+    {
+      "id": "img/bg_3f_stairs.webp",
+      "url": "img/bg_3f_stairs.webp",
+      "type": "image",
+      "priority": 2,
+      "required": false,
+      "hash": "510cb96dd93bba96d1338370f61ebdc2823999db8ddf7e0400d8efc90e3cc25f",
+      "size": 67998
     },
     {
       "id": "img/bloat.webp",

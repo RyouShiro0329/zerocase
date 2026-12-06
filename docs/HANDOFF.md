@@ -1,5 +1,11 @@
 # 《零號病例》現況與交接（2026-12-06，Asia/Taipei）
 
+## 本次待審：旅館三樓場景背景 5 張（Grok Bot，v0.79.0／Build186）
+- 主人說「開始」並要求刪掉原 301 背景。依交接說明從最新 main a0b6dec 開分支 feat/scene-bg-hotel-3f；已推送。沒有合併授權，等主人說「可以合併」。
+- img/bg_301.webp 以風格 C 新圖覆蓋舊圖（舊圖無其他副本）；新增 bg_3f_corridor／barricade／exit／stairs。SCENE_BG 見 src/ui.js（301：10 個；走廊：31 個；AT1；A6＋A6b；A6e），獨立小空間 A4b、A4c、A4h、AUe、AUs、A3x、AE1、AM2、AW3、AT2、AT3、AT4、AQ 維持暗底。要加新背景：放 img/bg_名稱.webp、改 SCENE_BG、跑 node tools/build_assets.cjs。
+- 升 minor。tests/scene-bg.test.cjs 依新決定改寫（5 張對照），guard 未動。FAST 702項：通過692／失敗7／未測試3；7項失敗與 main a0b6dec 同機器結果完全相同，非本次造成；另 tests/exploration-reading.test.cjs 有一項時好時壞（main 同樣會，14次失敗10次），有時總數變失敗8，與本次無關。
+- 畫面基準：主人看過 before／after 後核准部署，只更新 6 張：tests/baselines/ui/ 的 {844x390,1280x720,393x690}-{exploration,combat}，圖片取自雲端 ui_quick（run 47645283944）實際截圖（與本機相同）。manifest.json 只同步 indexSha256 為 1aad8f17d08b0f4eed00a93d56510eb0f46d34b1e60e9e69037cf53f466ddb7c。gate 三張雲端差異 0 像素，未更新。其餘基準、快照、重播、guard 未動。A6e 左上小字「旅館　三樓・客房」這次不動。圖片來源見 docs/qa/scene-bg-hotel-3f/README.md。SHA-256：1aad8f17d08b0f4eed00a93d56510eb0f46d34b1e60e9e69037cf53f466ddb7c。Android 待主人實機驗收。
+
 ## 本次追加：v0.78.0 301 窗戶捷徑的基準與證明（Grok Bot，fix/baseline-window301，主人選 A）
 - 只改測試／基準／證明工具／文件，不改遊戲程式、不升版本。內容快照 31 處、GOLDEN 2 組、hotel-xp win3、exploration-reading 固定 rd_rwin=1，逐項原因在 docs/qa/window301/baseline-update.md。
 - 新的證明種類 window301（tools/replay-diff.cjs、tools/fn-effects-diff.cjs）只適用舊 v0.77.0／新 v0.78.1；chain.json 接上新的一段，既有斷言都沒放寬。詳見 docs/BASELINES.md 第七節。
