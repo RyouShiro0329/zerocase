@@ -26,6 +26,7 @@
   - **z 開頭的現行名稱不准當成舊區域系統誤刪**（名稱是歷史遺留，定義處都有一行註解）：上鎖提示 `zLockClick`、`zWhy`、`zPlace`、`zLockNote`、`ZLOCKT`、`zUsed`；警戒 `G.zal`、`ALV`、`zSwap`、`zDepth`、`zFac`、`zFoes`、`zBoss`、`ZELITE`、`ZWARN`、`ZSMALL`、`ZBIG`、`ZRAIDW`；搜索點 `zStayHere`；街區文字 `zTx`。
   - 每個選項必須標時間種類 `t`；`go`／`next` 指到的節點或結局必須存在；改存檔結構才在 `src/engine_d_combat.js` 的 `migrateG` 加轉換（舊存檔見三之二第 11 條）。
   - 目前 `src/*.js` 第一行固定標題仍保留相容 `tools/split_index.py`（供歷史單檔 commit 還原比對）。
+  - **詳情視窗已上線（`v0.75.0`）**：`src/ui_detail.js`；列表用資料的 `s`（短說明，沒有就用 `d`），完整說明在「詳情」。新增超過 40 字的技能或道具時，要補 `s`（≤32 字），`tests/item-detail.test.cjs` 會檢查。合成頁材料格尚未加詳情。（原文搬自 `docs/HANDOFF.md`，2026-12-07，commit `67c5995`；原文在 `docs/archive/handoff/2026-12.md`。）
 
 ## 三之二、改內容、刪內容與基準（2026-12-02 主人定案，避免補丁疊加）
 操作細節（指令、證明鏈怎麼接）在 `docs/BASELINES.md`。
@@ -47,6 +48,7 @@
 - **本機必跑 FAST**：`bash tests/run_all.sh fast`（約 1.5 分鐘：防弱化檢查＋建置一致性＋全部 Node 測試，報告在 `test-results/report.json`，說明見 `docs/QA_SYSTEM.md`）。新功能或修正補 1～3 個聚焦測試放在 `tests/`。
 - **資料對照表同步**：新增地點、事件節點、隨機事件、意外種類時，要在 `tests/helpers/env-compat.cjs` 分類；新音效名稱要有檔案或合成音，並在 `tests/helpers/sfx-map.cjs` 的 `DESC` 補說明，執行 `node tests/helpers/sfx-map.cjs --md docs/audio/SFX_MAP.md` 更新（若有新增／移除音效檔或合成音鍵名，再跑 `python3 tools/build_audio_library.py`）。新音檔須先檢查解碼、響度、頭尾空白與頻譜圖。
 - **改到畫面或攻擊特效**：截改到的畫面親眼檢查文字清楚沒被擋（844×390、393×690、1280×720 三種尺寸都拍）。攻擊特效照 `docs/DESIGN.md`「攻擊特效的展示、確認與整合」先預覽再整合。
+- **基準截圖快速檢查（`.github/workflows/ui-baseline.yml`）**：改到畫面後，推 `feat/`、`fix/`、`ci/` 分支會自動跑「固定版面與基準截圖」約 1～2 分鐘；失敗時到 Actions 下載 `ui-actual`（實際截圖＋報告），確認畫面正確再換進 `tests/baselines/ui/`、更新 `manifest.json` 的 `indexSha256`，之後才等完整測試，避免整輪完整測試（約 25 分鐘）因基準失敗而重跑。不取代完整測試。（原文搬自 `docs/HANDOFF.md`，2026-12-07，commit `67c5995`；原文在 `docs/archive/handoff/2026-12.md`。）
 - **雲端完整測試**：開 PR 後 GitHub Actions「完整測試」（`.github/workflows/test.yml`）自動跑瀏覽器冒煙、480 動作長路線、生存、QTE、真實音訊與自我驗收（主體、自我驗收兩個工作同時跑，最後由「總結」工作合併核對）；本機不重複跑，查 check-runs 即可，**以「總結」為準**。
 - **誠實回報**：報告裡 `SKIP`、`NOT_RUN`、`ERROR` 一律寫成「**未測試（原因）**」，絕不能寫通過。Android／手機實機一律寫「**待主人實機驗收**」；正式 Firebase 多人連線未實測就寫未測試。
 
@@ -54,7 +56,7 @@
 1. 遊戲文字有新增中文字元才跑 `python3 tools/make_font_subset.py`（無新增缺字會自動略過，有更新會自動呼叫 `build_assets.cjs`）。
 2. 升版：`python3 tools/release.py patch|minor|major`（更新 `src/version.json`、同步素材雜湊並重建 `index.html`，印出新版本與 `index.html` SHA-256；不要手動改版本號，也不要再建已廢除的根目錄 `MANIFEST.json`）。
 3. 跑 `bash tests/run_all.sh fast` 確認全數通過。
-4. 寫紀錄：`更新說明.txt` 最上面加一段（改了什麼、測試結果、未測試與原因、碰到哪些主人原本的規則）；`docs/VERSIONS.md` 表格最上面加一行（commit 欄寫「見 commit 訊息」）；必要時更新 `docs/HANDOFF.md`。
+4. 寫紀錄：`更新說明.txt` 最上面加一段（改了什麼、測試結果、未測試與原因、碰到哪些主人原本的規則）；`docs/VERSIONS.md` 表格最上面加一行（commit 欄寫「見 commit 訊息」）；`docs/HANDOFF.md` 照第七節改寫固定段落（每版都要，至少「目前版本」）。
 5. 一個 commit（訊息用 `v版本：` 開頭），push，開 PR（說明簡短，細節指向 `更新說明.txt`）。
 6. 等 GitHub「完整測試」結果出爐後回報主人。**絕不自行合併 PR**。2026-12-07 起，main 已設定「總結」通過、分支跟上最新 main 才能合併；舊的分支保護另外要求 `asset-loading`、`damage_float`、主體、自我驗收通過。網站是推上 main 就立刻部署，所以這些檢查是上線前最後一道關卡：總結紅燈、還在跑或等待核准時不准合併，也不准要求主人關掉或繞過這條規則。PR 落後 main 時，先按 PR 頁的 Update branch 更新分支，重跑完整測試，等新的「總結」通過再回報。
 7. 主人明確說「可以合併」或「開始部署」後：用一般 merge（**不用 squash**）合併 PR → 等約 1 分鐘確認正式站 https://ryoushiro0329.github.io/zerocase/ 的 `ZC_VER` 與 SHA-256 已更新為新版（Claude 舊遊戲連結 artifact 不用同步）。
@@ -63,3 +65,13 @@
 - **繁體中文、簡短好讀**（主人用 Android 手機閱讀，一兩個畫面內讀完；遇到英文專有名詞可附簡短中文說明）。
 - 列出：版本／Build／上一版、時間、遊戲檔 SHA-256、改了什麼、實際通過的測試、未測試和原因、待主人決定的事。
 - 主人問「是什麼意思」時，直接用遊戲裡的具體例子回答，不重貼工程流程。
+
+## 七、`docs/HANDOFF.md` 的寫法（2026-12-07 主人定案）
+1. HANDOFF 只寫現況，固定 5 段，標題和順序不變：`## 1. 目前版本`、`## 2. 進行中的 PR`、`## 3. 待主人決定`、`## 4. 待辦`、`## 5. 已知問題`。每個 PR 是**改寫**這 5 段，不是往後加新段落。
+2. 「目前版本」寫版本、Build、`index.html` SHA-256、main commit，格式照現有那幾行；版本、Build、SHA-256 必須和 `src/version.json`、根目錄 `index.html` 一致（升版的 PR 要在同一個 commit 改）。
+3. 每版的詳細經過寫在 `docs/VERSIONS.md` 和 `更新說明.txt`，不寫進 HANDOFF。以後開發要用的參考（架構、規則、做法）寫進 `docs/MODULE_MAP.md`、`docs/RULES.md`、`docs/DESIGN.md`、`docs/BASELINES.md`，不放 HANDOFF。
+4. 待決定、待辦、已知問題每一條開頭都有固定編號：`D-001`、`T-001`、`K-001`（三位數，往上加，不重複使用）。
+5. **拿掉文字**：「目前版本」以外，從 HANDOFF 拿掉或改掉的每一行，原文要一字不差放進 `docs/archive/handoff/<搬走那天的年-月>.md`（或 `docs/VERSIONS.md`）。改一條的進度也算改掉，舊的那一行要封存。
+6. **拿掉編號**：拿掉一個 D-／T-／K- 編號時，在 `docs/VERSIONS.md`「待辦、待決定與已知問題的結案紀錄」表加一列，寫「完成（#PR 號碼）」或「主人 年-月-日 決定…」（例如決定不做、改成某個待辦）。
+7. HANDOFF 超過 30 KB 時測試報告會警告（不會失敗），代表又有東西寫錯地方，要搬走。
+8. 以上由 `tests/handoff.test.cjs` 檢查（比對對象是 `origin/main` 的 HANDOFF；本機抓不到時寫未測試，CI 上直接失敗）。

@@ -168,15 +168,17 @@ function mergeCli(runDir,scDir){
 function cli(cmd,a){
 if(cmd==='init'){
  fs.mkdirSync(OUT,{recursive:true});
- for(const f of ['report.json','report.md','node-tap.txt'])fs.rmSync(path.join(OUT,f),{force:true});
+ for(const f of ['report.json','report.md','node-tap.txt','node-warnings.txt'])fs.rmSync(path.join(OUT,f),{force:true});
  const mode=a[0]==='fast'?'fast':'full';
  save({schema:1,mode,args:{smokeSteps:a[1]?+a[1]:null,longSteps:a[2]?+a[2]:null,survivalSteps:a[3]?+a[3]:null,seed:process.env.QA_SEED!=null&&process.env.QA_SEED!==''?+process.env.QA_SEED:null},t0:Date.now(),started:taipei(),stages:[]});
 }else if(cmd==='node'){
  const [file,exit,sec]=a,r=load();
  const txt=fs.existsSync(file)?fs.readFileSync(file,'utf8'):'';
  const p=parseTap(txt,+exit);
- r.stages.push({id:'node',name:'Node 邏輯測試',status:p.status,seconds:+(+sec).toFixed(1),note:p.note,counts:p.counts,failed:p.failed,todo:p.todo,skipped:p.skipped});
- save(r);console.log(`[${p.status}] Node 邏輯測試：${p.note}`);for(const f of p.failed.slice(0,20))console.log('  失敗：'+f);for(const t of p.todo)console.log('  暫緩：'+t);
+ // 測試寫在 node-warnings.txt 的警告（例：tests/handoff.test.cjs 的 HANDOFF 超過 30 KB）放進這一段的「警告」，不影響結果
+ const wf=path.join(OUT,'node-warnings.txt'),nw=fs.existsSync(wf)?[...new Set(fs.readFileSync(wf,'utf8').split('\n').filter(Boolean))]:[];
+ r.stages.push({id:'node',name:'Node 邏輯測試',status:p.status,seconds:+(+sec).toFixed(1),note:p.note,counts:p.counts,failed:p.failed,todo:p.todo,skipped:p.skipped,...(nw.length?{warnings:nw}:{})});
+ save(r);console.log(`[${p.status}] Node 邏輯測試：${p.note}`);for(const w of nw)console.log('  警告：'+w);for(const f of p.failed.slice(0,20))console.log('  失敗：'+f);for(const t of p.todo)console.log('  暫緩：'+t);
 }else if(cmd==='stage'){
  const [id,name,status,sec,note,detailFile]=a,r=load();
  if(!STATUS.includes(status)||status==='TODO')throw new Error('階段狀態只能是 PASS／FAIL／SKIP／NOT_RUN／ERROR：'+status);
