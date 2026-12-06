@@ -34,6 +34,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #stage.r90{transform-origin:top left;transform:rotate(90deg) translateY(-100%);--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-left,0px)}
 /* v0.77.0（主人 2026-12-05 選 A＋C）：場景背景圖層在 #app 底下；文字面板全遊戲半透明（.panel） */
 #scbg{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s}#scbg.on{opacity:1}#scbg img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+/* v0.80.0 換背景：淡出到暗底再淡入（ui.js sceneBgRun）；減少動態時不做轉場 */
+@media (prefers-reduced-motion: reduce){#scbg{transition:none}}
 #app{position:absolute;inset:0;display:flex;flex-direction:column;box-sizing:border-box;padding:max(4px,var(--st)) max(12px,var(--sr)) max(6px,var(--sb)) max(12px,var(--sl));gap:6px}
 .panel{background:linear-gradient(145deg,rgba(15,16,14,.72),rgba(5,6,5,.76));border:1px solid var(--line);border-radius:3px;box-shadow:inset 0 0 22px rgba(0,0,0,.85),0 5px 18px rgba(0,0,0,.55)}
 .btn{background:linear-gradient(180deg,#292a26,#111210);border:1px solid #5a574e;border-radius:3px;box-shadow:inset 0 0 15px #000,0 2px 8px #000;color:var(--ink)}
@@ -755,11 +757,11 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 <div id="ov" class="ov" hidden></div>
 <div id="toast" hidden></div>
 <div id="lvcard" hidden></div><div id="cfm" hidden></div><div id="enc" hidden></div><div id="stg" hidden></div><div id="vig"></div><div id="vig2"></div>
-<div id="zc-asset-panel" hidden aria-live="polite"><div class="zc-asset-box"><h2>正在初始化資源</h2><p id="zc-asset-status">正在準備音效與圖像</p><progress id="zc-asset-progress" max="1" value="0"></progress><div class="row"><button class="btn" id="zc-asset-retry" hidden>重新載入資源</button><button class="btn" id="zc-asset-continue" hidden>繼續遊戲</button></div></div></div><button class="btn" id="zc-asset-audio" hidden>按這裡啟用音訊</button>
+<div id="zc-asset-panel" hidden aria-live="polite"><div class="zc-asset-box"><h2>正在初始化資源</h2><p id="zc-asset-status">正在準備音效與圖像</p><progress id="zc-asset-progress" max="1" value="0"></progress><p id="zc-asset-size" class="note"></p><p id="zc-asset-hint" class="note">第一次開啟會先把全部素材下載好（最多等 25 秒，沒載完的在背景繼續），之後從這台裝置的快取讀取，會快很多。</p><div class="row"><button class="btn" id="zc-asset-retry" hidden>重新載入資源</button><button class="btn" id="zc-asset-continue" hidden>繼續遊戲</button><button class="btn" id="zc-asset-skip" hidden>先進遊戲（其餘素材在背景下載）</button></div></div></div><button class="btn" id="zc-asset-audio" hidden>按這裡啟用音訊</button>
 <div id="gate"><div class="in"><div class="mark" aria-hidden="true"><img src="img/opening-zero-mark.png" width="76" height="76" alt=""></div><span class="k">ZeroCase · Chapter One</span><h1>零號病例</h1><button class="btn go" id="gateGo"><b>進入遊戲</b></button><p class="note">會切換成橫向全螢幕並開啟音效。<br>若裝置不支援全螢幕，畫面仍會自動轉成橫向。</p><button class="ghost" id="gateNo">不要全螢幕，直接進入</button><div id="gacct" hidden></div></div></div>
 </div>
 <script>
-const ZC_VER={"v": "0.79.0", "b": 186, "t": "2026-12-06T19:22:55+08:00"};
+const ZC_VER={"v": "0.80.0", "b": 187, "t": "2026-12-06T23:22:26+08:00"};
 const ITEMS={
  // 醫療
  bandage:{n:'繃帶',t:'med',d:'止住流血，感染 −3，生命 +3。',stop:1,inf:3,hp:3,snd:'heal'},
@@ -6169,14 +6171,62 @@ const ZC_ASSET_LOADER=(()=>{
   const p1=()=>[...files.values()].filter(f=>f.priority<=1&&(f.type==='image'||f.type==='font'));
   function warm(){if(!live)return;for(const f of p1())if(f.priority===0){if(f.type==='font')font(f.url);else prefetch(f.url,0)};for(const n of p1Sounds)if(n!=='hurt')prefetch(soundPaths(n)[0],1)}
   function needed(){return [...p1().map(f=>({id:(f.type==='image'?'image:':'font:')+f.url,run:()=>f.type==='image'?image(f.url,1):font(f.url)})),...(UI.snd?p1Sounds.filter(n=>n!=='hurt').map(n=>({id:'sound:'+n,run:()=>sound(n,0)})):[]),...(UI.bgm?[{id:'music:explore',run:()=>{const a=BGM_MIX.tracks.explore;a.preload='auto';media('explore',a,a.readyState>=2?'canplay':a.zcFailed?'error':'waiting')}}]:[]) ]}
-  async function foreground(progress,force=false){const tasks=needed();for(const t of tasks){const r=records.get(t.id);if(force&&r?.state==='failed')r.failedAt=0;t.run()}
-    const end=Date.now()+policy.foreground;let failed=false;
-    while(true){const rows=tasks.map(t=>records.get(t.id)),done=rows.filter(r=>r?.state==='ready'||r?.state==='degraded').length;
-      failed=rows.some(r=>r?.state==='failed');progress?.({done,total:tasks.length,failed,preparing:rows.some(r=>r?.state==='decoding')});
-      if(done===tasks.length||failed||Date.now()>=end)break;await snooze(100)}
-    const unresolved=tasks.map(t=>records.get(t.id)).filter(r=>r?.state!=='ready');
-    const safe=unresolved.every(r=>r&&(r.type==='image'||r.type==='media'||r.id.startsWith('sound:')&&FALL[r.id.slice(6)]&&SYN[FALL[r.id.slice(6)]]));
-    for(const r of unresolved)if(r.state==='failed'&&safe)r.state='degraded';return {ok:!unresolved.length,safe,failed:unresolved.map(r=>r?.id)};
+  /* v0.80.0（主人 2026-12-06：「統一就先載好」）：第一次開啟就把遊戲實際會用到的素材全部下載完再進遊戲。
+     核心（原本的開局必載：字型、p0／p1 圖、常用音效、探索配樂）照舊；另外加上：全部音效（音效開著就解碼，低記憶體裝置只下載不解碼）、
+     5 張場景背景（下載並解碼）、其餘圖片／特效（只下載進快取，用到時從本機解碼，避免超過 48MB 圖片預算）、戰鬥配樂（只要求瀏覽器預先緩衝，不擋進場）。
+     素材清單的 priority／required 不變：這裡只是「進場前要先做完哪些事」。第二次開啟從 Cache API 讀，不再走網路。 */
+  const ALT=/^sfx\/(genloop|rain_[a-z_]+)\.mp3$/;// 同一個音效的備用格式（ogg 解不開才用 mp3）：只下載進快取、不解碼
+  function fullTasks(){const out=[],covered=new Set();
+    const sizeOf=p=>files.get(p)?.size||0;
+    const names=[...(typeof SFILES!=='undefined'?SFILES:[]),'crossbowshot'];
+    const decodeAudio=UI.snd&&!low;
+    for(const n of names){const p0=soundPaths(n)[0];if(!files.has(p0))continue;soundPaths(n).forEach(x=>{if(!ALT.test(x))covered.add(x)});
+      out.push(decodeAudio?{id:'sound:'+n,kind:'sound',size:sizeOf(p0),run:()=>sound(n,2)}:{id:'file:'+p0,kind:'file',size:sizeOf(p0),run:()=>prefetch(p0,2)})}
+    for(const f of files.values()){if(covered.has(f.url))continue;
+      if(f.type==='image'&&/^img\/bg_/.test(f.url))out.push({id:'image:'+f.url,kind:'image',size:f.size,run:()=>image(f.url,2)});
+      else if(f.type==='font'){out.push({id:'font:'+f.url,kind:'font',size:f.size,run:()=>font(f.url)});
+        out.push({id:'file:'+f.url,kind:'file',size:0,keep:true,run:()=>prefetch(f.url,2)})}// 字型檔也存進素材快取（必要素材，第二次開啟離線可讀）；大小已算在上一筆
+      else if(f.type==='image'||f.type==='audio')out.push({id:'file:'+f.url,kind:'file',size:f.size,run:()=>prefetch(f.url,2)})}
+    if(UI.bgm&&typeof BGM_MIX!=='undefined')for(const [mode,a] of Object.entries(BGM_MIX.tracks)){if(mode==='explore')continue;
+      const stem=mode==='intense'?'sfx/bgm_hitman_intense.':'sfx/bgm_hitman_battle.';const f=[...files.values()].find(x=>x.url.startsWith(stem)&&(a.src||'').split('?')[0].endsWith(x.url))||[...files.values()].find(x=>x.url.startsWith(stem));
+      out.push({id:'music:'+mode,kind:'media',soft:true,size:f?f.size:0,run:()=>mediaReady(mode,a)})}
+    return out}
+  // 配樂是串流的 <audio>：只要求瀏覽器預先緩衝，緩衝到可以順順播完（canplaythrough）就算好；不支援或太慢就交給播放時再緩衝，不擋進場。
+  function mediaReady(mode,a){return new Promise(ok=>{if(!a||!a.src){ok(false);return}if(a.readyState>=4){ok(true);return}let done=false;const fin=v=>{if(done)return;done=true;a.removeEventListener('canplaythrough',yes);a.removeEventListener('error',no);ok(v)};const yes=()=>fin(true),no=()=>fin(false);a.addEventListener('canplaythrough',yes);a.addEventListener('error',no);a.preload='auto';try{a.load()}catch(e){}})}
+  let skipFull=null;
+  function skip(){if(skipFull)skipFull()}
+  async function foreground(progress,force=false){
+    const core=needed().map(t=>({...t,core:true,size:0})),ids=new Set(core.map(t=>t.id));
+    for(const t of core){const f=files.get(t.id.replace(/^(image|font|file):/,'')),sp=t.id.startsWith('sound:')?files.get(soundPaths(t.id.slice(6))[0]):null,mp=t.id==='music:explore'&&typeof BGM_MIX!=='undefined'?[...files.values()].find(x=>x.url.startsWith('sfx/bgm.')&&(BGM_MIX.tracks.explore.src||'').split('?')[0].endsWith(x.url)):null;t.size=(f||sp||mp)?.size||0}
+    const coreUrls=new Set(core.flatMap(t=>t.id.startsWith('sound:')?soundPaths(t.id.slice(6)):t.id.startsWith('music:')?[]:[t.id.replace(/^(image|font|file):/,'')]));
+    const tasks=[...core,...fullTasks().filter(t=>!ids.has(t.id)&&(t.keep||!coreUrls.has(t.id.replace(/^(image|font|file):/,''))))];
+    // 核心素材先載（網路慢時不被其餘素材搶頻寬，跟原本一樣快進得了遊戲）；核心都好了才開始其餘素材
+    const begin=t=>{if(t.started)return;t.started=true;Promise.resolve().then(t.run).then(v=>{if(t.state==='pending')t.state=t.id.startsWith('music:')||v?'ready':'failed'},()=>{if(t.state==='pending')t.state='failed'})};
+    for(const t of tasks){const r=records.get(t.id);if(force&&(r?.state==='failed'||r?.state==='degraded')){r.failedAt=0;r.state='idle'}t.state='pending';if(t.core)begin(t)}
+    const total=tasks.reduce((a,t)=>a+t.size,0);const end=Date.now()+policy.foreground;let skipped=false,softSince=0,coreReady=false;skipFull=()=>{skipped=true};
+    // 核心項目沿用原本的判斷（看紀錄狀態：探索配樂沒有 Promise、會被記憶體回收的也算完成過）
+    const stateOf=t=>{if(t.core){const r=records.get(t.id);if(r?.state==='ready'||r?.state==='degraded')return 'ready';if(r?.state==='failed')return 'failed';return t.state==='ready'&&!t.id.startsWith('music:')?'ready':t.state==='failed'?'failed':'pending'}return t.state};
+    let rows;
+    while(true){rows=tasks.map(t=>({t,s:stateOf(t)}));
+      const coreRows=rows.filter(x=>x.t.core),hard=rows.filter(x=>!x.t.soft);
+      const done=rows.filter(x=>x.s!=='pending').length,bytes=rows.filter(x=>x.s==='ready').reduce((a,x)=>a+x.t.size,0);
+      coreReady=coreRows.every(x=>x.s==='ready');if(coreReady)for(const t of tasks)begin(t);const failed=rows.some(x=>x.s==='failed'&&!x.t.soft),coreFailed=coreRows.some(x=>x.s==='failed');
+      progress?.({done,total:tasks.length,bytes,totalBytes:total,coreReady,failed,preparing:[...records.values()].some(r=>r.state==='decoding')});
+      const hardDone=hard.every(x=>x.s!=='pending');
+      if(hardDone&&!softSince)softSince=Date.now();
+      if(skipped)break;
+      if(hardDone&&(rows.every(x=>x.s!=='pending')||Date.now()-softSince>=3000))break;// 配樂最多多等 3 秒，其餘交給播放時緩衝
+      if(coreFailed)break;// 必要素材失敗：照原本立刻停下來讓玩家選重試／繼續
+      if(Date.now()>=end)break;// 入口最多等 25 秒（弱網路驗收 AL-02）：核心好了就自動進遊戲、其餘背景繼續下載；核心沒好照原本出現重試
+      await snooze(100)}
+    skipFull=null;
+    const unresolved=rows.filter(x=>x.s!=='ready'&&!x.t.soft).map(x=>records.get(x.t.id)||{id:x.t.id,type:x.t.kind,state:x.s});
+    const coreBad=unresolved.filter(r=>ids.has(r.id));
+    const safe=coreBad.every(r=>r&&(r.type==='image'||r.type==='media'||r.id.startsWith('sound:')&&FALL[r.id.slice(6)]&&SYN[FALL[r.id.slice(6)]]));
+    for(const r of coreBad)if(r.state==='failed'&&safe)r.state='degraded';
+    const ok=!unresolved.length&&!skipped;
+    // auto：核心都好了、只是其餘素材還沒好（逾時或非必要素材失敗）→ 直接進遊戲，其餘交給 background() 繼續下載／重試
+    return {ok,safe,skipped,auto:!ok&&!skipped&&coreReady&&!coreBad.length,failed:unresolved.map(r=>r?.id),bytes:rows.filter(x=>x.s==='ready').reduce((a,x)=>a+x.t.size,0),totalBytes:total};
   }
   function background(){if(!live)return;for(const a of Object.values(BGM_MIX.tracks))a.preload='auto';for(const n of SFILES)if((files.get(soundPaths(n)[0])?.priority??2)<=2)sound(n);sound('crossbowshot');for(const f of files.values())if(f.type==='font'||f.type==='image'&&f.priority>=2||f.type==='audio'&&f.priority===3)prefetch(f.url,3)}
   let sceneKey='';
@@ -6205,7 +6255,7 @@ const ZC_ASSET_LOADER=(()=>{
   }
   function media(mode,a,state){const r=record('music:'+mode,'media',[...files.values()].filter(f=>f.type==='media'&&f.url.includes(mode==='explore'?'sfx/bgm.':mode==='intense'?'bgm_hitman_intense.':'bgm_hitman_battle.')).map(f=>f.url),2);r.lastUse=Date.now();r.state=state==='canplay'||state==='playing'?'ready':state==='error'?'degraded':'fetching';r.downloaded=a.readyState>=2;if(state==='error')note(r.id,state,'配樂載入失敗')}
   function memory(){collect();return {...stats,queued:queue.length,active,decoding}}
-  return {policy,stats,history,records,url,sound,image,prefetch,scene,foreground,background,boost,event,receive,allowReceived,later,cancel,retry,resetFailures,register,reset,warm,media,recoverMedia,observe,memory,setPaused:v=>{paused=v;pump()}};
+  return {policy,stats,history,records,url,sound,image,prefetch,scene,foreground,fullTasks,skip,background,boost,event,receive,allowReceived,later,cancel,retry,resetFailures,register,reset,warm,media,recoverMedia,observe,memory,setPaused:v=>{paused=v;pump()}};
 })();
 
 /* ================= 音效 ================= */
@@ -6915,6 +6965,7 @@ function visible(c){if(c._hid)return false;if(c.blu&&!bluWho(c.blu).length)retur
 function nameOf(k){return k==='gun'?'槍械':k.startsWith('g:')?WEAP[k.slice(2)].n:ITEMS[k].n}
 async function enterNode(id){
   if(await groundWait(id))return;
+  const climbed=FOLEY_STEP;FOLEY_STEP=0;/* v0.80.0 選項本身已經播過攀爬的 step：這次移動不再補一個 step（換層的 stairs 照播） */
   id=hotelDecision(id);
   // 這個地方沒有合適的隨機事件就直接過去，不硬抽不合理的
   // 路況：第一次進這個地點時照種子決定（v0.59.0 的抽牌格在技術債第 4 步刪掉了）
@@ -6934,7 +6985,7 @@ async function enterNode(id){
     const first=G.lv==null;const prevLv=G.lv;G.lv=nd.L;G.lvSeen=G.lvSeen||[];const fresh=!G.lvSeen.includes(nd.L);if(fresh){G.lvSeen.push(nd.L);G.levels++}if(!first)zSwap(prevLv,nd.L);push();draw();await flush();
     const nch=LV[nd.L].ch||1;if(nch!==G.ch){G.ch=nch;await chapterCard(nch)}else{
       if(!first){
-        const cue=movementSound(prevLv,nd.L);snd(cue,cue==='stairs'?.8:.55);
+        const cue=movementSound(prevLv,nd.L);if(!(climbed&&cue==='step'))snd(cue,cue==='stairs'?.8:.55);
       }
     }await card(nd.L);
     // v0.23.2：換區域時先讓場景文字出來，系統說明放在後面；區域標題由場景標題代替，不再重複印一次。
@@ -6943,7 +6994,7 @@ async function enterNode(id){
     if(typeof lateJoin==='function')lateJoin();
     for(const p of G.players)if(p.down&&!p.dead&&!p.leftBehind&&!p.evacCarry&&DF().wake){p.down=0;if(p.mad){p.mad=0;setFear(p,90)}p.hp=Math.max(1,Math.ceil(p.max*.25));out(`${nm(p)}咳了幾聲，慢慢撐著牆站了起來。生命回到 ${p.hp}。`,'good')}
   }else if(from&&from!==id){
-    snd('step',.55);/* v0.71.2 同層換節點播腳步（換層仍走上面的 stairs／step；略過的中間格不另外播） */
+    if(!climbed)snd('step',.55);/* v0.71.2 同層換節點播腳步（換層仍走上面的 stairs／step；略過的中間格不另外播） */
     await movementBeat(nd.pace);
   }
   if(from&&from!==id){for(const p of able()){woundUse(p,['leg']);await woundDeteriorate(p)}}
@@ -7086,16 +7137,20 @@ function optionFoley(l,fallback){
   return fallback==null?null:fallback;
 }
 function optionFoleyVol(k){return k==='step'?.55:.6}
+/* v0.80.0（主人 2026-12-06）：攀／爬選項播了 step，接著移動時 enterNode 不再補播同一個 step；翻找、抽屜＋腳步（v0.71.2）照舊。每個選項開始時先清掉。 */
+let FOLEY_STEP=0;
+function foleyPlay(k){FOLEY_STEP=k==='step'?1:0;if(k)snd(k,optionFoleyVol(k),1800)}
 async function doPlain(i,actor){
   const c=choices()[i];
   if(MP()&&reqList(c).length)out(`由${nm(actor)}來。`,'sys',true);
-  const foley=optionFoley(c.l,'rummage');if(foley)snd(foley,optionFoleyVol(foley),1800);
+  const foley=optionFoley(c.l,'rummage');foleyPlay(foley);
   if(await spendTime(c))return;
   const res=c.tb?pickRes(c,null,i):c.ok;
   await applyRes(c,res,actor,!!(c.tb&&res.g==='bad'));
   await dozeCheck();
 }
 async function doCheck(i,roller){
+  FOLEY_STEP=0;
   const c=choices()[i];let extra=0;const notes=[];
   if(c.bonusFlag&&G.flags[c.bonusFlag]){extra+=3;notes.push('先前的觀察 +3')}
   {const nb=negBonus(roller,c);if(nb){extra+=nb;notes.push('律師的交涉與談判 +'+nb)}}
@@ -7107,7 +7162,7 @@ async function doCheck(i,roller){
   let res=r.ok?c.ok:c.ng,bad=!r.ok;
   // v0.59.0 結果表：大成功只出最好的、大失敗只出最壞的，成功從好＋普通、失敗從普通＋壞裡照權重抽
   if(c.tb){res=pickRes(c,r.crit?'crit':r.fumble?'fumble':r.ok?'ok':'fail',i);bad=res.g==='bad'}
-  const foley=optionFoley(c.l);if(foley&&!(bad&&/^door/.test(foley)))snd(foley,optionFoleyVol(foley),1800);
+  const foley=optionFoley(c.l);foleyPlay(foley&&!(bad&&/^door/.test(foley))?foley:null);
   await applyRes(c,res,roller,bad);
   await dozeCheck();
 }
@@ -8357,6 +8412,11 @@ async function hitFx(f,mv,t,d,crit,wx,part){const T=FT(f);const sh=t.shdHit;t.sh
   if(mv.flame&&!part){giveBurn(t);out(`${nm(t)}身上著火了：接下來 3 回合，每回合生命 −2。花一次行動可以拍熄。`,'dmg',true)}}
   else if(mv.bleed||mv.humus||mv.grab||mv.unbal||mv.stun||mv.flame)out('「箱中靈」擋在前面，這一下沒有留下其他後果。','sys',true);
   if(mv.heal&&f.hp<f.max&&!f.burn&&!f.bleed){const v=Math.min(mv.heal,f.max-f.hp,(mv.healMax||99)-(f.healed||0));if(v>0){f.hp+=v;f.healed=(f.healed||0)+v;out(`${f.n}嚥下那塊肉，身上的傷口收了一點。生命 +${v}。`,'bad',true)}}}
+/* v0.80.0（主人 2026-12-06 定案）：縱火客燃燒瓶、噴火兵噴火這類範圍火焰，爆炸聲 mimpact 只在結果出來、至少一個目標真的被打中時播，一次攻擊只播一次（不管幾個目標、包括單人＋麥琪）。全部躲開就只有各自的閃避聲。 */
+let FLAME_BOOM=null;
+function flameBoomStart(f,mv){const prev=FLAME_BOOM;FLAME_BOOM=mv&&mv.flame?{done:false,v:f&&f.type==='arsonist'?1:.9}:null;return prev}
+function flameBoomEnd(prev){FLAME_BOOM=prev}
+function flameBoom(){const B=FLAME_BOOM;if(B&&B.done)return 0;if(B)B.done=true;return snd('mimpact',B?B.v:.9,1500)||0}
 function hurt(t,d,txt){t.shdHit=null;
   if(shdOn(t)){const ab=Math.min(t.shd,d);t.shd-=ab;d-=ab;t.shdHit={full:d<=0};
     out(`${MP()?nm(t)+'：':''}${txt}「箱中靈」替${esc(t.name)}承受了傷害！（擋下 ${ab}）`,'sys');
@@ -8375,7 +8435,7 @@ async function qteHit(f,mv,t){
 async function bigHit(f,mv,t,part){
   const raw=await foeDmg(f,mv,`${f.n}・${mv.n}　→　${esc(t.name)}`),SB=mv.qguard===t.stance?stanceOf(t,f,mv):{half:0,cut:0,txt:''};const ar=mv.ap?0:armorOf(t),bk=!mv.rng&&!mv.flame?strBlock(t):0;let e=Math.floor(raw*DF().dmg/(SB.half?2:1)+1e-9);if(part)e=Math.ceil(e/2);let d=Math.max(1,e-SB.cut-ar-bk);if(t.grit)d=Math.max(1,d-3);if(ar)wearHit(t,FT(f).human);
   const before=t.hp,wx={damage:0,crit:false,shield:false,control:false};
-  const ms=mv.flame?0:snd(mv.hs||'claw',.9,1500);hurt(t,d,`${part?HZPART[mv.n]||'':''}${mv.t||pick(BITE)}${SB.half?SB.txt:''}${bk?`（格擋卸掉 ${bk}）`:''}${ar?`（護甲擋掉 ${ar}）`:''}`);wx.damage=Math.max(0,before-t.hp);wx.shield=!!t.shdHit;if(SB.half&&t.stance==='block'&&!wx.shield&&wx.damage>0)wx.block=true;await hitFx(f,mv,t,d,false,wx,part);await woundImpact(f,mv,t,wx);
+  const ms=mv.flame?flameBoom():snd(mv.hs||'claw',.9,1500);hurt(t,d,`${part?HZPART[mv.n]||'':''}${mv.t||pick(BITE)}${SB.half?SB.txt:''}${bk?`（格擋卸掉 ${bk}）`:''}${ar?`（護甲擋掉 ${ar}）`:''}`);wx.damage=Math.max(0,before-t.hp);wx.shield=!!t.shdHit;if(SB.half&&t.stance==='block'&&!wx.shield&&wx.damage>0)wx.block=true;await hitFx(f,mv,t,d,false,wx,part);await woundImpact(f,mv,t,wx);
   push();draw();await flush();if(ms)await wait(ms*.8*Math.max(.4,UI.spd));return false}
 /* v0.65.0 危險檢定（主人 2026-11-24 定案：ZEROCASE_QTE_BGM_REWORK_SPEC 第 3 節逐招表）
    鍵＝敵人種類／招式名稱（招式沒有另外的代號；舊存檔蓄力中的招式也照這張表）。
@@ -8438,13 +8498,15 @@ async function strike(f,mv,ts){const F=G.fight,T=FT(f);if(!G.fight)return;
   if(ts.length===1&&!mv.all){const cv=able().find(q=>q!==ts[0]&&!q.mad&&q.covering===ts[0].pid&&ts[0].covering!==q.pid);if(cv&&!mv.snipe){out(`${nm(cv)}擋到${nm(ts[0])}前面，替${MP()?'他':'隊友'}接下這一擊。`,'sys',true);ts=[cv]}}
   F.cur='f'+f.id;push();draw();
   if(mv.gun||mv.flame)addAlarm(mv.flame?1:2,null);
-  if(mv.all||ts.length>1){out(`${f.n}：<b>${mv.n}</b>`,'act',true);if(mv.flame)snd('mimpact',.9,1500)}
+  if(mv.all||ts.length>1)out(`${f.n}：<b>${mv.n}</b>`,'act',true);/* v0.80.0：火焰招式的爆炸聲改到結果出來、真的有人被燒到才播（flameBoom），不在擲閃避前播 */
   if((!mv.gun||!T.mag||f.mag>0))beginBattleBgmOnce();
   if(mv.pre)await sndW(mv.pre,.9,1800,.65);
+  const boom=flameBoomStart(f,mv);try{
   for(const t of ts){if(!G.fight||G.over)break;
     if(t.counter&&await counterTry(f,mv,t))continue;/* v0.73.0 破綻判讀（原本能反制）：只反制單體普通近戰，細節在 engine_d_maggie.js */
     let h=mv.hits||1;if(mv.gun&&T.mag){h=Math.min(h,f.mag);f.mag-=h;if(h<=0){out(`${f.n}的彈匣打空了。`,'sys',true);break}}
     F.rhyKey=f.id+'@'+(F.rhyN=(F.rhyN||0)+1);try{await foeHit(f,mv,t,h)}finally{F.rhyKey=null}}/* 同一個敵方行動多段命中只算一次受傷 */
+  }finally{flameBoomEnd(boom)}
   if(mv.after==='open'){f.open=1;out(`${f.n}這一下貼得太近，自己也露出了破綻：到${pn(f)}下次行動前防禦 −2。`,'good',true)}
   F.cur=null;push();draw();await deathCheck()}
 function warnTele(f,mv,ts){snd(mv.ws||foeStep(f),mv.ws?.5:.7);out(`<b>${f.n}</b>${mv.warn}${mv.all&&(!ts.length||ts.length===able().length)?'你們所有人':ts.map(nm).join('、')}。<span class="f">${pn(f)}在準備什麼${(mv.qte||mv.cover)&&!hzOf(f,mv)?'——下一回合要反應':''}。</span>`,'bad');push();draw()}
@@ -8571,8 +8633,8 @@ async function qdAct(f){const F=G.fight,M=MOVES.quickdraw;
   await hitOrRival(f,mv,t)}
 // 縱火客：點燃（預告，鎖定一個陣營）→ 下一次投瓶，最多兩人各自 QTE；貼身時揮打或退開
 async function arsAct(f){const mv=MOVES.arsonist[0];
-  if(f.charge){const c=f.charge;f.charge=null;beginBattleBgmOnce();snd('mthrow');await wait(450);snd('mimpact',1,1500);
-    if(c.rv){const xs=aliveF().filter(x=>x!==f&&FT(x).fac!==FT(f).fac).sort(()=>RNG()-.5).slice(0,mv.tmax);for(const x of xs)await foeVsFoe(f,mv,x);await deathCheck();return}
+  if(f.charge){const c=f.charge;f.charge=null;beginBattleBgmOnce();snd('mthrow');await wait(450);/* v0.80.0：丟出去先播 mthrow；爆炸聲等結果出來、有人被燒到才播一次（flameBoom） */
+    if(c.rv){const xs=aliveF().filter(x=>x!==f&&FT(x).fac!==FT(f).fac).sort(()=>RNG()-.5).slice(0,mv.tmax);const boom=flameBoomStart(f,mv);try{for(const x of xs)await foeVsFoe(f,mv,x)}finally{flameBoomEnd(boom)}await deathCheck();return}
     const ts=[...able()].sort(()=>RNG()-.5).slice(0,mv.tmax);if(!ts.length)return;await strike(f,mv,ts);return}
   if(f.contact){if(RNG()<.6){const t=foeTarget(f,SWAT);if(t){await strike(f,SWAT,[t]);return}}f.contact=0;out(`${f.n}往後退了好幾步，拉開距離。`,'sys');push();draw();return}
   const rv=aliveF().filter(x=>x!==f&&FT(x).fac!==FT(f).fac);const toRv=rv.length&&RNG()<rv.length/(rv.length+able().length);
@@ -8590,7 +8652,7 @@ async function foeVsFoe(f,mv,x){const F=G.fight,T=FT(f),X=FT(x);beginBattleBgmOn
   const R=r2(),m=(mv.h??T.hit)+(mv.qte?0:0),tot=R.s+m,def=fDef(x,mv.gun||mv.rng);const j=judge(R,tot,def);const hit=j==='ok'||j==='crit';
   await dice({label:`${f.n}・${mv.n}　→　${x.n}`,sub:`命中 d20 ${sgn(m)}${DF().num?`　防禦 ${def}`:''}`,dice:[dieOf(R,m,tot,hit?'ok':'ng',j==='crit'?'爆擊':hit?'命中':'落空','',1)],quick:true,result:`${eqS(R.a,m,tot)}<span class="${hit?'s':'f'}">${j==='crit'?'爆擊':hit?'命中':'落空'}</span>`,cls:hit?'ok':'ng'});
   out(`擲骰｜${f.n}・${mv.n}　→　${x.n}　d20(<b>${R.a}</b>)${m>=0?'+':'−'}${Math.abs(m)}＝<b>${tot}</b>　${j==='crit'?'爆擊':hit?'命中':'落空'}`,'roll',true);
-  if(hit){const raw=await foeDmg(f,mv,`${f.n}・${mv.n}　→　${x.n}`,j==='crit'?critX(f,mv):1);let d=Math.max(1,Math.floor(raw*(j==='crit'?critX(f,mv):1)));snd(mv.gun||mv.shot?'bhit':(mv.hs||'claw'),.9,1500);
+  if(hit){const raw=await foeDmg(f,mv,`${f.n}・${mv.n}　→　${x.n}`,j==='crit'?critX(f,mv):1);let d=Math.max(1,Math.floor(raw*(j==='crit'?critX(f,mv):1)));if(mv.flame)flameBoom();else snd(mv.gun||mv.shot?'bhit':(mv.hs||'claw'),.9,1500);
     const dd=applyDmg(x,d,[mv.dt||(mv.flame?'fire':mv.gun||mv.shot?'ballistic':T.human?'slash':'blunt')],null,true);
     out(`${f.n}${T.human?'轉向':'撲向'}${x.n}。${x.n}生命 −${dd}，剩 ${Math.max(0,x.hp)}。`,'sys');if(x.hp<=0)await kill(x,null,false,1)}
   else{x.mc=(x.mc||0)+1;out(`${f.n}${T.human?'朝':'撲向'}${x.n}，沒有打中。`,'sys',true)}
@@ -9059,6 +9121,7 @@ function qteLocal(s){
     setTimeout(()=>{if(fin)return;showPair();live=true},urnd(500,1000));
   })}
 /* ---- 隨機意外：到了一個地方之後，偶爾會有東西突然砸下來 ---- */
+/* v0.80.0 音效欄位：okA＝躲開時播的聲音；hs＝被打中時播的撞擊／受傷聲；audio 只在 hs 是空字串時當被打中的聲音（窗外流彈）。擲骰前一律不播。 */
 const HAZ={
  1:[
   {id:'tube',env:'tube',audio:'glassbreak',okA:'whoosh',hs:'thud',t:'頭頂傳來「啪」的一聲。早就鬆脫的吊架撐不住了，天花板的燈管連著支架，整排垂了下來——',w:['閃避','翻滾','起身','後退'],hp:3,bleed:.4,ok:'你往旁邊一撲。燈管砸在剛剛站的地方，碎玻璃濺了一地。',ng:'燈管砸在肩膀上，碎玻璃劃開了皮膚。'},
@@ -9116,13 +9179,14 @@ async function hazard(nd){
   if(RNG()>=DF().haz)return false;
   const ts=able();if(!ts.length)return false;
   G.hazCd=3;const p=pick(ts);const H=pick(cs);hzMark(G.node,H);
-  out(MP()?`${nm(p)}——${H.t}`:H.t,'bad');if(H.audio)snd(H.audio,1);push();draw();
+  out(MP()?`${nm(p)}——${H.t}`:H.t,'bad');push();draw();/* v0.80.0（主人 2026-12-06 定案）：擲閃避之前不播任何聲音，結果出來才播（見 applyHaz） */
   const prior=LASTJ;let c;try{c=await check(p,H.st,H.dc,'躲開意外',H.st==='AGI'&&tr(p,'legs')?2:0,{bg:'豁免'})}finally{LASTJ=prior}
   await applyHaz(p,H,c.ok);return !!G.over}
 async function applyHaz(p,H,ok){
   if(ok){if(H.okA)snd(H.okA,1);out(H.ok,'good');await deathCheck();return}
   out(`${MP()?nm(p)+'：':''}${H.ng}`,'dmg');
-  const d=Math.max(1,Math.round(H.hp*DF().dmg));if(H.hs)snd(H.hs,.7);hurtP(p,d);/* v0.67.0 受傷聲照每一筆標好的 hs，不看文字 */p.taken=(p.taken||0)+d;
+  /* v0.80.0：被打中只播一次撞擊聲：標好的 hs；hs 是空字串（事件聲本身就是傷害來源，例如窗外流彈）才播 audio。躲開只播 okA。 */
+  const d=Math.max(1,Math.round(H.hp*DF().dmg));const hitA=H.hs||H.audio;if(hitA)snd(hitA,H.hs?.7:1);hurtP(p,d);/* v0.67.0 受傷聲照每一筆標好的 hs，不看文字 */p.taken=(p.taken||0)+d;
   if(H.inf){const b=p.inf;addInf(p,H.inf);if(p.inf>b)out(`感染 +${p.inf-b}。`,'dmg',true)}
   if(H.bleed&&RNG()<H.bleed){p.bleed=Math.min(2,p.bleed+1);out('傷口開始流血。','dmg',true)}
   if(false&&H.frac){p.frac=1;out(`<b>骨折</b>：${MP()?nm(p)+'的':''}腿使不上力。有效敏捷 −3，連帶影響相關攻防、先攻；用夾板固定或止痛藥生效期間解除。`,'dmg',true)}
@@ -10015,10 +10079,33 @@ const SCENE_BG={
 };
 let SCENE_BG_CUR='';
 function sceneBgOf(node){for(const [p,list] of Object.entries(SCENE_BG))if(list.includes(node))return p;return ''}
+/* v0.80.0（主人 2026-12-06 選 A）：換背景要有過渡。SCENE_BG_CUR＝最新的目標（連續切換時永遠以最後一個為準），SCENE_BG_SHOWN＝<img> 目前的圖。
+   流程：目前的圖先淡出到暗底（transitionend，0.7 秒保險）→ 完全淡出後才換 src（新圖解碼完才換）→ 淡入；沒有背景的場景一樣先淡出完才清掉。淡出途中絕不換圖、不清圖。
+   減少動態（prefers-reduced-motion）：CSS 不做轉場，程式也不等，直接到最後的樣子。 */
+let SCENE_BG_SHOWN='',SCENE_BG_RUN=null,SCENE_BG_WAKE=null;
+const SCENE_BG_FADE=600;
+function sceneBgReduced(){try{return typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
+/* wake：淡入途中目標又變了可以提早結束（淡入不換圖）；淡出一定要等完才可以換圖 */
+function sceneBgFade(el,wake){if(sceneBgReduced())return Promise.resolve();return new Promise(ok=>{let done=false,timer=0;const fin=()=>{if(done)return;done=true;clearTimeout(timer);el.removeEventListener('transitionend',te);if(SCENE_BG_WAKE===fin)SCENE_BG_WAKE=null;ok()};if(wake)SCENE_BG_WAKE=fin;const te=e=>{if(e.target===el&&(!e.propertyName||e.propertyName==='opacity'))fin()};el.addEventListener('transitionend',te);timer=setTimeout(fin,SCENE_BG_FADE+100)})}
 function sceneBgSync(){const el=$('#scbg'),im=el&&el.querySelector?el.querySelector('img'):null;if(!im)return;
-  const p=G&&!G.over?sceneBgOf(G.node):'';if(p===SCENE_BG_CUR)return;SCENE_BG_CUR=p;el.classList.remove('on');
-  if(!p){im.removeAttribute('src');return}
-  ZC_ASSET_LOADER.image(p,1).then(v=>{if(SCENE_BG_CUR!==p)return;if(!v){SCENE_BG_CUR='';return}im.src=v.src;el.classList.add('on')}).catch(()=>{if(SCENE_BG_CUR===p)SCENE_BG_CUR=''})}
+  const p=G&&!G.over?sceneBgOf(G.node):'';if(p===SCENE_BG_CUR)return;SCENE_BG_CUR=p;
+  if(SCENE_BG_WAKE)SCENE_BG_WAKE();sceneBgKick(el,im)}
+/* 同一時間只跑一個過渡；跑完如果目標又變了（最後一刻才切換），再跑一次 */
+function sceneBgKick(el,im){if(SCENE_BG_RUN)return;SCENE_BG_RUN=sceneBgRun(el,im).finally(()=>{SCENE_BG_RUN=null;if(SCENE_BG_SHOWN!==SCENE_BG_CUR||!!SCENE_BG_CUR!==el.classList.contains('on'))sceneBgKick(el,im)})}
+async function sceneBgRun(el,im){
+  for(let guard=0;guard<50;guard++){
+    const p=SCENE_BG_CUR,on=el.classList.contains('on');
+    if(SCENE_BG_SHOWN===p){if(p&&!on){el.classList.add('on');await sceneBgFade(el,true);continue}if(!p&&on){el.classList.remove('on');await sceneBgFade(el);continue}return}
+    if(on){el.classList.remove('on');await sceneBgFade(el);continue}
+    /* 到這裡畫面已經是暗底，才可以動 src */
+    if(!p){im.removeAttribute('src');SCENE_BG_SHOWN='';continue}
+    let v=null;try{v=await ZC_ASSET_LOADER.image(p,1)}catch(e){v=null}
+    if(SCENE_BG_CUR!==p)continue;
+    if(!v){im.removeAttribute('src');SCENE_BG_SHOWN='';SCENE_BG_CUR='';return}/* 載入失敗維持暗底；下次重繪再試（載入器自己有冷卻） */
+    im.src=v.src;try{if(im.decode)await im.decode()}catch(e){}
+    SCENE_BG_SHOWN=p;
+  }
+}
 function draw(){
   ZC_ASSET_LOADER.scene();sceneBgSync();
   codexDraw();syncAmbience();syncBgmState();stgDraw();
@@ -10695,10 +10782,17 @@ function zcAssetCheckAudio(){if(!UI.snd||!AC)return;Promise.resolve(AC.state==='
 async function zcAssetPrepareFight(foes){const tasks=foes.filter(f=>!lurkHid(f)&&f.img).map(f=>ZC_ASSET_LOADER.image('img/'+f.img+'.webp',1));tasks.push(loadSlashVfx(),loadBluntVfx());
   for(const p of G.players)for(const h of ['R','L']){const {g,w}=handW(p,h);if(!g)continue;if(w.kind==='gun')tasks.push(loadGunVfx(g.id));else if(w.ammo==='arrow'||w.ammo==='bolt'){tasks.push(loadArrowVfx());if(UI.snd)tasks.push(ZC_ASSET_LOADER.sound('crossbowshot',1))}else if(w.dt?.includes('pierce'))tasks.push(loadPierceVfx())}
   if(UI.snd)tasks.push(ZC_ASSET_LOADER.sound(encounterStep(foes),1));await Promise.race([Promise.all(tasks),wait(1200)])}
-async function zcAssetEntry(force=false){const panel=$('#zc-asset-panel'),retry=$('#zc-asset-retry'),cont=$('#zc-asset-continue');panel.hidden=false;retry.hidden=cont.hidden=true;zcAssetCheckAudio();
-  const result=await ZC_ASSET_LOADER.foreground(p=>{$('#zc-asset-progress').max=p.total;$('#zc-asset-progress').value=p.done;$('#zc-asset-status').textContent=p.preparing?'正在準備音效與圖像':'正在初始化資源'},force);
+/* v0.80.0（主人 2026-12-06：「統一就先載好」）：進場前把全部素材載好，畫面顯示 MB 與項目進度。
+   網路慢：核心素材（字型、常用圖與音效）好了 6 秒後出現「先進遊戲」，其餘在背景繼續下載；25 秒完全沒進度或核心失敗，出現「重新載入資源」，可安全略過時也給「繼續遊戲」。 */
+const zcMB=b=>(Math.max(0,b||0)/1048576).toFixed(1);
+async function zcAssetEntry(force=false){const panel=$('#zc-asset-panel'),retry=$('#zc-asset-retry'),cont=$('#zc-asset-continue'),skip=$('#zc-asset-skip');panel.hidden=false;retry.hidden=cont.hidden=true;if(skip)skip.hidden=true;zcAssetCheckAudio();
+  const t0=Date.now();if(skip)skip.onclick=()=>ZC_ASSET_LOADER.skip();
+  const result=await ZC_ASSET_LOADER.foreground(p=>{const pr=$('#zc-asset-progress');pr.max=Math.max(1,p.totalBytes||p.total);pr.value=p.totalBytes?p.bytes:p.done;$('#zc-asset-status').textContent=p.preparing?'正在準備音效與圖像':'正在下載遊戲素材';
+    const sz=$('#zc-asset-size');if(sz)sz.textContent=`${zcMB(p.bytes)}／${zcMB(p.totalBytes)} MB　（${p.done}／${p.total} 項）`;
+    if(skip)skip.hidden=!(p.coreReady&&Date.now()-t0>=6000)},force);
+  if(skip)skip.hidden=true;
   const finish=()=>{panel.hidden=true;showMenu();ZC_ASSET_LOADER.background()};
-  if(result.ok){finish();return}$('#zc-asset-status').textContent='部分資源尚未準備完成，請確認網路後再試。';retry.hidden=false;retry.onclick=()=>{audio();ZC_ASSET_LOADER.recoverMedia(true);startBgm();zcAssetEntry(true)};cont.hidden=!result.safe;cont.onclick=finish;
+  if(result.ok||(result.skipped||result.auto)&&result.safe){finish();return}$('#zc-asset-status').textContent='部分資源尚未準備完成，請確認網路後再試。';retry.hidden=false;retry.onclick=()=>{audio();ZC_ASSET_LOADER.recoverMedia(true);startBgm();zcAssetEntry(true)};cont.hidden=!result.safe;cont.onclick=finish;
 }
 $('#zc-asset-audio').addEventListener('click',()=>{audio();zcAssetCheckAudio();startBgm()});
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-zc-asset-reset]')&&SCR==='menu'){ZC_ASSET_LOADER.reset().then(()=>toast('素材快取已清除，正在重新準備。'))}});

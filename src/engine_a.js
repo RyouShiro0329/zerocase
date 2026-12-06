@@ -268,14 +268,62 @@ const ZC_ASSET_LOADER=(()=>{
   const p1=()=>[...files.values()].filter(f=>f.priority<=1&&(f.type==='image'||f.type==='font'));
   function warm(){if(!live)return;for(const f of p1())if(f.priority===0){if(f.type==='font')font(f.url);else prefetch(f.url,0)};for(const n of p1Sounds)if(n!=='hurt')prefetch(soundPaths(n)[0],1)}
   function needed(){return [...p1().map(f=>({id:(f.type==='image'?'image:':'font:')+f.url,run:()=>f.type==='image'?image(f.url,1):font(f.url)})),...(UI.snd?p1Sounds.filter(n=>n!=='hurt').map(n=>({id:'sound:'+n,run:()=>sound(n,0)})):[]),...(UI.bgm?[{id:'music:explore',run:()=>{const a=BGM_MIX.tracks.explore;a.preload='auto';media('explore',a,a.readyState>=2?'canplay':a.zcFailed?'error':'waiting')}}]:[]) ]}
-  async function foreground(progress,force=false){const tasks=needed();for(const t of tasks){const r=records.get(t.id);if(force&&r?.state==='failed')r.failedAt=0;t.run()}
-    const end=Date.now()+policy.foreground;let failed=false;
-    while(true){const rows=tasks.map(t=>records.get(t.id)),done=rows.filter(r=>r?.state==='ready'||r?.state==='degraded').length;
-      failed=rows.some(r=>r?.state==='failed');progress?.({done,total:tasks.length,failed,preparing:rows.some(r=>r?.state==='decoding')});
-      if(done===tasks.length||failed||Date.now()>=end)break;await snooze(100)}
-    const unresolved=tasks.map(t=>records.get(t.id)).filter(r=>r?.state!=='ready');
-    const safe=unresolved.every(r=>r&&(r.type==='image'||r.type==='media'||r.id.startsWith('sound:')&&FALL[r.id.slice(6)]&&SYN[FALL[r.id.slice(6)]]));
-    for(const r of unresolved)if(r.state==='failed'&&safe)r.state='degraded';return {ok:!unresolved.length,safe,failed:unresolved.map(r=>r?.id)};
+  /* v0.80.0（主人 2026-12-06：「統一就先載好」）：第一次開啟就把遊戲實際會用到的素材全部下載完再進遊戲。
+     核心（原本的開局必載：字型、p0／p1 圖、常用音效、探索配樂）照舊；另外加上：全部音效（音效開著就解碼，低記憶體裝置只下載不解碼）、
+     5 張場景背景（下載並解碼）、其餘圖片／特效（只下載進快取，用到時從本機解碼，避免超過 48MB 圖片預算）、戰鬥配樂（只要求瀏覽器預先緩衝，不擋進場）。
+     素材清單的 priority／required 不變：這裡只是「進場前要先做完哪些事」。第二次開啟從 Cache API 讀，不再走網路。 */
+  const ALT=/^sfx\/(genloop|rain_[a-z_]+)\.mp3$/;// 同一個音效的備用格式（ogg 解不開才用 mp3）：只下載進快取、不解碼
+  function fullTasks(){const out=[],covered=new Set();
+    const sizeOf=p=>files.get(p)?.size||0;
+    const names=[...(typeof SFILES!=='undefined'?SFILES:[]),'crossbowshot'];
+    const decodeAudio=UI.snd&&!low;
+    for(const n of names){const p0=soundPaths(n)[0];if(!files.has(p0))continue;soundPaths(n).forEach(x=>{if(!ALT.test(x))covered.add(x)});
+      out.push(decodeAudio?{id:'sound:'+n,kind:'sound',size:sizeOf(p0),run:()=>sound(n,2)}:{id:'file:'+p0,kind:'file',size:sizeOf(p0),run:()=>prefetch(p0,2)})}
+    for(const f of files.values()){if(covered.has(f.url))continue;
+      if(f.type==='image'&&/^img\/bg_/.test(f.url))out.push({id:'image:'+f.url,kind:'image',size:f.size,run:()=>image(f.url,2)});
+      else if(f.type==='font'){out.push({id:'font:'+f.url,kind:'font',size:f.size,run:()=>font(f.url)});
+        out.push({id:'file:'+f.url,kind:'file',size:0,keep:true,run:()=>prefetch(f.url,2)})}// 字型檔也存進素材快取（必要素材，第二次開啟離線可讀）；大小已算在上一筆
+      else if(f.type==='image'||f.type==='audio')out.push({id:'file:'+f.url,kind:'file',size:f.size,run:()=>prefetch(f.url,2)})}
+    if(UI.bgm&&typeof BGM_MIX!=='undefined')for(const [mode,a] of Object.entries(BGM_MIX.tracks)){if(mode==='explore')continue;
+      const stem=mode==='intense'?'sfx/bgm_hitman_intense.':'sfx/bgm_hitman_battle.';const f=[...files.values()].find(x=>x.url.startsWith(stem)&&(a.src||'').split('?')[0].endsWith(x.url))||[...files.values()].find(x=>x.url.startsWith(stem));
+      out.push({id:'music:'+mode,kind:'media',soft:true,size:f?f.size:0,run:()=>mediaReady(mode,a)})}
+    return out}
+  // 配樂是串流的 <audio>：只要求瀏覽器預先緩衝，緩衝到可以順順播完（canplaythrough）就算好；不支援或太慢就交給播放時再緩衝，不擋進場。
+  function mediaReady(mode,a){return new Promise(ok=>{if(!a||!a.src){ok(false);return}if(a.readyState>=4){ok(true);return}let done=false;const fin=v=>{if(done)return;done=true;a.removeEventListener('canplaythrough',yes);a.removeEventListener('error',no);ok(v)};const yes=()=>fin(true),no=()=>fin(false);a.addEventListener('canplaythrough',yes);a.addEventListener('error',no);a.preload='auto';try{a.load()}catch(e){}})}
+  let skipFull=null;
+  function skip(){if(skipFull)skipFull()}
+  async function foreground(progress,force=false){
+    const core=needed().map(t=>({...t,core:true,size:0})),ids=new Set(core.map(t=>t.id));
+    for(const t of core){const f=files.get(t.id.replace(/^(image|font|file):/,'')),sp=t.id.startsWith('sound:')?files.get(soundPaths(t.id.slice(6))[0]):null,mp=t.id==='music:explore'&&typeof BGM_MIX!=='undefined'?[...files.values()].find(x=>x.url.startsWith('sfx/bgm.')&&(BGM_MIX.tracks.explore.src||'').split('?')[0].endsWith(x.url)):null;t.size=(f||sp||mp)?.size||0}
+    const coreUrls=new Set(core.flatMap(t=>t.id.startsWith('sound:')?soundPaths(t.id.slice(6)):t.id.startsWith('music:')?[]:[t.id.replace(/^(image|font|file):/,'')]));
+    const tasks=[...core,...fullTasks().filter(t=>!ids.has(t.id)&&(t.keep||!coreUrls.has(t.id.replace(/^(image|font|file):/,''))))];
+    // 核心素材先載（網路慢時不被其餘素材搶頻寬，跟原本一樣快進得了遊戲）；核心都好了才開始其餘素材
+    const begin=t=>{if(t.started)return;t.started=true;Promise.resolve().then(t.run).then(v=>{if(t.state==='pending')t.state=t.id.startsWith('music:')||v?'ready':'failed'},()=>{if(t.state==='pending')t.state='failed'})};
+    for(const t of tasks){const r=records.get(t.id);if(force&&(r?.state==='failed'||r?.state==='degraded')){r.failedAt=0;r.state='idle'}t.state='pending';if(t.core)begin(t)}
+    const total=tasks.reduce((a,t)=>a+t.size,0);const end=Date.now()+policy.foreground;let skipped=false,softSince=0,coreReady=false;skipFull=()=>{skipped=true};
+    // 核心項目沿用原本的判斷（看紀錄狀態：探索配樂沒有 Promise、會被記憶體回收的也算完成過）
+    const stateOf=t=>{if(t.core){const r=records.get(t.id);if(r?.state==='ready'||r?.state==='degraded')return 'ready';if(r?.state==='failed')return 'failed';return t.state==='ready'&&!t.id.startsWith('music:')?'ready':t.state==='failed'?'failed':'pending'}return t.state};
+    let rows;
+    while(true){rows=tasks.map(t=>({t,s:stateOf(t)}));
+      const coreRows=rows.filter(x=>x.t.core),hard=rows.filter(x=>!x.t.soft);
+      const done=rows.filter(x=>x.s!=='pending').length,bytes=rows.filter(x=>x.s==='ready').reduce((a,x)=>a+x.t.size,0);
+      coreReady=coreRows.every(x=>x.s==='ready');if(coreReady)for(const t of tasks)begin(t);const failed=rows.some(x=>x.s==='failed'&&!x.t.soft),coreFailed=coreRows.some(x=>x.s==='failed');
+      progress?.({done,total:tasks.length,bytes,totalBytes:total,coreReady,failed,preparing:[...records.values()].some(r=>r.state==='decoding')});
+      const hardDone=hard.every(x=>x.s!=='pending');
+      if(hardDone&&!softSince)softSince=Date.now();
+      if(skipped)break;
+      if(hardDone&&(rows.every(x=>x.s!=='pending')||Date.now()-softSince>=3000))break;// 配樂最多多等 3 秒，其餘交給播放時緩衝
+      if(coreFailed)break;// 必要素材失敗：照原本立刻停下來讓玩家選重試／繼續
+      if(Date.now()>=end)break;// 入口最多等 25 秒（弱網路驗收 AL-02）：核心好了就自動進遊戲、其餘背景繼續下載；核心沒好照原本出現重試
+      await snooze(100)}
+    skipFull=null;
+    const unresolved=rows.filter(x=>x.s!=='ready'&&!x.t.soft).map(x=>records.get(x.t.id)||{id:x.t.id,type:x.t.kind,state:x.s});
+    const coreBad=unresolved.filter(r=>ids.has(r.id));
+    const safe=coreBad.every(r=>r&&(r.type==='image'||r.type==='media'||r.id.startsWith('sound:')&&FALL[r.id.slice(6)]&&SYN[FALL[r.id.slice(6)]]));
+    for(const r of coreBad)if(r.state==='failed'&&safe)r.state='degraded';
+    const ok=!unresolved.length&&!skipped;
+    // auto：核心都好了、只是其餘素材還沒好（逾時或非必要素材失敗）→ 直接進遊戲，其餘交給 background() 繼續下載／重試
+    return {ok,safe,skipped,auto:!ok&&!skipped&&coreReady&&!coreBad.length,failed:unresolved.map(r=>r?.id),bytes:rows.filter(x=>x.s==='ready').reduce((a,x)=>a+x.t.size,0),totalBytes:total};
   }
   function background(){if(!live)return;for(const a of Object.values(BGM_MIX.tracks))a.preload='auto';for(const n of SFILES)if((files.get(soundPaths(n)[0])?.priority??2)<=2)sound(n);sound('crossbowshot');for(const f of files.values())if(f.type==='font'||f.type==='image'&&f.priority>=2||f.type==='audio'&&f.priority===3)prefetch(f.url,3)}
   let sceneKey='';
@@ -304,6 +352,6 @@ const ZC_ASSET_LOADER=(()=>{
   }
   function media(mode,a,state){const r=record('music:'+mode,'media',[...files.values()].filter(f=>f.type==='media'&&f.url.includes(mode==='explore'?'sfx/bgm.':mode==='intense'?'bgm_hitman_intense.':'bgm_hitman_battle.')).map(f=>f.url),2);r.lastUse=Date.now();r.state=state==='canplay'||state==='playing'?'ready':state==='error'?'degraded':'fetching';r.downloaded=a.readyState>=2;if(state==='error')note(r.id,state,'配樂載入失敗')}
   function memory(){collect();return {...stats,queued:queue.length,active,decoding}}
-  return {policy,stats,history,records,url,sound,image,prefetch,scene,foreground,background,boost,event,receive,allowReceived,later,cancel,retry,resetFailures,register,reset,warm,media,recoverMedia,observe,memory,setPaused:v=>{paused=v;pump()}};
+  return {policy,stats,history,records,url,sound,image,prefetch,scene,foreground,fullTasks,skip,background,boost,event,receive,allowReceived,later,cancel,retry,resetFailures,register,reset,warm,media,recoverMedia,observe,memory,setPaused:v=>{paused=v;pump()}};
 })();
 

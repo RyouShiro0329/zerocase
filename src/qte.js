@@ -67,6 +67,7 @@ function qteLocal(s){
     setTimeout(()=>{if(fin)return;showPair();live=true},urnd(500,1000));
   })}
 /* ---- 隨機意外：到了一個地方之後，偶爾會有東西突然砸下來 ---- */
+/* v0.80.0 音效欄位：okA＝躲開時播的聲音；hs＝被打中時播的撞擊／受傷聲；audio 只在 hs 是空字串時當被打中的聲音（窗外流彈）。擲骰前一律不播。 */
 const HAZ={
  1:[
   {id:'tube',env:'tube',audio:'glassbreak',okA:'whoosh',hs:'thud',t:'頭頂傳來「啪」的一聲。早就鬆脫的吊架撐不住了，天花板的燈管連著支架，整排垂了下來——',w:['閃避','翻滾','起身','後退'],hp:3,bleed:.4,ok:'你往旁邊一撲。燈管砸在剛剛站的地方，碎玻璃濺了一地。',ng:'燈管砸在肩膀上，碎玻璃劃開了皮膚。'},
@@ -124,13 +125,14 @@ async function hazard(nd){
   if(RNG()>=DF().haz)return false;
   const ts=able();if(!ts.length)return false;
   G.hazCd=3;const p=pick(ts);const H=pick(cs);hzMark(G.node,H);
-  out(MP()?`${nm(p)}——${H.t}`:H.t,'bad');if(H.audio)snd(H.audio,1);push();draw();
+  out(MP()?`${nm(p)}——${H.t}`:H.t,'bad');push();draw();/* v0.80.0（主人 2026-12-06 定案）：擲閃避之前不播任何聲音，結果出來才播（見 applyHaz） */
   const prior=LASTJ;let c;try{c=await check(p,H.st,H.dc,'躲開意外',H.st==='AGI'&&tr(p,'legs')?2:0,{bg:'豁免'})}finally{LASTJ=prior}
   await applyHaz(p,H,c.ok);return !!G.over}
 async function applyHaz(p,H,ok){
   if(ok){if(H.okA)snd(H.okA,1);out(H.ok,'good');await deathCheck();return}
   out(`${MP()?nm(p)+'：':''}${H.ng}`,'dmg');
-  const d=Math.max(1,Math.round(H.hp*DF().dmg));if(H.hs)snd(H.hs,.7);hurtP(p,d);/* v0.67.0 受傷聲照每一筆標好的 hs，不看文字 */p.taken=(p.taken||0)+d;
+  /* v0.80.0：被打中只播一次撞擊聲：標好的 hs；hs 是空字串（事件聲本身就是傷害來源，例如窗外流彈）才播 audio。躲開只播 okA。 */
+  const d=Math.max(1,Math.round(H.hp*DF().dmg));const hitA=H.hs||H.audio;if(hitA)snd(hitA,H.hs?.7:1);hurtP(p,d);/* v0.67.0 受傷聲照每一筆標好的 hs，不看文字 */p.taken=(p.taken||0)+d;
   if(H.inf){const b=p.inf;addInf(p,H.inf);if(p.inf>b)out(`感染 +${p.inf-b}。`,'dmg',true)}
   if(H.bleed&&RNG()<H.bleed){p.bleed=Math.min(2,p.bleed+1);out('傷口開始流血。','dmg',true)}
   if(false&&H.frac){p.frac=1;out(`<b>骨折</b>：${MP()?nm(p)+'的':''}腿使不上力。有效敏捷 −3，連帶影響相關攻防、先攻；用夾板固定或止痛藥生效期間解除。`,'dmg',true)}

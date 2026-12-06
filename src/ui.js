@@ -373,10 +373,33 @@ const SCENE_BG={
 };
 let SCENE_BG_CUR='';
 function sceneBgOf(node){for(const [p,list] of Object.entries(SCENE_BG))if(list.includes(node))return p;return ''}
+/* v0.80.0（主人 2026-12-06 選 A）：換背景要有過渡。SCENE_BG_CUR＝最新的目標（連續切換時永遠以最後一個為準），SCENE_BG_SHOWN＝<img> 目前的圖。
+   流程：目前的圖先淡出到暗底（transitionend，0.7 秒保險）→ 完全淡出後才換 src（新圖解碼完才換）→ 淡入；沒有背景的場景一樣先淡出完才清掉。淡出途中絕不換圖、不清圖。
+   減少動態（prefers-reduced-motion）：CSS 不做轉場，程式也不等，直接到最後的樣子。 */
+let SCENE_BG_SHOWN='',SCENE_BG_RUN=null,SCENE_BG_WAKE=null;
+const SCENE_BG_FADE=600;
+function sceneBgReduced(){try{return typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
+/* wake：淡入途中目標又變了可以提早結束（淡入不換圖）；淡出一定要等完才可以換圖 */
+function sceneBgFade(el,wake){if(sceneBgReduced())return Promise.resolve();return new Promise(ok=>{let done=false,timer=0;const fin=()=>{if(done)return;done=true;clearTimeout(timer);el.removeEventListener('transitionend',te);if(SCENE_BG_WAKE===fin)SCENE_BG_WAKE=null;ok()};if(wake)SCENE_BG_WAKE=fin;const te=e=>{if(e.target===el&&(!e.propertyName||e.propertyName==='opacity'))fin()};el.addEventListener('transitionend',te);timer=setTimeout(fin,SCENE_BG_FADE+100)})}
 function sceneBgSync(){const el=$('#scbg'),im=el&&el.querySelector?el.querySelector('img'):null;if(!im)return;
-  const p=G&&!G.over?sceneBgOf(G.node):'';if(p===SCENE_BG_CUR)return;SCENE_BG_CUR=p;el.classList.remove('on');
-  if(!p){im.removeAttribute('src');return}
-  ZC_ASSET_LOADER.image(p,1).then(v=>{if(SCENE_BG_CUR!==p)return;if(!v){SCENE_BG_CUR='';return}im.src=v.src;el.classList.add('on')}).catch(()=>{if(SCENE_BG_CUR===p)SCENE_BG_CUR=''})}
+  const p=G&&!G.over?sceneBgOf(G.node):'';if(p===SCENE_BG_CUR)return;SCENE_BG_CUR=p;
+  if(SCENE_BG_WAKE)SCENE_BG_WAKE();sceneBgKick(el,im)}
+/* 同一時間只跑一個過渡；跑完如果目標又變了（最後一刻才切換），再跑一次 */
+function sceneBgKick(el,im){if(SCENE_BG_RUN)return;SCENE_BG_RUN=sceneBgRun(el,im).finally(()=>{SCENE_BG_RUN=null;if(SCENE_BG_SHOWN!==SCENE_BG_CUR||!!SCENE_BG_CUR!==el.classList.contains('on'))sceneBgKick(el,im)})}
+async function sceneBgRun(el,im){
+  for(let guard=0;guard<50;guard++){
+    const p=SCENE_BG_CUR,on=el.classList.contains('on');
+    if(SCENE_BG_SHOWN===p){if(p&&!on){el.classList.add('on');await sceneBgFade(el,true);continue}if(!p&&on){el.classList.remove('on');await sceneBgFade(el);continue}return}
+    if(on){el.classList.remove('on');await sceneBgFade(el);continue}
+    /* 到這裡畫面已經是暗底，才可以動 src */
+    if(!p){im.removeAttribute('src');SCENE_BG_SHOWN='';continue}
+    let v=null;try{v=await ZC_ASSET_LOADER.image(p,1)}catch(e){v=null}
+    if(SCENE_BG_CUR!==p)continue;
+    if(!v){im.removeAttribute('src');SCENE_BG_SHOWN='';SCENE_BG_CUR='';return}/* 載入失敗維持暗底；下次重繪再試（載入器自己有冷卻） */
+    im.src=v.src;try{if(im.decode)await im.decode()}catch(e){}
+    SCENE_BG_SHOWN=p;
+  }
+}
 function draw(){
   ZC_ASSET_LOADER.scene();sceneBgSync();
   codexDraw();syncAmbience();syncBgmState();stgDraw();
