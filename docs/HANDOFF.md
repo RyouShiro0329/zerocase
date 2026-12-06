@@ -1,6 +1,13 @@
 # 《零號病例》現況與交接（2026-12-06，Asia/Taipei）
 
-## 本次待審：旅館三樓場景背景 5 張（Grok Bot，v0.79.0／Build186）
+## 本次待審：事件音效結果出來才響、背景淡入淡出、開場全部預載（Grok Bot，v0.80.0／Build187）
+- 主人說「開始」。從最新 main 023f3e6 開分支 fix/audio-dedupe-bg-fade-preload；沒有合併授權，等主人說「可以合併」。
+- 音效：隨機意外與燃燒瓶／噴火改成結果出來才響、一次只響一次（qte.js hazard／applyHaz；engine_d_foes.js flameBoom）；攀爬腳步聲合一（engine_c_surv.js foleyPlay／FOLEY_STEP）。storyHz 槍聲照舊先響。設計規則見 DESIGN.md v0.80.0 條。
+- 背景：ui.js sceneBgRun 淡出→換圖→淡入，最新目標為準，減少動態直接切換。
+- 預載：engine_a.js fullTasks／foreground（核心先、核心好了才開始其餘；入口上限 policy.foreground 25 秒不變；auto＝核心好了自動進遊戲）；scr.js 載入畫面 MB 進度與「先進遊戲」。素材清單沒改。
+- 待主人決定：貨車警報器沒有聲音（不是載入問題，是沒有汽車警報素材）。Android 待實機驗收。
+
+## 前一版：旅館三樓場景背景 5 張（Grok Bot，v0.79.0／Build186）
 - 主人說「開始」並要求刪掉原 301 背景。依交接說明從最新 main a0b6dec 開分支 feat/scene-bg-hotel-3f；已推送。沒有合併授權，等主人說「可以合併」。
 - img/bg_301.webp 以風格 C 新圖覆蓋舊圖（舊圖無其他副本）；新增 bg_3f_corridor／barricade／exit／stairs。SCENE_BG 見 src/ui.js（301：10 個；走廊：31 個；AT1；A6＋A6b；A6e），獨立小空間 A4b、A4c、A4h、AUe、AUs、A3x、AE1、AM2、AW3、AT2、AT3、AT4、AQ 維持暗底。要加新背景：放 img/bg_名稱.webp、改 SCENE_BG、跑 node tools/build_assets.cjs。
 - 升 minor。tests/scene-bg.test.cjs 依新決定改寫（5 張對照），guard 未動。FAST 702項：通過692／失敗7／未測試3；7項失敗與 main a0b6dec 同機器結果完全相同，非本次造成；另 tests/exploration-reading.test.cjs 有一項時好時壞（main 同樣會，14次失敗10次），有時總數變失敗8，與本次無關。

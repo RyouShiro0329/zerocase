@@ -349,6 +349,7 @@ function visible(c){if(c._hid)return false;if(c.blu&&!bluWho(c.blu).length)retur
 function nameOf(k){return k==='gun'?'槍械':k.startsWith('g:')?WEAP[k.slice(2)].n:ITEMS[k].n}
 async function enterNode(id){
   if(await groundWait(id))return;
+  const climbed=FOLEY_STEP;FOLEY_STEP=0;/* v0.80.0 選項本身已經播過攀爬的 step：這次移動不再補一個 step（換層的 stairs 照播） */
   id=hotelDecision(id);
   // 這個地方沒有合適的隨機事件就直接過去，不硬抽不合理的
   // 路況：第一次進這個地點時照種子決定（v0.59.0 的抽牌格在技術債第 4 步刪掉了）
@@ -368,7 +369,7 @@ async function enterNode(id){
     const first=G.lv==null;const prevLv=G.lv;G.lv=nd.L;G.lvSeen=G.lvSeen||[];const fresh=!G.lvSeen.includes(nd.L);if(fresh){G.lvSeen.push(nd.L);G.levels++}if(!first)zSwap(prevLv,nd.L);push();draw();await flush();
     const nch=LV[nd.L].ch||1;if(nch!==G.ch){G.ch=nch;await chapterCard(nch)}else{
       if(!first){
-        const cue=movementSound(prevLv,nd.L);snd(cue,cue==='stairs'?.8:.55);
+        const cue=movementSound(prevLv,nd.L);if(!(climbed&&cue==='step'))snd(cue,cue==='stairs'?.8:.55);
       }
     }await card(nd.L);
     // v0.23.2：換區域時先讓場景文字出來，系統說明放在後面；區域標題由場景標題代替，不再重複印一次。
@@ -377,7 +378,7 @@ async function enterNode(id){
     if(typeof lateJoin==='function')lateJoin();
     for(const p of G.players)if(p.down&&!p.dead&&!p.leftBehind&&!p.evacCarry&&DF().wake){p.down=0;if(p.mad){p.mad=0;setFear(p,90)}p.hp=Math.max(1,Math.ceil(p.max*.25));out(`${nm(p)}咳了幾聲，慢慢撐著牆站了起來。生命回到 ${p.hp}。`,'good')}
   }else if(from&&from!==id){
-    snd('step',.55);/* v0.71.2 同層換節點播腳步（換層仍走上面的 stairs／step；略過的中間格不另外播） */
+    if(!climbed)snd('step',.55);/* v0.71.2 同層換節點播腳步（換層仍走上面的 stairs／step；略過的中間格不另外播） */
     await movementBeat(nd.pace);
   }
   if(from&&from!==id){for(const p of able()){woundUse(p,['leg']);await woundDeteriorate(p)}}
@@ -520,16 +521,20 @@ function optionFoley(l,fallback){
   return fallback==null?null:fallback;
 }
 function optionFoleyVol(k){return k==='step'?.55:.6}
+/* v0.80.0（主人 2026-12-06）：攀／爬選項播了 step，接著移動時 enterNode 不再補播同一個 step；翻找、抽屜＋腳步（v0.71.2）照舊。每個選項開始時先清掉。 */
+let FOLEY_STEP=0;
+function foleyPlay(k){FOLEY_STEP=k==='step'?1:0;if(k)snd(k,optionFoleyVol(k),1800)}
 async function doPlain(i,actor){
   const c=choices()[i];
   if(MP()&&reqList(c).length)out(`由${nm(actor)}來。`,'sys',true);
-  const foley=optionFoley(c.l,'rummage');if(foley)snd(foley,optionFoleyVol(foley),1800);
+  const foley=optionFoley(c.l,'rummage');foleyPlay(foley);
   if(await spendTime(c))return;
   const res=c.tb?pickRes(c,null,i):c.ok;
   await applyRes(c,res,actor,!!(c.tb&&res.g==='bad'));
   await dozeCheck();
 }
 async function doCheck(i,roller){
+  FOLEY_STEP=0;
   const c=choices()[i];let extra=0;const notes=[];
   if(c.bonusFlag&&G.flags[c.bonusFlag]){extra+=3;notes.push('先前的觀察 +3')}
   {const nb=negBonus(roller,c);if(nb){extra+=nb;notes.push('律師的交涉與談判 +'+nb)}}
@@ -541,7 +546,7 @@ async function doCheck(i,roller){
   let res=r.ok?c.ok:c.ng,bad=!r.ok;
   // v0.59.0 結果表：大成功只出最好的、大失敗只出最壞的，成功從好＋普通、失敗從普通＋壞裡照權重抽
   if(c.tb){res=pickRes(c,r.crit?'crit':r.fumble?'fumble':r.ok?'ok':'fail',i);bad=res.g==='bad'}
-  const foley=optionFoley(c.l);if(foley&&!(bad&&/^door/.test(foley)))snd(foley,optionFoleyVol(foley),1800);
+  const foley=optionFoley(c.l);foleyPlay(foley&&!(bad&&/^door/.test(foley))?foley:null);
   await applyRes(c,res,roller,bad);
   await dozeCheck();
 }

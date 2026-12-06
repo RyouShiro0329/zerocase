@@ -53,6 +53,11 @@ async function hitFx(f,mv,t,d,crit,wx,part){const T=FT(f);const sh=t.shdHit;t.sh
   if(mv.flame&&!part){giveBurn(t);out(`${nm(t)}身上著火了：接下來 3 回合，每回合生命 −2。花一次行動可以拍熄。`,'dmg',true)}}
   else if(mv.bleed||mv.humus||mv.grab||mv.unbal||mv.stun||mv.flame)out('「箱中靈」擋在前面，這一下沒有留下其他後果。','sys',true);
   if(mv.heal&&f.hp<f.max&&!f.burn&&!f.bleed){const v=Math.min(mv.heal,f.max-f.hp,(mv.healMax||99)-(f.healed||0));if(v>0){f.hp+=v;f.healed=(f.healed||0)+v;out(`${f.n}嚥下那塊肉，身上的傷口收了一點。生命 +${v}。`,'bad',true)}}}
+/* v0.80.0（主人 2026-12-06 定案）：縱火客燃燒瓶、噴火兵噴火這類範圍火焰，爆炸聲 mimpact 只在結果出來、至少一個目標真的被打中時播，一次攻擊只播一次（不管幾個目標、包括單人＋麥琪）。全部躲開就只有各自的閃避聲。 */
+let FLAME_BOOM=null;
+function flameBoomStart(f,mv){const prev=FLAME_BOOM;FLAME_BOOM=mv&&mv.flame?{done:false,v:f&&f.type==='arsonist'?1:.9}:null;return prev}
+function flameBoomEnd(prev){FLAME_BOOM=prev}
+function flameBoom(){const B=FLAME_BOOM;if(B&&B.done)return 0;if(B)B.done=true;return snd('mimpact',B?B.v:.9,1500)||0}
 function hurt(t,d,txt){t.shdHit=null;
   if(shdOn(t)){const ab=Math.min(t.shd,d);t.shd-=ab;d-=ab;t.shdHit={full:d<=0};
     out(`${MP()?nm(t)+'：':''}${txt}「箱中靈」替${esc(t.name)}承受了傷害！（擋下 ${ab}）`,'sys');
@@ -71,7 +76,7 @@ async function qteHit(f,mv,t){
 async function bigHit(f,mv,t,part){
   const raw=await foeDmg(f,mv,`${f.n}・${mv.n}　→　${esc(t.name)}`),SB=mv.qguard===t.stance?stanceOf(t,f,mv):{half:0,cut:0,txt:''};const ar=mv.ap?0:armorOf(t),bk=!mv.rng&&!mv.flame?strBlock(t):0;let e=Math.floor(raw*DF().dmg/(SB.half?2:1)+1e-9);if(part)e=Math.ceil(e/2);let d=Math.max(1,e-SB.cut-ar-bk);if(t.grit)d=Math.max(1,d-3);if(ar)wearHit(t,FT(f).human);
   const before=t.hp,wx={damage:0,crit:false,shield:false,control:false};
-  const ms=mv.flame?0:snd(mv.hs||'claw',.9,1500);hurt(t,d,`${part?HZPART[mv.n]||'':''}${mv.t||pick(BITE)}${SB.half?SB.txt:''}${bk?`（格擋卸掉 ${bk}）`:''}${ar?`（護甲擋掉 ${ar}）`:''}`);wx.damage=Math.max(0,before-t.hp);wx.shield=!!t.shdHit;if(SB.half&&t.stance==='block'&&!wx.shield&&wx.damage>0)wx.block=true;await hitFx(f,mv,t,d,false,wx,part);await woundImpact(f,mv,t,wx);
+  const ms=mv.flame?flameBoom():snd(mv.hs||'claw',.9,1500);hurt(t,d,`${part?HZPART[mv.n]||'':''}${mv.t||pick(BITE)}${SB.half?SB.txt:''}${bk?`（格擋卸掉 ${bk}）`:''}${ar?`（護甲擋掉 ${ar}）`:''}`);wx.damage=Math.max(0,before-t.hp);wx.shield=!!t.shdHit;if(SB.half&&t.stance==='block'&&!wx.shield&&wx.damage>0)wx.block=true;await hitFx(f,mv,t,d,false,wx,part);await woundImpact(f,mv,t,wx);
   push();draw();await flush();if(ms)await wait(ms*.8*Math.max(.4,UI.spd));return false}
 /* v0.65.0 危險檢定（主人 2026-11-24 定案：ZEROCASE_QTE_BGM_REWORK_SPEC 第 3 節逐招表）
    鍵＝敵人種類／招式名稱（招式沒有另外的代號；舊存檔蓄力中的招式也照這張表）。
@@ -134,13 +139,15 @@ async function strike(f,mv,ts){const F=G.fight,T=FT(f);if(!G.fight)return;
   if(ts.length===1&&!mv.all){const cv=able().find(q=>q!==ts[0]&&!q.mad&&q.covering===ts[0].pid&&ts[0].covering!==q.pid);if(cv&&!mv.snipe){out(`${nm(cv)}擋到${nm(ts[0])}前面，替${MP()?'他':'隊友'}接下這一擊。`,'sys',true);ts=[cv]}}
   F.cur='f'+f.id;push();draw();
   if(mv.gun||mv.flame)addAlarm(mv.flame?1:2,null);
-  if(mv.all||ts.length>1){out(`${f.n}：<b>${mv.n}</b>`,'act',true);if(mv.flame)snd('mimpact',.9,1500)}
+  if(mv.all||ts.length>1)out(`${f.n}：<b>${mv.n}</b>`,'act',true);/* v0.80.0：火焰招式的爆炸聲改到結果出來、真的有人被燒到才播（flameBoom），不在擲閃避前播 */
   if((!mv.gun||!T.mag||f.mag>0))beginBattleBgmOnce();
   if(mv.pre)await sndW(mv.pre,.9,1800,.65);
+  const boom=flameBoomStart(f,mv);try{
   for(const t of ts){if(!G.fight||G.over)break;
     if(t.counter&&await counterTry(f,mv,t))continue;/* v0.73.0 破綻判讀（原本能反制）：只反制單體普通近戰，細節在 engine_d_maggie.js */
     let h=mv.hits||1;if(mv.gun&&T.mag){h=Math.min(h,f.mag);f.mag-=h;if(h<=0){out(`${f.n}的彈匣打空了。`,'sys',true);break}}
     F.rhyKey=f.id+'@'+(F.rhyN=(F.rhyN||0)+1);try{await foeHit(f,mv,t,h)}finally{F.rhyKey=null}}/* 同一個敵方行動多段命中只算一次受傷 */
+  }finally{flameBoomEnd(boom)}
   if(mv.after==='open'){f.open=1;out(`${f.n}這一下貼得太近，自己也露出了破綻：到${pn(f)}下次行動前防禦 −2。`,'good',true)}
   F.cur=null;push();draw();await deathCheck()}
 function warnTele(f,mv,ts){snd(mv.ws||foeStep(f),mv.ws?.5:.7);out(`<b>${f.n}</b>${mv.warn}${mv.all&&(!ts.length||ts.length===able().length)?'你們所有人':ts.map(nm).join('、')}。<span class="f">${pn(f)}在準備什麼${(mv.qte||mv.cover)&&!hzOf(f,mv)?'——下一回合要反應':''}。</span>`,'bad');push();draw()}
@@ -267,8 +274,8 @@ async function qdAct(f){const F=G.fight,M=MOVES.quickdraw;
   await hitOrRival(f,mv,t)}
 // 縱火客：點燃（預告，鎖定一個陣營）→ 下一次投瓶，最多兩人各自 QTE；貼身時揮打或退開
 async function arsAct(f){const mv=MOVES.arsonist[0];
-  if(f.charge){const c=f.charge;f.charge=null;beginBattleBgmOnce();snd('mthrow');await wait(450);snd('mimpact',1,1500);
-    if(c.rv){const xs=aliveF().filter(x=>x!==f&&FT(x).fac!==FT(f).fac).sort(()=>RNG()-.5).slice(0,mv.tmax);for(const x of xs)await foeVsFoe(f,mv,x);await deathCheck();return}
+  if(f.charge){const c=f.charge;f.charge=null;beginBattleBgmOnce();snd('mthrow');await wait(450);/* v0.80.0：丟出去先播 mthrow；爆炸聲等結果出來、有人被燒到才播一次（flameBoom） */
+    if(c.rv){const xs=aliveF().filter(x=>x!==f&&FT(x).fac!==FT(f).fac).sort(()=>RNG()-.5).slice(0,mv.tmax);const boom=flameBoomStart(f,mv);try{for(const x of xs)await foeVsFoe(f,mv,x)}finally{flameBoomEnd(boom)}await deathCheck();return}
     const ts=[...able()].sort(()=>RNG()-.5).slice(0,mv.tmax);if(!ts.length)return;await strike(f,mv,ts);return}
   if(f.contact){if(RNG()<.6){const t=foeTarget(f,SWAT);if(t){await strike(f,SWAT,[t]);return}}f.contact=0;out(`${f.n}往後退了好幾步，拉開距離。`,'sys');push();draw();return}
   const rv=aliveF().filter(x=>x!==f&&FT(x).fac!==FT(f).fac);const toRv=rv.length&&RNG()<rv.length/(rv.length+able().length);
@@ -286,7 +293,7 @@ async function foeVsFoe(f,mv,x){const F=G.fight,T=FT(f),X=FT(x);beginBattleBgmOn
   const R=r2(),m=(mv.h??T.hit)+(mv.qte?0:0),tot=R.s+m,def=fDef(x,mv.gun||mv.rng);const j=judge(R,tot,def);const hit=j==='ok'||j==='crit';
   await dice({label:`${f.n}・${mv.n}　→　${x.n}`,sub:`命中 d20 ${sgn(m)}${DF().num?`　防禦 ${def}`:''}`,dice:[dieOf(R,m,tot,hit?'ok':'ng',j==='crit'?'爆擊':hit?'命中':'落空','',1)],quick:true,result:`${eqS(R.a,m,tot)}<span class="${hit?'s':'f'}">${j==='crit'?'爆擊':hit?'命中':'落空'}</span>`,cls:hit?'ok':'ng'});
   out(`擲骰｜${f.n}・${mv.n}　→　${x.n}　d20(<b>${R.a}</b>)${m>=0?'+':'−'}${Math.abs(m)}＝<b>${tot}</b>　${j==='crit'?'爆擊':hit?'命中':'落空'}`,'roll',true);
-  if(hit){const raw=await foeDmg(f,mv,`${f.n}・${mv.n}　→　${x.n}`,j==='crit'?critX(f,mv):1);let d=Math.max(1,Math.floor(raw*(j==='crit'?critX(f,mv):1)));snd(mv.gun||mv.shot?'bhit':(mv.hs||'claw'),.9,1500);
+  if(hit){const raw=await foeDmg(f,mv,`${f.n}・${mv.n}　→　${x.n}`,j==='crit'?critX(f,mv):1);let d=Math.max(1,Math.floor(raw*(j==='crit'?critX(f,mv):1)));if(mv.flame)flameBoom();else snd(mv.gun||mv.shot?'bhit':(mv.hs||'claw'),.9,1500);
     const dd=applyDmg(x,d,[mv.dt||(mv.flame?'fire':mv.gun||mv.shot?'ballistic':T.human?'slash':'blunt')],null,true);
     out(`${f.n}${T.human?'轉向':'撲向'}${x.n}。${x.n}生命 −${dd}，剩 ${Math.max(0,x.hp)}。`,'sys');if(x.hp<=0)await kill(x,null,false,1)}
   else{x.mc=(x.mc||0)+1;out(`${f.n}${T.human?'朝':'撲向'}${x.n}，沒有打中。`,'sys',true)}

@@ -1,3 +1,16 @@
+零號病例 v0.80.0・Build187（Grok Bot，事件音效結果出來才響、場景背景淡入淡出、開場全部預載）
+Build時間：2026-12-06T23:22:26+08:00（Asia/Taipei）。上一版 v0.79.0・Build186；開工最新 main 023f3e6，分支 fix/audio-dedupe-bg-fade-preload（合併仍等主人說「可以合併」）。
+- 主人回報「事件聲音重複播兩次、特別大」「明明閃過了還播被攻擊的音效」「場景切換背景太突然」，逐項定案後說「開始」。
+- 隨機意外（src/qte.js）：擲閃避前不播任何聲音；躲開只播躲開聲 okA（whoosh；貨車維持玻璃碎裂）；被打中只播一次撞擊 hs（hs 為空字串的窗外流彈才用 audio）。10 種意外都不再疊兩個聲音（推車、招牌、水管原本 thud 響兩次；烏鴉原本 whoosh 兩次）。HAZ 資料表沒改。
+- 縱火客燃燒瓶、噴火兵噴火（src/engine_d_foes.js）：爆炸聲 mimpact 只在結果之後播、一次攻擊只播一次（單人、兩個目標、單人＋瑪姬都一樣）；全部躲開就沒有爆炸聲，只有每個目標的躲開聲。縱火客丟向敵對陣營命中也改成爆炸聲一次（原本是抓咬聲）。
+- 攀爬類選項：選項的腳步聲和移動到新場景的腳步聲合成一次（src/engine_c_surv.js）；一般選項的翻找／抽屜聲＋腳步聲照 v0.71.2。故事危險檢定的槍聲（storyHz，例如 B1w）照舊先響。
+- 場景背景（src/ui.js、src/head.html）：目前的圖先淡出到暗底（約 0.6 秒，transitionend＋0.7 秒保險），完全淡出後才換新圖（新圖解碼完），再淡入；淡出途中不換圖、不清圖；沒有背景的場景也是淡出完才清掉；連續切換以最後一個為準；系統「減少動態」時直接切換（CSS transition:none、程式不等待）。
+- 開場全部預載（src/engine_a.js、src/scr.js、src/head.html）：主人說「統一就先載好」。載入畫面顯示 MB 與項數進度；先載原本的必要素材，好了才接著下載其餘全部素材：音效開著就解碼全部 75 個音效、5 張背景下載並解碼、其餘圖片／特效／字型／備用 mp3 下載進素材快取；配樂只預先緩衝不擋進場。圖片解碼預算維持 48MB：背景最後解碼，超出預算的其他圖片留在快取、用到時從本機解碼（實測解碼圖片 44.4MB、音效 81.0MB，低記憶體裝置只下載不解碼）。核心好了 6 秒後出現「先進遊戲（其餘素材在背景下載）」；入口最多等 25 秒（原本的上限不變），核心好了就自動進遊戲、其餘在背景繼續；核心沒好或失敗照原本出現「重新載入資源」／「繼續遊戲」。素材清單的 priority／required 沒改。
+- 貨車警報器：查過不是素材沒載入。貨車意外本來就沒有警報器音效（素材庫只有 firealarm.mp3，沒有汽車警報聲），躲開播玻璃碎裂；「警報」是警戒值＋1、只有被撞到才加。本次不改，等主人決定。
+- 升 minor（新增開場全部預載系統；AGENTS.md「新系統＝minor」）。設計規則變更：取代 v0.67.0「audio＝已經發生的事、成敗都響」，見 docs/DESIGN.md v0.80.0 條；也取代 v0.77.0「背景圖走進該場景才載入」。
+- 新測試：tests/audio-result-order.test.cjs（5 項）、tests/scene-bg-fade.test.cjs（6 項）、tests/asset-full-preload.test.cjs（8 項）。tests/sfx-batch-a.test.cjs 意外表只改標題與逐項理由，資料斷言不變。guard、基準、快照、重播、門檻都沒動。本機：FAST 729 項：通過726／失敗0／未測試3（既有TODO）；素材載入專項 qa/asset-loading/browser.cjs 22 項全部通過（含 1.6Mbps／0.4Mbps 限速 25 秒內進場、SW 暖快取、故障注入）；完整瀏覽器與畫面基準以 PR 雲端結果為準。
+- Android 音效與手感待主人實機驗收。SHA-256：c5bc485bec53ec78963fa10e8fb46dcf859fe3b1d6f9a9538da8bf98088c0c2f。
+
 零號病例 v0.79.0・Build186（Grok Bot，旅館三樓場景背景 5 張，風格 C）
 Build時間：2026-12-06T19:22:55+08:00（Asia/Taipei）。上一版 v0.78.1・Build185；開工最新main a0b6dec，分支 feat/scene-bg-hotel-3f（已推送；合併仍等主人說「可以合併」）。
 - 主人說「開始」，並要求原本的 301 背景刪掉。依主人提供的交接說明 HANDOFF_3F_BG.md 接入 5 張背景，圖檔改用主人傳來的高解析單張 JPEG（各 2752×1536；不用交接說明附的壓縮檔 WebP），只做 Lanczos 縮成 1280×720、WebP quality 85，沒有調色或裁切（比例略寬，直接拉成 16:9）。大小：301 26,984、走廊 29,908、路障 34,514、出口 34,054、樓梯 67,998 bytes（交接說明的大小與 SHA-256 作廢，實測值在 docs/qa/scene-bg-hotel-3f/README.md）：img/bg_301.webp 直接覆蓋舊圖（舊圖已移除，倉庫沒有其他尺寸或副本）；新增 img/bg_3f_corridor.webp、bg_3f_barricade.webp、bg_3f_exit.webp、bg_3f_stairs.webp。圖片來源與雜湊見 docs/qa/scene-bg-hotel-3f/README.md。

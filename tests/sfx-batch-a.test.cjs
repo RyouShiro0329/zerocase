@@ -99,20 +99,23 @@ test('同層換節點播一次 step；換層只走既有 stairs／step，不重�
   assert.equal(move[0][0],g.run("movementSound('A','B')"));
 });
 
-test('隨機意外：發生／躲開用既有檔；貨車發生保持安靜、躲開仍是玻璃',()=>{
+// v0.80.0（主人 2026-12-06 定案）：意外不再「發生就先響」。欄位資料不變（仍用既有檔），但用法改了：
+//   okA＝躲開時唯一的聲音；hs＝被打中時唯一的撞擊聲；audio 只在 hs 是空字串時當被打中的聲音（window）。
+//   實際播放順序（擲骰前、躲開、被打中）由 tests/audio-result-order.test.cjs 逐項驗證。下表逐項理由：
+test('隨機意外：音效欄位用既有檔（v0.80.0 起擲骰前不播，audio 只在 hs 空字串時當命中聲）；貨車沒有 audio、躲開仍是玻璃',()=>{
   const g=setup();
   const rows=JSON.parse(g.run("JSON.stringify([...HAZ[1],...HAZ[2]].map(h=>[h.id,h.audio||null,h.okA||null]))"));
   assert.deepEqual(rows,[
-    ['tube','glassbreak','whoosh'],
-    ['cart','thud','whoosh'],
-    ['floor','woodimpact','whoosh'],
-    ['vent','woodimpact','whoosh'],
-    ['window','farshotsglass','whoosh'],
-    ['sign','thud','whoosh'],
-    ['truck',null,'glassbreak'],
-    ['ac','woodimpact','whoosh'],
-    ['pipe','thud','whoosh'],
-    ['crow','whoosh','whoosh']
+    ['tube','glassbreak','whoosh'],      // 躲開 whoosh；被打中改播 hs thud（不再先響 glassbreak 再疊 thud）
+    ['cart','thud','whoosh'],            // 躲開 whoosh；被打中只播一次 thud（原本 audio thud＋hs thud 同時響兩次）
+    ['floor','woodimpact','whoosh'],     // 躲開 whoosh；被打中 hs thud（woodimpact 不再擲骰前先響）
+    ['vent','woodimpact','whoosh'],      // 躲開 whoosh；被打中 hs claw
+    ['window','farshotsglass','whoosh'], // hs 是空字串：被打中播 farshotsglass 一次；躲開只有 whoosh
+    ['sign','thud','whoosh'],            // 躲開 whoosh；被打中只播一次 thud（原本兩次）
+    ['truck',null,'glassbreak'],         // 沒有 audio：躲開 glassbreak（貨車撞進玻璃門）；被打中 hs thud
+    ['ac','woodimpact','whoosh'],        // 躲開 whoosh；被打中 hs thud
+    ['pipe','thud','whoosh'],            // 躲開 whoosh；被打中只播一次 thud（原本兩次）
+    ['crow','whoosh','whoosh']           // 躲開 whoosh 一次（原本俯衝 whoosh＋躲開 whoosh 兩次）；被打中 hs claw
   ]);
 });
 

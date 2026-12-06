@@ -247,10 +247,17 @@ function zcAssetCheckAudio(){if(!UI.snd||!AC)return;Promise.resolve(AC.state==='
 async function zcAssetPrepareFight(foes){const tasks=foes.filter(f=>!lurkHid(f)&&f.img).map(f=>ZC_ASSET_LOADER.image('img/'+f.img+'.webp',1));tasks.push(loadSlashVfx(),loadBluntVfx());
   for(const p of G.players)for(const h of ['R','L']){const {g,w}=handW(p,h);if(!g)continue;if(w.kind==='gun')tasks.push(loadGunVfx(g.id));else if(w.ammo==='arrow'||w.ammo==='bolt'){tasks.push(loadArrowVfx());if(UI.snd)tasks.push(ZC_ASSET_LOADER.sound('crossbowshot',1))}else if(w.dt?.includes('pierce'))tasks.push(loadPierceVfx())}
   if(UI.snd)tasks.push(ZC_ASSET_LOADER.sound(encounterStep(foes),1));await Promise.race([Promise.all(tasks),wait(1200)])}
-async function zcAssetEntry(force=false){const panel=$('#zc-asset-panel'),retry=$('#zc-asset-retry'),cont=$('#zc-asset-continue');panel.hidden=false;retry.hidden=cont.hidden=true;zcAssetCheckAudio();
-  const result=await ZC_ASSET_LOADER.foreground(p=>{$('#zc-asset-progress').max=p.total;$('#zc-asset-progress').value=p.done;$('#zc-asset-status').textContent=p.preparing?'正在準備音效與圖像':'正在初始化資源'},force);
+/* v0.80.0（主人 2026-12-06：「統一就先載好」）：進場前把全部素材載好，畫面顯示 MB 與項目進度。
+   網路慢：核心素材（字型、常用圖與音效）好了 6 秒後出現「先進遊戲」，其餘在背景繼續下載；25 秒完全沒進度或核心失敗，出現「重新載入資源」，可安全略過時也給「繼續遊戲」。 */
+const zcMB=b=>(Math.max(0,b||0)/1048576).toFixed(1);
+async function zcAssetEntry(force=false){const panel=$('#zc-asset-panel'),retry=$('#zc-asset-retry'),cont=$('#zc-asset-continue'),skip=$('#zc-asset-skip');panel.hidden=false;retry.hidden=cont.hidden=true;if(skip)skip.hidden=true;zcAssetCheckAudio();
+  const t0=Date.now();if(skip)skip.onclick=()=>ZC_ASSET_LOADER.skip();
+  const result=await ZC_ASSET_LOADER.foreground(p=>{const pr=$('#zc-asset-progress');pr.max=Math.max(1,p.totalBytes||p.total);pr.value=p.totalBytes?p.bytes:p.done;$('#zc-asset-status').textContent=p.preparing?'正在準備音效與圖像':'正在下載遊戲素材';
+    const sz=$('#zc-asset-size');if(sz)sz.textContent=`${zcMB(p.bytes)}／${zcMB(p.totalBytes)} MB　（${p.done}／${p.total} 項）`;
+    if(skip)skip.hidden=!(p.coreReady&&Date.now()-t0>=6000)},force);
+  if(skip)skip.hidden=true;
   const finish=()=>{panel.hidden=true;showMenu();ZC_ASSET_LOADER.background()};
-  if(result.ok){finish();return}$('#zc-asset-status').textContent='部分資源尚未準備完成，請確認網路後再試。';retry.hidden=false;retry.onclick=()=>{audio();ZC_ASSET_LOADER.recoverMedia(true);startBgm();zcAssetEntry(true)};cont.hidden=!result.safe;cont.onclick=finish;
+  if(result.ok||(result.skipped||result.auto)&&result.safe){finish();return}$('#zc-asset-status').textContent='部分資源尚未準備完成，請確認網路後再試。';retry.hidden=false;retry.onclick=()=>{audio();ZC_ASSET_LOADER.recoverMedia(true);startBgm();zcAssetEntry(true)};cont.hidden=!result.safe;cont.onclick=finish;
 }
 $('#zc-asset-audio').addEventListener('click',()=>{audio();zcAssetCheckAudio();startBgm()});
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-zc-asset-reset]')&&SCR==='menu'){ZC_ASSET_LOADER.reset().then(()=>toast('素材快取已清除，正在重新準備。'))}});

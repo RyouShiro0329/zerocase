@@ -33,6 +33,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #stage.r90{transform-origin:top left;transform:rotate(90deg) translateY(-100%);--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-left,0px)}
 /* v0.77.0（主人 2026-12-05 選 A＋C）：場景背景圖層在 #app 底下；文字面板全遊戲半透明（.panel） */
 #scbg{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s}#scbg.on{opacity:1}#scbg img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+/* v0.80.0 換背景：淡出到暗底再淡入（ui.js sceneBgRun）；減少動態時不做轉場 */
+@media (prefers-reduced-motion: reduce){#scbg{transition:none}}
 #app{position:absolute;inset:0;display:flex;flex-direction:column;box-sizing:border-box;padding:max(4px,var(--st)) max(12px,var(--sr)) max(6px,var(--sb)) max(12px,var(--sl));gap:6px}
 .panel{background:linear-gradient(145deg,rgba(15,16,14,.72),rgba(5,6,5,.76));border:1px solid var(--line);border-radius:3px;box-shadow:inset 0 0 22px rgba(0,0,0,.85),0 5px 18px rgba(0,0,0,.55)}
 .btn{background:linear-gradient(180deg,#292a26,#111210);border:1px solid #5a574e;border-radius:3px;box-shadow:inset 0 0 15px #000,0 2px 8px #000;color:var(--ink)}
@@ -754,6 +756,6 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 <div id="ov" class="ov" hidden></div>
 <div id="toast" hidden></div>
 <div id="lvcard" hidden></div><div id="cfm" hidden></div><div id="enc" hidden></div><div id="stg" hidden></div><div id="vig"></div><div id="vig2"></div>
-<div id="zc-asset-panel" hidden aria-live="polite"><div class="zc-asset-box"><h2>正在初始化資源</h2><p id="zc-asset-status">正在準備音效與圖像</p><progress id="zc-asset-progress" max="1" value="0"></progress><div class="row"><button class="btn" id="zc-asset-retry" hidden>重新載入資源</button><button class="btn" id="zc-asset-continue" hidden>繼續遊戲</button></div></div></div><button class="btn" id="zc-asset-audio" hidden>按這裡啟用音訊</button>
+<div id="zc-asset-panel" hidden aria-live="polite"><div class="zc-asset-box"><h2>正在初始化資源</h2><p id="zc-asset-status">正在準備音效與圖像</p><progress id="zc-asset-progress" max="1" value="0"></progress><p id="zc-asset-size" class="note"></p><p id="zc-asset-hint" class="note">第一次開啟會先把全部素材下載好（最多等 25 秒，沒載完的在背景繼續），之後從這台裝置的快取讀取，會快很多。</p><div class="row"><button class="btn" id="zc-asset-retry" hidden>重新載入資源</button><button class="btn" id="zc-asset-continue" hidden>繼續遊戲</button><button class="btn" id="zc-asset-skip" hidden>先進遊戲（其餘素材在背景下載）</button></div></div></div><button class="btn" id="zc-asset-audio" hidden>按這裡啟用音訊</button>
 <div id="gate"><div class="in"><div class="mark" aria-hidden="true"><img src="img/opening-zero-mark.png" width="76" height="76" alt=""></div><span class="k">ZeroCase · Chapter One</span><h1>零號病例</h1><button class="btn go" id="gateGo"><b>進入遊戲</b></button><p class="note">會切換成橫向全螢幕並開啟音效。<br>若裝置不支援全螢幕，畫面仍會自動轉成橫向。</p><button class="ghost" id="gateNo">不要全螢幕，直接進入</button><div id="gacct" hidden></div></div></div>
 </div>
