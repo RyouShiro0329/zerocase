@@ -1,6 +1,6 @@
 // v0.80.0（主人 2026-12-06：「統一就先載好」）：第一次開啟把遊戲實際用到的素材全部載好再進遊戲。
 // 素材清單（assets-manifest.json）的 priority／required 不變；這裡驗證「進場前要做完的事」：
-//   全部音效（音效開著就解碼）、5 張背景（下載並解碼）、其餘圖片／特效／字型／備用格式 mp3（下載進快取）、配樂只預先緩衝不擋進場；
+//   全部音效（音效開著就解碼）、全部背景（v0.81.0 起 14 張）（下載並解碼）、其餘圖片／特效／字型／備用格式 mp3（下載進快取）、配樂只預先緩衝不擋進場；
 //   網路慢：核心好了 6 秒後可以按「先進遊戲」；入口最多等 25 秒，核心好了就自動進、其餘背景繼續；核心沒好或失敗照原本停下來讓玩家選重試／繼續。
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
@@ -22,7 +22,7 @@ test('全部預載清單：涵蓋素材清單裡每一個遊戲會用到的檔�
  const want=M.filter(f=>f.type!=='media').map(f=>f.url);
  const missing=want.filter(u=>!covered.has(u));assert.deepEqual(missing,[],'沒有排進預載：'+missing.join(','));
  for(const n of sounds)assert.ok(T.some(t=>t.id==='sound:'+n&&t.kind==='sound'),n+' 音效開著要解碼');
- const bgs=M.filter(f=>/^img\/bg_/.test(f.url));assert.equal(bgs.length,5);
+ const bgs=M.filter(f=>/^img\/bg_/.test(f.url));assert.equal(bgs.length,14,'v0.81.0 主人新增二樓 9 張背景：三樓 5 張＋二樓 9 張');
  for(const f of bgs)assert.ok(T.some(t=>t.id==='image:'+f.url),f.url+' 背景要先解碼');
  for(const f of M.filter(f=>ALT.test(f.url)))assert.ok(T.some(t=>t.id==='file:'+f.url&&t.kind==='file'),f.url+' 備用格式只下載進快取、不解碼（第二次開啟不再連網抓）');
  for(const f of M.filter(f=>f.type==='font'))assert.ok(T.some(t=>t.id==='file:'+f.url&&t.size===0),f.url+' 字型檔也存進快取（大小不重複算）');
