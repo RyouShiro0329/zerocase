@@ -1,5 +1,11 @@
 # 《零號病例》現況與交接（2026-12-06，Asia/Taipei）
 
+## 本次待審：旅館三樓場景背景 5 張（Grok Bot，v0.79.0／Build186）
+- 主人說「開始」並要求刪掉原 301 背景。依交接說明從最新 main a0b6dec 開本機分支 feat/scene-bg-hotel-3f；尚未推送、未開PR，沒有合併授權。
+- img/bg_301.webp 以風格 C 新圖覆蓋舊圖（舊圖無其他副本）；新增 bg_3f_corridor／barricade／exit／stairs。SCENE_BG 見 src/ui.js（301：10 個；走廊：31 個；AT1；A6＋A6b；A6e），獨立小空間 A4b、A4c、A4h、AUe、AUs、A3x、AE1、AM2、AW3、AT2、AT3、AT4、AQ 維持暗底。要加新背景：放 img/bg_名稱.webp、改 SCENE_BG、跑 node tools/build_assets.cjs。
+- 升 minor。tests/scene-bg.test.cjs 依新決定改寫（5 張對照），guard 未動。FAST 702項：通過692／失敗7／未測試3；7項失敗與 main a0b6dec 同機器結果完全相同，非本次造成；另 tests/exploration-reading.test.cjs 有一項時好時壞（main 同樣會，14次失敗10次），有時總數變失敗8，與本次無關。
+- 畫面基準：探索、戰鬥共 6 張（三尺寸）會因 301 新背景而變，須主人看過 before／after 才更新；其餘基準、快照、重播未動。圖片來源見 docs/qa/scene-bg-hotel-3f/README.md。SHA-256：1aad8f17d08b0f4eed00a93d56510eb0f46d34b1e60e9e69037cf53f466ddb7c。Android 待主人實機驗收。
+
 ## 本次追加：確認按鈕改「繼續行動」（GPT／Codex，v0.78.1／Build185，草稿PR136）
 - 主人核准清單：結果閱讀／地面物品確認的「繼續往前」改「繼續行動」，移除其上方「打開背包」，頂列背包保留，單人與多人一起改。接續6afdd7c，同分支feat/301-window-escape；最新main仍8b1a7ad。尚未合併或部署。
 - src/ui.js只改gw確認區；地面物品提醒用engine_b.logLineText與ui_panels.renderLog同步顯示新名稱，內部LOG與傳輸原文保留。沒有改301玩法或任何閱讀／多人結算規則。

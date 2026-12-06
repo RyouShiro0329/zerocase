@@ -364,7 +364,13 @@ function battlePlayerCards(){
 }
 /* v0.77.0（主人 2026-12-05 選 A＋C）：場景背景圖對照表（圖 → 場景代號）。圖只在走進對應場景時才載入（不進開局必載清單），沒有對照的場景維持原本暗底。
    301 號房：房間卡 A1、A1w、A1m、A1d、A1z 與開場事件 A2、AO2～AO5；走出房門到三樓走廊（AN）就收掉。只看 G.node，不寫進存檔。 */
-const SCENE_BG={'img/bg_301.webp':['A1','A1w','A1m','A1d','A1z','A2','AO2','AO3','AO4','AO5']};
+const SCENE_BG={
+  'img/bg_301.webp':['A1','A1w','A1m','A1d','A1z','A2','AO2','AO3','AO4','AO5'],
+  'img/bg_3f_corridor.webp':['AN','A3','A3c','A4','A4d','A4e','A4f','A6d','AU','AUl','AD1','AD2','AD3','AD4','AD5','AD6','AD7','AD8','AE2','AE3','AE4','AE5','AW1','AW2','AW4','AM1','AM3','AM4','AM5','AM6','AT5'],
+  'img/bg_3f_barricade.webp':['AT1'],
+  'img/bg_3f_exit.webp':['A6','A6b'],
+  'img/bg_3f_stairs.webp':['A6e']
+};
 let SCENE_BG_CUR='';
 function sceneBgOf(node){for(const [p,list] of Object.entries(SCENE_BG))if(list.includes(node))return p;return ''}
 function sceneBgSync(){const el=$('#scbg'),im=el&&el.querySelector?el.querySelector('img'):null;if(!im)return;
