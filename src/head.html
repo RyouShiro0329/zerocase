@@ -60,7 +60,10 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #cbar.jolt .foe.hit{animation:jo .25s}
 @keyframes jo{0%,100%{transform:translateX(0)}30%{transform:translateX(5px)}60%{transform:translateX(-4px)}}
 
-.cols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px}
+/* v0.83.0 三欄介面（主人 2026-12-08 定案，docs/DESIGN.md「三欄介面」）：左欄隊伍角色卡（#lrail）｜中間紀錄｜右欄選項；戰鬥時右欄換成敵人卡（#rrail），選項變成最下面一整列（見後面 #app.infight 那段） */
+.cols{--rail:clamp(150px,19vw,230px);position:relative;flex:1;min-height:0;display:grid;grid-template-columns:var(--rail) minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:8px}
+#lrail,#rrail{min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#rrail{display:none}
 #logp{min-height:0;display:flex;flex-direction:column;overflow:hidden}
 #log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 16px 16px;display:flex;flex-direction:column;gap:4px}
 #log p{margin:0}
@@ -192,13 +195,15 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #stage.short .drow{height:auto}
 #stage.short .die{width:66px;height:66px}
 #stage.narrow .mid small .nz{display:inline}
-#stage.tall .cols{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,auto)}
+#stage.tall .cols{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,auto)}
+#stage.tall #battle-party,#stage.tall #foes{flex-direction:row;overflow-x:auto;overflow-y:hidden}
+#stage.tall .foe{width:170px}
 #stage.tall #chp{max-height:58%}
 #stage.tall .topbar{flex-wrap:wrap}
 
 /* v3：先攻順序、目標、背包與合成、生存值 */
 #cbar{flex-direction:column;align-items:stretch;gap:4px}
-#foes{display:flex;gap:6px;flex-wrap:nowrap;align-items:stretch;overflow-x:auto;scrollbar-width:none}
+#foes{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin}
 .bars{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px}
 .hu u{background:#a7894f}.th u{background:#4f8a96}.fg u{background:#8a6f5a}.fe u{background:#76609a}.in u{background:#6f8f4a}.du u{background:#8d8a7e}
 .tabs{display:flex;gap:6px;margin-bottom:8px}.tabs .btn{flex:1;padding:6px;min-height:34px;font-size:.88rem}.tabs .on{border-color:var(--gold);color:var(--gold)}
@@ -385,8 +390,9 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .irow .btn{padding:3px 10px;min-height:30px;font-size:.78rem;flex:none}
 .irow.eq{border-color:var(--gold)}
 .slots{font:12px var(--label);color:var(--muted)}.slots b{color:var(--gold)}
-.fmenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.fmenu .ch{min-height:52px}
+/* v0.83.0 戰鬥底列：五顆按鈕排成一列，只有大字 */
+.fmenu{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.fmenu .ch{min-height:44px;height:100%;padding:6px 8px;justify-content:center;align-items:center;text-align:center}
 .cstat{display:grid;grid-template-columns:4.5em 1fr auto;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid #2a2925}
 .cstat small{grid-column:1/-1;color:var(--muted);font:11px var(--label);margin-top:-4px}
 .cstat .pm{display:flex;align-items:center;gap:6px}.cstat .pm .btn{width:36px;height:34px;padding:0}
@@ -551,10 +557,10 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 @keyframes qshake{0%,100%{transform:translateX(0)}25%{transform:translateX(8px)}50%{transform:translateX(-7px)}75%{transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){#qte,#qte .qbx,#qte.bad{animation:none}}
 /* v0.0.2：敵人卡（立繪固定在最左欄，文字不壓到圖）、行動順序條（敵我分色） */
-.foe{--fw:206px;--fh:64px;--pw:50px;flex:0 0 var(--fw);width:var(--fw);min-height:var(--fh);box-sizing:border-box;display:grid;grid-template-columns:var(--pw) minmax(0,1fr);overflow:hidden;background:linear-gradient(145deg,rgba(60,22,22,.55),rgba(14,8,8,.92));border:1px solid #5a3632;border-radius:5px;box-shadow:inset 0 0 14px #000,0 2px 8px #000;transition:filter .4s,opacity .4s,border-color .2s}
+.foe{--pw:clamp(46px,5.6vw,70px);flex:none;width:100%;min-height:calc(var(--pw) * 1.45);box-sizing:border-box;display:grid;grid-template-columns:var(--pw) minmax(0,1fr);overflow:hidden;background:linear-gradient(145deg,rgba(60,22,22,.55),rgba(14,8,8,.92));border:1px solid #5a3632;border-radius:5px;box-shadow:inset 0 0 14px #000,0 2px 8px #000;transition:filter .4s,opacity .4s,border-color .2s}
 .foe .fpic{position:relative;background:#120a09;border-right:1px solid #3d2624;overflow:hidden}
-/* v0.16.0 立繪一律照高度縮放（原圖都是 560 高），寬的圖裁兩側，人物大小才會一致 */
-.foe .fpic img{position:absolute;left:50%;top:-2px;height:calc(var(--pw) * 2.05);width:auto;max-width:none;transform:translateX(-50%);pointer-events:none}
+/* v0.83.0（主人 2026-12-08）：立繪依框大小縮放、水平置中、從上緣對齊，頭一定在框內、只切下半身（玩家卡、敵人卡同一套） */
+.foe .fpic img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 0;pointer-events:none}
 .foe .fpic i{position:absolute;inset:0;display:grid;place-items:center;font:700 1.1rem var(--label);font-style:normal;color:#5a3632}
 .foe .fin{min-width:0;padding:3px 7px;display:flex;flex-direction:column;justify-content:space-between;gap:2px}
 .foe .fst{display:flex;flex-wrap:wrap;gap:2px 0}
@@ -580,14 +586,13 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 .foe.dead .fh b{color:#aaa;text-decoration:line-through}
 .foe.dead .hpb u{background:#555}
 .foe.dead .bd{color:#bbb;border-color:#555;background:#1a1a1a}
-#stage.short .foe{--fw:168px;--fh:50px;--pw:38px}
 #stage.short .foe .fin{padding:2px 6px}
 #stage.short .foe .fh b{font-size:.8rem}
 #stage.short .foe .fhp span{font-size:9.5px}
 #stage.short .foe .fk{font-size:9px}
 #stage.short .hpb{height:6px}
-/* 戰鬥玩家卡：各自橫向滑動，使用既有玩家資料，不加入存檔欄位。 */
-#battle-party{display:flex;gap:6px;overflow-x:auto;align-items:stretch;scrollbar-width:thin;flex:none}
+/* 隊伍角色卡（探索、戰鬥都顯示，左欄直向捲動）：使用既有玩家資料，不加入存檔欄位。 */
+#battle-party{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin}
 .foe.battle-player{background:linear-gradient(145deg,rgba(30,45,34,.65),rgba(8,12,10,.95));border-color:#52634d}
 .battle-player .fh b{color:var(--ink)}
 .rhy{display:flex;align-items:center;gap:5px;margin-top:3px;font:600 10px/1.2 var(--label);color:#cfd8c8;flex-wrap:wrap}
@@ -606,9 +611,31 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 .battle-player .battle-shield u{background:#7a6aa0}
 .battle-player.battle-current{border-color:var(--gold);box-shadow:inset 0 0 14px #000,0 0 6px rgba(200,173,112,.35)}
 .battle-player.battle-inactive{opacity:.65}
-#stage.short #cbar:not([hidden])~.cols #choices:has(>.ch[data-fa="atk"][data-h]:not([data-sk]):not([data-csk]),>.ch[data-tgt]){grid-template-columns:repeat(2,minmax(0,1fr))}
-#stage.short #cbar:not([hidden])~.cols #choices:has(>.ch[data-fa="atk"][data-h]:not([data-sk]):not([data-csk]),>.ch[data-tgt])>.ch:is([data-ftab=""],[data-cancel]){grid-column:1/-1;min-height:32px;padding:3px 9px;align-items:center}
-#stage.short #cbar:not([hidden])~.cols #choices:has(>.ch[data-fa="atk"][data-h]:not([data-sk]):not([data-csk]),>.ch[data-tgt])>.ch:is([data-ftab=""],[data-cancel]) .cm{flex-basis:auto;margin-top:0}
+/* v0.83.0 戰鬥版面：左玩家卡｜中紀錄｜右敵人卡（同寬），行動按鈕在最下面一整列；「你的回合」和「戰鬥」倒數在底列最左邊 */
+#app.infight .cols{grid-template-columns:var(--rail) minmax(0,1fr) var(--rail);grid-template-rows:minmax(0,1fr) auto}
+#app.infight #rrail{display:flex}
+#app.infight #chp{grid-column:1/-1;flex-direction:row;align-items:stretch;gap:6px;padding:4px;min-height:0}
+#app.infight #chp .chhead{flex:0 0 calc(var(--rail) - 10px);min-width:0;padding:2px 8px}
+#app.infight #chp .chhead h3{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app.infight #choices{flex:1;min-width:0;display:flex;align-items:stretch;gap:6px;padding:0;overflow:hidden}
+#app.infight #choices>.note{margin:auto 0;font-size:.8rem}
+/* 彈出清單：#choices 底下直接有選項按鈕（普通攻擊、技能、對策、行動、選目標）時，從底列往上蓋在紀錄上，左右不蓋到兩邊角色卡。
+   #chp 是 absolute 的格線子元素，要寫 grid-row:1/-1，否則包含塊是高度 0 的第 2 列，清單會塌掉 */
+#app.infight .cols:has(#choices>.ch){grid-template-rows:minmax(0,1fr) 0}
+#app.infight #chp:has(#choices>.ch){position:absolute;z-index:30;grid-row:1/-1;grid-column:1/-1;left:calc(var(--rail) + 8px);right:calc(var(--rail) + 8px);bottom:0;max-height:78%;flex-direction:column;padding:0 0 6px;background:rgba(12,11,9,.97);border-color:var(--gold);box-shadow:0 -6px 20px #000}
+#app.infight #chp:has(#choices>.ch) .chhead{flex:none}
+#app.infight #choices:has(>.ch){flex:0 1 auto;min-height:0;display:grid;overflow-y:auto;padding:0 6px}
+/* 手機直拿沒轉向（#stage.tall，打字時）：上面兩列橫排角色卡、敵人卡，中間紀錄，最下面行動列（標題一行、按鈕一行）；彈出清單蓋在紀錄上、左右撐滿 */
+#stage.tall #app.infight .cols{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
+#stage.tall #app.infight .cols:has(#choices>.ch){grid-template-rows:auto auto minmax(0,1fr) 0}
+#stage.tall #app.infight #rrail{grid-row:2}
+#stage.tall #app.infight #chp{flex-direction:column;max-height:none}
+#stage.tall #app.infight #chp .chhead,#stage.tall #app.infight #choices:not(:has(>.ch)){flex:none}
+#stage.tall .fmenu .ch{padding:6px 2px;font-size:.88rem}
+#stage.tall #app.infight #chp:has(#choices>.ch){grid-row:3/-1;left:0;right:0;max-height:100%}
+/* 所有清單的「返回」：一列（大字＋旁邊小字），固定在清單最下面 */
+#choices>.ch:is([data-ftab=""],[data-cancel]){position:sticky;bottom:0;z-index:2;align-items:center;padding:6px 12px;background:#1d1b17;box-shadow:0 -6px 10px rgba(0,0,0,.85)}
+#choices>.ch:is([data-ftab=""],[data-cancel]) .cm{flex-basis:auto;margin-top:0}
 /* v0.7.3 主頁分類卡：圖片鋪滿卡片，下方漸層疊字 */
 .hcat{position:relative;overflow:hidden;justify-content:flex-end;align-items:flex-start;text-align:left;padding:12px 14px;background:#070706 center/cover no-repeat}
 .hcat[data-cat=custom]{background-image:url(img/cat_custom.webp);background-position:center 40%}
@@ -644,8 +671,7 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 #stage.short .tools .btn{padding:3px 9px;min-height:30px;font-size:.76rem}
 #stage.short .lvl b{font-size:.96rem}
 #stage.short .topbar{min-height:34px}
-#stage.short .fmenu .ch{min-height:0;padding:4px 8px;row-gap:0}
-#stage.short .fmenu .ch .cs{line-height:1.3}
+#stage.short .fmenu .ch{min-height:36px;padding:4px 6px}
 #stage.short .fmenu{gap:4px}
 #stage.short #ov .seg{margin:2px 0 5px}#stage.short #ov .seg .btn{min-height:30px;padding:4px 12px}#stage.short #ov p.note{margin:2px 0}
 /* v0.8.0 時間 */
@@ -705,7 +731,7 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 /* v0.30.0 敵人卡浮字：傷害紅、未命中白 */
 .foe{position:relative}
 #foes .zc-slash-react{transform:translate(var(--zc-slash-x,0px),var(--zc-slash-y,0px))}
-#foes .zc-slash-react .fpic img{transform:translateX(-50%) translate(var(--zc-slash-px,0px),var(--zc-slash-y,0px)) rotate(var(--zc-slash-tilt,0deg))}
+#foes .zc-slash-react .fpic img{transform:translate(var(--zc-slash-px,0px),var(--zc-slash-y,0px)) rotate(var(--zc-slash-tilt,0deg))}
 #foes .foe.dead.zc-slash-react{filter:none;opacity:1}
 #foes .zc-blunt-react .hpb{transform:translateX(var(--zc-blunt-x,0px))}
 #foes .foe.dead.zc-blunt-react{filter:none;opacity:1}
@@ -722,7 +748,6 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 /* v0.55.1 窄的橫向畫面（Claude App 轉向後約 690×393）：武器選單說明最多兩行，四顆按鈕排成兩列、不用捲動 */
 .short #choices>.ch:is([data-fa="atk"],[data-fa="dual"]) .cs{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
 .short #choices>.ch:is([data-fa="atk"],[data-fa="dual"]){padding-top:4px;padding-bottom:4px;row-gap:0}
-.short #choices:has(>.ch[data-fa="dual"])>.ch[data-ftab=""]{grid-column:auto!important}
 /* 素材初始化畫面沿用既有色彩與轉向容器。 */
 #zc-asset-panel{position:absolute;inset:0;z-index:280;background:#100f0f;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center}
 #zc-asset-panel[hidden]{display:none}#zc-asset-panel .zc-asset-box{width:min(540px,90%);max-height:100%;overflow:auto}#zc-asset-panel progress{width:100%;accent-color:#c8ad70;height:12px}#zc-asset-panel .row{justify-content:center;flex-wrap:wrap}.zc-asset-image{min-width:48px;min-height:80px;background:#242020}
@@ -741,9 +766,11 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
     </nav>
   </header>
   <div id="tdd" hidden></div>
-  <div id="cbar" hidden><div id="foes"></div><div id="order"></div><div id="battle-party" aria-label="玩家戰鬥資訊"></div></div>
+  <div id="cbar" hidden><div id="order"></div></div>
   <div class="cols">
+    <div id="lrail"><div id="battle-party" aria-label="隊伍角色卡"></div></div>
     <div id="logp" class="panel"><div id="log" aria-live="polite"></div></div>
+    <div id="rrail"><div id="foes" aria-label="敵人角色卡"></div></div>
     <aside id="chp" class="panel">
       <div class="chhead"><h3 id="chTitle">要做什麼？</h3><span class="pill" id="chPill">探索</span></div>
       <div id="choices"></div>

@@ -1,7 +1,8 @@
 const fs=require('node:fs'),path=require('node:path');
 const ROOT=path.resolve(__dirname,'../..');
 const VIEWS=[[844,390],[1280,720],[393,690]];
-const SCENES={gate:['#gate'],character:['#scr'],exploration:['.topbar','#logp','#chp'],combat:['.topbar','#cbar','#logp','#chp'],bag:['#ov .box']};
+// v0.83.0 三欄介面：探索多檢查左欄角色卡 #lrail，戰鬥多檢查左欄玩家卡 #lrail、右欄敵人卡 #rrail（只增加，原本的選擇器都留著）
+const SCENES={gate:['#gate'],character:['#scr'],exploration:['.topbar','#lrail','#logp','#chp'],combat:['.topbar','#cbar','#lrail','#logp','#rrail','#chp'],bag:['#ov .box']};
 async function prepare(ctx){
  await ctx.addInitScript(()=>{
   const OriginalDate=Date;const epoch=1795665600000;Date=class extends OriginalDate{constructor(...args){super(...(args.length?args:[epoch]))}static now(){return epoch}};

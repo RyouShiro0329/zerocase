@@ -21,7 +21,13 @@ async function run(){const update=process.argv.includes('--update');if(update&&p
   else if(!fs.existsSync(file))result={ok:false,note:'缺少基準截圖，不能自動接受'};
   else {const d=compare(fs.readFileSync(file),actual);result={ok:d.ok,note:d.reason||`差異 ${d.pixels} 像素（${(d.changed*100).toFixed(4)}%）`};if(!d.ok){const dir=path.join(OUT,'screenshots/ui');fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,id+'-actual.png'),actual);fs.copyFileSync(file,path.join(dir,id+'-expected.png'));if(d.diff)fs.writeFileSync(path.join(dir,id+'-diff.png'),d.diff)}}
   checks.push({name:id+' 基準截圖',...result});checks.push({name:id+' 載入與程式錯誤',ok:!errors.required.length,note:BE.brief(errors)});await ctx.close();
- }}if(update)fs.writeFileSync(path.join(BASE,'manifest.json'),JSON.stringify(meta,null,2)+'\n');
+ }}
+ // v0.83.0：手機直拿轉向時拖得動（tests/r90-drag.cjs；主人 2026-12-08 要求補測試）
+ {const ctx=await b.newContext({viewport:{width:393,height:690},deviceScaleFactor:1,hasTouch:true,locale:'zh-TW',timezoneId:'Asia/Taipei',serviceWorkers:'block'});
+  await ctx.addInitScript(DR.seedScript,777);await prepare(ctx);
+  await ctx.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==origin)return r.abort();const f=path.resolve(ROOT,'.'+decodeURIComponent(u.pathname));if(!f.startsWith(ROOT+path.sep))return r.abort();if(fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f});return r.fulfill({status:404,body:'404'})});
+  const p=await ctx.newPage(),errors=BE.watch(p,origin);await p.goto(origin+'/index.html');checks.push(...await require('./r90-drag.cjs').run(p));checks.push({name:'r90 拖曳 載入與程式錯誤',ok:!errors.required.length,note:BE.brief(errors)});await ctx.close()}
+ if(update)fs.writeFileSync(path.join(BASE,'manifest.json'),JSON.stringify(meta,null,2)+'\n');
  }finally{await b.close()}
  const detail={meta,checks,layouts,failed:checks.filter(c=>!c.ok).map(c=>c.name+'：'+c.note)};fs.writeFileSync(path.join(OUT,'ui-regression.json'),JSON.stringify(detail,null,1));for(const c of checks)console.log((c.ok?'通過':'失敗')+' '+c.name+' '+c.note);process.exitCode=detail.failed.length?1:0;return detail;
 }

@@ -222,6 +222,18 @@ function layout(){
   const Z=!rot&&sw>=1280&&sh>=720?Math.min(sw/1280,sh/720):1;
   if(Z>1.04){st.style.zoom=Z;st.style.width=(W/Z)+'px';st.style.height=(H/Z)+'px'}else st.style.zoom='';
 }
+/* v0.83.0（主人 2026-12-08）：手機直拿、沒進全螢幕時 #stage 用 CSS 轉 90 度（.r90），Android Chrome 不會跟著手指捲動轉過的區塊（紀錄、選項、背包都拖不動）。
+   轉向時自己把手指位移換算成區塊內捲動：畫面轉了順時針 90 度，手指往右＝內容往下（scrollTop += dx）、手指往下＝內容往左（scrollLeft -= dy）。
+   移動超過 R90_DRAG_MIN 像素才算拖曳（點按不受影響），拖曳後吃掉那次點擊。沒轉向時完全不攔，交給瀏覽器。tests/r90-drag.test.cjs、tests/r90-drag.cjs 檢查。 */
+const R90_DRAG_MIN=6;let R90_T=null;
+function r90Scroller(el){for(let e=el;e&&e.id!=='stage';e=e.parentElement){const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowY+cs.overflowX)&&(e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1))return e}return null}
+function r90TouchStart(ev){R90_T=null;const st=$('#stage');if(!st||!st.classList.contains('r90')||!ev.touches||ev.touches.length!==1)return;const t=ev.touches[0];R90_T={x:t.clientX,y:t.clientY,el:r90Scroller(ev.target),moved:false}}
+function r90TouchMove(ev){const T=R90_T;if(!T||!T.el||!ev.touches||ev.touches.length!==1)return;const t=ev.touches[0],dx=t.clientX-T.x,dy=t.clientY-T.y;
+  if(!T.moved&&Math.abs(dx)+Math.abs(dy)<R90_DRAG_MIN)return;T.moved=true;if(ev.cancelable)ev.preventDefault();T.el.scrollTop+=dx;T.el.scrollLeft-=dy;T.x=t.clientX;T.y=t.clientY}
+function r90Click(ev){if(R90_T&&R90_T.moved){ev.stopPropagation();ev.preventDefault();R90_T=null}}
+function r90TouchEnd(){if(R90_T&&!R90_T.moved)R90_T=null}
+document.addEventListener('touchstart',r90TouchStart,{passive:true,capture:true});document.addEventListener('touchmove',r90TouchMove,{passive:false,capture:true});
+document.addEventListener('touchend',r90TouchEnd,{passive:true,capture:true});document.addEventListener('click',r90Click,true);
 let rzT=null;function onResize(){clearTimeout(rzT);rzT=setTimeout(layout,120)}
 window.addEventListener('resize',onResize);document.addEventListener('focusin',e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))layout()});document.addEventListener('focusout',e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))setTimeout(layout,60)});window.addEventListener('orientationchange',onResize);
 document.addEventListener('fullscreenchange',onResize);document.addEventListener('webkitfullscreenchange',onResize);
