@@ -6,7 +6,7 @@
 #     少一個必要階段、少一份結果、commit 或 index.html SHA-256 對不上、步數被調低，總結都會失敗（見 docs/QA_SYSTEM.md「CI 三個工作與總結」）。
 #   看結果只要看「總結」：它是綠的才算完整測試通過。報告整包上傳成「test-results」（Actions 頁面下載，保留 14 天）。
 # 必要階段與工作清單在 tests/stages.json；tests/ci-workflow.test.cjs 會核對這份設定沒有少工作、總結有等每一個工作。
-# 2026-12-07（HANDOFF T-013）：重播證明鏈的舊基準、舊成品改成指向 git 紀錄，主體工作先跑 tools/archive-fetch.cjs --pr 只抓被引用的 commit；
+# 2026-12-07（HANDOFF T-013）：重播證明鏈的舊基準、舊成品改成指向 git 紀錄，主體工作先跑 tools/archive-fetch.cjs --pr 確認被引用的 commit 都在、都是 HEAD 的祖先（2026-12-08 起主體工作用完整歷史 fetch-depth: 0）；
 #   整條鏈的完整驗證在每週排程 archive-chain.yml。
 # 本機只要跑 FAST（bash tests/run_all.sh fast）；瀏覽器各項交給這裡跑，看結果就好。
 name: 完整測試
@@ -22,9 +22,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
+      # 2026-12-08（主人選 A）：完整歷史，重播證明鏈判斷 HEAD 祖先不用再補歷史（git 2.56.1 在淺層 clone 用 --filter --unshallow 補歷史會當掉）。
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # 不能加 --depth：完整歷史的倉庫 fetch --depth=1 會把它變回淺層 clone
       - name: 取得比對基準（防弱化檢查用）
-        run: git fetch --no-tags --depth=1 origin "${{ github.base_ref || 'main' }}"
+        run: git fetch --no-tags origin "${{ github.base_ref || 'main' }}"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

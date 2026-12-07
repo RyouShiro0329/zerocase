@@ -40,6 +40,10 @@ function checkWorkflow(yml,cfg,runAllSh){
  }
  // 2026-12-07（HANDOFF T-013）：重播證明鏈的舊檔在 git 紀錄裡，主體工作要先抓被引用的 commit，而且要在跑測試之前
  if(J.run_all){const f=J.run_all.indexOf('node tools/archive-fetch.cjs --pr'),r=J.run_all.indexOf('bash tests/run_all.sh full');if(f<0)P.push('主體工作沒有先跑 node tools/archive-fetch.cjs --pr（重播證明鏈的舊檔取不到）');else if(r>=0&&f>r)P.push('主體工作的 archive-fetch 要在 run_all.sh 之前')}
+ // 2026-12-08（主人選 A）：主體工作用完整歷史（fetch-depth: 0），git fetch 不加 --depth／--filter／--unshallow
+ //   （淺層 clone 用 --filter --unshallow 補歷史會讓 git 2.56.1 當掉；完整歷史的倉庫 fetch --depth 會變回淺層）
+ if(J.run_all){if(!/^\s+fetch-depth:\s*0\s*$/m.test(J.run_all))P.push('主體工作的 actions/checkout 沒有 fetch-depth: 0（重播證明鏈要完整歷史判斷 HEAD 祖先）');
+  for(const l of J.run_all.split('\n'))if(!/^\s*#/.test(l)&&/git fetch/.test(l)&&/--depth|--filter|--unshallow/.test(l))P.push('主體工作的 git fetch 不能加 --depth／--filter／--unshallow：'+l.trim())}
  if(J.selfcheck&&!/bash tests\/qa-selfcheck\.sh/.test(J.selfcheck))P.push('自我驗收工作沒有跑 tests/qa-selfcheck.sh');
  for(const s of cfg.runAll){
   const ok=s.id==='node'?/\$REP node /.test(runAllSh):new RegExp(`(\\$REP stage ${s.id} |'${s.id}\\|)`).test(runAllSh);
