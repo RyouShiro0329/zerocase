@@ -6,6 +6,8 @@
 //      「基準自己的總雜湊＝sha256(逐步雜湊接起來)」＋「差異檔的總雜湊＝基準的總雜湊」＋「從兩份基準算出哪些步驟不同，必須和差異檔列的步驟完全一致」。
 // 分兩層（主人 2026-12-07）：每個 PR 跑 structure()（整條鏈的結構，不用 git）＋最新一段的 segment()／fnSegment()；
 // 每週排程（tests/archive-chain-full.cjs）跑每一段，加上「瘦身檔＝從完整版推出來的」「每個 commit 都是 origin/main 的祖先」。
+// 2026-12-07（主人定案，雨聲與天氣 PR）：每個 PR 另外檢查「引用的每個 commit 都是目前測試版本（HEAD）的祖先」（headAncestry），
+// 所以一個 PR 可以引用本 PR 較早的 commit（差異完整版）；main 只准一般 merge，合併後一定在 main 裡，每週排程照舊確認。
 'use strict';
 const assert=require('node:assert');
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
@@ -35,6 +37,8 @@ function structure(ch){
  const cr=chain.filter(c=>c.種類==='combat-rule');assert.ok(cr.length<=1,'combat-rule 只能用一次（v0.76.0）');
  for(const c of cr){const d=rdRepo(c.差異);assert.equal(c.適用版本,'v0.76.0');assert.equal(d.適用版本,'v0.76.0');assert.equal(d.新版本,'v0.76.0');assert.equal(d.舊版本,'v0.75.11')}
  // window301 只適用 v0.78.0：全部只能有一段，綁定版本，以後不能沿用
+ const RU=chain.filter(c=>c.種類==='rain-until');assert.ok(RU.length<=1,'rain-until 只能用一次（v0.82.1）');
+ for(const c of RU){const d=rdRepo(c.差異);assert.equal(c.適用版本,'v0.82.1');assert.equal(d.適用版本,'v0.82.1');assert.equal(d.新版本,'v0.82.1');assert.equal(d.舊版本,'v0.82.0');assert.equal(d.延長分鐘,RAIN_EXT)}
  const w3=chain.filter(c=>c.種類==='window301');assert.ok(w3.length<=1,'window301 只能用一次（v0.78.0）');
  for(const c of w3){const d=rdRepo(c.差異);assert.equal(c.適用版本,'v0.78.0');assert.equal(d.適用版本,'v0.78.0');assert.equal(d.新版本,'v0.78.1');assert.equal(d.舊版本,'v0.77.0')}
  // 最後一段的新基準就是現在用的 replay.json
@@ -49,6 +53,13 @@ function structure(ch){
 // 載入器：J(值) → 解析後的 JSON；H(紀錄) → 內容的 SHA-256（從 git 取出並驗過）
 const J0=x=>AG.isRef(x)?AG.json(x):rdRepo(x);
 const H0=x=>sha(AG.buf(x));
+
+// rain-until（只適用 v0.82.1，主人 2026-12-07 定案）：事件雨從 90 分鐘改成 360 分鐘，存檔裡 G.weatherOverride.until 晚 270 分鐘
+const RAIN_EXT=270;
+// 引用的每個 commit 都是目前測試版本（HEAD）的祖先：回傳不是的清單；淺層 clone 判斷不了就丟錯（呼叫端：本機寫未測試、CI 失敗）
+function headAncestry(ch,root){const AR=require('../../tools/archive-ref.cjs');
+ const commits=[...new Set(Object.values(AG.index(ch)).map(r=>r.commit))];
+ return commits.filter(c=>!AR.isHeadAncestor(c,root))}
 
 // 從兩份逐步雜湊算出哪些步驟不同（位置對齊；長度不同時多出來的也算）
 const diffSteps=(a,b)=>{const out=[];for(let i=0;i<Math.max(a.length,b.length);i++)if(a[i]!==b[i])out.push(i);return out};
@@ -89,6 +100,9 @@ function segment(c,J=J0,H=H0){
    const k=r.子種子.第一個不同的步驟;assert.equal(r.相同步數,k);
    assert.deepEqual(o.steps.slice(0,k),n.steps.slice(0,k),'第 '+r.id+' 組在第一次在事件裡做選擇之前就不同');assert.notEqual(o.steps[k],n.steps[k]);
    continue}
+  if(kind==='rain-until'&&r.id===d.組[0].id){
+   assert.equal(c.適用版本,'v0.82.1');assert.equal(d.適用版本,'v0.82.1');assert.equal(d.舊版本,'v0.82.0');assert.equal(d.新版本,'v0.82.1');assert.equal(d.延長分鐘,RAIN_EXT);
+   for(const [p,hash] of [[c.舊成品,d.舊成品SHA256],[c.新成品,d.新成品SHA256]])assert.equal(H(p),hash)}
   if(kind==='window301'){
    // v0.78.0 301 窗戶捷徑（主人 2026-12-06 選 A）：舊 v0.77.0、新 v0.78.1，綁定兩份成品的 SHA-256。
    const W_CH=['A1w.2','A1w.3','A6.3','A6.4','$win','$win2'],W_TX=['N.A1.c[0].ok.t','N.A1w.t','N.A1m.c[1].ok.t','N.A1d.c[0].ok.t'],W_FLAG=['sawfireescape 新增','rd_rwin 0→1'];
@@ -121,6 +135,8 @@ function segment(c,J=J0,H=H0){
   for(const s of r.差異步驟)assert.ok(s.刪除前雜湊===o.steps[s.步]&&s.刪除後雜湊===n.steps[s.步],'第 '+r.id+' 組第 '+s.步+' 步的雜湊和基準不同');
   for(const s of r.差異步驟){
    if(kind==='ev-id'){assert.ok(s.一致,'第 '+r.id+' 組第 '+s.步+' 步事件編號換成代號後仍不同');assert.ok(s.換成代號&&(s.換成代號.ev||s.換成代號.evSeen))}
+   else if(kind==='rain-until'){assert.ok(s.一致,'第 '+r.id+' 組第 '+s.步+' 步事件雨結束時間調整後仍不同');
+    assert.ok(Array.isArray(s.事件雨)&&s.事件雨.length&&s.事件雨.every(x=>x.種類==='rain'&&x.新-x.舊===RAIN_EXT),'第 '+r.id+' 組第 '+s.步+' 步不是只差事件雨晚 '+RAIN_EXT+' 分鐘結束')}
    else if(kind==='drop-field'){assert.ok(s.一致,'第 '+r.id+' 組第 '+s.步+' 步拿掉欄位後仍不同');assert.ok(s.拿掉的欄位&&Object.keys(s.拿掉的欄位).length&&Object.keys(s.拿掉的欄位).every(k=>c.拿掉的欄位.includes(k)),'第 '+r.id+' 組第 '+s.步+' 步拿掉的欄位不在 chain.json 列的範圍裡')}
    else{assert.ok(s.一致,'第 '+r.id+' 組第 '+s.步+' 步拿掉後仍不同');assert.ok(s.拿掉看不到的選項.length>0)}}}
 }
@@ -147,4 +163,4 @@ function fnSegment(c,J=J0){
  }
 }
 
-module.exports={structure,segment,fnSegment,diffSteps,J0,H0};
+module.exports={structure,segment,fnSegment,diffSteps,headAncestry,RAIN_EXT,J0,H0};

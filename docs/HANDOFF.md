@@ -3,10 +3,10 @@
 這份只寫現況，固定 5 段。每個 PR 是**改寫**這 5 段，不往後加；每版的經過寫在 `docs/VERSIONS.md` 和 `更新說明.txt`。寫法規則在 `docs/RULES.md` 第七節（`tests/handoff.test.cjs` 檢查）。2026-12-07 以前的舊內容原文在 `docs/archive/handoff/`；拿掉的編號記在 `docs/VERSIONS.md` 最後的結案紀錄。
 
 ## 1. 目前版本
-- 版本：v0.82.0
-- Build：190
-- index.html SHA-256：`5cf29cbe14b623ff260fa9f18072a80a63493cefd40f184ea2cecea2fbfcebd5`
-- main commit：`43d3729`（PR #146 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
+- 版本：v0.82.1
+- Build：191
+- index.html SHA-256：`1b8974d61c727f3fc36d968c42b2402dcf43705c905dee9e2d60f6f2e10b9e70`
+- main commit：`f637b66`（PR #147 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
 
 ## 2. 進行中的 PR
 - 目前沒有其他還開著的 PR。
@@ -31,6 +31,7 @@
 - **T-010**：麥琪的質詢、「辨識供詞矛盾」、律師證 NPC 加成，地圖重製後再做。
 - **T-011**：三樓卡 `AD3`「把偵測器拆下來」關警報沒有效果（結果有 `audioStop:'firealarm'`，但沒有任何地方為 AD3 播持續的警報聲），旅館重做時處理（主人 2026-12-02）。
 - **T-012**：合成頁的材料格加「詳情」。
+- **T-016**：雨聲中斷與天氣延續（主人 2026-12-07 定案，一個 PR 做完）：提案在 Claude 專案 `zerocase/PROPOSAL_RAIN_WEATHER.md`，定案寫進 `docs/DESIGN.md`「天氣與雨聲」。
 
 ## 5. 已知問題
 - **K-001**：授權待確認：`ng`、`fumble` 兩款音效（處理見 T-001）。

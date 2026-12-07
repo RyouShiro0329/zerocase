@@ -2,7 +2,8 @@
 // tests/baselines/replay/archive/chain.json 每一段的舊基準、新基準、舊成品、新成品、函式效果，以及「其他封存檔」，
 // 都記成 {名稱, commit, 路徑, sha256}；這裡用 git cat-file 取出，**先驗 SHA-256，不符就失敗**，再寫到暫存資料夾給要檔案路徑的工具用。
 // 取不到（本機缺那個 commit）：CI 上（環境變數 CI=true）直接失敗；本機寫「未測試」，原因寫要先跑 node tools/archive-fetch.cjs。
-// commit 必須是 origin/main 的祖先：tools/archive-ref.cjs 產生紀錄時拒絕，每週排程（tests/archive-chain-full.cjs）用完整歷史逐一檢查。
+// commit 必須是目前測試版本（HEAD）的祖先（2026-12-07 主人改，可以引用本 PR 較早的 commit）：tools/archive-ref.cjs 產生紀錄時拒絕、每個 PR 的 tests/archive-chain.test.cjs 檢查；
+// 每週排程（tests/archive-chain-full.cjs）用完整歷史照舊確認每個 commit 都是 origin/main 的祖先。
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),cp=require('node:child_process');
 const ROOT=path.join(__dirname,'..','..');

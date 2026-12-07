@@ -33,14 +33,16 @@ let RADIO_UNTIL=0,PUMP_STOP_VISIT='';
 const ACTIVE_SFX=new Set();
 function trackSfx(source,gain){ACTIVE_SFX.add(source);source.onended=()=>{ACTIVE_SFX.delete(source);if(AMBIENT&&AMBIENT.source===source)AMBIENT=null;try{source.disconnect();gain.disconnect()}catch(e){}};return source}
 function stopSfx(){ZC_ASSET_LOADER.cancel();RADIO_UNTIL=0;GEN_SFX_UNTIL=0;for(const source of ACTIVE_SFX){try{source.stop()}catch(e){}}ACTIVE_SFX.clear()}
-let AMBIENT=null,AMBIENT_KEY='',AMBIENT_TOKEN=0,AMBIENT_TIMER=null,AUDIO_MOVING=false,GEN_SFX_UNTIL=0;
+let AMBIENT=null,AMBIENT_KEY='',AMBIENT_SPEC=null,AMBIENT_TOKEN=0,AMBIENT_TIMER=null,AUDIO_MOVING=false,GEN_SFX_UNTIL=0;
 const ALARM_PLAYED=new Set(),THUNDER_PLAYED=new Set();let THUNDER_SOURCE=null;
 function rainSpec(lv=G.lv){
   if(!weatherState().rain||['C','G','P','U','SA','SB','SC'].includes(lv))return null;
   const indoor=!!(LV[lv]||{}).indoor;
   return {id:indoor?'rain_indoor_loop':'rain_outdoor_loop',loop:true};
 }
-function beginRainAudio(){G.weatherOverride={kind:'rain',until:absMin()+90}}
+/* 事件觸發的雨：下 6 遊戲小時（主人 2026-12-07 定案，原本 90 分鐘）；規則在 weatherState（engine_c_surv.js） */
+const EVENT_RAIN_MIN=360;
+function beginRainAudio(){G.weatherOverride={kind:'rain',until:absMin()+EVENT_RAIN_MIN}}
 function syncThunder(){
   if(!UI.snd||!G||G.over||AUDIO_MOVING||document.hidden||!rainSpec())return;
   const w=weatherState();if(w.kind!=='thunder'||THUNDER_PLAYED.has(w.key))return;
@@ -48,16 +50,21 @@ function syncThunder(){
   if(!BUF[id])return;THUNDER_PLAYED.add(w.key);if(THUNDER_PLAYED.size>100)THUNDER_PLAYED.delete(THUNDER_PLAYED.values().next().value);
   const ms=play(id,sfxLevel(id,(LV[G.lv]||{}).indoor?.45:1),18000);if(ms)THUNDER_SOURCE=[...ACTIVE_SFX].at(-1);
 }
-function stopAmbience(){if(THUNDER_SOURCE){try{THUNDER_SOURCE.stop()}catch(e){}THUNDER_SOURCE=null}AMBIENT_TOKEN++;clearTimeout(AMBIENT_TIMER);AMBIENT_TIMER=null;if(AMBIENT){try{AMBIENT.source.stop()}catch(e){}AMBIENT=null}AMBIENT_KEY=''}
+/* keepThunder：只換環境音（換節點、室內外切換、離開發電機），正在響的遠雷讓它播完（主人 2026-12-07 定案）；關聲音、切走分頁、離開遊戲才一起停 */
+function stopAmbience(keepThunder){if(THUNDER_SOURCE&&!keepThunder){try{THUNDER_SOURCE.stop()}catch(e){}THUNDER_SOURCE=null}AMBIENT_TOKEN++;clearTimeout(AMBIENT_TIMER);AMBIENT_TIMER=null;if(AMBIENT){try{AMBIENT.source.stop()}catch(e){}AMBIENT=null}AMBIENT_KEY='';AMBIENT_SPEC=null}
+/* 雨聲不中斷（主人 2026-12-07 定案，PROPOSAL_RAIN_WEATHER）：雨聲的 key 不含節點，只看「這一局＋雨聲檔名」（檔名本身分室內／室外），
+   同一局、室內外沒變、還在下雨時換節點不重播；移動中（AUDIO_MOVING）正在下的雨照下，到了新節點再判斷室內外或地下。
+   發電機、抽水機、水管綁定節點，key 照舊含節點與第幾次造訪，離開就停。 */
 function ambientSpec(){
-  if(!UI.snd||!G||G.over||AUDIO_MOVING||document.hidden)return null;
+  if(!UI.snd||!G||G.over||document.hidden)return null;
+  if(AUDIO_MOVING)return AMBIENT_SPEC&&AMBIENT_SPEC.rain?AMBIENT_SPEC:null;
   if(N[G.node]&&N[G.node].L!==G.lv)return null;
   const visit=G.audioVisit||0,base=G.rid+':'+G.node+':'+visit;
   const a=ambientKind(G.node,G.lv,PUMP_STOP_VISIT!==base);if(!a)return null;
   if(a.kind==='generator')return {id:'genloop',key:base+':generator',loop:true,delay:Math.max(0,GEN_SFX_UNTIL-Date.now(),ROLE==='client'?0:G.audioGenNode===G.node?Math.min(7500,(G.audioGenAt||0)+7500-Date.now()):0)};
   if(a.kind==='pump')return {id:'pumpmix',key:base+':pump',loop:true};
   if(a.kind==='pipes')return {id:'waterpipe',key:base+':pipes',loop:true};
-  return {...a.rain,key:base+':'+a.rain.id};
+  return {...a.rain,rain:true,key:G.rid+':rain:'+a.rain.id};
 }
 /* v0.82.0（T-014）：環境音的判斷抽出來，播放（ambientSpec）和預載範圍（ambientAt，ZC_ASSET_LOADER.plan 用）共用同一段，不會各寫一份對不上。 */
 function ambientKind(node,lv,pumpOn=true){
@@ -71,9 +78,10 @@ function ambientAt(node){if(!G||!N[node])return [];const a=ambientKind(node,N[no
   if(a.kind==='generator')return ['genloop'];if(a.kind==='pump')return ['pumpmix'];if(a.kind==='pipes')return ['waterpipe'];
   return [a.rain.id,'thunder_distant_01','thunder_distant_02']}
 function syncAmbience(){
-  const spec=ambientSpec();if(!spec){if(AMBIENT_KEY)stopAmbience();return}
+  const soft=!!(UI.snd&&G&&!G.over&&!document.hidden);/* 只是換環境音：遠雷播完 */
+  const spec=ambientSpec();if(!spec){if(AMBIENT_KEY)stopAmbience(soft);return}
   if(AMBIENT_KEY===spec.key){syncThunder();return;}
-  stopAmbience();AMBIENT_KEY=spec.key;const token=AMBIENT_TOKEN;
+  stopAmbience(soft);AMBIENT_KEY=spec.key;AMBIENT_SPEC=spec;const token=AMBIENT_TOKEN;
   const start=()=>{
     if(token!==AMBIENT_TOKEN||!UI.snd)return;
     const now=ambientSpec();if(!now||now.key!==spec.key)return;

@@ -44,10 +44,11 @@
 ## 二、重播基準（`tests/baselines/replay/replay.json`）
 - 30 組固定種子，每一步的動作、遊戲狀態 `G`、全部敘事文字、畫面選項都要和基準相同。測試：`tests/replay.test.cjs`。比對：`node tools/replay-compare.cjs`（`--only N` 只跑一組；`--html 檔 --dump 資料夾` 寫出每一步找差異）。
 - **重記只限差異已逐項解釋清楚的情況**，步驟：
-  1. 舊基準（含 `fn-effects.json`）**不再複製**（2026-12-07 起，見下面「二之二」）：用 `node tools/archive-ref.cjs <commit> tests/baselines/replay/replay.json` 產生 git 紀錄（`{commit, 路徑, sha256}`，再加 `名稱`），寫進 `chain.json`；commit 必須是 `origin/main` 的祖先。**不准覆蓋已有的紀錄**。
+  1. 舊基準（含 `fn-effects.json`）**不再複製**（2026-12-07 起，見下面「二之二」）：用 `node tools/archive-ref.cjs <commit> tests/baselines/replay/replay.json` 產生 git 紀錄（`{commit, 路徑, sha256}`，再加 `名稱`），寫進 `chain.json`；commit 必須是目前測試版本（HEAD）的祖先（見二之二）。**不准覆蓋已有的紀錄**。前一段的新基準原本寫 `replay.json`，接新的一段時改成指向它的 git 紀錄（`archive-ref --find`），內容不變。
   2. 用 `tools/replay-diff.cjs` 對新、舊兩份 `index.html` 逐步說明差異，只接受下面四種：
      - `drop`（預設）：畫面選項清單少了看不到的選項（`--drop-choice 代號,…`）。
      - `ev-id`：`G.ev`／`G.evSeen` 從「第幾張」換成事件代號（`--ev-order`）。
+     - `rain-until`：**只適用 v0.82.1**（事件雨從 90 分鐘改成 360 分鐘，主人 2026-12-07 定案；舊的一邊必須是 v0.82.0、新的一邊必須是 v0.82.1，工具擋下其他版本，`chain.json` 只能有一段、寫 `適用版本`）。步數必須相同；每一步相同，或舊紀錄的 `G.weatherOverride` 是事件雨（kind `rain`）、`until` 加 270 分鐘後雜湊完全等於新的那一步。天氣本身不寫進存檔（自然天氣全改成下雨，30 組逐步相同），所以不會有其他差異。
      - `seed`：同一份遊戲，對照組對正式版，只差在事件裡的子種子（技術債第 4 步刪除 PR（二）用過；v0.76.0 已連同對照組工具刪掉，`archive/` 的證明檔保留）。
      - `drop-field`：`G` 少了幾個欄位（`--drop-field 欄位,…`）。
      - `combat-rule`：**只適用 v0.76.0**（骰子與連擊規則，主人 2026-12-02 選 A 並收緊；工具擋下其他版本，`chain.json` 只能有一段、寫 `適用版本`）。新版裝記錄鉤子逐步記下實際觸發的規則；每一步相同、或只差死掉的敵人血量是負數（換回 0 後相同），第一個實質差異的那一步新版必須實際觸發第 2、3、4 條。以後改戰鬥規則要另外跟主人定差異說明的方式，不能沿用。
@@ -58,11 +59,11 @@
 ## 二之二、封存做法：指向 git 紀錄（主人 2026-12-07 定案，HANDOFF T-013）
 - **為什麼**：`archive/` 5 天內從 7.7 MB 長到 22 MB，大部分是複製的舊版 `index.html`、`replay.json`，這些本來就在 git 歷史裡；main 已禁止強制推送，歷史不會被改寫，可以當作封存。
 - **紀錄格式**：`chain.json` 每一段的 `舊基準`、`新基準`、`舊成品`、`新成品`、`函式效果舊基準`、`函式效果新基準` 寫 `{"名稱":"v0.77.0/index.html","commit":"<40 碼>","路徑":"index.html","sha256":"<64 碼>"}`；現在用的寫字串 `replay.json`／`fn-effects.json`。`名稱` 是原本封存的資料夾路徑。不在鏈上、測試要用的寫在 `其他封存檔`（附 `用途`）；每個 PR 要用的列在 `每個PR要用的封存檔`。
-- **commit 必須是 `origin/main` 的祖先**（已合併進 main 的歷史；只在分支上的 commit，分支刪掉後 GitHub 可能清掉）。`node tools/archive-ref.cjs <commit> <路徑>` 產生紀錄，不是 main 祖先就拒絕，淺層 clone 判斷不了也拒絕；`--find <檔案>` 在 main 歷史裡找內容相同的檔（優先原本的位置），並印出它來自哪個 PR 的合併。
+- **產生紀錄與每個 PR 的檢查：commit 必須是目前測試版本（HEAD）的祖先**（2026-12-07 主人改，原本要求已在 main 裡）。一個 PR 可以引用本 PR 較早的 commit：**差異說明的完整版放在本 PR 較早的 commit、瘦身檔放後面的 commit**，`差異完整版` 指向較早的那個 commit；別的分支上的 commit 一律拒絕。main 只准一般 merge（不用 squash），PR 的 commit 合併後一定在 main 裡；**每週完整驗證照舊要求是 `origin/main` 的祖先**（`tests/archive-chain-full.cjs`、`archive-fetch --check-main`）。`node tools/archive-ref.cjs <commit> <路徑>` 產生紀錄，不是 HEAD 祖先就拒絕，淺層 clone 判斷不了也拒絕；`--find <檔案>` 在 main 歷史裡找內容相同的檔（優先原本的位置），並印出它來自哪個 PR 的合併。
 - **取檔**：測試用 `tests/helpers/archive-git.cjs`（`AG.load([名稱…])`、`AG.json(紀錄)`）：`git cat-file` 取出、**先驗 SHA-256，不符就失敗**，寫到暫存資料夾給要檔案路徑的工具。本機缺 commit：寫「未測試」，原因寫要先跑 `node tools/archive-fetch.cjs --pr`；CI（`CI=true`）直接失敗。
-- **CI 取得舊 commit**：完整測試的主體工作先跑 `node tools/archive-fetch.cjs --pr`：只對被引用的 commit 做 `git fetch --no-tags --depth=1 --filter=blob:none origin <sha…>`（不抓整段歷史），再把每個檔取出來驗 SHA-256。`tests/helpers/ci-contract.cjs` 擋「主體工作拿掉這一步或放到測試之後」。
+- **CI 取得舊 commit**：完整測試的主體工作先跑 `node tools/archive-fetch.cjs --pr`：只對被引用的 commit 做 `git fetch --no-tags --depth=1 --filter=blob:none origin <sha…>`（不抓整段歷史），再把每個檔取出來驗 SHA-256；接著確認整條鏈引用的每個 commit 都是 HEAD 的祖先（淺層 clone 先用 `git fetch --no-tags --filter=tree:0 --unshallow origin` 只補 commit 紀錄、不抓檔案內容）。`tests/helpers/ci-contract.cjs` 擋「主體工作拿掉這一步或放到測試之後」。
 - **兩層驗證**：
-  - 每個 PR（`tests/replay.test.cjs`）：整條鏈的結構（`tests/helpers/archive-chain.cjs` 的 `structure()`：紀錄格式、段與段接得上、子種子前面接對照組、combat-rule／window301 只能一段並綁版本、drop-field 欄位、每段都有完整版）＋最新一段的 `segment()`／`fnSegment()`。`tests/archive-chain.test.cjs`：最新一段的竄改案例全部擋下、取檔驗 SHA-256、`archive-ref` 拒絕非 main 祖先、測試用到的封存檔都在 `--pr` 清單、結構反向案例。
+  - 每個 PR（`tests/replay.test.cjs`）：整條鏈的結構（`tests/helpers/archive-chain.cjs` 的 `structure()`：紀錄格式、段與段接得上、子種子前面接對照組、combat-rule／window301／rain-until 只能一段並綁版本、drop-field 欄位、每段都有完整版）＋最新一段的 `segment()`／`fnSegment()`。`tests/archive-chain.test.cjs`：最新一段的竄改案例全部擋下、取檔驗 SHA-256、`archive-ref` 與證明鏈拒絕不在 HEAD 歷史裡的 commit（反向檢查：別的分支的 commit 一定失敗；本 PR 較早的 commit 通過）、整條鏈引用的 commit 都是 HEAD 的祖先（`headAncestry`；本機淺層 clone 寫未測試、CI 失敗）、測試用到的封存檔都在 `--pr` 清單、結構反向案例。
   - 每週日台北 04:17＋手動觸發（`.github/workflows/archive-chain.yml`，完整歷史）：`node tools/archive-fetch.cjs --all --check-main`，再 `node --test tests/archive-chain-full.cjs`：每一段、瘦身檔＝從完整版推出來的、每個 commit 都是 main 的祖先、檢查力對照（`tools/archive-equivalence.cjs`）。檔名不是 `*.test.cjs`，`run_all.sh` 不會在 PR 跑它。
 - **差異說明檔瘦身**（`tools/archive-slim.cjs`）：拿掉可以從基準推出來的「刪除前／刪除後逐步雜湊」、頂層「差異清單」（要看用 `node tools/archive-slim.cjs --list <差異檔>`）、函式差異的完整結果陣列（換成每個函式的總雜湊）；reading-pace 的逐步證明拿掉「舊雜湊／新雜湊」，成對雜湊兩邊相同只存一個值（不同就存兩個，測試擋下）。不同的步驟、每一步的說明、總雜湊都保留。檢查改成「基準總雜湊＝逐步雜湊接起來的 SHA-256」「差異檔總雜湊＝基準總雜湊」「從兩份基準算出哪些步驟不同，必須和差異檔列的完全一致」。
 - **檢查力相同的證明**：`node tools/archive-equivalence.cjs` 把同一組 20 種竄改丟給舊檢查（PR #142 合併時的 `tests/replay.test.cjs` 原文，讀完整檔）與新檢查，7 段共 86 項兩邊都擋下、沒竄改兩邊都通過；結果在 `docs/qa/archive-git/equivalence.md`。

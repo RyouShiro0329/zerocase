@@ -19,6 +19,11 @@
 //                        逐步比對：(1) 相同；(2) 只差在被打死的敵人血量是負數（第 2 條「血量照實顯示負數」）：新紀錄裡 G.fight.foes 已經死掉、血量小於 0 的換回 0 後，
 //                        雜湊必須等於舊的那一步；(3) 第一個換回 0 之後還是不同的步驟，新版在那一步必須實際記到觸發第 2、3 或 4 條，之後的步驟算連帶不同。
 //                        第一個實質差異的那一步沒有記到觸發（例如探索文字不同），或步數不同卻找不到觸發，一律算沒有解釋。逐組列出結果。
+// v0.82.1（雨聲與天氣延續，主人 2026-12-07 定案）多了一種，**只適用 v0.82.1**（舊的一邊必須是 v0.82.0、新的一邊必須是 v0.82.1，其他版本一律拒絕；
+// tests/helpers/archive-chain.cjs 也檢查 chain.json 只能有一段 rain-until、綁定版本）：
+//   --kind rain-until   事件雨從 90 分鐘改成 360 分鐘，存檔 G.weatherOverride（kind 'rain'）的 until 晚 270 分鐘結束。
+//                       逐步比對：舊紀錄那一步的 G.weatherOverride 必須是事件雨，until 加 270 之後雜湊必須等於新紀錄那一步（動作、其他遊戲狀態、全部敘事文字、畫面選項都相同）；
+//                       步數必須相同。天氣不寫進存檔、不影響戰鬥與事件，所以不會有其他差異；有就算沒有解釋。
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto');
 const R=require('./replay-compare.cjs');
 const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
@@ -32,9 +37,17 @@ const evToId=(st,ids)=>{const G=st&&st.G;if(!G)return {st,ch:null};const ch={};c
  if(Array.isArray(G.evSeen)&&G.evSeen.some(x=>typeof x==='number')){ch.evSeen=[G.evSeen,G.evSeen.map(x=>typeof x==='number'?ids[x]:x)];n.G.evSeen=ch.evSeen[1]}
  return {st:n,ch:Object.keys(ch).length?ch:null}};
 const dropFields=(st,fields)=>{const G=st&&st.G;if(!G)return {st,had:null};const had={};const n=JSON.parse(JSON.stringify(st));for(const f of fields)if(Object.prototype.hasOwnProperty.call(G,f)){had[f]=G[f];delete n.G[f]}return {st:n,had:Object.keys(had).length?had:null}};
+// --kind rain-until（只適用 v0.82.1）
+const RAIN_EXT=270,RU_OLD='0.82.0',RU_NEW='0.82.1';
+const rainUntil=st=>{const G=st&&st.G,o=G&&G.weatherOverride;if(!o||o.kind!=='rain'||typeof o.until!=='number')return {st,ch:[]};
+ const n=JSON.parse(JSON.stringify(st));n.G.weatherOverride.until=o.until+RAIN_EXT;return {st:n,ch:[{種類:'rain',舊:o.until,新:o.until+RAIN_EXT}]}};
+function checkRuVersions(oldHtml,newHtml){const ov=htmlVer(oldHtml),nv=htmlVer(newHtml);
+ if(ov!==RU_OLD)throw new Error(`--kind rain-until 只適用 v0.82.1：舊的一邊必須是 v${RU_OLD}，現在是 v${ov}`);
+ if(nv!==RU_NEW)throw new Error(`--kind rain-until 只適用 v0.82.1：新的一邊必須是 v${RU_NEW}，現在是 v${nv}`)}
 async function diffAll({oldHtml,newHtml,drop,kind='drop',evOrder,fields=[],only}){
  if(kind==='combat-rule')return combatRuleDiff({oldHtml,newHtml,only});
  if(kind==='window301')return window301Diff({oldHtml,newHtml,only});
+ if(kind==='rain-until')checkRuVersions(oldHtml,newHtml);
  if(kind==='seed')throw new Error('--kind seed 已在 v0.76.0 隨對照組工具一起刪掉（docs/RULES.md 三之二第 12 條）');
  const ids=kind==='ev-id'?legacyOrder(evOrder):null;
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'zc-replay-diff-'));
@@ -53,6 +66,10 @@ async function diffAll({oldHtml,newHtml,drop,kind='drop',evOrder,fields=[],only}
      row.差異步驟.push({步:i,刪除前雜湊:a.steps[i],刪除後雜湊:b.steps[i],拿掉的欄位:had,拿掉後雜湊:h,一致:h===b.steps[i]});
      if(!had)out.沒有解釋的差異.push(`第 ${c.id} 組第 ${i} 步：舊紀錄沒有 ${fields.join('、')}，卻和新紀錄不同`);
      else if(h!==b.steps[i])out.沒有解釋的差異.push(`第 ${c.id} 組第 ${i} 步：拿掉 ${fields.join('、')} 之後還是不同`);continue}
+    if(kind==='rain-until'){const {st,ch}=rainUntil(A[i].state);const h=stepHash(Object.assign({},A[i],{state:st}));
+     row.差異步驟.push({步:i,刪除前雜湊:a.steps[i],刪除後雜湊:b.steps[i],事件雨:ch,調整後雜湊:h,一致:h===b.steps[i]});
+     if(!ch.length)out.沒有解釋的差異.push(`第 ${c.id} 組第 ${i} 步：舊紀錄沒有事件雨，卻和新紀錄不同`);
+     else if(h!==b.steps[i])out.沒有解釋的差異.push(`第 ${c.id} 組第 ${i} 步：事件雨晚 ${RAIN_EXT} 分鐘結束之後還是不同`);continue}
     if(kind==='ev-id'){const {st,ch}=evToId(A[i].state,ids);const h=stepHash(Object.assign({},A[i],{state:st}));
      row.差異步驟.push({步:i,刪除前雜湊:a.steps[i],刪除後雜湊:b.steps[i],換成代號:ch,換成代號後雜湊:h,一致:h===b.steps[i]});
      if(!ch)out.沒有解釋的差異.push(`第 ${c.id} 組第 ${i} 步：沒有用編號記的事件，卻和新紀錄不同`);
@@ -233,6 +250,7 @@ if(require.main===module){
   if(kind==='drop-field'&&!fields.length){console.error('用法：node tools/replay-diff.cjs --kind drop-field --drop-field zv,zd,zc --old 舊.html --new 新.html [--out 結果.json] [--save-new 路徑]');process.exit(2)}
   if(kind==='combat-rule'){try{checkCrVersions(path.resolve(oldHtml),path.resolve(newHtml))}catch(e){console.error(e.message);process.exit(2)}}
   if(kind==='window301'){try{checkW301Versions(path.resolve(oldHtml),path.resolve(newHtml))}catch(e){console.error(e.message);process.exit(2)}}
+  if(kind==='rain-until'){try{checkRuVersions(path.resolve(oldHtml),path.resolve(newHtml))}catch(e){console.error(e.message);process.exit(2)}}
   const r=await diffAll({oldHtml:path.resolve(oldHtml),newHtml:path.resolve(newHtml),drop,kind,evOrder,fields});
   const news=r.組.map(x=>{const b=x._new;delete x._new;return b});
   if(saveNew){fs.mkdirSync(path.dirname(path.resolve(saveNew)),{recursive:true});fs.writeFileSync(saveNew,JSON.stringify({說明:'tools/replay-diff.cjs --save-new 產生（證明鏈中間的一段，請勿手改）：新的那一邊的 30 組重播紀錄，格式同 replay.json。',組數:news.length,紀錄:news},null,1)+'\n')}
@@ -241,14 +259,16 @@ if(require.main===module){
    :kind==='combat-rule'?r.組.map(x=>`第 ${x.id} 組（${x.起點}）：${x.結果}${x.負血量步驟.length?`；只差負血量 ${x.負血量步驟.length} 步`:''}${x.第一個規則差異?`；第 ${x.第一個規則差異.步} 步觸發 ${x.第一個規則差異.觸發.map(e=>'第'+e.條+'條「'+e.規則+'」'+(e.面板?e.面板:'')).join('、')||'（沒有）'}，之後連帶不同 ${x.第一個規則差異.之後連帶不同的步數.join('／')} 步`:''}`)
    :kind==='seed'?r.組.filter(x=>x.子種子).map(x=>`第 ${x.id} 組：前 ${x.相同步數} 步相同；第 ${x.子種子.第一個不同的步驟} 步在事件 ${x.子種子.事件}（節點 ${x.子種子.做選擇時的節點}）裡做選擇「${String(x.子種子.這一步的動作).slice(0,30)}」開始不同，之後連帶不同 ${x.子種子.之後連帶不同的步數.join('／')} 步`)
    :kind==='drop-field'?r.組.flatMap(x=>x.差異步驟.map(d=>`第 ${x.id} 組第 ${d.步} 步：G 拿掉 ${d.拿掉的欄位?Object.entries(d.拿掉的欄位).map(([k,v])=>k+'='+JSON.stringify(v)).join('、'):'（沒有可拿掉的欄位）'}`))
+   :kind==='rain-until'?r.組.flatMap(x=>x.差異步驟.map(d=>`第 ${x.id} 組第 ${d.步} 步：事件雨結束 ${d.事件雨.map(e=>e.舊+'→'+e.新).join('、')||'（沒有事件雨）'}`))
    :kind==='ev-id'?r.組.flatMap(x=>x.差異步驟.map(d=>`第 ${x.id} 組第 ${d.步} 步：${d.換成代號?Object.entries(d.換成代號).map(([k,v])=>k+' '+JSON.stringify(v[0])+'→'+JSON.stringify(v[1])).join('；'):'（沒有可換的編號）'}`))
    :r.組.flatMap(x=>x.差異步驟.map(d=>`第 ${x.id} 組第 ${d.步} 步：拿掉 ${d.拿掉看不到的選項.map(o=>o.代號+'「'+o.文字+'」').join('、')}`));
   const DESC={drop:'tools/replay-diff.cjs 產生：刪除前／刪除後各跑一次 30 組重播，逐步比對完整紀錄。只接受「畫面選項清單少了 --drop-choice 列出、刪除前就看不到的選項」，拿掉後每一步的雜湊必須等於刪除後那一步。',
    'drop-field':'tools/replay-diff.cjs --kind drop-field 產生：刪除前／刪除後各跑一次 30 組重播，逐步比對完整紀錄。只接受「刪除前那一步的遊戲狀態 G 多了 --drop-field 列出的欄位」：拿掉這些欄位後每一步的雜湊必須等於刪除後那一步（動作、其他遊戲狀態、全部敘事文字、畫面選項都相同）。',
+   'rain-until':'tools/replay-diff.cjs --kind rain-until 產生（只適用 v0.82.1，主人 2026-12-07 定案：事件雨從 90 分鐘改成 360 分鐘）：舊的一邊（「刪除前」欄位）是 v0.82.0，新的一邊（「刪除後」欄位）是 v0.82.1。步數必須相同；每一步：相同；或舊紀錄的 G.weatherOverride 是事件雨（kind rain），until 加 270 分鐘後雜湊（動作、遊戲狀態、全部敘事文字、畫面選項）完全等於新的那一步。其他任何差異都算沒有解釋。',
    'ev-id':'tools/replay-diff.cjs --kind ev-id 產生：舊的一邊（「刪除前」欄位）是 v0.75.7，新的一邊（「刪除後」欄位）是事件改記代號後的遊戲（當時用對照組跑：事件的子種子換回 v0.75.7 的第幾張）。只接受「G.ev／G.evSeen 從第幾張變成事件代號」：照 v0.75.7 的 EVPOOL 順序（--ev-order）換成代號後，每一步的雜湊（動作、遊戲狀態、全部敘事文字、畫面選項）必須等於新的那一步。',
    window301:'tools/replay-diff.cjs --kind window301 產生（只適用 v0.78.0 的 301 窗戶捷徑，主人 2026-12-06 選 A）：舊的一邊（「刪除前」欄位）是 v0.77.0，新的一邊（「刪除後」欄位）是 v0.78.1（v0.78.0 內容＋只改按鈕名稱）。每一步：相同；或動作相同、只差在 v0.78.0 白名單（新增旗標 sawfireescape、rd_rwin 0→1、四段改寫的固定文字、A6 規則提示換句、窗戶選項 A1w.2／A1w.3／A6.3／A6.4／$win／$win2 以及畫面上指向這些選項的徵兆提示），套用後雜湊完全相同；第一個動作不同的步驟，新版必須是在上一個畫面選了上述窗戶選項，之後整局連帶不同。白名單以外的任何差異都算沒有解釋。',
    'combat-rule':'tools/replay-diff.cjs --kind combat-rule 產生（只適用 v0.76.0）：舊的一邊（「刪除前」欄位）是 v0.75.11，新的一邊（「刪除後」欄位）是 v0.76.0（骰子與連擊規則）。新的一邊在測試機器裡裝記錄鉤子，逐步記下實際觸發的第 2 條（單體連擊鎖定目標）、第 3 條（左右開弓第二下轉移）、第 4 條（敵人連擊合併成一個面板）。每一步：相同；或只差在死掉的敵人血量是負數（換回 0 後雜湊等於舊的那一步）；第一個換回 0 之後還是不同的步驟，新版在那一步必須實際記到觸發，之後算連帶不同。'};
-  const res={說明:DESC[kind],種類:kind,...(kind==='combat-rule'?{適用版本:'v'+CR_VER,舊版本:r.舊版本,新版本:r.新版本}:{}),...(kind==='window301'?{適用版本:'v0.78.0',舊版本:r.舊版本,新版本:r.新版本,舊成品SHA256:r.舊成品SHA256,新成品SHA256:r.新成品SHA256,允許新增的旗標:['sawfireescape'],允許改成固定值的旗標:{rd_rwin:1},允許的選項代號:W301_CHOICES,文字白名單:r.文字白名單}:{}),
+  const res={說明:DESC[kind],種類:kind,...(kind==='combat-rule'?{適用版本:'v'+CR_VER,舊版本:r.舊版本,新版本:r.新版本}:{}),...(kind==='rain-until'?{適用版本:'v'+RU_NEW,舊版本:'v'+RU_OLD,新版本:'v'+RU_NEW,延長分鐘:RAIN_EXT,舊成品SHA256:sha(fs.readFileSync(path.resolve(oldHtml))),新成品SHA256:sha(fs.readFileSync(path.resolve(newHtml)))}:{}),...(kind==='window301'?{適用版本:'v0.78.0',舊版本:r.舊版本,新版本:r.新版本,舊成品SHA256:r.舊成品SHA256,新成品SHA256:r.新成品SHA256,允許新增的旗標:['sawfireescape'],允許改成固定值的旗標:{rd_rwin:1},允許的選項代號:W301_CHOICES,文字白名單:r.文字白名單}:{}),
    允許拿掉的選項:drop,允許拿掉的欄位:fields,組數:r.組.length,總步數:steps,差異步驟數:dif.length,差異清單:dif,沒有解釋的差異:r.沒有解釋的差異,組:r.組};
   if(outP){fs.mkdirSync(path.dirname(path.resolve(outP)),{recursive:true});fs.writeFileSync(outP,JSON.stringify(res,null,1)+'\n')}
   console.log(`${r.組.length} 組、${steps} 步；不同的步驟 ${dif.length} 個${dif.length?'：\n  '+dif.join('\n  '):''}`);
@@ -256,4 +276,4 @@ if(require.main===module){
   console.log(kind==='window301'?'其他差異：沒有（每一組都相同、只差 v0.78.0 白名單，或第一個動作不同的步驟是選了 v0.78.0 的窗戶選項）':kind==='combat-rule'?'其他差異：沒有（每一組都只差負血量，或第一個實質差異的那一步新版實際觸發了第 2、3、4 條）':kind==='seed'?'其他差異：沒有（每一組在第一次在事件裡做選擇之前逐步相同，第一個不同的步驟都是在事件裡做選擇）':'其他差異：沒有（每一步的動作、遊戲狀態、全部敘事文字、看得到的選項都相同）');
  })().catch(e=>{console.error('工具出錯：'+(e&&e.stack||e));process.exit(2)});
 }
-module.exports={diffAll,combatRuleDiff,checkCrVersions,CR_VER,window301Diff,checkW301Versions,w301Norm,w301Pick,w301Texts,W301_CHOICES,W301_RULE_OLD,W301_RULE_NEW,W301_TEXT_PATHS,W301_OLD,W301_NEW};
+module.exports={rainUntil,checkRuVersions,RAIN_EXT,RU_OLD,RU_NEW,diffAll,combatRuleDiff,checkCrVersions,CR_VER,window301Diff,checkW301Versions,w301Norm,w301Pick,w301Texts,W301_CHOICES,W301_RULE_OLD,W301_RULE_NEW,W301_TEXT_PATHS,W301_OLD,W301_NEW};
