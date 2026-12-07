@@ -1,3 +1,20 @@
+零號病例 v0.82.1・Build191（Claude，雨聲不中斷＋天氣延續 T-016）
+Build時間：2026-12-07T16:49:25+08:00（Asia/Taipei）。上一版 v0.82.0・Build190；開工最新 main f637b66（PR #147 素材記憶體預算已合併），分支 feat/rain-weather（合併仍等主人說「可以合併」）。
+- 主人 2026-12-07 定案（Claude 專案 zerocase/PROPOSAL_RAIN_WEATHER.md；D-A 事件雨 6 小時、D-B 封存改成 HEAD 祖先、D-C 遠雷播完、D-D 天氣數字同意），一個 PR 做完；定案寫進 docs/DESIGN.md「天氣與雨聲」，HANDOFF 加 T-016。
+- 雨聲不中斷（src/engine_b.js、src/engine_c_surv.js）：原因有兩個——雨聲的 key 含節點，以及 enterNode 一移動就無條件 stopAmbience()。雨聲 key 改成「這一局＋雨聲檔名」（檔名分室內／室外），同一局、室內外沒變、還在下雨時換節點不重播；移動開始改成 syncAmbience()，移動中只保留正在下的雨；室內外切換才換音軌，地下沒有雨聲。發電機、抽水機、水管照舊含節點，離開就停。遠雷觸發照舊，換環境音時正在響的遠雷播完，關聲音、切走分頁、離開遊戲才一起停。
+- 天氣延續（weatherNatural／weatherState）：開局前 3 小時固定多雲；之後乾段、雨段輪流，每段 6～12 小時；雨段約六成中間有 2～4 小時雷雨；乾段開頭 1～3 小時轉陰、下雨前 1～2 小時轉多雲。200 個種子 × 12 天實測：下雨 49.5%、雷雨佔下雨時間 20.2%、每局 45～55%。只看 G.rid、G.clock，不存狀態（多人、讀檔、重播一致）。
+- 事件雨 90 分鐘 → 6 小時（EVENT_RAIN_MIN）；自然雷雨時不蓋成普通雨；停了自然天氣是晴就先多雲 2 小時。
+- 天氣不影響數值：暫存副本把自然天氣全改成下雨，重播基準 30 組逐步相同；函式效果基準不變。事件雨長度寫在存檔 G.weatherOverride.until，重播基準 6 組（第 13、14、21、23、24、25 組，共 1390 步）只差這個數字晚 270 分鐘。
+- 重播基準重記（docs/BASELINES.md）：tools/replay-diff.cjs 新增 --kind rain-until（只適用 v0.82.1：舊 v0.82.0、新 v0.82.1，每一步相同，或事件雨 until 加 270 後雜湊完全相同，步數相同；其他差異一律沒有解釋）→ 沒有解釋的差異 0。反向：新成品改成 361 分鐘，工具回報「事件雨晚 270 分鐘結束之後還是不同」並失敗。完整差異檔放在本 PR 較早的 commit，瘦身檔與 chain.json 新的一段放後面的 commit；前一段（window301）的新基準改成指向 git 紀錄（d2c5253，PR #138 合併，內容不變）。
+- 封存規則（主人 D-B）：tools/archive-ref.cjs 與每個 PR 的證明鏈檢查改成「引用的 commit 必須是目前測試版本（HEAD）的祖先」（可以引用本 PR 較早的 commit）；每週完整驗證照舊要求是 origin/main 的祖先。archive-fetch --pr 在淺層 clone 先補 commit 紀錄（--filter=tree:0 --unshallow，不抓檔案內容）再判斷。RULES 三之二第 8 條、BASELINES 二／二之二改寫。
+- 新測試：tests/rain-weather.test.cjs 6 項、tests/replay-diff-rain-until.test.cjs 2 項；tests/archive-chain.test.cjs 第 3 項改寫（反向：引用別的分支上、不在 HEAD 歷史裡的 commit 一定失敗；本 PR 較早的 commit 通過；淺層 clone 判斷不了也拒絕）、新增第 4 項（整條鏈引用的 commit 都是 HEAD 的祖先）；tools/archive-equivalence.cjs 加 rain-until 竄改案例 M21～M24。
+- 反向檢查（暫時改回去，tests/rain-weather.test.cjs 都要失敗，做完已還原）：雨聲 key 改回含節點、移動開始改回 stopAmbience、移動中不保留雨聲、移動中保留發電機、換環境音也切遠雷、天氣改回每 3 小時獨立抽、事件雨改回 90 分鐘、事件雨蓋掉自然雷雨、雨停不先轉陰——9 項全部擋下。
+- 改到的舊測試（主人這次改了事件雨長度）：tests/weather.test.cjs「降雨事件暫時覆蓋自然天氣」與 tests/bow-rain.test.cjs「降雨事件延續90分鐘」：90 分鐘改成 360 分鐘，原本的種子 audio-test 在第 360 分鐘自然天氣剛好在下雨，改用前 7 小時不下雨的種子 event-rain-2；weather.test 另外加一句「第 359 分鐘還在下」。其他斷言不動。
+- 截圖：844×390、393×690、1280×720 探索畫面各拍雷雨、自然晴朗、事件雨三張，天氣圖示與文字清楚、沒有被擋、沒有頁面錯誤。固定畫面基準開局在前 3 小時（固定多雲），預期不變。
+- 測試：本機 FAST 784 項：通過 781／失敗 0／暫緩 3（既有 TODO）。另外本機跑淺層 clone（--depth=1，模擬 CI）的 archive-fetch --pr＋archive-chain、replay 測試：補 commit 紀錄後全部通過。每週完整驗證本機跑：整條鏈每一段、瘦身檔＝從完整版推出來的、檢查力對照 103 項都通過；「每個 commit 都是 main 的祖先」要等本 PR 合併後才會通過（本 PR 較早的 commit 還不在 main，照主人 D-B 設計）。瀏覽器冒煙、長路線、真實音訊、固定版面截圖交給 GitHub「完整測試」（結果見 PR）。MODULE_MAP 兩個檔的行數、大小已更新（其他行號本來就有落差，這次不動）。
+- Android 實機：待主人實機驗收（雨聲換節點是否連續、雨的長度感覺、遠雷有沒有被切掉）。
+- 原設計規則：事件雨 90 分鐘、天氣每 3 小時獨立抽、移動時停止全部環境音，這次照主人定案改掉；封存「commit 必須是 main 的祖先」改成產生紀錄與每個 PR 檢查看 HEAD、每週照舊看 main。
+
 零號病例 v0.82.0・Build190（Claude，素材記憶體預算 T-014）
 Build時間：2026-12-07T15:54:45+08:00（Asia/Taipei）。上一版 v0.81.1・Build189；分支 feat/asset-memory-budget（12:57 先做好 v0.82.0／Build189，因二樓測試超出 80 MB 先擱著，等 T-015（#145）合併後合併最新 main 43d3729、重新升版；合併仍等主人說「可以合併」）。
 - 主人 2026-12-07 定案：D1 一本 80 MB 預算（所有裝置）、D2 配樂維持串流不進預算、D3 短音效常駐、D4 背景命中率 ≥ 95%、D5 定案寫進 docs/DESIGN.md；另外加兩條測試（永遠不能丟 ≤ 預算 75%、任一地點背景＋永遠不能丟 ≤ 預算）。二樓卡線時主人選先做 T-015，不調預算、不開例外。

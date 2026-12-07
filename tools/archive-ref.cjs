@@ -5,8 +5,10 @@
 // 用法（在倉庫根目錄）：
 //   node tools/archive-ref.cjs <commit> <路徑>    印出 {"commit","路徑","sha256"}（commit 寫完整 40 碼）與它來自哪個 PR 的合併
 //   node tools/archive-ref.cjs --find <檔案>       在 origin/main 的歷史裡找內容完全相同的檔案（優先原本的位置），印出同樣的紀錄
-// 規則（主人 2026-12-07 補充）：引用的 commit 必須是 origin/main 的祖先（已合併進 main 的歷史）。
-//   分支刪掉後 GitHub 可能清掉只在分支上的 commit，所以不是 main 祖先的一律拒絕；淺層 clone 判斷不了時也拒絕（先 git fetch --depth=1000 origin main）。
+// 規則（主人 2026-12-07 補充；同日改）：產生紀錄時，引用的 commit 必須是目前測試版本（HEAD）的祖先。
+//   一個 PR 可以引用本 PR 較早的 commit（例如差異說明的完整版先 commit、瘦身檔放後面的 commit）；main 只准一般 merge（不用 squash），
+//   PR 的 commit 合併後一定在 main 裡。每週完整驗證（tests/archive-chain-full.cjs、archive-fetch --check-main）照舊要求是 origin/main 的祖先。
+//   不是 HEAD 祖先的一律拒絕；淺層 clone 判斷不了時也拒絕（先 git fetch --depth=1000 origin main，或 archive-fetch --pr 補歷史）。
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),cp=require('node:child_process');
 const ROOT=path.join(__dirname,'..');
@@ -30,6 +32,18 @@ function isMainAncestor(commit,root=ROOT){
  }
 }
 
+// commit 是不是目前測試版本（HEAD）的祖先；回傳 true／false，判斷不了（淺層 clone）丟錯。HEAD 本身也算
+function isHeadAncestor(commit,root=ROOT){
+ try{git(['merge-base','--is-ancestor',commit,'HEAD'],{root});return true}
+ catch(e){
+  if(e.status===1){
+   if(String(tryGit(['rev-parse','--is-shallow-repository'],{root})||'').trim()==='true')throw new Error(`淺層 clone 判斷不了 ${commit} 是不是 HEAD 的祖先（先 node tools/archive-fetch.cjs --pr，或用完整歷史）`);
+   return false;
+  }
+  throw new Error(`判斷不了 ${commit} 是不是 HEAD 的祖先：${String(e.stderr||e.message).trim()}`);
+ }
+}
+
 // 引用的 commit 是由哪一次合併進 main 的：origin/main 第一父鏈上第一個包含它的 commit（合併訊息 Merge pull request #N）
 function mergedBy(commit,root=ROOT){
  const fp=git(['rev-list','--first-parent','--reverse','origin/main'],{root}).trim().split('\n');
@@ -40,11 +54,11 @@ function mergedBy(commit,root=ROOT){
  return null;
 }
 
-// 產生一筆紀錄；不是 main 祖先就拒絕
+// 產生一筆紀錄；不是 HEAD 祖先就拒絕
 function makeRef(commit,p,root=ROOT){
  const full=String(tryGit(['rev-parse','--verify','--quiet',commit+'^{commit}'],{root})||'').trim();
  if(!full)throw new Error('找不到 commit '+commit);
- if(!isMainAncestor(full,root))throw new Error(`${full} 不是 origin/main 的祖先（只在分支上的 commit 不能引用，分支刪掉後可能被清掉）`);
+ if(!isHeadAncestor(full,root))throw new Error(`${full} 不是目前測試版本（HEAD）的祖先（別的分支上的 commit 不能引用，分支刪掉後可能被清掉）`);
  const b=tryGit(['cat-file','blob',full+':'+p],{root,buf:true});
  if(!b)throw new Error(`${full.slice(0,7)} 沒有 ${p}`);
  return {commit:full,路徑:p,sha256:sha256(b)};
@@ -64,7 +78,7 @@ function findRef(file,root=ROOT){
  return makeRef(pick.commit,pick.路徑,root);
 }
 
-module.exports={makeRef,findRef,isMainAncestor,mergedBy,sha256,ORIGINAL};
+module.exports={makeRef,findRef,isMainAncestor,isHeadAncestor,mergedBy,sha256,ORIGINAL};
 
 if(require.main===module){
  const a=process.argv.slice(2);
@@ -72,6 +86,6 @@ if(require.main===module){
   const r=a[0]==='--find'?findRef(path.resolve(a[1])):makeRef(a[0],a[1]);
   if(!r||!a[0])throw new Error('用法：node tools/archive-ref.cjs <commit> <路徑>｜--find <檔案>');
   console.log(JSON.stringify(r));const m=mergedBy(r.commit);
-  console.error('來自：'+(m?(m.pr?'PR #'+m.pr+' 的合併 '+m.main.slice(0,7):'main 上的 '+m.main.slice(0,7)+'（'+m.標題+'）'):'不明'));
+  console.error('來自：'+(m?(m.pr?'PR #'+m.pr+' 的合併 '+m.main.slice(0,7):'main 上的 '+m.main.slice(0,7)+'（'+m.標題+'）'):'還沒合併進 main（本 PR 的 commit；合併後由每週排程確認在 main 裡）'));
  }catch(e){console.error('archive-ref 拒絕：'+e.message);process.exitCode=2}
 }

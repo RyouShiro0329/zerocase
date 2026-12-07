@@ -21,9 +21,10 @@ function oldStore(){
  oldChain=JSON.parse(git(['show',OLD_REV+':tests/baselines/replay/archive/chain.json']).toString());
  const s={'archive/chain.json':oldChain};
  const idx=AG.index(ch);
- for(const c of oldChain.紀錄)for(const k of ['舊基準','新基準','差異','舊成品','新成品','函式效果舊基準','函式效果新基準','函式效果差異']){
+ for(const [i,c] of oldChain.紀錄.entries())for(const k of ['舊基準','新基準','差異','舊成品','新成品','函式效果舊基準','函式效果新基準','函式效果差異']){
   const p=c[k];if(!p||s[p])continue;
-  if(p==='replay.json'||p==='fn-effects.json'){s[p]=JSON.parse(fs.readFileSync(path.join(AG.DIR,p),'utf8'));continue}
+  // 3ff8fcd 當時「現在用的」replay.json／fn-effects.json：之後重記過的話，現在的 chain.json 同一段同一欄改成了 git 紀錄（2026-12-07 v0.82.1 起），照紀錄取出
+  if(p==='replay.json'||p==='fn-effects.json'){const now=ch.紀錄[i]&&ch.紀錄[i][k];s[p]=AG.isRef(now)?AG.json(now):JSON.parse(fs.readFileSync(path.join(AG.DIR,p),'utf8'));continue}
   const name=p.slice('archive/'.length);
   // 差異檔：完整版；其他：複製檔（git 紀錄，先驗 SHA-256）
   const ref=idx['完整版/'+name]||idx[name];if(!ref)throw new Error('找不到 '+p);
@@ -92,6 +93,10 @@ const CASES=[
  {id:'M12',說明:'reading-pace：某一步的狀態雜湊兩邊不同',role:'差異',when:o=>o.種類==='reading-pace',f:(o,fmt)=>{const s=o.組[0].逐步證明[0];s.狀態雜湊=fmt==='old'?[s.狀態雜湊[0],'0'.repeat(64)]:[s.狀態雜湊,'0'.repeat(64)]}},
  {id:'M13',說明:'reading-pace：亂數狀態兩邊不同',role:'差異',when:o=>o.種類==='reading-pace',f:(o,fmt)=>{const s=o.組[0].逐步證明[5];s.亂數狀態=fmt==='old'?[s.亂數狀態[0],s.亂數狀態[0]+1]:[s.亂數狀態,s.亂數狀態+1]}},
  {id:'M14',說明:'reading-pace：把閱讀確認拿掉一筆',role:'差異',when:o=>o.種類==='reading-pace',f:(o)=>{const s=o.組[0].逐步證明.find(s=>s.閱讀確認);s.閱讀確認=false}},
+ {id:'M21',說明:'rain-until：某一步的事件雨晚結束分鐘數被改',role:'差異',when:o=>o.種類==='rain-until',f:(o)=>{const g=o.組.find(g=>g.差異步驟.length);g.差異步驟[0].事件雨[0].新+=1}},
+ {id:'M22',說明:'rain-until：差異檔「延長分鐘」被改',role:'差異',when:o=>o.種類==='rain-until',f:(o)=>{o.延長分鐘=o.延長分鐘+1}},
+ {id:'M23',說明:'rain-until：差異檔「適用版本」被改',role:'差異',when:o=>o.種類==='rain-until',f:(o)=>{o.適用版本='v0.82.2'}},
+ {id:'M24',說明:'rain-until：某一步的事件雨清單被清空',role:'差異',when:o=>o.種類==='rain-until',f:(o)=>{const g=o.組.find(g=>g.差異步驟.length);g.差異步驟[0].事件雨=[]}},
  {id:'M15',說明:'舊成品內容改一個位元組',role:'舊成品',f:(o,fmt,store,k)=>{const b=Buffer.from(o);b[100]^=1;store[k]=b},buf:true},
  {id:'M16',說明:'新成品內容改一個位元組',role:'新成品',f:(o,fmt,store,k)=>{const b=Buffer.from(o);b[100]^=1;store[k]=b},buf:true},
  {id:'M17',說明:'函式效果舊基準某個函式改一筆結果',role:'函式效果舊基準',f:(o)=>{const r=Object.values(o.結果.函式)[0];r.結果[0]='x'}},
@@ -112,6 +117,8 @@ function main(argv){
  rows.push({id:'M00',說明:'沒有竄改',段:'全部',舊:base[0]?'失敗：'+base[0]:'通過',新:base[1]?'失敗：'+base[1]:'通過',ok:!base[0]&&!base[1]});
  for(const [i,c] of ch.紀錄.entries()){
   const oc=oldChain.紀錄[i];
+  // 3ff8fcd 之後新增的段（v0.82.1 rain-until 起）沒有舊檢查可以對照：只跑新檢查，竄改必須全部擋下
+  if(!oc){for(const r of mutateNew(c,NS))rows.push({id:r.id,說明:r.說明,段:`第 ${i+1} 段（${c.種類||'drop'}）`,舊:'—（3ff8fcd 之後新增）',新:r.訊息?'擋下':'沒擋下',ok:!!r.訊息,新訊息:r.訊息});continue}
   for(const m of CASES){
    if(c[m.role]===undefined)continue;
    const nk=AG.isRef(c[m.role])?c[m.role].名稱:c[m.role],ok=oc[m.role];

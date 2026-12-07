@@ -1,7 +1,7 @@
 // 封存改成指向 git 紀錄的檢查（主人 2026-12-07 定案，HANDOFF T-013）——每個 PR 都跑
 // 1. 反向案例：最新一段套用 tools/archive-equivalence.cjs 的竄改案例，新檢查每一項都要擋下（整條鏈每一段、和舊檢查的對照在每週排程 tests/archive-chain-full.cjs）
 // 2. 取檔：SHA-256 不符一定失敗；缺 commit 本機寫未測試、CI 直接失敗
-// 3. tools/archive-ref.cjs：不是 origin/main 祖先的 commit 一律拒絕；淺層 clone 判斷不了也拒絕
+// 3. tools/archive-ref.cjs 與證明鏈：不是目前測試版本（HEAD）祖先的 commit 一律拒絕（2026-12-07 改；每週驗證照舊要求 main 祖先）；淺層 clone 判斷不了也拒絕
 // 4. 每個 PR 要用的封存檔：測試檔 AG.load([...]) 用到的名稱都在 chain.json「每個PR要用的封存檔」或最新一段裡（CI 只抓這些）
 // 5. 結構反向案例：舊檔寫回路徑字串、同一個名稱兩種紀錄、子種子前面沒有對照組、段與段接不上、沒有完整版，都必須失敗
 const test=require('node:test'),assert=require('node:assert');
@@ -41,29 +41,46 @@ test('取檔：SHA-256 不符一定失敗；缺 commit 本機寫未測試、CI �
  }finally{if(ci===undefined)delete process.env.CI;else process.env.CI=ci}
 });
 
-test('archive-ref：不是 origin/main 祖先的 commit 一律拒絕；淺層 clone 判斷不了也拒絕',()=>{
+// 2026-12-07（主人定案，雨聲與天氣 PR）：產生紀錄、每個 PR 的證明鏈檢查都改成「必須是目前測試版本（HEAD）的祖先」，可以引用本 PR 較早的 commit；
+// 每週完整驗證照舊要求是 origin/main 的祖先（tests/archive-chain-full.cjs）。反向檢查：引用不在 HEAD 歷史裡的 commit 一定失敗。
+test('archive-ref 與證明鏈：不是目前測試版本（HEAD）祖先的 commit 一律拒絕；本 PR 較早的 commit 可以；淺層 clone 判斷不了也拒絕',()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'zc-aref-'));
  const g=(...a)=>cp.execFileSync('git',a,{cwd:dir,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+ const fake=(c,body)=>({紀錄:[{舊基準:{名稱:'測試/a.txt',commit:c,路徑:'a.txt',sha256:AR.sha256(Buffer.from(body))}}]});
  try{
   g('init','-q','-b','main');g('config','user.email','t@t');g('config','user.name','t');
   fs.writeFileSync(path.join(dir,'a.txt'),'一');g('add','.');g('commit','-q','-m','一');const A=g('rev-parse','HEAD');
-  g('checkout','-q','-b','topic');fs.writeFileSync(path.join(dir,'a.txt'),'二');g('commit','-q','-am','二');const B=g('rev-parse','HEAD');
+  g('checkout','-q','-b','other');fs.writeFileSync(path.join(dir,'a.txt'),'三');g('commit','-q','-am','三');const C=g('rev-parse','HEAD');
+  g('checkout','-q','main');g('checkout','-q','-b','topic');fs.writeFileSync(path.join(dir,'a.txt'),'二');g('commit','-q','-am','二');const B=g('rev-parse','HEAD');
+  fs.writeFileSync(path.join(dir,'a.txt'),'四');g('commit','-q','-am','四');
   g('update-ref','refs/remotes/origin/main',A);
   const r=AR.makeRef(A,'a.txt',dir);
   assert.equal(r.commit,A);assert.equal(r.sha256,AR.sha256(Buffer.from('一')));
-  assert.throws(()=>AR.makeRef(B,'a.txt',dir),/不是 origin\/main 的祖先/);
-  // 合併進 main 之後就可以
-  g('update-ref','refs/remotes/origin/main',B);assert.equal(AR.makeRef(B,'a.txt',dir).commit,B);
+  // 本 PR 較早的 commit（還沒合併進 main）可以
+  assert.equal(AR.makeRef(B,'a.txt',dir).commit,B);assert.equal(AR.isMainAncestor(B,dir),false,'B 還不是 main 的祖先（每週驗證才要求）');
+  // 反向：別的分支上的 commit（不在 HEAD 歷史裡）一律拒絕
+  assert.throws(()=>AR.makeRef(C,'a.txt',dir),/不是目前測試版本（HEAD）的祖先/);
+  assert.deepEqual(CH.headAncestry(fake(C,'三'),dir),[C],'證明鏈檢查要抓到不在 HEAD 歷史裡的 commit');
+  assert.deepEqual(CH.headAncestry(fake(B,'二'),dir),[],'本 PR 較早的 commit 通過');
+  // 切回 main（B 不在 HEAD 歷史裡）就拒絕
+  g('checkout','-q','main');assert.throws(()=>AR.makeRef(B,'a.txt',dir),/不是目前測試版本（HEAD）的祖先/);assert.deepEqual(CH.headAncestry(fake(B,'二'),dir),[B]);
   // 淺層 clone：判斷不了一律拒絕
   const sh=dir+'-shallow';cp.execFileSync('git',['clone','-q','--depth=1','--branch','main','file://'+dir,sh]);
   const gs=(...a)=>cp.execFileSync('git',a,{cwd:sh,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
-  gs('fetch','-q','--depth=1','origin','topic');gs('update-ref','refs/remotes/origin/main',gs('rev-parse','HEAD'));
-  assert.throws(()=>AR.makeRef(gs('rev-parse','FETCH_HEAD'),'a.txt',sh),/淺層 clone 判斷不了|不是 origin\/main 的祖先/);
+  gs('fetch','-q','--depth=1','origin','topic');
+  assert.throws(()=>AR.makeRef(gs('rev-parse','FETCH_HEAD'),'a.txt',sh),/淺層 clone 判斷不了|不是目前測試版本/);
+  assert.throws(()=>CH.headAncestry(fake(gs('rev-parse','FETCH_HEAD'),'四'),sh),/淺層 clone 判斷不了/);
   fs.rmSync(sh,{recursive:true,force:true});
  }finally{fs.rmSync(dir,{recursive:true,force:true})}
  // 命令列也一樣拒絕（結束碼 2）
  const r=cp.spawnSync(process.execPath,[path.join(ROOT,'tools/archive-ref.cjs'),'0'.repeat(40),'index.html'],{cwd:ROOT,encoding:'utf8'});
  assert.equal(r.status,2);assert.match(r.stderr,/archive-ref 拒絕/);
+});
+
+test('證明鏈引用的每個 commit 都是目前測試版本（HEAD）的祖先',t=>{
+ let bad;
+ try{bad=CH.headAncestry(ch)}catch(e){if(/淺層 clone 判斷不了|判斷不了/.test(e.message)&&!AG.inCI()){t.skip('未測試：'+e.message);return}throw e}
+ assert.deepEqual(bad,[],'這些 commit 不在目前測試版本的歷史裡');
 });
 
 test('每個 PR 要用的封存檔：測試檔用到的名稱都會被 archive-fetch --pr 抓到',()=>{
@@ -89,7 +106,9 @@ test('結構反向案例：舊檔寫回路徑、名稱兩種紀錄、子種子�
  assert.throws(()=>CH.structure(bad(c=>{c.紀錄[1].種類='drop'})),/子種子那一段前面沒有接對照組/);
  assert.throws(()=>CH.structure(bad(c=>{c.紀錄[3].舊基準=c.紀錄[0].舊基準})),/接不上/);
  assert.throws(()=>CH.structure(bad(c=>{delete c.紀錄[2].差異完整版})),/差異完整版/);
- assert.throws(()=>CH.structure(bad(c=>{delete c.紀錄.at(-1).函式效果差異完整版})),/函式效果差異完整版/);
+ /* v0.82.1 起最新一段（rain-until）沒有重記函式效果：改成刪「最後一個有函式效果差異的那一段」的完整版（原本最新一段就是它） */
+ assert.throws(()=>CH.structure(bad(c=>{delete c.紀錄.findLast(x=>x.函式效果差異).函式效果差異完整版})),/函式效果差異完整版/);
  assert.throws(()=>CH.structure(bad(c=>{c.紀錄.push(structuredClone(c.紀錄[4]))})),/combat-rule 只能用一次|接不上/);
  assert.throws(()=>CH.structure(bad(c=>{c.每個PR要用的封存檔.push('不存在/index.html')})),/不在 chain\.json/);
+ assert.throws(()=>CH.structure(bad(c=>{const x=structuredClone(c.紀錄.at(-1));c.紀錄.at(-1).新基準=x.舊基準;c.紀錄.push(x)})),/rain-until 只能用一次/);
 });

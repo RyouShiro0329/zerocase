@@ -91,13 +91,41 @@ const isNight=()=>!!G&&G.clock!=null&&periodOf(hourN())==='night';
 const timeTxt=()=>`第 ${dayN()} 天・${PERN[periodOf(hourN())]}`;
 // 粉筆天象：只讀遊戲時間，與地圖、章節、探索區域數無關。
 const WEATHER_LABEL={clear:'晴朗',cloudy:'多雲',rain:'下雨',thunder:'雷雨'};
+/* 天氣延續（主人 2026-12-07 定案，PROPOSAL_RAIN_WEATHER，docs/DESIGN.md「天氣與雨聲」）：
+   開局前 3 小時固定多雲；之後照這一局的種子排「乾段」「雨段」輪流，每段 6～12 遊戲小時（整點），第一段是乾是雨由種子決定。
+   雨段：約六成中間有一段 2～4 小時雷雨（不在雨段頭尾 1 小時內）。乾段：開頭 1～3 小時轉陰、下雨前 1～2 小時轉多雲，中間晴朗。
+   只讀 G.rid 與 G.clock，不存任何狀態：多人、讀檔、重播結果一致。天氣只影響雨聲、雷聲、天氣圖示，不影響戰鬥、事件與數值。 */
+const WX_OPEN=180;
+function wxHash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h}
+function weatherNatural(clock){
+  if(clock<WX_OPEN)return {kind:'cloudy',seg:-1,wet:false,start:0,end:WX_OPEN};
+  const rid=String(G&&G.rid||'zerocase'),r=k=>wxHash(rid+':wx:'+k);
+  let t=WX_OPEN,wet=r('first')%2===1;
+  for(let i=0;;i++){
+    const len=(6+r(i+':len')%7)*60;
+    if(clock<t+len){
+      const at=clock-t;let kind;
+      if(wet){
+        const th=r(i+':th')%10<6,thLen=(2+r(i+':thl')%3)*60,thAt=60+r(i+':tha')%((len-120-thLen)/60+1)*60;
+        kind=th&&at>=thAt&&at<thAt+thLen?'thunder':'rain';
+      }else{
+        const head=(1+r(i+':head')%3)*60,tail=(1+r(i+':tail')%2)*60;
+        kind=at<head||at>=len-tail?'cloudy':'clear';
+      }
+      return {kind,seg:i,wet,start:t,end:t+len};
+    }
+    t+=len;wet=!wet;
+  }
+}
 function weatherState(){
-  const slot=Math.floor(((G&&G.clock)||0)/180),override=G&&G.weatherOverride;
-  let kind='cloudy';
-  if(override&&override.until>absMin()&&WEATHER_LABEL[override.kind])kind=override.kind;
-  else if(G&&G.ev==='rain')kind='rain';
-  else if(slot>0){let seed=2166136261;for(const c of String(G&&G.rid||'zerocase')+':'+slot)seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0;kind=['clear','cloudy','cloudy','rain','rain','thunder'][seed%6]}
-  return {kind,label:WEATHER_LABEL[kind],rain:kind==='rain'||kind==='thunder',key:(G&&G.rid||'')+':'+slot+':'+kind+':'+(override&&override.until||0)};
+  const clock=(G&&G.clock)||0,nat=weatherNatural(clock),override=G&&G.weatherOverride,rid=(G&&G.rid)||'';
+  let kind=nat.kind,key=rid+':'+nat.seg+':'+kind;
+  const natRain=kind==='rain'||kind==='thunder';
+  const now=absMin(),ov=override&&WEATHER_LABEL[override.kind]?override:null;
+  if(ov&&ov.until>now){/* 事件雨不把自然的雷雨蓋成普通雨；其他覆蓋照原樣 */if(!(ov.kind==='rain'&&natRain)){kind=ov.kind;key=rid+':ov:'+ov.until+':'+kind}}
+  else if(G&&G.ev==='rain'&&!natRain){kind='rain';key=rid+':ev:'+kind}
+  else if(ov&&ov.kind==='rain'&&now<ov.until+120&&kind==='clear'){/* 事件雨停了、自然天氣是晴：先多雲 2 小時再放晴 */kind='cloudy';key=rid+':ov:'+ov.until+':'+kind}
+  return {kind,label:WEATHER_LABEL[kind],rain:kind==='rain'||kind==='thunder',key};
 }
 function weatherMarkup(){const w=weatherState(),night=!!G&&periodOf(hourN())==='night',paths={moon:'<path d="M14 4a7.5 7.5 0 1 0 6 11A7.5 7.5 0 0 1 14 4Z"/><path d="M5 4v3 M3.5 5.5h3"/>',clear:'<circle cx="12" cy="10" r="4"/><path d="M12 2v2 M12 16v2 M4 10H2 M20 10h2 M5 3l2 2 M17 15l2 2 M5 17l2-2 M17 5l2-2"/>',cloudy:'<path d="M5 15h14a4 4 0 0 0 0-8 6 6 0 0 0-11-2 5 5 0 0 0-3 10Z"/>',rain:'<path d="M4 12h16a3 3 0 0 0 0-6 6 6 0 0 0-11-2 4 4 0 0 0-5 8Z M7 16l-2 4 M13 16l-2 4 M19 16l-2 4"/>',thunder:'<path d="M4 11h16a3 3 0 0 0 0-6 6 6 0 0 0-11-2 4 4 0 0 0-5 8Z M13 12l-4 6h4l-2 5 7-8h-5Z"/>'};return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[w.kind==='clear'&&night?'moon':w.kind]}</svg><span>${w.label}</span>`}
 function skyClockState(){
@@ -356,7 +384,7 @@ async function enterNode(id){
   dkPrep(N[id]&&N[id].L);
   if(N[id]&&N[id].xpm)id=xpGen(N[id].L);/* v0.63.0 起：真的走進去才決定下一個情境（v0.64.0 每一層各有一個記號節點） */
   for(let n=0;n<16;n++){if(!rtSkip(id))break;if(N[id].sr&&srLeft(id))out('時間不多了，沒辦法每一間都翻。該往前走了。','rule');id=N[id].next}
-  AUDIO_MOVING=true;stopAmbience();
+  AUDIO_MOVING=true;syncAmbience();/* 2026-12-07：移動中雨聲不停、綁定節點的聲音照停、遠雷播完（ambientSpec） */
   if(END[id])return ending(id);
   const from=G.node;
   const nd=N[id];if(!nd){console.error('no node',id);return}
