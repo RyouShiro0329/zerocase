@@ -117,6 +117,8 @@ function main(argv){
  rows.push({id:'M00',說明:'沒有竄改',段:'全部',舊:base[0]?'失敗：'+base[0]:'通過',新:base[1]?'失敗：'+base[1]:'通過',ok:!base[0]&&!base[1]});
  for(const [i,c] of ch.紀錄.entries()){
   const oc=oldChain.紀錄[i];
+  // 3ff8fcd 之後新增的段（v0.82.1 rain-until 起）沒有舊檢查可以對照：只跑新檢查，竄改必須全部擋下
+  if(!oc){for(const r of mutateNew(c,NS))rows.push({id:r.id,說明:r.說明,段:`第 ${i+1} 段（${c.種類||'drop'}）`,舊:'—（3ff8fcd 之後新增）',新:r.訊息?'擋下':'沒擋下',ok:!!r.訊息,新訊息:r.訊息});continue}
   for(const m of CASES){
    if(c[m.role]===undefined)continue;
    const nk=AG.isRef(c[m.role])?c[m.role].名稱:c[m.role],ok=oc[m.role];

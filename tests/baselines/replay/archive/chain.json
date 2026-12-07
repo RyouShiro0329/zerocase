@@ -1,6 +1,6 @@
 {
  "說明": "重播基準重記紀錄（主人 2026-12-01 定案：舊基準不覆蓋、另外保留；重記只限差異已逐項解釋清楚的情況）。每一段：舊基準＋差異說明（tools/replay-diff.cjs 產生）＋新基準，tests/replay.test.cjs 檢查三者的總雜湊接得上。下一次重記時，把最後一段的「新基準」改成封存後的路徑，再加一段。 每一段的「種類」：沒寫＝拿掉看不到的選項（drop）；ev-id＝事件編號換成代號；seed＝事件子種子改用代號（同一份遊戲，對照組對正式版）；drop-field＝遊戲狀態 G 少了幾個沒有用的欄位（逐步拿掉後相同）。函式效果基準（fn-effects.json）只有在某一段寫了「函式效果舊基準／函式效果差異」時才重記過，同樣要接得上。 combat-rule＝v0.76.0 骰子與連擊規則（只適用 v0.76.0，「適用版本」綁定，以後不能沿用）：新版裝記錄鉤子逐步記下實際觸發的規則；每一步相同、或只差死掉的敵人血量是負數（換回 0 後相同），第一個實質差異的那一步新版必須實際觸發第 2、3、4 條。",
- "封存做法": "2026-12-07 起（主人定案，HANDOFF T-013）：舊基準、舊成品不再複製進倉庫，改記 git 紀錄 {名稱, commit, 路徑, sha256}；commit 必須是 origin/main 的祖先（tools/archive-ref.cjs 產生紀錄時拒絕，每週排程逐一檢查）。測試用 tests/helpers/archive-git.cjs 取出並先驗 SHA-256，不符就失敗；CI 先跑 node tools/archive-fetch.cjs 只抓被引用的那幾個 commit。名稱是原本封存的資料夾路徑（archive/ 底下）。差異說明檔瘦身（tools/archive-slim.cjs：只存不同的步驟和總雜湊），瘦身前的完整版記在每段的「差異完整版」「函式效果差異完整版」。每個 PR 檢查整條鏈的結構和最新一段；每週排程（tests/archive-chain-full.cjs）檢查每一段、瘦身檔＝從完整版推出來的、每個 commit 都是 main 的祖先。",
+ "封存做法": "2026-12-07 起（主人定案，HANDOFF T-013）：舊基準、舊成品不再複製進倉庫，改記 git 紀錄 {名稱, commit, 路徑, sha256}；commit 必須是目前測試版本（HEAD）的祖先（tools/archive-ref.cjs 產生紀錄時拒絕、每個 PR 檢查；2026-12-07 主人改，可以引用本 PR 較早的 commit），每週排程照舊逐一確認是 origin/main 的祖先。測試用 tests/helpers/archive-git.cjs 取出並先驗 SHA-256，不符就失敗；CI 先跑 node tools/archive-fetch.cjs 只抓被引用的那幾個 commit。名稱是原本封存的資料夾路徑（archive/ 底下）。差異說明檔瘦身（tools/archive-slim.cjs：只存不同的步驟和總雜湊），瘦身前的完整版記在每段的「差異完整版」「函式效果差異完整版」。每個 PR 檢查整條鏈的結構和最新一段；每週排程（tests/archive-chain-full.cjs）檢查每一段、瘦身檔＝從完整版推出來的、每個 commit 都是 main 的祖先。",
  "每個PR要用的封存檔": [
   "v0.75.11/fn-effects.json",
   "v0.76.0/index.html",
@@ -205,7 +205,12 @@
     "路徑": "tests/baselines/replay/archive/v0.78.0-window301-diff.json",
     "sha256": "c33e60ba615d970a80c0be8cb9e575c386125e24844848dce6538b0d13408aaf"
    },
-   "新基準": "replay.json",
+   "新基準": {
+    "名稱": "v0.82.0/replay.json",
+    "commit": "d2c5253e9f838850e907be5942cbfe67def1f2c4",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "17902ee9114337a9588138bf7054468457e1312b960772062dc8050d647a879a"
+   },
    "舊成品": {
     "名稱": "v0.77.0/index.html",
     "commit": "8b1a7ad7274fbc4d626960bdec7d0a5a8a3a30e4",
@@ -232,6 +237,37 @@
     "sha256": "e7d11b514448b3bb1da58f3fb2575ddb94002e0b84cdf797ed0c3189e106350e"
    },
    "函式效果新基準": "fn-effects.json"
+  },
+  {
+   "原因": "v0.82.1 雨聲與天氣延續（主人 2026-12-07 定案，Claude 專案 zerocase/PROPOSAL_RAIN_WEATHER.md，D-A 事件雨 6 小時）：事件雨 beginRainAudio 從 90 分鐘改成 360 分鐘，存檔 G.weatherOverride.until 晚 270 分鐘結束；自然天氣改成乾段、雨段輪流，但天氣不寫進存檔（暫存副本把自然天氣全改成下雨，30 組逐步相同）。舊版 v0.82.0 對新版 v0.82.1 各跑一次 30 組重播（tools/replay-diff.cjs --kind rain-until）：24 組完全相同；第 13、14、21、23、24、25 組步數相同，共 1390 步只差事件雨的 until 晚 270 分鐘（加 270 後雜湊完全相同），動作、其他遊戲狀態、全部敘事文字、畫面選項都相同。函式效果基準沒有變。差異完整版放在本 PR 較早的 commit（主人 D-B：引用的 commit 必須是目前測試版本的祖先，每週驗證照舊要求是 main 的祖先）。",
+   "種類": "rain-until",
+   "適用版本": "v0.82.1",
+   "舊基準": {
+    "名稱": "v0.82.0/replay.json",
+    "commit": "d2c5253e9f838850e907be5942cbfe67def1f2c4",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "17902ee9114337a9588138bf7054468457e1312b960772062dc8050d647a879a"
+   },
+   "差異": "archive/v0.82.1-rain-until-diff.json",
+   "差異完整版": {
+    "名稱": "完整版/v0.82.1-rain-until-diff.json",
+    "commit": "64efd299b72cbc72590b75f59b942bc26575580b",
+    "路徑": "tests/baselines/replay/archive/v0.82.1-rain-until-diff.json",
+    "sha256": "1bbae564cadaee89ba6aecaa20b1a68c4f222c4e26997de7505470ddb08a5cf6"
+   },
+   "新基準": "replay.json",
+   "舊成品": {
+    "名稱": "v0.82.0/index.html",
+    "commit": "f637b66e7e8e46b1a7f45b1b1923100d6ee6aaf8",
+    "路徑": "index.html",
+    "sha256": "5cf29cbe14b623ff260fa9f18072a80a63493cefd40f184ea2cecea2fbfcebd5"
+   },
+   "新成品": {
+    "名稱": "v0.82.1/index.html",
+    "commit": "64efd299b72cbc72590b75f59b942bc26575580b",
+    "路徑": "index.html",
+    "sha256": "1b8974d61c727f3fc36d968c42b2402dcf43705c905dee9e2d60f6f2e10b9e70"
+   }
   }
  ],
  "其他封存檔": {

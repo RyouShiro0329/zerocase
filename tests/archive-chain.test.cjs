@@ -106,7 +106,9 @@ test('結構反向案例：舊檔寫回路徑、名稱兩種紀錄、子種子�
  assert.throws(()=>CH.structure(bad(c=>{c.紀錄[1].種類='drop'})),/子種子那一段前面沒有接對照組/);
  assert.throws(()=>CH.structure(bad(c=>{c.紀錄[3].舊基準=c.紀錄[0].舊基準})),/接不上/);
  assert.throws(()=>CH.structure(bad(c=>{delete c.紀錄[2].差異完整版})),/差異完整版/);
- assert.throws(()=>CH.structure(bad(c=>{delete c.紀錄.at(-1).函式效果差異完整版})),/函式效果差異完整版/);
+ /* v0.82.1 起最新一段（rain-until）沒有重記函式效果：改成刪「最後一個有函式效果差異的那一段」的完整版（原本最新一段就是它） */
+ assert.throws(()=>CH.structure(bad(c=>{delete c.紀錄.findLast(x=>x.函式效果差異).函式效果差異完整版})),/函式效果差異完整版/);
  assert.throws(()=>CH.structure(bad(c=>{c.紀錄.push(structuredClone(c.紀錄[4]))})),/combat-rule 只能用一次|接不上/);
  assert.throws(()=>CH.structure(bad(c=>{c.每個PR要用的封存檔.push('不存在/index.html')})),/不在 chain\.json/);
+ assert.throws(()=>CH.structure(bad(c=>{const x=structuredClone(c.紀錄.at(-1));c.紀錄.at(-1).新基準=x.舊基準;c.紀錄.push(x)})),/rain-until 只能用一次/);
 });
