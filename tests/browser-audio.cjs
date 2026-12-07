@@ -36,7 +36,8 @@ const TAP=()=>{const oc=AudioNode.prototype.connect;window.__qaPeak=0;window.__q
   const ld=await p.evaluate(async()=>{const t=performance.now();await loadSounds();await loadArrowSound();return {ms:Math.round(performance.now()-t),st:soundStatus(),files:SFILES.length,ac:AC&&AC.state,sr:AC&&AC.sampleRate}});
   detail.load=ld;
   // A01 每個檔案：長度、峰值、頭尾空白
-  const fa=await p.evaluate(TH=>{const o={};for(const [k,B] of Object.entries(BUF)){let pk=0,first=-1,last=-1;for(let c=0;c<B.numberOfChannels;c++){const d=B.getChannelData(c);for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>pk)pk=v;if(v>TH){if(first<0||i<first)first=i;if(i>last)last=i}}}
+  // v0.82.0（主人 2026-12-07 T-014）：長音效不常駐（一本 80 MB 預算），改成逐個當場解碼、馬上量，量完可能被淘汰；量的內容不變
+  const fa=await p.evaluate(async TH=>{const o={};for(const k of [...SFILES,'crossbowshot']){const B=BUF[k]||await ZC_ASSET_LOADER.sound(k,1);if(!B)continue;let pk=0,first=-1,last=-1;for(let c=0;c<B.numberOfChannels;c++){const d=B.getChannelData(c);for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>pk)pk=v;if(v>TH){if(first<0||i<first)first=i;if(i>last)last=i}}}
    o[k]={dur:+B.duration.toFixed(3),peakDb:pk>0?+(20*Math.log10(pk)).toFixed(1):-999,lead:first<0?null:+(first/B.sampleRate).toFixed(3),tail:last<0?null:+(B.duration-last/B.sampleRate).toFixed(3)}}return o},SILENT);
   detail.files=fa;const names=Object.keys(fa);
   const bad1=names.filter(k=>!(fa[k].dur>0)||fa[k].peakDb<=20*Math.log10(SILENT));

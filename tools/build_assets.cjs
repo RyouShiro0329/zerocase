@@ -4,10 +4,12 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const root=path.resolve(__dirname,'..');
 const {buildHtml,checkBuild,writeBuild}=require('./build.cjs');
 const {scan}=require('../tests/helpers/assets.cjs');
+const {decodedOf,readRecord}=require('./decoded-size.cjs');
 
 function computeAssets(){
   const scanned=scan(root);
   if(!scanned.ok)throw Error(JSON.stringify({missing:scanned.missing,unknown:scanned.unknownKeys}));
+  const record=readRecord();
   return scanned.files.filter(p=>/\.(webp|png|jpe?g|svg|mp3|ogg|wav|woff2?)$/.test(p)).sort().map(url=>{
     const data=fs.readFileSync(path.join(root,url));
     const type=/sfx\/bgm/.test(url)?'media':url.startsWith('sfx/')?'audio':url.startsWith('fonts/')?'font':'image';
@@ -19,6 +21,9 @@ function computeAssets(){
       hash:crypto.createHash('sha256').update(data).digest('hex'),
       size:data.length
     };
+  }).map(row=>{
+    // v0.82.0（T-014）：解碼後大小（圖片讀檔頭、音效讀 tools/assets-decoded.json 的實測紀錄），載入器用來算預算與分常駐短音效
+    const decoded=decodedOf(row,record);return decoded==null?row:{...row,decoded};
   });
 }
 

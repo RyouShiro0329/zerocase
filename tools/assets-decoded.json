@@ -1,0 +1,475 @@
+{
+ "schema": 1,
+ "sampleRate": 48000,
+ "note": "tools/measure-decoded.cjs 用 Chromium 實測；解碼後位元組＝frames×channels×4",
+ "audio": {
+  "sfx/beretta.mp3": {
+   "hash": "e8ac433a9a79ef1c5a5f1a6dc391c8a2382c72a92c0f675aac39acd251234665",
+   "decoded": 346068,
+   "frames": 86517,
+   "channels": 1
+  },
+  "sfx/berettaReload.mp3": {
+   "hash": "595f1449d61d5dea101c5dc775b125b2384189d4b2eb8f7744a7f07c9c8e6b2e",
+   "decoded": 426316,
+   "frames": 106579,
+   "channels": 1
+  },
+  "sfx/bhit.mp3": {
+   "hash": "f44a1ce2fe574fda4e58f67f5fe3ce9e878c75f2c53a1eebb6b11b5f816ebab1",
+   "decoded": 57600,
+   "frames": 14400,
+   "channels": 1
+  },
+  "sfx/bite.mp3": {
+   "hash": "58af2ebd7e1dc5f17099d72eb9d7d28efe4e86793384199d082f5e90a9da13f9",
+   "decoded": 211200,
+   "frames": 52800,
+   "channels": 1
+  },
+  "sfx/bolt.mp3": {
+   "hash": "01c58570613e70dd2fde80a6cf1acc1b4449b7601f6b58c359cd94d68f0f627f",
+   "decoded": 825600,
+   "frames": 103200,
+   "channels": 2
+  },
+  "sfx/bowdraw.mp3": {
+   "hash": "fb43ae506dc8428adca4447ad322e18747343468c072a1c1a73d0f7159f2db63",
+   "decoded": 557456,
+   "frames": 69682,
+   "channels": 2
+  },
+  "sfx/bowimpact.mp3": {
+   "hash": "3b3265d12d61ef4797bc596a6d3aa51dc63edae99154eadc8b04e0ca1a03bef2",
+   "decoded": 358160,
+   "frames": 44770,
+   "channels": 2
+  },
+  "sfx/casing.mp3": {
+   "hash": "6143a207b94bce6cf2a08e69ddbbca08f5502cdc0429ec9b3be13da43f77fa89",
+   "decoded": 53760,
+   "frames": 13440,
+   "channels": 1
+  },
+  "sfx/claw.mp3": {
+   "hash": "20531f5806c5f2e49f006f8e354da856ee7c284b17a92419f33c546468ebb87b",
+   "decoded": 580608,
+   "frames": 145152,
+   "channels": 1
+  },
+  "sfx/click.mp3": {
+   "hash": "d60db00bf3e6b58bb9d46d2cffb164d89ea8e9ce2cdc84c8b2d1df69b6eb9294",
+   "decoded": 67300,
+   "frames": 16825,
+   "channels": 1
+  },
+  "sfx/crossbowshot.wav": {
+   "hash": "2eb69134e1b5959e582ef2c1160607f5c5cc7ba2cbc69f49d2691ca24bc2210c",
+   "decoded": 63360,
+   "frames": 15840,
+   "channels": 1
+  },
+  "sfx/death.mp3": {
+   "hash": "2599a596248398f43419ddb28d536fa402b9908bc4cd29947ab032e278646825",
+   "decoded": 487460,
+   "frames": 121865,
+   "channels": 1
+  },
+  "sfx/doorclose.mp3": {
+   "hash": "e48cd9580687d861e559b51a00c933e5d8ecddfb36a58ada1ee2568a927fc22b",
+   "decoded": 120576,
+   "frames": 30144,
+   "channels": 1
+  },
+  "sfx/dooropen.mp3": {
+   "hash": "4babd809c104000bd40f01238c3361cc738a058c3370e1e510447a436e84fc45",
+   "decoded": 111360,
+   "frames": 27840,
+   "channels": 1
+  },
+  "sfx/drawer.mp3": {
+   "hash": "4ee03cb4053b62d2337d151745da9d1268fa684e0ddc8abb1a109730dcdd2ab5",
+   "decoded": 170496,
+   "frames": 42624,
+   "channels": 1
+  },
+  "sfx/dryfire.mp3": {
+   "hash": "1efaf07efbb90cbe09e95ff0fdcc836f3b8827e8ab7b457fd218b05b748f27d0",
+   "decoded": 55052,
+   "frames": 13763,
+   "channels": 1
+  },
+  "sfx/equip.mp3": {
+   "hash": "b791ec510a507c1370dd21728f97af8df575b76975cf9c097ababebf22064681",
+   "decoded": 201600,
+   "frames": 50400,
+   "channels": 1
+  },
+  "sfx/fal.mp3": {
+   "hash": "600e63d5969c35cf3439a28f8ded40b092dd1318a7af56b6fee03467deb9cd23",
+   "decoded": 677496,
+   "frames": 84687,
+   "channels": 2
+  },
+  "sfx/falReload.mp3": {
+   "hash": "98fecad635971e44606c69b39317aa6ce41620922c1b8afe519c695d11f4fcee",
+   "decoded": 359012,
+   "frames": 89753,
+   "channels": 1
+  },
+  "sfx/firealarm.mp3": {
+   "hash": "52bdd5bf762ef3863c090ec3a24138e3f705cb12c0f0fce3b1e7129254802992",
+   "decoded": 3532800,
+   "frames": 441600,
+   "channels": 2
+  },
+  "sfx/fist.mp3": {
+   "hash": "e820c711f82a67c246ac299338c8248fa838a7f5626f12b9733fef21fc98939f",
+   "decoded": 150464,
+   "frames": 37616,
+   "channels": 1
+  },
+  "sfx/fumble.wav": {
+   "hash": "27cf6e4c0f3c2028be379046005919aac5ec1f6ae7f4ea56210742caea53445b",
+   "decoded": 217728,
+   "frames": 27216,
+   "channels": 2
+  },
+  "sfx/genloop.mp3": {
+   "hash": "e0005f5dd5963d860e0228cae59702350cdee543b5f1619aeaac6b1499f45509",
+   "decoded": 6912000,
+   "frames": 864000,
+   "channels": 2
+  },
+  "sfx/genloop.ogg": {
+   "hash": "3ff3b65413aa30bbc5123eee93152fd2cbcfe4be75523dc5078ff3a0b2f23fee",
+   "decoded": 6912000,
+   "frames": 864000,
+   "channels": 2
+  },
+  "sfx/genstart.mp3": {
+   "hash": "128c6e0443875dbd352e8b7c4c4f281b40917cbbd4138a6d6d53893573c3bf8d",
+   "decoded": 2880000,
+   "frames": 360000,
+   "channels": 2
+  },
+  "sfx/glassbreak.mp3": {
+   "hash": "639ea424ccdf35f5766f2b3cb4f806e7660377438499084a2dc00b259406eec0",
+   "decoded": 882728,
+   "frames": 110341,
+   "channels": 2
+  },
+  "sfx/glassstep.mp3": {
+   "hash": "cc8a6a0bf5135b846bc6cf99f8ce8976e71e3b1350a6bbe0df72467207996314",
+   "decoded": 960000,
+   "frames": 120000,
+   "channels": 2
+  },
+  "sfx/headshot.mp3": {
+   "hash": "c65fc21a8f1ef3b337c7ab165af1164a133b10dee2b9286e3b058e0076009e0e",
+   "decoded": 336000,
+   "frames": 84000,
+   "channels": 1
+  },
+  "sfx/heal.mp3": {
+   "hash": "57d94f2b20c0912754490e29c99ee715e763b55ce5cf851b6c199f1506969464",
+   "decoded": 129840,
+   "frames": 32460,
+   "channels": 1
+  },
+  "sfx/knife.mp3": {
+   "hash": "a181304db270e9cb6408269c19810b30819beab69d5c75f0e383e87ac1c1e4c9",
+   "decoded": 188928,
+   "frames": 47232,
+   "channels": 1
+  },
+  "sfx/m500.mp3": {
+   "hash": "534f47e99657c7aee2d288169dce4ac168e1a9c81fbe99e3b9502883ea61dbc2",
+   "decoded": 243632,
+   "frames": 60908,
+   "channels": 1
+  },
+  "sfx/mimpact.mp3": {
+   "hash": "77a53960f0454e873236f0d03d1b7bf1da7aae4b9a33d38a0207342bf8f29ec9",
+   "decoded": 973440,
+   "frames": 243360,
+   "channels": 1
+  },
+  "sfx/miss.wav": {
+   "hash": "c16b610a602650f4e88f7fc095231605fe9ca66d2efeb7cfe450a4120327c0bd",
+   "decoded": 106304,
+   "frames": 13288,
+   "channels": 2
+  },
+  "sfx/mp5.mp3": {
+   "hash": "05be5a0b7becc38fa179dfac13975fe9e637b6893d51d8df6818b23be7b69c22",
+   "decoded": 1078272,
+   "frames": 134784,
+   "channels": 2
+  },
+  "sfx/mp5Reload.mp3": {
+   "hash": "1981a07aff6b4a4cba44214c62803e052a79fa27c6439310a5d89d043ec78da0",
+   "decoded": 1013760,
+   "frames": 126720,
+   "channels": 2
+  },
+  "sfx/mthrow.mp3": {
+   "hash": "a1a260a0211fcbc21c7ebb3d910e0aa468b1a3bdb03d70e11bfb5e28fea30c29",
+   "decoded": 432000,
+   "frames": 108000,
+   "channels": 1
+  },
+  "sfx/ng.wav": {
+   "hash": "46e31b292c877ba30bb2c30cc22a9c70fcbf01b7485d9580d0ea0f80f3eea587",
+   "decoded": 172800,
+   "frames": 21600,
+   "channels": 2
+  },
+  "sfx/pickup.mp3": {
+   "hash": "dd2a6634e325fdbe11bbd6f75cc26621db5f4428ee0cc3ab95f36155fc41b488",
+   "decoded": 101376,
+   "frames": 25344,
+   "channels": 1
+  },
+  "sfx/piercehit.mp3": {
+   "hash": "08d10f87f121ed2b7d5c154cd5a8cc3c7fd654d732181def3887434256f4ea81",
+   "decoded": 384000,
+   "frames": 48000,
+   "channels": 2
+  },
+  "sfx/pill.mp3": {
+   "hash": "7d4962526ed5a3f0145717d9bd9af133f7f6d574cc08c9316bca7d836eb5fb68",
+   "decoded": 333364,
+   "frames": 83341,
+   "channels": 1
+  },
+  "sfx/pumpmix.mp3": {
+   "hash": "67cb67a9429612d8a180c3e66bde192f0d0c6ee5d60100eae97700024177a2bb",
+   "decoded": 4416000,
+   "frames": 552000,
+   "channels": 2
+  },
+  "sfx/pumpstop.mp3": {
+   "hash": "2a8660e3481166ecf0944d26de1cb7b7ec88139cfe91883430df26a8e9685f89",
+   "decoded": 2112000,
+   "frames": 264000,
+   "channels": 2
+  },
+  "sfx/radio02.mp3": {
+   "hash": "3555f22c8c764d2eb0de0d62db5aee85f7e8521b1557bbc683f67bfb608e37d4",
+   "decoded": 791416,
+   "frames": 98927,
+   "channels": 2
+  },
+  "sfx/radio23.mp3": {
+   "hash": "919b33e2c4380ad1b14a7ef7a6be163b5aba75744944353db48624bf53704348",
+   "decoded": 760696,
+   "frames": 95087,
+   "channels": 2
+  },
+  "sfx/radio24.mp3": {
+   "hash": "69a8591a9189c49035f30fb0f9cf76ccdcada95444d7cca68cfa710b601ed706",
+   "decoded": 737280,
+   "frames": 92160,
+   "channels": 2
+  },
+  "sfx/radiostatic.mp3": {
+   "hash": "d2b2e31f81ccb98c9b45c6886e070798c8c19a27281d296e80a73ac0d323133a",
+   "decoded": 576000,
+   "frames": 72000,
+   "channels": 2
+  },
+  "sfx/rain_indoor_loop.mp3": {
+   "hash": "49cd618fc9809154f3a5b7b11ac9059f97269548586d90a9c4679b6ee053e908",
+   "decoded": 12556808,
+   "frames": 1569601,
+   "channels": 2
+  },
+  "sfx/rain_indoor_loop.ogg": {
+   "hash": "68292fd1df5d00ed328095ed09f60e58c409e0aba314a31b3037544962065d6f",
+   "decoded": 12556808,
+   "frames": 1569601,
+   "channels": 2
+  },
+  "sfx/rain_outdoor_loop.mp3": {
+   "hash": "cf01289e441e088c2e712b4dc8d28953fd72652e295c475e69802ee660afd52f",
+   "decoded": 12556808,
+   "frames": 1569601,
+   "channels": 2
+  },
+  "sfx/rain_outdoor_loop.ogg": {
+   "hash": "a29eb5f2fa4836170b401e08463757860d70515de43ebf3fa905788ae21b3022",
+   "decoded": 12556808,
+   "frames": 1569601,
+   "channels": 2
+  },
+  "sfx/revclose.mp3": {
+   "hash": "35ee75e596c77525e3db6dc1344c828bf634bcadabf7d333bbe6b853ef441976",
+   "decoded": 19292,
+   "frames": 4823,
+   "channels": 1
+  },
+  "sfx/reveject.mp3": {
+   "hash": "9200def291409e67cdf8492101cd762adb39f52517f70ec4c9cab7c43de40ada",
+   "decoded": 188956,
+   "frames": 47239,
+   "channels": 1
+  },
+  "sfx/revolver.mp3": {
+   "hash": "bc3ce62108d69addcb4f3e474086bc5556ba3bfedff9eb893438d0446d839a2b",
+   "decoded": 479232,
+   "frames": 119808,
+   "channels": 1
+  },
+  "sfx/revolverCock.mp3": {
+   "hash": "1c76b0d94c6b6cbe077ad20543788ca2c651baeca46c3434034275bb3a4a018d",
+   "decoded": 460800,
+   "frames": 115200,
+   "channels": 1
+  },
+  "sfx/revopen.mp3": {
+   "hash": "cc1f8497a6543c1233a8c3ec578815d59219df0ebfc2c96a749cadaee78e403d",
+   "decoded": 72044,
+   "frames": 18011,
+   "channels": 1
+  },
+  "sfx/revshell.mp3": {
+   "hash": "4cc407050526399cdbfd053d6dd7b7d245615f07c170007fb62ff79adcb21d2b",
+   "decoded": 76636,
+   "frames": 19159,
+   "channels": 1
+  },
+  "sfx/rifle.mp3": {
+   "hash": "2d0f03b402c423fca443cd0aa5096e7f027c730bf685de7377274df24c16dce5",
+   "decoded": 648960,
+   "frames": 81120,
+   "channels": 2
+  },
+  "sfx/rummage.mp3": {
+   "hash": "e394fce197e192f9dc97acf4690198ea20c15a48e19ec9b2dedad28dd6197db3",
+   "decoded": 489600,
+   "frames": 122400,
+   "channels": 1
+  },
+  "sfx/sgclose.mp3": {
+   "hash": "27d7c27bd05a6d286cb91fc1f529b7a631ff72f7d38e99b2ee3b86bd3d9be1a0",
+   "decoded": 55168,
+   "frames": 13792,
+   "channels": 1
+  },
+  "sfx/sgopen.mp3": {
+   "hash": "04f75c6520cd90d688df140a834b6cc4b74c72adfac1750d4e1525b3702c8961",
+   "decoded": 60184,
+   "frames": 15046,
+   "channels": 1
+  },
+  "sfx/sgpump.mp3": {
+   "hash": "a05caeaf13def588e733bd02884c0c8dd7015fc15e45045721dc2808fb27e958",
+   "decoded": 125384,
+   "frames": 31346,
+   "channels": 1
+  },
+  "sfx/sgshell.mp3": {
+   "hash": "d471e8deeaafd4e6eaa1ae1b9d0ecf97574fb542ca2ccf3cf544e14833942ff6",
+   "decoded": 80248,
+   "frames": 20062,
+   "channels": 1
+  },
+  "sfx/sgshellbr.mp3": {
+   "hash": "1482dd6df1d41a61bf5aaadfea6d6c90780b6d502d6cb6dce025a344749e13e6",
+   "decoded": 120372,
+   "frames": 30093,
+   "channels": 1
+  },
+  "sfx/shotgun.mp3": {
+   "hash": "d277f8642795240cc42e3320057603603e75ff2dbff516935f5ebe495f6975f4",
+   "decoded": 755712,
+   "frames": 94464,
+   "channels": 2
+  },
+  "sfx/smash.mp3": {
+   "hash": "fefa4e46931984f4c280c74781172108a542b0dc4d51609287f0826a9387b279",
+   "decoded": 312960,
+   "frames": 78240,
+   "channels": 1
+  },
+  "sfx/spit.mp3": {
+   "hash": "a26afe95a6c730ae2285cb0452ecf43de6b378ac49241ae604077a88d4526024",
+   "decoded": 345600,
+   "frames": 86400,
+   "channels": 1
+  },
+  "sfx/splat.mp3": {
+   "hash": "c0802d7487dcb445cb6f5722d4f522f5d6d6ad3edcff9d4daa3d081178a0acf5",
+   "decoded": 355200,
+   "frames": 88800,
+   "channels": 1
+  },
+  "sfx/squish.mp3": {
+   "hash": "7f333d4160251592255f2a94484d80a6cc58ff64f471e902242696f9bb47fb3f",
+   "decoded": 105600,
+   "frames": 26400,
+   "channels": 1
+  },
+  "sfx/stairs.mp3": {
+   "hash": "0518e99cb622dd7cfd7477a207fe2677f34f95041c20714e7978d6f9dfd1babb",
+   "decoded": 672000,
+   "frames": 168000,
+   "channels": 1
+  },
+  "sfx/step.mp3": {
+   "hash": "de399cb5d2e9c5813050bef91fea8feaf37b3f1f7eb4a8c9bb14dc54b44f062f",
+   "decoded": 80248,
+   "frames": 20062,
+   "channels": 1
+  },
+  "sfx/thud.mp3": {
+   "hash": "44a36f9623112f5b021dfc523d3d9624e39b9dcfac18ef9f00799368b0911ba6",
+   "decoded": 220884,
+   "frames": 55221,
+   "channels": 1
+  },
+  "sfx/thunder_distant_01.mp3": {
+   "hash": "1c898f02db6978975242b59442f29fc4bef0b25cdb1f08d5f951fcbf988d2767",
+   "decoded": 5760000,
+   "frames": 720000,
+   "channels": 2
+  },
+  "sfx/thunder_distant_02.mp3": {
+   "hash": "db707bb3dd9e186844e3d89f3dabfba7cca9563e7091d86bd51bc8ac81d1e0b6",
+   "decoded": 6528000,
+   "frames": 816000,
+   "channels": 2
+  },
+  "sfx/waterpipe.mp3": {
+   "hash": "d80fed255f3c49b59075c0adcbffac8ea8a1f6990680894064ab865af24dd2e3",
+   "decoded": 4416000,
+   "frames": 552000,
+   "channels": 2
+  },
+  "sfx/woodimpact.mp3": {
+   "hash": "7f45fdc49458ed1f6e14a16de34558443979a6920c65c621d9c5eacdc6dc3e30",
+   "decoded": 192000,
+   "frames": 48000,
+   "channels": 1
+  },
+  "sfx/woodknock.mp3": {
+   "hash": "196cde9ec7085345aa650d2348cf8356061821f0d2e287b6a6db4c6ba368c1ef",
+   "decoded": 441364,
+   "frames": 110341,
+   "channels": 1
+  },
+  "sfx/zipper.mp3": {
+   "hash": "938aaf102d72b2aea911283a92086a7cee40288690338a559b2470086070226e",
+   "decoded": 437760,
+   "frames": 109440,
+   "channels": 1
+  },
+  "sfx/zstep.mp3": {
+   "hash": "24a7e7d9c250ddcabbae0599aca3273468af705dadffbe86f3d0047f08fe4f70",
+   "decoded": 135620,
+   "frames": 33905,
+   "channels": 1
+  }
+ }
+}

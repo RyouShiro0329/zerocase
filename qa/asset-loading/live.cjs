@@ -14,7 +14,7 @@ let browser;
  report.checks.push('正式站 HTML、素材索引及 SW 雜湊一致');
  browser=await chromium.launch();const c=await browser.newContext({viewport:{width:844,height:390},hasTouch:true});
  const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));
- async function enter(){await p.locator('#gateNo').tap();await p.waitForFunction(()=>document.querySelector('#zc-asset-panel').hidden,null,{timeout:40000});await p.evaluate(async()=>{await loadSounds();await loadArrowSound()});await p.waitForFunction(()=>SFILES.every(n=>BUF[n]),null,{timeout:120000})}
+ async function enter(){await p.locator('#gateNo').tap();await p.waitForFunction(()=>document.querySelector('#zc-asset-panel').hidden,null,{timeout:40000});await p.evaluate(async()=>{await loadSounds();await loadArrowSound()});await p.waitForFunction(()=>ZC_ASSET_LOADER.shortSounds().every(n=>BUF[n]),null,{timeout:120000})}/* v0.82.0（T-014）：loadSounds 只解碼常駐短音效，長音效照預載範圍解碼 */
  await p.goto(url,{waitUntil:'domcontentloaded'});await enter();
  const cold=await p.evaluate(()=>({version:ZC_VER,ac:AC.state,stats:ZC_ASSET_LOADER.memory(),required:[...ZC_ASSET_LOADER.records.values()].filter(r=>r.required).map(r=>({key:r.key,state:r.state}))}));
  assertSourceVersion(cold.version,expectedVersion);report.expectedVersion=expectedVersion;assert.equal(cold.ac,'running');assert(cold.required.every(r=>r.state==='ready'));report.cold=cold;

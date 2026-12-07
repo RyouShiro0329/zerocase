@@ -14,19 +14,23 @@ const urlOf=id=>id.replace(/^(image|font|file):/,'');
 // 遊戲 VM 的計時器是 unref 的：等遊戲內的 Promise 時用一個正常計時器撐住事件迴圈，否則 node:test 會判「事件迴圈已結束」而中斷
 async function hold(pr){const t=setInterval(()=>{},20);try{return await pr}finally{clearInterval(t)}}
 
-test('全部預載清單：涵蓋素材清單裡每一個遊戲會用到的檔案（配樂串流除外），背景要解碼、備用格式只下載',()=>{
+// v0.82.0（主人 2026-12-07 定案 T-014 素材記憶體預算，取代 v0.80.0「全部解碼」）：仍然全部下載，但進場前只解碼常駐短音效；
+//   長音效與場景背景改成只下載進快取，走到附近才照預載範圍解碼（tests/asset-memory.test.cjs 檢查）。下面兩處斷言照新決定改寫，原文見 PR 說明。
+test('全部預載清單：涵蓋素材清單裡每一個遊戲會用到的檔案（配樂串流除外），短音效要解碼、長音效與背景只下載、備用格式只下載',()=>{
  const g=setup();const T=tasks(g);
  const sounds=JSON.parse(g.run("JSON.stringify([...SFILES,'crossbowshot'].map(n=>n))"));
  const soundFiles=new Set(JSON.parse(g.run(`JSON.stringify(${JSON.stringify(sounds)}.map(n=>(['crossbowshot','ng','fumble','miss'].includes(n)?'sfx/'+n+'.wav':(n==='genloop'||n.startsWith('rain_')?'sfx/'+n+'.ogg':'sfx/'+n+'.mp3'))))`)));
  const covered=new Set([...T.filter(t=>t.kind!=='sound').map(t=>urlOf(t.id)),...soundFiles]);
  const want=M.filter(f=>f.type!=='media').map(f=>f.url);
  const missing=want.filter(u=>!covered.has(u));assert.deepEqual(missing,[],'沒有排進預載：'+missing.join(','));
- for(const n of sounds)assert.ok(T.some(t=>t.id==='sound:'+n&&t.kind==='sound'),n+' 音效開著要解碼');
+ const isShort=JSON.parse(g.run(`JSON.stringify(${JSON.stringify(sounds)}.map(n=>ZC_ASSET_LOADER.isShort(n)))`));
+ assert.ok(isShort.filter(Boolean).length>=60&&isShort.filter(x=>!x).length>=8,'短音效、長音效都有');
+ sounds.forEach((n,i)=>{if(isShort[i])assert.ok(T.some(t=>t.id==='sound:'+n&&t.kind==='sound'),n+' 短音效開著要解碼');else assert.ok(!T.some(t=>t.id==='sound:'+n),n+' 長音效進場前不解碼（只下載）')});
  const bgs=M.filter(f=>/^img\/bg_/.test(f.url));assert.equal(bgs.length,14,'v0.81.0 主人新增二樓 9 張背景：三樓 5 張＋二樓 9 張');
- for(const f of bgs)assert.ok(T.some(t=>t.id==='image:'+f.url),f.url+' 背景要先解碼');
+ for(const f of bgs)assert.ok(T.some(t=>t.id==='file:'+f.url&&t.kind==='file')&&!T.some(t=>t.id==='image:'+f.url),f.url+' 背景進場前只下載進快取、不解碼');
  for(const f of M.filter(f=>ALT.test(f.url)))assert.ok(T.some(t=>t.id==='file:'+f.url&&t.kind==='file'),f.url+' 備用格式只下載進快取、不解碼（第二次開啟不再連網抓）');
  for(const f of M.filter(f=>f.type==='font'))assert.ok(T.some(t=>t.id==='file:'+f.url&&t.size===0),f.url+' 字型檔也存進快取（大小不重複算）');
- assert.ok(T.filter(t=>t.kind==='image').every(t=>/^image:img\/bg_/.test(t.id)),'只有背景在進場前解碼，其餘圖片只下載進快取（48MB 圖片預算）');
+ assert.deepEqual(T.filter(t=>t.kind==='image'),[],'進場前不解碼任何圖片（核心圖片另外由 needed() 處理），其餘都只下載進快取');
  const total=T.reduce((a,t)=>a+t.size,0);assert.ok(total>10*1048576&&total<30*1048576,'總量合理：'+total);
 });
 test('音效關閉時只下載不解碼；素材清單 priority／required 沒有因為全部預載而改變',()=>{
@@ -43,7 +47,7 @@ test('預載完成：進度從 0 走到全部，位元組數對得上，回報 o
  assert.equal(r.ok,true,'失敗：'+JSON.stringify(r.failed));assert.equal(r.skipped,false);
  assert.equal(last.done,last.total);assert.equal(last.bytes,last.totalBytes);assert.ok(last.coreReady);
  assert.ok(PR[0].bytes<=last.bytes);
- const decoded=JSON.parse(g.run("JSON.stringify(Object.keys(BUF))"));assert.ok(decoded.includes('mimpact')&&decoded.includes('thud')&&decoded.includes('radiostatic'),'全部音效都解碼了');
+ const decoded=JSON.parse(g.run("JSON.stringify(Object.keys(BUF))"));assert.ok(decoded.includes('mimpact')&&decoded.includes('thud')&&decoded.includes('radiostatic'),'短音效都解碼了');assert.ok(!decoded.includes('rain_outdoor_loop')&&!decoded.includes('genloop'),'長音效進場時不解碼');
 });
 test('網路很慢：核心好了以後可以先進遊戲（skip），回報 skipped 且可以安全繼續',async()=>{
  const g=setup();g.run(`UI.snd=1;audio();const F=fetch;fetch=async u=>{if(/bg_/.test(u))return new Promise(()=>{});return F(u)}`);
