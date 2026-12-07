@@ -25,7 +25,7 @@ function audio(){if(!UI.snd)return null;try{if(!AC){AC=new (window.AudioContext|
 let loading=null;const AUDIO_LOAD_STATUS={failed:new Set()};
 function loadSounds(){
   if(loading)return loading;if(!audio())return Promise.resolve();
-  loading=Promise.all(SFILES.map(n=>ZC_ASSET_LOADER.sound(n))).finally(()=>{loading=null});return loading;
+  loading=Promise.all(ZC_ASSET_LOADER.shortSounds().filter(n=>n!=='crossbowshot').map(n=>ZC_ASSET_LOADER.sound(n))).finally(()=>{loading=null});return loading;// v0.82.0：只解碼常駐短音效，長音效照預載範圍
 }
 function soundStatus(){return {expected:SFILES.length+(BUF.crossbowshot?1:0),loaded:Object.keys(BUF).length,failed:[...AUDIO_LOAD_STATUS.failed],ambient:AMBIENT?AMBIENT.id:null,active:ACTIVE_SFX.size}}
 // 所有短音效及合成排程均可停止；不影響獨立的背景音樂。
@@ -35,9 +35,9 @@ function trackSfx(source,gain){ACTIVE_SFX.add(source);source.onended=()=>{ACTIVE
 function stopSfx(){ZC_ASSET_LOADER.cancel();RADIO_UNTIL=0;GEN_SFX_UNTIL=0;for(const source of ACTIVE_SFX){try{source.stop()}catch(e){}}ACTIVE_SFX.clear()}
 let AMBIENT=null,AMBIENT_KEY='',AMBIENT_TOKEN=0,AMBIENT_TIMER=null,AUDIO_MOVING=false,GEN_SFX_UNTIL=0;
 const ALARM_PLAYED=new Set(),THUNDER_PLAYED=new Set();let THUNDER_SOURCE=null;
-function rainSpec(){
-  if(!weatherState().rain||['C','G','P','U','SA','SB','SC'].includes(G.lv))return null;
-  const indoor=!!(LV[G.lv]||{}).indoor;
+function rainSpec(lv=G.lv){
+  if(!weatherState().rain||['C','G','P','U','SA','SB','SC'].includes(lv))return null;
+  const indoor=!!(LV[lv]||{}).indoor;
   return {id:indoor?'rain_indoor_loop':'rain_outdoor_loop',loop:true};
 }
 function beginRainAudio(){G.weatherOverride={kind:'rain',until:absMin()+90}}
@@ -53,11 +53,23 @@ function ambientSpec(){
   if(!UI.snd||!G||G.over||AUDIO_MOVING||document.hidden)return null;
   if(N[G.node]&&N[G.node].L!==G.lv)return null;
   const visit=G.audioVisit||0,base=G.rid+':'+G.node+':'+visit;
-  if((G.node==='G2'&&G.flags.power)||(G.node==='PP3'&&G.flags.ppgen))return {id:'genloop',key:base+':generator',loop:true,delay:Math.max(0,GEN_SFX_UNTIL-Date.now(),ROLE==='client'?0:G.audioGenNode===G.node?Math.min(7500,(G.audioGenAt||0)+7500-Date.now()):0)};
-  if(G.lv==='WP'&&PUMP_STOP_VISIT!==base&&(G.node==='WP5'||G.node==='WP5b'&&!G.flags.wpfail&&G.flags.citywater))return {id:'pumpmix',key:base+':pump',loop:true};
-  if(G.node==='WP4'&&G.flags.citywater)return {id:'waterpipe',key:base+':pipes',loop:true};
-  const rain=rainSpec();return rain?{...rain,key:base+':'+rain.id}:null;
+  const a=ambientKind(G.node,G.lv,PUMP_STOP_VISIT!==base);if(!a)return null;
+  if(a.kind==='generator')return {id:'genloop',key:base+':generator',loop:true,delay:Math.max(0,GEN_SFX_UNTIL-Date.now(),ROLE==='client'?0:G.audioGenNode===G.node?Math.min(7500,(G.audioGenAt||0)+7500-Date.now()):0)};
+  if(a.kind==='pump')return {id:'pumpmix',key:base+':pump',loop:true};
+  if(a.kind==='pipes')return {id:'waterpipe',key:base+':pipes',loop:true};
+  return {...a.rain,key:base+':'+a.rain.id};
 }
+/* v0.82.0（T-014）：環境音的判斷抽出來，播放（ambientSpec）和預載範圍（ambientAt，ZC_ASSET_LOADER.plan 用）共用同一段，不會各寫一份對不上。 */
+function ambientKind(node,lv,pumpOn=true){
+  if((node==='G2'&&G.flags.power)||(node==='PP3'&&G.flags.ppgen))return {kind:'generator'};
+  if(lv==='WP'&&pumpOn&&(node==='WP5'||node==='WP5b'&&!G.flags.wpfail&&G.flags.citywater))return {kind:'pump'};
+  if(node==='WP4'&&G.flags.citywater)return {kind:'pipes'};
+  const rain=rainSpec(lv);return rain?{kind:'rain',rain}:null;
+}
+/* 某個節點會用到的環境音（含下雨時的雷聲）；只看資料與目前旗標、天氣，不動任何狀態 */
+function ambientAt(node){if(!G||!N[node])return [];const a=ambientKind(node,N[node].L);if(!a)return [];
+  if(a.kind==='generator')return ['genloop'];if(a.kind==='pump')return ['pumpmix'];if(a.kind==='pipes')return ['waterpipe'];
+  return [a.rain.id,'thunder_distant_01','thunder_distant_02']}
 function syncAmbience(){
   const spec=ambientSpec();if(!spec){if(AMBIENT_KEY)stopAmbience();return}
   if(AMBIENT_KEY===spec.key){syncThunder();return;}

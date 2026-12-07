@@ -392,7 +392,7 @@ function sceneBgReduced(){try{return typeof matchMedia==='function'&&matchMedia(
 /* wake：淡入途中目標又變了可以提早結束（淡入不換圖）；淡出一定要等完才可以換圖 */
 function sceneBgFade(el,wake){if(sceneBgReduced())return Promise.resolve();return new Promise(ok=>{let done=false,timer=0;const fin=()=>{if(done)return;done=true;clearTimeout(timer);el.removeEventListener('transitionend',te);if(SCENE_BG_WAKE===fin)SCENE_BG_WAKE=null;ok()};if(wake)SCENE_BG_WAKE=fin;const te=e=>{if(e.target===el&&(!e.propertyName||e.propertyName==='opacity'))fin()};el.addEventListener('transitionend',te);timer=setTimeout(fin,SCENE_BG_FADE+100)})}
 function sceneBgSync(){const el=$('#scbg'),im=el&&el.querySelector?el.querySelector('img'):null;if(!im)return;
-  const p=G&&!G.over?sceneBgOf(G.node):'';if(p===SCENE_BG_CUR)return;SCENE_BG_CUR=p;
+  const p=G&&!G.over?sceneBgOf(G.node):'';if(p===SCENE_BG_CUR)return;SCENE_BG_CUR=p;if(p)ZC_ASSET_LOADER.bgReady(p);/* v0.82.0 T-014：記命中率（換到這張時是不是已經預先解碼好）；沒解碼好就照原本流程在暗底時解碼、再淡入 */
   if(SCENE_BG_WAKE)SCENE_BG_WAKE();sceneBgKick(el,im)}
 /* 同一時間只跑一個過渡；跑完如果目標又變了（最後一刻才切換），再跑一次 */
 function sceneBgKick(el,im){if(SCENE_BG_RUN)return;SCENE_BG_RUN=sceneBgRun(el,im).finally(()=>{SCENE_BG_RUN=null;if(SCENE_BG_SHOWN!==SCENE_BG_CUR||!!SCENE_BG_CUR!==el.classList.contains('on'))sceneBgKick(el,im)})}

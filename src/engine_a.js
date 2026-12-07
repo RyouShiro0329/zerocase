@@ -211,8 +211,10 @@ const ZC_ASSET_LOADER=(()=>{
   const live=typeof navigator!=='undefined'&&typeof URL==='function',base=live?new URL('./',location.href):null;
   const files=new Map(ZC_ASSET_INDEX.map(x=>[x.url,x])),records=new Map(),queue=[],history=[];
   const low=live&&((navigator.deviceMemory||4)<=2||/2g/.test((navigator.connection||{}).effectiveType||''));
-  const policy={downloads:low?2:3,decodes:1,attempts:3,timeout:12000,foreground:25000,cooldown:30000,audioBudget:(low?32:96)*1048576,imageBudget:48*1048576};
-  const stats={requests:0,bytes:0,hits:0,retries:0,peakDownloads:0,peakDecodes:0,audioBytes:0,imageBytes:0,peakAudio:0,peakImages:0,played:0,fallback:0,quiet:0,cancelled:0,bgmStalls:0};
+  /* v0.82.0（主人 2026-12-07 定案 T-014）：圖片與音效共用一本解碼預算 80 MB（所有裝置同一個數字），滿了照分層＋最久沒用（LRU）淘汰。
+     解碼後小於 shortSound 的音效＝短音效，常駐不淘汰；配樂是串流 <audio>，不算進預算。數字的實測依據見 docs/DESIGN.md「素材記憶體預算」。 */
+  const policy={downloads:low?2:3,decodes:1,attempts:3,timeout:12000,foreground:25000,cooldown:30000,budget:80*1048576,shortSound:2*1048576,planTiers:3};// planTiers：預先解碼到第幾層（測試的反向檢查會調小）
+  const stats={requests:0,bytes:0,hits:0,retries:0,peakDownloads:0,peakDecodes:0,audioBytes:0,imageBytes:0,peakAudio:0,peakImages:0,peakTotal:0,reserved:0,overBudget:0,preloadSkipped:0,evicted:0,bgHit:0,bgMiss:0,played:0,fallback:0,quiet:0,cancelled:0,bgmStalls:0};
   let active=0,decoding=0,decodeTail=Promise.resolve(),paused=false,registration=null,epoch=0;
   const cacheName='zc-assets-content-v1:'+(base?base.pathname:'local');
   const note=(id,phase,error)=>{history.push({id,phase,error:String(error||''),time:new Date().toISOString()});if(history.length>200)history.shift()};
@@ -237,27 +239,44 @@ const ZC_ASSET_LOADER=(()=>{
     for(let n=0;n<policy.attempts;n++){
       r.attempts++;const size=Math.max(0,...r.paths.map(p=>files.get(p)?.size||0));r.timeoutMs=size>262144?Math.min(120000,Math.max(policy.timeout,Math.ceil(size/16384)*1000+2000)):policy.timeout;const ctl=live?new AbortController():null,timer=live?setTimeout(()=>ctl.abort(),r.timeoutMs):null;
       try{let error;for(const p of r.paths){try{const bytes=await bytesFor(p,ctl?.signal);r.downloaded=true;r.path=p;return await decode(r,()=>prepare(bytes))}catch(e){error=e}}throw error}
-      catch(e){last=e;r.error=String(e);note(r.id,'fetching',e);if(n<policy.attempts-1){r.state='retrying';stats.retries++;if(live)await snooze(n?1500:500);r.state='fetching'}}finally{clearTimeout(timer)}
+      catch(e){if(e&&e.zcSkip)throw e;last=e;r.error=String(e);note(r.id,'fetching',e);if(n<policy.attempts-1){r.state='retrying';stats.retries++;if(live)await snooze(n?1500:500);r.state='fetching'}}finally{clearTimeout(timer)}
     }throw last;
   }
-  function decode(r,fn){const job=decodeTail.then(async()=>{r.state='decoding';decoding++;stats.peakDecodes=Math.max(stats.peakDecodes,decoding);let timer;try{return await (live?Promise.race([fn(),new Promise((_,no)=>{timer=setTimeout(()=>no(Error('解碼逾時')),policy.timeout)})]):fn())}finally{clearTimeout(timer);decoding--}});decodeTail=job.catch(()=>{});return job}
-  function pinned(r){if(r.required||r.priority===0)return true;if(r.type==='image'&&typeof SLASH_VFX!=='undefined'&&([SLASH_VFX,BLUNT_VFX,PIERCE_VFX,ARROW_VFX].some(f=>f.active&&f.image===r.value)||[...GUN_VFX.list].some(f=>GUN_VFX.images[f.cfg.sheet]===r.value)))return true;
+  function decode(r,fn){const job=decodeTail.then(async()=>{const need=reserve(r);r.state='decoding';decoding++;stats.peakDecodes=Math.max(stats.peakDecodes,decoding);let timer;try{const v=await (live?Promise.race([fn(),new Promise((_,no)=>{timer=setTimeout(()=>no(Error('解碼逾時')),policy.timeout)})]):fn());account(r,v);return v}finally{clearTimeout(timer);decoding--;stats.reserved-=need}});decodeTail=job.catch(()=>{});return job}
+  /* 預算（v0.82.0）：解碼前先用素材清單的解碼後大小（decoded）騰出空間。預先解碼（r.preload）騰不出來就不解碼（之後真的要用時再當場解碼）；
+     真的要用的（走進場景、播放）照樣解碼，騰不出來記一次 overBudget（測試要求永遠是 0）。 */
+  const total=()=>stats.audioBytes+stats.imageBytes+stats.reserved;
+  function account(r,value){if(!value||r.bytes||(r.type!=='audio'&&r.type!=='image'))return;
+    r.bytes=r.type==='audio'?(value.length||0)*(value.numberOfChannels||1)*4:value.naturalWidth*value.naturalHeight*4;
+    const key=r.type==='audio'?'audioBytes':'imageBytes',pk=r.type==='audio'?'peakAudio':'peakImages';stats[key]+=r.bytes;stats[pk]=Math.max(stats[pk],stats[key]);stats.peakTotal=Math.max(stats.peakTotal,stats.audioBytes+stats.imageBytes)}
+  const expected=r=>r.type==='audio'||r.type==='image'?(files.get(r.paths[0])?.decoded||0):0;
+  function reserve(r){const need=expected(r);if(!need)return 0;
+    const urgent=!r.preload||r.urgent;makeRoom(need,urgent?Infinity:(r.tier??9));
+    if(total()+need>policy.budget){if(!urgent){stats.preloadSkipped++;const e=Error('預算已滿，先不預先解碼：'+r.id);e.zcSkip=true;throw e}stats.overBudget++;note(r.id,'budget','超過解碼預算')}
+    stats.reserved+=need;stats.peakTotal=Math.max(stats.peakTotal,total());return need}
+  /* 淘汰順序：不在預載範圍的先丟，再來同地點那層、2 步、1 步；同一層丟最久沒用的。永遠不丟：pinned（正在播、目前背景、核心、常駐短音效）。
+     預先解碼只能擠掉比自己更外層的（limitTier）。 */
+  function victims(limitTier=Infinity){return [...records.values()].filter(r=>(r.type==='audio'||r.type==='image')&&r.state==='ready'&&r.bytes&&!pinned(r)&&(limitTier===Infinity||(r.tier??9)>limitTier)).sort((a,b)=>(b.tier??9)-(a.tier??9)||a.lastUse-b.lastUse)}
+  function drop(r){if(r.type==='audio')delete BUF[r.id.slice(6)];else{if(r.value?.src?.startsWith('blob:'))URL.revokeObjectURL(r.value.src);releaseImage(r.value)}stats[r.type==='audio'?'audioBytes':'imageBytes']-=r.bytes;r.bytes=0;r.value=null;r.state='idle';stats.evicted++}
+  function makeRoom(need,limitTier){for(const r of victims(limitTier)){if(total()+need<=policy.budget)break;drop(r)}}
+  function pinned(r){if(r.required||r.priority===0)return true;if(r.type==='audio'&&isShort(r.id.slice(6)))return true;if(r.type==='image'&&typeof SCENE_BG_SHOWN!=='undefined'&&(r.id==='image:'+SCENE_BG_SHOWN||r.id==='image:'+SCENE_BG_CUR))return true;if(r.type==='image'&&typeof SLASH_VFX!=='undefined'&&([SLASH_VFX,BLUNT_VFX,PIERCE_VFX,ARROW_VFX].some(f=>f.active&&f.image===r.value)||[...GUN_VFX.list].some(f=>GUN_VFX.images[f.cfg.sheet]===r.value)))return true;
     if(r.type==='audio'&&typeof ACTIVE_SFX!=='undefined'&&[...ACTIVE_SFX].some(s=>s.buffer===r.value))return true;
     return r.type==='image'&&live&&[...document.images].some(im=>im.src===r.value?.src)}
-  function collect(){for(const type of ['audio','image']){const key=type==='audio'?'audioBytes':'imageBytes',limit=type==='audio'?policy.audioBudget:policy.imageBudget;
-    for(const r of [...records.values()].filter(r=>r.type===type&&r.state==='ready'&&!pinned(r)).sort((a,b)=>a.lastUse-b.lastUse)){if(stats[key]<=limit)break;
-      if(type==='audio')delete BUF[r.id.slice(6)];else{if(r.value?.src?.startsWith('blob:'))URL.revokeObjectURL(r.value.src);releaseImage(r.value)}stats[key]-=r.bytes;r.bytes=0;r.value=null;r.state='idle'}}}
+  function collect(){for(const r of victims()){if(total()<=policy.budget)break;drop(r)}}
   function releaseImage(value){if(typeof SLASH_VFX==='undefined')return;for(const fx of [SLASH_VFX,BLUNT_VFX,PIERCE_VFX,ARROW_VFX])if(fx.image===value){fx.image=null;fx.ready=null}for(const k of Object.keys(GUN_VFX.images))if(GUN_VFX.images[k]===value){delete GUN_VFX.images[k];delete GUN_VFX.ready[k]}}
-  function ensure(r,prepare,priority=r.priority,force=false){r.lastUse=Date.now();r.priority=Math.min(r.priority,priority);pump();
+  function ensure(r,prepare,priority=r.priority,force=false){r.lastUse=Date.now();r.priority=Math.min(r.priority,priority);if(priority<3)r.urgent=true;pump();
     if(r.value)return Promise.resolve(r.value);if(r.promise)return r.promise;if(r.failedAt&&!force&&Date.now()-r.failedAt<policy.cooldown)return Promise.resolve(null);
     r.promise=schedule(r,()=>download(r,prepare)).then(value=>{r.value=value;r.state='ready';r.error=null;r.failedAt=0;
-      r.bytes=r.type==='audio'?(value.length||0)*(value.numberOfChannels||1)*4:r.type==='image'?value.naturalWidth*value.naturalHeight*4:0;
-      const key=r.type==='audio'?'audioBytes':'imageBytes';if(r.type==='audio'||r.type==='image'){stats[key]+=r.bytes;stats[r.type==='audio'?'peakAudio':'peakImages']=Math.max(stats[r.type==='audio'?'peakAudio':'peakImages'],stats[key])}return value;
-    }).catch(e=>{r.error=String(e);r.failedAt=Date.now();r.state='failed';note(r.id,'prepare',e);if(r.type==='audio')console.warn('[ZeroCase audio] 音效載入失敗',r.id,e);return null}).finally(()=>{r.promise=null});return r.promise;
+      return value;// 解碼後大小在 decode() 裡、還回預留空間之前就記上（account），避免下一個解碼先開始而少算
+    }).catch(e=>{if(e&&e.zcSkip){r.state='idle';r.error=null;return null}r.error=String(e);r.failedAt=Date.now();r.state='failed';note(r.id,'prepare',e);if(r.type==='audio')console.warn('[ZeroCase audio] 音效載入失敗',r.id,e);return null}).finally(()=>{r.promise=null;r.urgent=false;r.preload=false});return r.promise;
   }
   const soundPaths=n=>['crossbowshot','ng','fumble','miss'].includes(n)?['sfx/'+n+'.wav']:(n==='genloop'||n.startsWith('rain_')?['ogg','mp3']:['mp3']).map(e=>'sfx/'+n+'.'+e);
   function sound(n,p=files.get(soundPaths(n)[0])?.priority??2,force=false){const a=audio();if(!a)return Promise.resolve(null);const r=record('sound:'+n,'audio',soundPaths(n),p,p<=1&&p1Sounds.includes(n));if(BUF[n]){r.lastUse=Date.now();return Promise.resolve(BUF[n])}
-    return ensure(r,bytes=>new Promise((ok,no)=>a.decodeAudioData(bytes.slice(0),ok,no)),p,force).then(v=>{if(v){BUF[n]=v;collect();AUDIO_LOAD_STATUS.failed.delete(n);if(live&&typeof syncAmbience==='function')syncAmbience()}else AUDIO_LOAD_STATUS.failed.add(n);return v})}
+    return ensure(r,bytes=>new Promise((ok,no)=>a.decodeAudioData(bytes.slice(0),ok,no)),p,force).then(v=>{if(v){BUF[n]=v;collect();AUDIO_LOAD_STATUS.failed.delete(n);if(live&&typeof syncAmbience==='function')syncAmbience()}else if(r.state==='failed')AUDIO_LOAD_STATUS.failed.add(n);return v})}
+  /* v0.82.0：短音效＝解碼後小於 policy.shortSound（大小取自素材清單的 decoded，tools/measure-decoded.cjs 實測），常駐；其餘是長音效，照預載範圍解碼、可淘汰。 */
+  function decodedSize(n){return files.get(soundPaths(n)[0])?.decoded}
+  function isShort(n){const d=decodedSize(n);return d!=null&&d<policy.shortSound}
+  const shortSounds=()=>[...(typeof SFILES!=='undefined'?SFILES:[]),'crossbowshot'].filter(isShort);
   function image(p,priority=2,force=false){if(typeof Image!=='function')return Promise.resolve(null);const r=record('image:'+p,'image',[p],priority);
     return ensure(r,bytes=>new Promise((ok,no)=>{const im=new Image(),src=URL.createObjectURL(new Blob([bytes]));let timer=setTimeout(()=>{im.src='';URL.revokeObjectURL(src);no(Error('圖像準備逾時'))},policy.timeout);
       im.onload=async()=>{try{if(im.decode)await im.decode();clearTimeout(timer);ok(im)}catch(e){clearTimeout(timer);URL.revokeObjectURL(src);no(e)}};im.onerror=()=>{clearTimeout(timer);URL.revokeObjectURL(src);no(Error('圖像解碼失敗'))};im.src=src}),priority,force).then(v=>{if(v&&live){for(const im of document.querySelectorAll('img[data-zc-retry]'))if(im.dataset.zcRetry===p&&im.dataset.zcScope===zcAssetScope()){im.src=v.src;im.alt=im.dataset.zcAlt||'';im.classList.remove('zc-asset-image');delete im.dataset.zcRetry}collect()}return v})}
@@ -268,7 +287,8 @@ const ZC_ASSET_LOADER=(()=>{
   const p1=()=>[...files.values()].filter(f=>f.priority<=1&&(f.type==='image'||f.type==='font'));
   function warm(){if(!live)return;for(const f of p1())if(f.priority===0){if(f.type==='font')font(f.url);else prefetch(f.url,0)};for(const n of p1Sounds)if(n!=='hurt')prefetch(soundPaths(n)[0],1)}
   function needed(){return [...p1().map(f=>({id:(f.type==='image'?'image:':'font:')+f.url,run:()=>f.type==='image'?image(f.url,1):font(f.url)})),...(UI.snd?p1Sounds.filter(n=>n!=='hurt').map(n=>({id:'sound:'+n,run:()=>sound(n,0)})):[]),...(UI.bgm?[{id:'music:explore',run:()=>{const a=BGM_MIX.tracks.explore;a.preload='auto';media('explore',a,a.readyState>=2?'canplay':a.zcFailed?'error':'waiting')}}]:[]) ]}
-  /* v0.80.0（主人 2026-12-06：「統一就先載好」）：第一次開啟就把遊戲實際會用到的素材全部下載完再進遊戲。
+  /* v0.82.0（主人 2026-12-07 T-014）：仍然全部下載，但只解碼核心與常駐短音效；長音效、場景背景改由 prepare() 照預載範圍解碼。以下是 v0.80.0 原註解。
+     v0.80.0（主人 2026-12-06：「統一就先載好」）：第一次開啟就把遊戲實際會用到的素材全部下載完再進遊戲。
      核心（原本的開局必載：字型、p0／p1 圖、常用音效、探索配樂）照舊；另外加上：全部音效（音效開著就解碼，低記憶體裝置只下載不解碼）、
      5 張場景背景（下載並解碼）、其餘圖片／特效（只下載進快取，用到時從本機解碼，避免超過 48MB 圖片預算）、戰鬥配樂（只要求瀏覽器預先緩衝，不擋進場）。
      素材清單的 priority／required 不變：這裡只是「進場前要先做完哪些事」。第二次開啟從 Cache API 讀，不再走網路。 */
@@ -276,12 +296,12 @@ const ZC_ASSET_LOADER=(()=>{
   function fullTasks(){const out=[],covered=new Set();
     const sizeOf=p=>files.get(p)?.size||0;
     const names=[...(typeof SFILES!=='undefined'?SFILES:[]),'crossbowshot'];
-    const decodeAudio=UI.snd&&!low;
+    const decodeAudio=!!UI.snd;// v0.82.0：所有裝置同一本預算，常駐短音效（約 22 MB）開場就解碼
     for(const n of names){const p0=soundPaths(n)[0];if(!files.has(p0))continue;soundPaths(n).forEach(x=>{if(!ALT.test(x))covered.add(x)});
-      out.push(decodeAudio?{id:'sound:'+n,kind:'sound',size:sizeOf(p0),run:()=>sound(n,2)}:{id:'file:'+p0,kind:'file',size:sizeOf(p0),run:()=>prefetch(p0,2)})}
+      out.push(decodeAudio&&isShort(n)?{id:'sound:'+n,kind:'sound',size:sizeOf(p0),run:()=>sound(n,2)}:{id:'file:'+p0,kind:'file',size:sizeOf(p0),run:()=>prefetch(p0,2)})}// v0.82.0：長音效開場只下載，走到用得到的地方附近才解碼
     for(const f of files.values()){if(covered.has(f.url))continue;
-      if(f.type==='image'&&/^img\/bg_/.test(f.url))out.push({id:'image:'+f.url,kind:'image',size:f.size,run:()=>image(f.url,2)});
-      else if(f.type==='font'){out.push({id:'font:'+f.url,kind:'font',size:f.size,run:()=>font(f.url)});
+      // v0.82.0（T-014）：場景背景開場只下載進快取，不再全部解碼；走到附近才照預載範圍解碼（prepare）
+      if(f.type==='font'){out.push({id:'font:'+f.url,kind:'font',size:f.size,run:()=>font(f.url)});
         out.push({id:'file:'+f.url,kind:'file',size:0,keep:true,run:()=>prefetch(f.url,2)})}// 字型檔也存進素材快取（必要素材，第二次開啟離線可讀）；大小已算在上一筆
       else if(f.type==='image'||f.type==='audio')out.push({id:'file:'+f.url,kind:'file',size:f.size,run:()=>prefetch(f.url,2)})}
     if(UI.bgm&&typeof BGM_MIX!=='undefined')for(const [mode,a] of Object.entries(BGM_MIX.tracks)){if(mode==='explore')continue;
@@ -325,13 +345,51 @@ const ZC_ASSET_LOADER=(()=>{
     // auto：核心都好了、只是其餘素材還沒好（逾時或非必要素材失敗）→ 直接進遊戲，其餘交給 background() 繼續下載／重試
     return {ok,safe,skipped,auto:!ok&&!skipped&&coreReady&&!coreBad.length,failed:unresolved.map(r=>r?.id),bytes:rows.filter(x=>x.s==='ready').reduce((a,x)=>a+x.t.size,0),totalBytes:total};
   }
-  function background(){if(!live)return;for(const a of Object.values(BGM_MIX.tracks))a.preload='auto';for(const n of SFILES)if((files.get(soundPaths(n)[0])?.priority??2)<=2)sound(n);sound('crossbowshot');for(const f of files.values())if(f.type==='font'||f.type==='image'&&f.priority>=2||f.type==='audio'&&f.priority===3)prefetch(f.url,3)}
+  function background(){if(!live)return;for(const a of Object.values(BGM_MIX.tracks))a.preload='auto';for(const n of shortSounds())if((files.get(soundPaths(n)[0])?.priority??2)<=2)sound(n);for(const n of SFILES)if(!isShort(n))prefetch(soundPaths(n)[0],3);for(const f of files.values())if(f.type==='font'||f.type==='image'&&f.priority>=2||f.type==='audio'&&f.priority===3)prefetch(f.url,3)}
   let sceneKey='';
-  function scene(){if(!live||!G||G.over||!UI.snd)return;const key=G.rid+':'+G.node+':'+G.ev+':'+(G.fight?.musicId||'')+':'+G.players.map(p=>JSON.stringify(p.hand)).join('|');if(key===sceneKey)return;sceneKey=key;
+  let planKey='';
+  function scene(){if(!live||!G||G.over)return;const pk=G.rid+':'+G.node+':'+G.lv;if(pk!==planKey){planKey=pk;prepare(G.node)}if(!UI.snd)return;const key=G.rid+':'+G.node+':'+G.ev+':'+(G.fight?.musicId||'')+':'+G.players.map(p=>JSON.stringify(p.hand)).join('|');if(key===sceneKey)return;sceneKey=key;
     const seen=new Set(),walk=(o,depth=0)=>{if(!o||typeof o!=='object'||seen.has(o)||depth>6)return;seen.add(o);for(const k of Object.keys(o)){const d=Object.getOwnPropertyDescriptor(o,k);if(!d||d.get)continue;const v=d.value;if(['audio','snd','hs','ws','rl','cy','pre'].includes(k))for(const n of [].concat(v))if(typeof n==='string')boost(n);if(v&&typeof v==='object')walk(v,depth+1)}};
     walk(N[G.node]);if(G.ev!=null)walk(evById(G.ev));for(const p of G.players)for(const h of ['R','L']){const {w}=handW(p,h);walk(w)}
   }
   function boost(n){if(SFILES.includes(n)||n==='crossbowshot')sound(n,1);}
+  /* v0.82.0（主人 2026-12-07 定案 T-014）：預載範圍全部由資料算，不手寫清單。
+     節點之間的連接：節點定義裡（不跑 getter）任何一個字串剛好是 N 的代號就算一條（next、go、結果的 go／after、ret、戰鬥結果…都包含）；
+     加上情境探索：XPL[地點].deck 的牌庫，地點裡每個不是牌的節點都連到每一張牌。
+     分層：0＝目前節點、1＝1 步、2＝2 步（背景 sceneBgOf、節點寫到的長音效、環境音 ambientAt），3＝同地點其餘背景＋隨機事件寫到的長音效。
+     新地點只要加圖和 SCENE_BG 對照、節點照常寫 go／next，就會自動套用。 */
+  const SOUND_KEYS=['audio','snd','hs','ws','rl','cy','pre'];
+  let graph=null;
+  function walkRaw(o,fn,depth=0,seen=new Set()){if(!o||typeof o!=='object'||seen.has(o)||depth>8)return;seen.add(o);for(const k of Object.keys(o)){const d=Object.getOwnPropertyDescriptor(o,k);if(!d||!('value' in d))continue;const v=d.value;fn(k,v);if(v&&typeof v==='object')walkRaw(v,fn,depth+1,seen)}}
+  function buildGraph(){const E=new Map(),byL=new Map(),add=(a,b)=>{if(b!==a&&Object.prototype.hasOwnProperty.call(N,b))E.get(a).add(b)};
+    for(const id of Object.keys(N)){E.set(id,new Set());const L=N[id].L;if(!byL.has(L))byL.set(L,[]);byL.get(L).push(id)}
+    for(const id of Object.keys(N))walkRaw(N[id],(k,v)=>{if(typeof v==='string')add(id,v)});
+    if(typeof XPL!=='undefined')for(const [L,X] of Object.entries(XPL)){if(!X||!X.deck)continue;const cards=Object.keys(N).filter(id=>N[id].deck===X.deck);for(const id of byL.get(L)||[])if(!N[id].deck)for(const c of cards)add(id,c)}
+    const evSounds=new Set();if(typeof EVPOOL!=='undefined')for(const e of EVPOOL)walkRaw(e,(k,v)=>{if(SOUND_KEYS.includes(k))for(const n of [].concat(v))if(typeof n==='string')evSounds.add(n)});
+    return {E,byL,evSounds,cache:new Map()}}
+  const isSoundName=n=>typeof SFILES!=='undefined'&&(SFILES.includes(n)||n==='crossbowshot');
+  function nodeSounds(id){const out=[];walkRaw(N[id],(k,v)=>{if(SOUND_KEYS.includes(k))for(const n of [].concat(v))if(typeof n==='string'&&isSoundName(n)&&!isShort(n))out.push(n)});
+    if(typeof ambientAt==='function')for(const n of ambientAt(id))if(!isShort(n))out.push(n);return out}
+  function plan(node){if(!node||typeof N==='undefined'||!N[node])return [];if(!graph)graph=buildGraph();if(graph.cache.has(node))return graph.cache.get(node);
+    const out=[],seen=new Set(),push=(kind,key,tier)=>{const id=(kind==='image'?'image:':'sound:')+key;if(!key||seen.has(id))return;seen.add(id);out.push({kind,key,id,tier})};
+    const bgOf=id=>typeof sceneBgOf==='function'?sceneBgOf(id):'';
+    let ring=[node];const near=new Set(ring);
+    for(let tier=0;tier<=2;tier++){for(const id of ring){push('image',bgOf(id),tier);for(const n of nodeSounds(id))push('sound',n,tier)}
+      if(tier===2)break;const next=[];for(const a of ring)for(const b of graph.E.get(a)||[])if(!near.has(b)){near.add(b);next.push(b)}ring=next}
+    for(const id of graph.byL.get(N[node].L)||[])push('image',bgOf(id),3);
+    for(const n of graph.evSounds)if(isSoundName(n)&&!isShort(n))push('sound',n,3);
+    if(typeof ambientAt!=='function')graph.cache.set(node,out);// 環境音看天氣與旗標，會變，不快取
+    return out}
+  /* 走進節點時：照分層順序預先解碼（優先度 3，排在真的要用的後面）；記住每筆的層級給淘汰用。預算滿了由 reserve() 擋下，不硬塞。 */
+  let prepareEpoch=0;
+  function prepare(node){const items=plan(node).filter(x=>x.tier<=policy.planTiers),ep=++prepareEpoch,ids=new Set(items.map(x=>x.id));
+    for(const r of records.values())if(r.tier!=null&&!ids.has(r.id))r.tier=null;
+    for(const it of items){const r=it.kind==='image'?record(it.id,'image',[it.key],2):record(it.id,'audio',soundPaths(it.key),2);r.tier=it.tier}
+    return (async()=>{for(const it of items){if(ep!==prepareEpoch)return;const r=records.get(it.id);if(r.value)continue;if(it.kind==='sound'&&!UI.snd)continue;
+      r.preload=true;await (it.kind==='image'?image(it.key,3):sound(it.key,3))}})()}
+  /* 走進有背景的場景那一刻，背景是不是已經解碼好（命中率；開局第一個畫面沒有前一步可以預測，由呼叫端決定要不要算） */
+  function bgReady(p){const r=records.get('image:'+p);const hit=!!(r&&r.value);stats[hit?'bgHit':'bgMiss']++;return hit}
+  function planReset(){graph=null;planKey=''}
   function event(kind,n){if(kind in stats)stats[kind]++;if(kind==='fallback'){const r=records.get('sound:'+n);if(r?.state==='failed')r.state='degraded'}if(kind==='quiet'||kind==='fallback'||kind==='cancelled')note(n,kind,'當下不補播')}
   const heard=new Set();let receivedState=null;
   function receive(o){if(!o)return;o._zcAsset={epoch,at:Date.now(),hidden:!!document.hidden};const g=o.t==='st'?o.d:o.t==='full'?o.d?.G:null;if(!g||!g.rid)return;const peer=o.peer||'';if(!receivedState||receivedState.rid!==g.rid||receivedState.peer!==peer){receivedState={rid:g.rid,peer,clock:g.clock||0,visit:g.audioVisit||0,node:g.node,fid:g.fight?.musicId||''};heard.clear()}else if((g.clock||0)>=receivedState.clock&&(g.audioVisit||0)>=receivedState.visit)receivedState={rid:g.rid,peer,clock:g.clock||0,visit:g.audioVisit||0,node:g.node,fid:g.fight?.musicId||''}}
@@ -351,7 +409,8 @@ const ZC_ASSET_LOADER=(()=>{
     window.addEventListener('online',()=>{retry();for(const im of document.querySelectorAll('img[data-zc-retry]')){delete im.dataset.zcAsset;attach(im)}});
   }
   function media(mode,a,state){const r=record('music:'+mode,'media',[...files.values()].filter(f=>f.type==='media'&&f.url.includes(mode==='explore'?'sfx/bgm.':mode==='intense'?'bgm_hitman_intense.':'bgm_hitman_battle.')).map(f=>f.url),2);r.lastUse=Date.now();r.state=state==='canplay'||state==='playing'?'ready':state==='error'?'degraded':'fetching';r.downloaded=a.readyState>=2;if(state==='error')note(r.id,state,'配樂載入失敗')}
-  function memory(){collect();return {...stats,queued:queue.length,active,decoding}}
-  return {policy,stats,history,records,url,sound,image,prefetch,scene,foreground,fullTasks,skip,background,boost,event,receive,allowReceived,later,cancel,retry,resetFailures,register,reset,warm,media,recoverMedia,observe,memory,setPaused:v=>{paused=v;pump()}};
+  // mismatch：實際解碼大小和素材清單的 decoded 不一樣的（預算是照 decoded 預先騰空間，差太多要重跑 tools/measure-decoded.cjs）
+  function memory(){collect();const mismatch=[...records.values()].filter(r=>r.bytes&&r.bytes!==expected(r)).map(r=>({id:r.id,bytes:r.bytes,expected:expected(r)}));return {...stats,queued:queue.length,active,decoding,mismatch}}
+  return {policy,stats,history,records,url,sound,image,prefetch,scene,plan,prepare,planReset,bgReady,isShort,shortSounds,total,foreground,fullTasks,skip,background,boost,event,receive,allowReceived,later,cancel,retry,resetFailures,register,reset,warm,media,recoverMedia,observe,memory,setPaused:v=>{paused=v;pump()}};
 })();
 
