@@ -6,7 +6,8 @@ const {checkModuleMap}=require('../tools/audit_deps.cjs');
 
 const g=load();
 
-test('MODULE_MAP 索引與 src/ 實際檔案、行數及關鍵符號位置一致',()=>{
+/* 2026-12-07 主人定案：MODULE_MAP 不寫行號、行數、大小，只寫函式在哪個檔案；檢查改寫在 tools/audit_deps.cjs，反向檢查在 tests/module-map.test.cjs */
+test('MODULE_MAP 索引與 src/ 實際檔案一致：列出的函式是那個檔案的頂層宣告、劇情代號定義在那個檔案、沒有行號',()=>{
   const res=checkModuleMap();
   assert.deepEqual(res.errors,[],res.errors.join('\n'));
 });

@@ -1,6 +1,6 @@
 # 《零號病例》系統相依性與全域狀態地圖（`v0.71.5` 查證基準）
 
-本文件與 `docs/MODULE_MAP.md` 搭配使用：查單一檔案行號看 `MODULE_MAP.md`；查跨模組呼叫、狀態讀寫、載入期修補與副作用邊界看本文件，或直接執行：
+本文件與 `docs/MODULE_MAP.md` 搭配使用：查函式、劇情代號在哪個檔案看 `MODULE_MAP.md`（行號用 `node tools/audit_deps.cjs --symbol`）；查跨模組呼叫、狀態讀寫、載入期修補與副作用邊界看本文件，或直接執行：
 
 ```bash
 node tools/audit_deps.cjs                  # 全庫相依與 G 欄位讀寫摘要

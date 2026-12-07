@@ -23,6 +23,7 @@
 - **建置與檢查**：改完 `src/` 後執行 `node tools/build.cjs` 重新產生根目錄 `index.html`（若新增／修改了圖片、音檔或字型，改跑 `node tools/build_assets.cjs` 同步更新 `sw.js`、`assets-manifest.json` 與 `index.html`）。`node tools/build.cjs --check` 可檢查來源與成品是否一致。
 - **相容性安全規範**：
   - 全域新增函式、常數、CSS class、節點代號、旗標前先在 `src/` 裡 `grep` 防撞名。
+  - **`docs/MODULE_MAP.md` 只寫「函式、劇情代號在哪個檔案」，不寫行號、行數、大小**（2026-12-07 主人定案）：新增模組要加一列（三欄：檔案／用途與主要函式、資料／節點與地點）；搬移、改名、刪除列出的函式或節點時同一個 PR 改表。`tests/module-map.test.cjs` 檢查列出的函式是那個檔案的頂層宣告、節點與地點是那個檔案定義的、沒有寫回行號；要看行號用 `node tools/audit_deps.cjs --symbol <名稱>`、`node tools/show-node.cjs <代號>`。
   - **z 開頭的現行名稱不准當成舊區域系統誤刪**（名稱是歷史遺留，定義處都有一行註解）：上鎖提示 `zLockClick`、`zWhy`、`zPlace`、`zLockNote`、`ZLOCKT`、`zUsed`；警戒 `G.zal`、`ALV`、`zSwap`、`zDepth`、`zFac`、`zFoes`、`zBoss`、`ZELITE`、`ZWARN`、`ZSMALL`、`ZBIG`、`ZRAIDW`；搜索點 `zStayHere`；街區文字 `zTx`。
   - 每個選項必須標時間種類 `t`；`go`／`next` 指到的節點或結局必須存在；改存檔結構才在 `src/engine_d_combat.js` 的 `migrateG` 加轉換（舊存檔見三之二第 11 條）。
   - 目前 `src/*.js` 第一行固定標題仍保留相容 `tools/split_index.py`（供歷史單檔 commit 還原比對）。
