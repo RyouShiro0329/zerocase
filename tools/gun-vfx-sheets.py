@@ -1,7 +1,8 @@
 """槍擊演出圖集產生器（v0.48.0）。全部由程式繪製，不使用也不修改主人的美術。
 用法：python3 tools/gun-vfx-sheets.py [輸出資料夾，預設 fx/]
-產生 fx/gun-bullet-24.webp（子彈）與 fx/gun-pellet-24.webp（霰彈彈丸）：464×360 一格、4×6 格；
-上半 3 列是命中層（錨點 250,160），下半 3 列是垂直曳光層（槍口 250,316），遊戲執行時旋轉到每一發的落點。"""
+產生 fx/gun-bullet-24.webp（子彈）與 fx/gun-pellet-24.webp（霰彈彈丸）：464×360 一格、4×4 格；
+上面 3 列是命中層（錨點 250,160），第 4 列是垂直曳光層（槍口 250,316），遊戲執行時旋轉到每一發的落點。
+（v0.48.0 原本畫 4×6 格，曳光層 3 列只有第 1 列有內容；T-015 起存檔前裁掉沒用到的第 5、6 列。）"""
 import math
 import numpy as np
 from PIL import Image
@@ -404,6 +405,11 @@ for f in range(12):
 
 import sys, pathlib
 out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent.parent / 'fx')
+# T-015（主人 2026-12-07）：遊戲只讀到第 1～4 列（命中層 3 列＋曳光層第 1 列；曳光只在第 0～2 格畫），
+# 第 5、6 列整列透明、沒有程式讀，存檔前裁掉，解碼後記憶體 15.29 MB → 10.20 MB。
+USED_ROWS = 4
 for name, sh in (('gun-bullet-24', bullet), ('gun-pellet-24', pellet)):
+    assert not np.array(sh)[CH * USED_ROWS:, :, 3].any(), name + ' 第 5、6 列有內容，不能裁'
+    sh = sh.crop((0, 0, CW * 4, CH * USED_ROWS))
     sh.save(out / f'{name}.webp', 'WEBP', lossless=True, method=6)
-print('ok', bullet.size, pellet.size)
+print('ok', (CW * 4, CH * USED_ROWS))
