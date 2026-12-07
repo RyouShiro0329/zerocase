@@ -3,10 +3,10 @@
 這份只寫現況，固定 5 段。每個 PR 是**改寫**這 5 段，不往後加；每版的經過寫在 `docs/VERSIONS.md` 和 `更新說明.txt`。寫法規則在 `docs/RULES.md` 第七節（`tests/handoff.test.cjs` 檢查）。2026-12-07 以前的舊內容原文在 `docs/archive/handoff/`；拿掉的編號記在 `docs/VERSIONS.md` 最後的結案紀錄。
 
 ## 1. 目前版本
-- 版本：v0.82.0
+- 版本：v0.81.1
 - Build：189
-- index.html SHA-256：`02c49c44ad0734528e6120d89d37fcebb219682055d75366df86552fa28e4d1a`
-- main commit：`ef3cfa2`（PR #144 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
+- index.html SHA-256：`b1b90c1645c31f11a68e51a3df8ba063c6e0b1dbe56848975571d2ac4fe07ec5`
+- main commit：`fbf8b06`（PR #145 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
 
 ## 2. 進行中的 PR
 - 目前沒有其他還開著的 PR。
@@ -32,7 +32,6 @@
 - **T-011**：三樓卡 `AD3`「把偵測器拆下來」關警報沒有效果（結果有 `audioStop:'firealarm'`，但沒有任何地方為 AD3 播持續的警報聲），旅館重做時處理（主人 2026-12-02）。
 - **T-012**：合成頁的材料格加「詳情」。
 - **T-014**：素材記憶體預算：預載改成全部下載、只解碼目前位置 2 步內＋同地點背景，圖片和音效共用固定預算、LRU 淘汰、加測試鎖住；詳見 Claude 專案 zerocase/PROPOSAL_ASSET_MEMORY.md。必須在下一個新地點加背景之前完成。
-- **T-015**：攻擊特效圖縮小（6 張解碼後約 58 MB，槍械 15.3 MB），另開 PR，附縮圖前後對照給主人看（主人 2026-12-07）。
 
 ## 5. 已知問題
 - **K-001**：授權待確認：`ng`、`fumble` 兩款音效（處理見 T-001）。

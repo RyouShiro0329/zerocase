@@ -46,9 +46,9 @@
       "type": "image",
       "priority": 2,
       "required": false,
-      "hash": "5c3b1a9c3eed97b195ae671cc8d0b41b0799bf96de64d00ca45d762b6496e6a1",
-      "size": 446386,
-      "decoded": 16035840
+      "hash": "d35d72847e20b22d18c2ce2dd74a7bad0979ef911e1d16b5c9c449c54a7d8a89",
+      "size": 445780,
+      "decoded": 10690560
     },
     {
       "id": "fx/gun-pellet-24.webp",
@@ -56,9 +56,9 @@
       "type": "image",
       "priority": 2,
       "required": false,
-      "hash": "8a2adadd73c84d9820c6e95ecd4f23e12e717f261c780700f2dd8767ad278d9a",
-      "size": 353208,
-      "decoded": 16035840
+      "hash": "29cceb53608564e38143b423e7986de8306745d0e01cf7e04c56c98464ecd93e",
+      "size": 352652,
+      "decoded": 10690560
     },
     {
       "id": "fx/pierce-12.webp",
