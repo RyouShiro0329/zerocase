@@ -4,7 +4,7 @@
 //   node tools/audit_deps.cjs                 印出全模組相依摘要、循環群組與高風險狀態讀寫統計
 //   node tools/audit_deps.cjs --symbol <名稱> 查詢指定全域函式／常數的宣告位置與跨模組讀／寫／呼叫點（省額度定位用）
 //   node tools/audit_deps.cjs --node <節點ID> 查詢指定劇情節點 N[id] 的原始宣告與所有載入期修補位置
-//   node tools/audit_deps.cjs --check-map     檢查 docs/MODULE_MAP.md 檔案清單、行數與列出的符號是否與 src/ 實際一致
+//   node tools/audit_deps.cjs --check-map     檢查 docs/MODULE_MAP.md：檔案清單、列出的函式是那個檔案的頂層宣告、劇情代號定義在那個檔案、沒有寫死行號
 //   node tools/audit_deps.cjs --json <路徑>   輸出精簡結構化相依資料 JSON
 const fs=require('node:fs'),path=require('node:path');
 
@@ -381,72 +381,83 @@ function analyzeRepo(root=ROOT){
   return {mf,modules,symbolOwner,symbolRefs,nodeMap,gFields,fightFields,initOrderRisks,sccs};
 }
 
-function checkModuleMap(root=ROOT,audit=analyzeRepo(root)){
-  const mapPath=path.join(root,'docs/MODULE_MAP.md');
-  const md=fs.readFileSync(mapPath,'utf8');
+/* MODULE_MAP 檢查（主人 2026-12-07 改寫：拿掉寫死的行號、行數、大小，只寫「函式在哪個檔案」）
+   檔案表格式固定三欄：| 檔案 | 用途與主要函式、資料 | 節點與地點 |
+   1. src/manifest.json 的每個檔案（加 version.json、manifest.json、head.html）都要有一列，不能列不存在的檔案。
+   2. 第二欄反引號裡的「純識別字」（例如 `ambientSpec`、`ITEMS`）必須是那個檔案的頂層宣告；`前綴*`（例如 `wound*`）要有一個頂層宣告以它開頭。
+      宣告在別的檔案算錯置；只出現在註解、字串、物件欄位裡也不算。路徑、CSS、`物件.欄位` 這類不是識別字的不檢查（寫欄位、物件裡的方法用文字描述）。
+   3. 第三欄每個反引號是劇情代號：`代號`（N 節點、LV 地點、END 結局，第一次定義在這個檔案）、`表.代號`（LV／ROUTE／XPL／END／N）或 `前綴*`（這個檔案定義的 N 節點有以它開頭的）。
+      沒有定義任何節點、地點、結局的檔案（非劇情檔、story_events.js）第三欄寫「—」。
+   4. 不准寫行號：第三欄以外不能出現反引號外的 L＋數字（例如 L74、L120-135、L120～135），也不能寫「檔名:數字」（例如 engine_b.js:58）。
+      遊戲代號 L0～L3（警察局）只會出現在第三欄或反引號裡，不會被當成行號。要看行號：node tools/audit_deps.cjs --symbol <名稱>。
+   md：可以傳入文件內容（測試的反向檢查用）；owners：劇情代號第一次定義的檔案（不傳就照 src/ 逐檔載入算）。 */
+function storyOwners(root=ROOT){
+  const {loadStaged}=require('../tests/helpers/content-vm.cjs');const vm=require('node:vm');const own=new Map();
+  loadStaged(root,{onFile(f,c){for(const t of ['N','LV','END','ROUTE','XPL']){let tab;try{tab=vm.runInContext(`typeof ${t}==='undefined'?undefined:${t}`,c)}catch(e){continue}
+    if(!tab||typeof tab!=='object')continue;for(const k of Object.keys(tab))if(!own.has(t+'.'+k))own.set(t+'.'+k,f)}}});
+  return own;
+}
+const MAP_HEADER=/^\|\s*檔案\s*\|\s*用途與主要函式、資料\s*\|\s*節點與地點\s*\|\s*$/;
+const LINE_REF=[/(?<![A-Za-z0-9_])L\d+(?:\s*[-～–~]\s*L?\d+)?(?![A-Za-z0-9_])/,/\.(?:js|cjs|json|html|py)\s*[:：]\s*\d+/];
+function checkModuleMap(root=ROOT,audit=analyzeRepo(root),md=null,owners=null){
+  md=md??fs.readFileSync(path.join(root,'docs/MODULE_MAP.md'),'utf8');
+  owners=owners||storyOwners(root);
   const errors=[];
   const listedFiles=new Map();
-
-  for(const line of md.split('\n')){
-    const m=/^\|\s*`(src\/[^`]+)`\s*\|\s*(\d+)\s*\|\s*([^|]+)\|\s*([^|]+)\|/.exec(line);
-    if(!m)continue;
-    const [,relSrc,lineStr,,desc]=m;
-    const short=relSrc.replace(/^src\//,'');
-    listedFiles.set(short,{docLines:Number(lineStr),desc});
-  }
-
-  const expected=['version.json','manifest.json',audit.mf.head,...audit.mf.scripts];
-  for(const f of expected){
-    if(!listedFiles.has(f))errors.push(`MODULE_MAP.md 缺少檔案列：src/${f}`);
-  }
-  for(const f of listedFiles.keys()){
-    if(!expected.includes(f))errors.push(`MODULE_MAP.md 列出不存在或未納入 manifest 的檔案：src/${f}`);
-  }
-
-  const modByName=new Map(audit.modules.map(m=>[m.file,m]));
-  const IGNORE_TOKENS=new Set(['v','b','t','c','go','next','rc','boss:1','±N']);
-
-  for(const [short,info] of listedFiles.entries()){
-    const abs=path.join(root,'src',short);
-    if(!fs.existsSync(abs))continue;
-    const raw=fs.readFileSync(abs,'utf8');
-    const actualLines=raw.endsWith('\n')?raw.split('\n').length-1:raw.split('\n').length;
-    if(Math.abs(actualLines-info.docLines)>5){
-      errors.push(`src/${short} 行數與 MODULE_MAP.md 差距過大：文件寫 ${info.docLines} 行，實際 ${actualLines} 行`);
+  const lines=md.split('\n');
+  let inTable=false;
+  for(const [i,line] of lines.entries()){
+    if(MAP_HEADER.test(line)){inTable=true;continue}
+    if(/^\|\s*檔案\s*\|/.test(line))errors.push(`MODULE_MAP.md 第 ${i+1} 行：檔案表的欄位要是「| 檔案 | 用途與主要函式、資料 | 節點與地點 |」（不寫行數、大小）`);
+    if(!line.startsWith('|'))inTable=false;
+    let scan=line;
+    const m=/^\|\s*`(src\/[^`]+)`\s*\|(.*)\|\s*$/.exec(line);
+    if(m){
+      const cells=m[2].split('|');
+      if(!inTable||cells.length!==2){errors.push(`MODULE_MAP.md 第 ${i+1} 行（${m[1]}）：檔案列要剛好三欄，而且放在三欄的檔案表裡`);continue}
+      const short=m[1].replace(/^src\//,'');
+      if(listedFiles.has(short))errors.push(`MODULE_MAP.md 重複列出 src/${short}`);
+      listedFiles.set(short,{desc:cells[0],nodes:cells[1],line:i+1});
+      scan='| '+cells[0];/* 第三欄是劇情代號，不檢查行號 */
     }
+    const bare=scan.replace(/`[^`]*`/g,'');
+    for(const [k,re] of LINE_REF.entries()){const x=re.exec(k?scan:bare);if(x)errors.push(`MODULE_MAP.md 第 ${i+1} 行寫了行號「${x[0]}」：不寫行號，只寫函式在哪個檔案（要看行號用 node tools/audit_deps.cjs --symbol <名稱>）`)}
+  }
+  const expected=['version.json','manifest.json',audit.mf.head,...audit.mf.scripts];
+  for(const f of expected)if(!listedFiles.has(f))errors.push(`MODULE_MAP.md 缺少檔案列：src/${f}`);
+  for(const f of listedFiles.keys())if(!expected.includes(f))errors.push(`MODULE_MAP.md 列出不存在或未納入 manifest 的檔案：src/${f}`);
+  const modByName=new Map(audit.modules.map(m=>[m.file,m]));
+  const ownersByFile=new Map();for(const [k,f] of owners){if(!ownersByFile.has(f))ownersByFile.set(f,new Set());ownersByFile.get(f).add(k)}
+  for(const [short,info] of listedFiles.entries()){
     const mod=modByName.get(short);
-    if(!mod)continue;
-    const declaredHere=new Set(mod.decls.map(d=>d.name));
-    const isStory=short.startsWith('story');
-    for(const m of info.desc.matchAll(/`([^`]+)`/g)){
-      for(const part of m[1].split('／')){
-        const sym=part.trim();
-        if(!sym||IGNORE_TOKENS.has(sym))continue;
-        if(sym.startsWith('<')||sym.endsWith('.mp3')||sym.endsWith('.js')||sym.includes('.'))continue;
-        if(sym.endsWith('*')){
-          const prefix=sym.slice(0,-1);
-          const hasPrefix=[...declaredHere].some(x=>x.startsWith(prefix))||[...mod.nodePatches].some(x=>x.startsWith(prefix))||[...audit.nodeMap.values()].some(n=>n.id.startsWith(prefix)&&n.definedIn?.file===short);
-          if(!hasPrefix)errors.push(`MODULE_MAP.md 宣稱 src/${short} 含有 \`${sym}\`，但該檔未找到此前綴的頂層宣告或節點`);
-          continue;
-        }
-        if(!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(sym))continue;
-        // 劇情模組中的 1～3 碼大寫區域／節點代號（如 A, E, G, P, Q, O, OF, OB, WP, CA, BM, S1）
-        if(isStory&&/^[A-Z][A-Z0-9]{0,2}$/.test(sym)&&new RegExp(`(L:\\s*'${sym}'|\\b${sym}\\s*:\\s*\\{|LV\\.${sym}\\b|N\\.${sym}\\b)`).test(raw))continue;
-        if(declaredHere.has(sym))continue;
-        const owner=audit.symbolOwner.get(sym);
-        if(owner&&owner.file!==short){
-          errors.push(`MODULE_MAP.md 錯置符號：宣稱 src/${short} 含有 \`${sym}\`，但 \`${sym}\` 實際宣告於 src/${owner.file}:${owner.line}`);
-          continue;
-        }
-        const rawHas=new RegExp(`\\b${sym}\\b`).test(raw);
-        if(!rawHas){
-          errors.push(`MODULE_MAP.md 宣稱 src/${short} 含有 \`${sym}\`，但該檔完全未出現此代號`);
-        }
-      }
+    const declaredHere=new Set(mod?mod.decls.map(d=>d.name):[]);
+    for(const t of info.desc.matchAll(/`([^`]+)`/g))for(const part of t[1].split('／')){
+      const sym=part.trim();
+      if(/^[A-Za-z_$][A-Za-z0-9_$]*\*$/.test(sym)){const pre=sym.slice(0,-1);
+        if(![...declaredHere].some(x=>x.startsWith(pre)))errors.push(`MODULE_MAP.md 宣稱 src/${short} 有 \`${sym}\`，但這個檔案沒有以「${pre}」開頭的頂層宣告`);continue}
+      if(!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(sym))continue;
+      if(declaredHere.has(sym))continue;
+      const owner=audit.symbolOwner.get(sym);
+      if(owner)errors.push(`MODULE_MAP.md 錯置：宣稱 src/${short} 有 \`${sym}\`，但它宣告在 src/${owner.file}`);
+      else errors.push(`MODULE_MAP.md 宣稱 src/${short} 有 \`${sym}\`，但這個檔案沒有這個頂層宣告（只出現在註解、字串或欄位裡不算）`);
+    }
+    const mine=ownersByFile.get(short)||new Set();
+    const nodeCell=info.nodes.trim();
+    const codes=[...nodeCell.matchAll(/`([^`]+)`/g)].map(x=>x[1].trim());
+    if(!mine.size){if(codes.length||nodeCell!=='—')errors.push(`MODULE_MAP.md src/${short}：這個檔案沒有定義節點、地點或結局，「節點與地點」寫「—」`);continue}
+    if(!codes.length)errors.push(`MODULE_MAP.md src/${short}：這個檔案有定義節點、地點或結局，「節點與地點」至少列一個代號`);
+    for(const code of codes){
+      let ok=false;
+      if(/^[A-Za-z_$][A-Za-z0-9_$]*\*$/.test(code)){const pre=code.slice(0,-1);ok=[...mine].some(k=>k.startsWith('N.'+pre))}
+      else if(/^(N|LV|ROUTE|XPL|END)\.[A-Za-z0-9_$]+$/.test(code))ok=mine.has(code);
+      else if(/^[A-Za-z0-9_$]+$/.test(code))ok=['N','LV','END'].some(t=>mine.has(t+'.'+code));
+      if(!ok){const else_=[...owners].find(([k])=>k===code||k.endsWith('.'+code));
+        errors.push(`MODULE_MAP.md 宣稱 src/${short} 定義 \`${code}\`，但`+(else_?`它第一次定義在 src/${else_[1]}`:'找不到這個節點、地點或結局'))}
     }
   }
   return {ok:errors.length===0,errors,checkedFiles:listedFiles.size};
 }
+
 
 function buildSummaryJson(audit){
   return {
@@ -478,7 +489,7 @@ function buildSummaryJson(audit){
   };
 }
 
-module.exports={tokenizeJs,analyzeRepo,checkModuleMap,buildSummaryJson};
+module.exports={tokenizeJs,analyzeRepo,checkModuleMap,storyOwners,buildSummaryJson};
 
 if(require.main===module){
   const args=process.argv.slice(2);
