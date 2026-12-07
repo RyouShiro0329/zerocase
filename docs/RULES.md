@@ -56,7 +56,7 @@
 1. 遊戲文字有新增中文字元才跑 `python3 tools/make_font_subset.py`（無新增缺字會自動略過，有更新會自動呼叫 `build_assets.cjs`）。
 2. 升版：`python3 tools/release.py patch|minor|major`（更新 `src/version.json`、同步素材雜湊並重建 `index.html`，印出新版本與 `index.html` SHA-256；不要手動改版本號，也不要再建已廢除的根目錄 `MANIFEST.json`）。
 3. 跑 `bash tests/run_all.sh fast` 確認全數通過。
-4. 寫紀錄：`更新說明.txt` 最上面加一段（改了什麼、測試結果、未測試與原因、碰到哪些主人原本的規則）；`docs/VERSIONS.md` 表格最上面加一行（commit 欄寫「見 commit 訊息」）；`docs/HANDOFF.md` 照第七節改寫固定段落（每版都要，至少「目前版本」）。
+4. 寫紀錄：`更新說明.txt` 最上面加一段（改了什麼、測試結果、未測試與原因、碰到哪些主人原本的規則）；`docs/VERSIONS.md` 表格最上面加一行（commit 欄寫「見 commit 訊息」）；`docs/HANDOFF.md` 照第七節改寫固定段落（每版都要，至少「目前版本」）。`[完成 #PR號]` 結案標記可以放在開 PR 後的下一個 commit，不算違反「同一個 commit」規則（主人 2026-12-07）。
 5. 一個 commit（訊息用 `v版本：` 開頭），push，開 PR（說明簡短，細節指向 `更新說明.txt`）。
 6. 等 GitHub「完整測試」結果出爐後回報主人。**絕不自行合併 PR**。2026-12-07 起，main 已設定「總結」通過、分支跟上最新 main 才能合併；舊的分支保護另外要求 `asset-loading`、`damage_float`、主體、自我驗收通過。網站是推上 main 就立刻部署，所以這些檢查是上線前最後一道關卡：總結紅燈、還在跑或等待核准時不准合併，也不准要求主人關掉或繞過這條規則。PR 落後 main 時，先按 PR 頁的 Update branch 更新分支，重跑完整測試，等新的「總結」通過再回報。
 7. 主人明確說「可以合併」或「開始部署」後：用一般 merge（**不用 squash**）合併 PR → 等約 1 分鐘確認正式站 https://ryoushiro0329.github.io/zerocase/ 的 `ZC_VER` 與 SHA-256 已更新為新版（Claude 舊遊戲連結 artifact 不用同步）。
@@ -71,7 +71,7 @@
 2. 每版的詳細經過寫在 `docs/VERSIONS.md` 和 `更新說明.txt`，不寫進 HANDOFF。以後開發要用的參考（架構、規則、做法）寫進 `docs/MODULE_MAP.md`、`docs/RULES.md`、`docs/DESIGN.md`、`docs/BASELINES.md`，不放 HANDOFF。
 3. **新增**待決定、待辦、已知問題：照段落寫 `- **D-?**：…`、`- **T-?**：…`、`- **K-?**：…`，不要自己挑號碼。
 4. **結案**：在那一條第一行的行尾加標記，不要自己刪：
-   - 做完：`[完成 #PR號碼]`（先開 PR 拿到號碼再加），例如 `- **T-013**：封存改成指向 git 紀錄 [完成 #143]`。
+   - 做完：`[完成 #PR號碼]`（先開 PR 拿到號碼再加），例如 `- **T-013**：封存改成指向 git 紀錄 [完成 #143]`。這個標記可以放在開 PR 後的下一個 commit，不算違反第五節第 4 條「同一個 commit」規則（主人 2026-12-07）。
    - 主人決定不做：`[不做 主人 年-月-日 原因]`，例如 `- **D-004**：地圖紀錄排序 [不做 主人 2026-12-07 改用造訪順序]`。
 5. 改完 HANDOFF 跑 **`node tools/handoff-sync.cjs`**（`python3 tools/release.py` 升版時會自動跑）。它會：
    - 改寫「目前版本」：版本、Build 取自 `src/version.json`，SHA-256 取自根目錄 `index.html`，main commit 取自 `origin/main`（先 `git fetch origin main`）。

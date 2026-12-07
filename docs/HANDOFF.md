@@ -6,7 +6,7 @@
 - 版本：v0.81.1
 - Build：189
 - index.html SHA-256：`b1b90c1645c31f11a68e51a3df8ba063c6e0b1dbe56848975571d2ac4fe07ec5`
-- main commit：`ef3cfa2`（PR #144 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
+- main commit：`fbf8b06`（PR #145 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
 
 ## 2. 進行中的 PR
 - 目前沒有其他還開著的 PR。
