@@ -287,9 +287,9 @@
    "差異": "archive/v0.84.0-hotelcost-diff.json",
    "差異完整版": {
     "名稱": "完整版/v0.84.0-hotelcost-diff.json",
-    "commit": "b96e44b9cc3b1449f86e939e51a7c7852b924120",
+    "commit": "2a842a59fb6de3c41e30b23fa25b595a37eaaedd",
     "路徑": "tests/baselines/replay/archive/v0.84.0-hotelcost-diff.json",
-    "sha256": "7d3bc890ee861471230c55772bb94df54b3853a6702c278673c9657fcd9e82e5"
+    "sha256": "a6902b88a707031d2b978d160bb6c54e0323008cb233e0bc7253dd4efd0edd65"
    },
    "新基準": "replay.json",
    "舊成品": {
@@ -300,9 +300,9 @@
    },
    "新成品": {
     "名稱": "v0.84.0/index.html",
-    "commit": "b96e44b9cc3b1449f86e939e51a7c7852b924120",
+    "commit": "2a842a59fb6de3c41e30b23fa25b595a37eaaedd",
     "路徑": "index.html",
-    "sha256": "85d1fb823117e5b3540894f10a9ea6527195ebd823ee37105c2e6501f329e362"
+    "sha256": "04d33a1c8f47f02ef9a25cee0c403c8ff544337b245fbf0fd3547941f8ae0ff6"
    }
   }
  ],
