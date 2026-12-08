@@ -8,6 +8,7 @@
 | 版本 | commit | 說明 |
 |---|---|---|
 | v0.83.0／Build192（待審） | 見 commit 訊息 | 三欄介面（探索：角色卡｜紀錄｜選項；戰鬥：玩家卡｜紀錄｜敵人卡＋底列大字按鈕，清單往上彈出、詳情在上、返回固定在下）、立繪 cover 上緣對齊、拿掉友軍角色卡開關、修手機轉向時拖不動；畫面基準 7 張與重要 CSS .cols 經主人核准更新 |
+| CI 修正（不升版，遊戲仍為 v0.82.1／Build191） | 見 commit 訊息 | 完整測試主體工作改用完整歷史（fetch-depth: 0），archive-fetch 不再用 --filter／--depth 補歷史（git 2.56.1 在淺層 clone 用 --filter --unshallow 補歷史會當掉，main 也重現）；新增 tests/archive-fetch.test.cjs、ci-contract 擋拿掉完整歷史 |
 | v0.82.1／Build191（待審） | 見 commit 訊息 | 雨聲不中斷＋天氣延續（T-016）：雨聲 key 不含節點、移動中雨聲不停、遠雷播完；乾段、雨段各 6～12 小時輪流、雷雨在雨中間、雨停先轉陰；事件雨 6 小時；重播基準 6 組只差事件雨結束時間（--kind rain-until 逐步說明）；封存紀錄改成 HEAD 祖先、每週照舊 main 祖先；新測試 rain-weather、replay-diff-rain-until |
 | v0.82.0／Build190（待審） | 見 commit 訊息 | 素材記憶體預算（T-014）：圖片＋音效一本 80 MB、分層＋LRU 淘汰、常駐短音效、預載範圍由資料算（2 步內＋同地點）、開場全部下載只解碼短音效；素材清單加實測解碼大小；新測試 asset-memory 16 項＋AL-17、AL-18；改 4 個測試檔的 loadSounds 用法、asset-full-preload 3 處、browser.cjs complete／AL-13／AL-15、browser-audio A01、live.cjs；畫面基準未動 |
 | v0.81.1／Build189（待審） | 見 commit 訊息 | T-015 攻擊特效圖縮減：槍械兩張圖裁掉沒被讀到的第 5、6 列（解碼後各 15.29→10.20 MB，6 張 58.4→48.21 MB），播放畫面逐像素相同（94,644 張）；圖集打包會改變畫面不採用；新測試 fx-sheet-area（讀不到的面積 ≤ 10%）、比對工具 fx-render-proof |

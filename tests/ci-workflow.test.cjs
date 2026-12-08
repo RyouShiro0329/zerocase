@@ -48,3 +48,10 @@ test('ci-contract：主體工作拿掉 archive-fetch 或放到測試之後都要
  const moved=y.replace('run: node tools/archive-fetch.cjs --pr','run: echo x').replace('bash tests/run_all.sh full 40 480','bash tests/run_all.sh full 40 480 && node tools/archive-fetch.cjs --pr');
  assert.match(checkWorkflow(moved,cfg,sh).join('\n'),/之前/);
 });
+test('ci-contract：主體工作拿掉完整歷史（fetch-depth: 0）、或 git fetch 加 --depth／--filter／--unshallow 都要抓到（2026-12-08）',()=>{
+ const y=rd('.github/workflows/test.yml'),sh=rd('tests/run_all.sh');
+ assert.deepEqual(checkWorkflow(y,cfg,sh),[],'現在的設定通過');
+ assert.match(checkWorkflow(y.replace(/\n\s*with:\n\s*fetch-depth: 0/,''),cfg,sh).join('\n'),/fetch-depth: 0/,'拿掉 fetch-depth: 0');
+ for(const bad of ['--depth=1','--filter=blob:none','--filter=tree:0 --unshallow'])
+  assert.match(checkWorkflow(y.replace('run: git fetch --no-tags origin','run: git fetch --no-tags '+bad+' origin'),cfg,sh).join('\n'),/不能加/,'取得比對基準加 '+bad);
+});
