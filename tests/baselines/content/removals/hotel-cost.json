@@ -1,5 +1,5 @@
 {
- "說明": "v0.84.0 旅館「每個選擇都有代價」與搜索合併（主人 2026-12-09 定案；Claude 專案 zerocase/PROPOSAL_HOTEL_COST.md 第六節，2026-12-09 完整量測 3060 局）。這次同時有刪除與改寫：刪掉的路徑列在「項目」；改寫的 76 個選項（離開 46、合併點 13、本來只搜一次的 17）照代號列在「改寫的選項」。驗證：node docs/qa/hotel-cost/snapshot-diff.cjs <刪除前的快照> tests/baselines/content/snapshot.json（選項照代號對齊，清單外有任何差異就失敗）。tools/snapshot-classify.cjs 只能證明純刪除，這次有改寫，所以用上面那支檢查。",
+ "說明": "v0.84.0 旅館「每個選擇都有代價」與搜索合併（主人 2026-12-09 定案；Claude 專案 zerocase/PROPOSAL_HOTEL_COST.md 第六節，2026-12-09 完整量測 3060 局）。這次同時有刪除與改寫：刪掉的路徑列在「項目」；改寫的 76 個選項（離開 46、合併點 13、本來只搜一次的 17）照代號列在「改寫的選項」。驗證：node docs/qa/hotel-cost/snapshot-diff.cjs <刪除前的快照> tests/baselines/content/snapshot.json（選項照代號對齊，清單外有任何差異就失敗）。另外 AD3 節點多一個 audio:'firealarm'（T-011，主人 2026-12-09：走進來偵測器響一段時間）。tools/snapshot-classify.cjs 只能證明純刪除，這次有改寫，所以用上面那支檢查。",
  "刪除前的快照": "v0.83.0（main c206e40）的 tests/baselines/content/snapshot.json",
  "項目": [
   {

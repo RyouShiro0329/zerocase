@@ -24,7 +24,10 @@ for(const k of DEL_NODES)if(!A.N[k]||B.N[k])bad.push(k+' 應該在刪除前有�
 const opts=c=>Array.isArray(c)?c:null;
 const optsOf=n=>{if(Array.isArray(n.c))return {'':n.c};if(n.c&&n.c.值)return n.c.值;return {}};
 for(const k of bn){const a=A.N[k],b=B.N[k];if(!a){bad.push('多了節點 '+k);continue}
- const fa={...a},fb={...b};delete fa.c;delete fb.c;if(!eq(fa,fb))bad.push(k+' 節點欄位（c 以外）有差異');
+ const fa={...a},fb={...b};delete fa.c;delete fb.c;
+ // AD3 多一個 audio:'firealarm'（T-011：走進來偵測器響一段時間，主人 2026-12-09）；其他欄位和順序不變
+ if(k==='AD3'){if(fb.audio!=='firealarm'||'audio' in fa)bad.push('AD3 應該只多 audio:firealarm');else{delete fb.audio;seen.ad3=1}}
+ if(!eq(fa,fb))bad.push(k+' 節點欄位（c 以外）有差異');
  if(eq(a.c,b.c))continue;
  if(a.c&&a.c.get&&b.c&&b.c.get&&a.c.get!==b.c.get)bad.push(k+' 的 c getter 原文不同');
  const sa=optsOf(a),sb=optsOf(b);
@@ -36,5 +39,6 @@ for(const k of bn){const a=A.N[k],b=B.N[k];if(!a){bad.push('多了節點 '+k);co
   for(const o of xb){const p=xa.find(x=>x&&x.id===o.id);if(eq(p,o))continue;if(!CHANGE.has(o.id))bad.push(k+(st?'〔'+st+'〕':'')+' 選項 '+o.id+' 改了但不在清單');else seen.chg.add(o.id)}}}
 for(const i of DEL_OPTS)if(!seen.del.has(i))bad.push('清單的刪除選項 '+i+' 沒有被刪');
 for(const i of CHANGE)if(!seen.chg.has(i))bad.push('清單的改寫選項 '+i+' 沒有改到');
-console.log(`刪掉節點 ${DEL_NODES.length}（${DEL_NODES.join('、')}）；刪掉選項 ${seen.del.size}；改寫選項 ${seen.chg.size}（離開 ${LEAVE.length}、合併點 ${SEARCH.length}、只搜一次 ${SINGLE.length}）；XPL 拿掉 aq ${Object.keys(A.XPL).length} 處`);
+console.log(`刪掉節點 ${DEL_NODES.length}（${DEL_NODES.join('、')}）；刪掉選項 ${seen.del.size}；改寫選項 ${seen.chg.size}（離開 ${LEAVE.length}、合併點 ${SEARCH.length}、只搜一次 ${SINGLE.length}）；XPL 拿掉 aq ${Object.keys(A.XPL).length} 處；AD3 加 audio:firealarm`);
+if(!seen.ad3)bad.push('AD3 沒有加 audio:firealarm');
 if(bad.length){console.log('清單外的差異：\n'+bad.join('\n'));process.exitCode=1}else console.log('除了清單之外沒有其他差異。');
