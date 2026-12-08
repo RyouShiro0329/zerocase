@@ -6,7 +6,7 @@
 - 版本：v0.83.0
 - Build：192
 - index.html SHA-256：`5c1a4af6a416369200bad57dd23d687756b9b086cefc541726a948655f683666`
-- main commit：`c15418b`（PR #151 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
+- main commit：`e8da23d`（PR #150 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
 
 ## 2. 進行中的 PR
 - 目前沒有其他還開著的 PR。
@@ -32,6 +32,7 @@
 - **T-011**：三樓卡 `AD3`「把偵測器拆下來」關警報沒有效果（結果有 `audioStop:'firealarm'`，但沒有任何地方為 AD3 播持續的警報聲），旅館重做時處理（主人 2026-12-02）。
 - **T-012**：合成頁的材料格加「詳情」。
 - **T-017**：三欄介面後續（v0.83.0 已上線）：8 人時左欄、敵人多時右欄目前只是捲動，要不要做特別版面；玩家卡比敵人卡略高（多了節奏、減傷等行）。主人 2026-12-08 未要求，先不做。定案見 `docs/DESIGN.md`「三欄介面」，規格與試作版在 Claude 專案 `zerocase/PROPOSAL_UI_LAYOUT.md`。
+- **T-018**：下個 PR 順便寫進 `docs/RULES.md` 發布流程（主人 2026-12-08）：「GitHub 當機等原因導致 PR 的完整測試沒有自動啟動時，手動啟動的結果不算進必要檢查；要把 PR 關掉再重新打開，讓 pull_request 事件重新觸發。」緣由：#151 用 workflow_dispatch 跑的結果全綠，合併仍被擋（「Required status check "總結" is expected.」），關掉再打開 PR 重跑後才合併成功。
 
 ## 5. 已知問題
 - **K-001**：授權待確認：`ng`、`fumble` 兩款音效（處理見 T-001）。
