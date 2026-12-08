@@ -61,7 +61,10 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #cbar.jolt .foe.hit{animation:jo .25s}
 @keyframes jo{0%,100%{transform:translateX(0)}30%{transform:translateX(5px)}60%{transform:translateX(-4px)}}
 
-.cols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px}
+/* v0.83.0 三欄介面（主人 2026-12-08 定案，docs/DESIGN.md「三欄介面」）：左欄隊伍角色卡（#lrail）｜中間紀錄｜右欄選項；戰鬥時右欄換成敵人卡（#rrail），選項變成最下面一整列（見後面 #app.infight 那段） */
+.cols{--rail:clamp(150px,19vw,230px);position:relative;flex:1;min-height:0;display:grid;grid-template-columns:var(--rail) minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:8px}
+#lrail,#rrail{min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#rrail{display:none}
 #logp{min-height:0;display:flex;flex-direction:column;overflow:hidden}
 #log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 16px 16px;display:flex;flex-direction:column;gap:4px}
 #log p{margin:0}
@@ -193,13 +196,15 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #stage.short .drow{height:auto}
 #stage.short .die{width:66px;height:66px}
 #stage.narrow .mid small .nz{display:inline}
-#stage.tall .cols{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,auto)}
+#stage.tall .cols{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,auto)}
+#stage.tall #battle-party,#stage.tall #foes{flex-direction:row;overflow-x:auto;overflow-y:hidden}
+#stage.tall .foe{width:170px}
 #stage.tall #chp{max-height:58%}
 #stage.tall .topbar{flex-wrap:wrap}
 
 /* v3：先攻順序、目標、背包與合成、生存值 */
 #cbar{flex-direction:column;align-items:stretch;gap:4px}
-#foes{display:flex;gap:6px;flex-wrap:nowrap;align-items:stretch;overflow-x:auto;scrollbar-width:none}
+#foes{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin}
 .bars{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px}
 .hu u{background:#a7894f}.th u{background:#4f8a96}.fg u{background:#8a6f5a}.fe u{background:#76609a}.in u{background:#6f8f4a}.du u{background:#8d8a7e}
 .tabs{display:flex;gap:6px;margin-bottom:8px}.tabs .btn{flex:1;padding:6px;min-height:34px;font-size:.88rem}.tabs .on{border-color:var(--gold);color:var(--gold)}
@@ -386,8 +391,9 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .irow .btn{padding:3px 10px;min-height:30px;font-size:.78rem;flex:none}
 .irow.eq{border-color:var(--gold)}
 .slots{font:12px var(--label);color:var(--muted)}.slots b{color:var(--gold)}
-.fmenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.fmenu .ch{min-height:52px}
+/* v0.83.0 戰鬥底列：五顆按鈕排成一列，只有大字 */
+.fmenu{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.fmenu .ch{min-height:44px;height:100%;padding:6px 8px;justify-content:center;align-items:center;text-align:center}
 .cstat{display:grid;grid-template-columns:4.5em 1fr auto;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid #2a2925}
 .cstat small{grid-column:1/-1;color:var(--muted);font:11px var(--label);margin-top:-4px}
 .cstat .pm{display:flex;align-items:center;gap:6px}.cstat .pm .btn{width:36px;height:34px;padding:0}
@@ -552,10 +558,10 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 @keyframes qshake{0%,100%{transform:translateX(0)}25%{transform:translateX(8px)}50%{transform:translateX(-7px)}75%{transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){#qte,#qte .qbx,#qte.bad{animation:none}}
 /* v0.0.2：敵人卡（立繪固定在最左欄，文字不壓到圖）、行動順序條（敵我分色） */
-.foe{--fw:206px;--fh:64px;--pw:50px;flex:0 0 var(--fw);width:var(--fw);min-height:var(--fh);box-sizing:border-box;display:grid;grid-template-columns:var(--pw) minmax(0,1fr);overflow:hidden;background:linear-gradient(145deg,rgba(60,22,22,.55),rgba(14,8,8,.92));border:1px solid #5a3632;border-radius:5px;box-shadow:inset 0 0 14px #000,0 2px 8px #000;transition:filter .4s,opacity .4s,border-color .2s}
+.foe{--pw:clamp(46px,5.6vw,70px);flex:none;width:100%;min-height:calc(var(--pw) * 1.45);box-sizing:border-box;display:grid;grid-template-columns:var(--pw) minmax(0,1fr);overflow:hidden;background:linear-gradient(145deg,rgba(60,22,22,.55),rgba(14,8,8,.92));border:1px solid #5a3632;border-radius:5px;box-shadow:inset 0 0 14px #000,0 2px 8px #000;transition:filter .4s,opacity .4s,border-color .2s}
 .foe .fpic{position:relative;background:#120a09;border-right:1px solid #3d2624;overflow:hidden}
-/* v0.16.0 立繪一律照高度縮放（原圖都是 560 高），寬的圖裁兩側，人物大小才會一致 */
-.foe .fpic img{position:absolute;left:50%;top:-2px;height:calc(var(--pw) * 2.05);width:auto;max-width:none;transform:translateX(-50%);pointer-events:none}
+/* v0.83.0（主人 2026-12-08）：立繪依框大小縮放、水平置中、從上緣對齊，頭一定在框內、只切下半身（玩家卡、敵人卡同一套） */
+.foe .fpic img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 0;pointer-events:none}
 .foe .fpic i{position:absolute;inset:0;display:grid;place-items:center;font:700 1.1rem var(--label);font-style:normal;color:#5a3632}
 .foe .fin{min-width:0;padding:3px 7px;display:flex;flex-direction:column;justify-content:space-between;gap:2px}
 .foe .fst{display:flex;flex-wrap:wrap;gap:2px 0}
@@ -581,14 +587,13 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 .foe.dead .fh b{color:#aaa;text-decoration:line-through}
 .foe.dead .hpb u{background:#555}
 .foe.dead .bd{color:#bbb;border-color:#555;background:#1a1a1a}
-#stage.short .foe{--fw:168px;--fh:50px;--pw:38px}
 #stage.short .foe .fin{padding:2px 6px}
 #stage.short .foe .fh b{font-size:.8rem}
 #stage.short .foe .fhp span{font-size:9.5px}
 #stage.short .foe .fk{font-size:9px}
 #stage.short .hpb{height:6px}
-/* 戰鬥玩家卡：各自橫向滑動，使用既有玩家資料，不加入存檔欄位。 */
-#battle-party{display:flex;gap:6px;overflow-x:auto;align-items:stretch;scrollbar-width:thin;flex:none}
+/* 隊伍角色卡（探索、戰鬥都顯示，左欄直向捲動）：使用既有玩家資料，不加入存檔欄位。 */
+#battle-party{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin}
 .foe.battle-player{background:linear-gradient(145deg,rgba(30,45,34,.65),rgba(8,12,10,.95));border-color:#52634d}
 .battle-player .fh b{color:var(--ink)}
 .rhy{display:flex;align-items:center;gap:5px;margin-top:3px;font:600 10px/1.2 var(--label);color:#cfd8c8;flex-wrap:wrap}
@@ -607,9 +612,31 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 .battle-player .battle-shield u{background:#7a6aa0}
 .battle-player.battle-current{border-color:var(--gold);box-shadow:inset 0 0 14px #000,0 0 6px rgba(200,173,112,.35)}
 .battle-player.battle-inactive{opacity:.65}
-#stage.short #cbar:not([hidden])~.cols #choices:has(>.ch[data-fa="atk"][data-h]:not([data-sk]):not([data-csk]),>.ch[data-tgt]){grid-template-columns:repeat(2,minmax(0,1fr))}
-#stage.short #cbar:not([hidden])~.cols #choices:has(>.ch[data-fa="atk"][data-h]:not([data-sk]):not([data-csk]),>.ch[data-tgt])>.ch:is([data-ftab=""],[data-cancel]){grid-column:1/-1;min-height:32px;padding:3px 9px;align-items:center}
-#stage.short #cbar:not([hidden])~.cols #choices:has(>.ch[data-fa="atk"][data-h]:not([data-sk]):not([data-csk]),>.ch[data-tgt])>.ch:is([data-ftab=""],[data-cancel]) .cm{flex-basis:auto;margin-top:0}
+/* v0.83.0 戰鬥版面：左玩家卡｜中紀錄｜右敵人卡（同寬），行動按鈕在最下面一整列；「你的回合」和「戰鬥」倒數在底列最左邊 */
+#app.infight .cols{grid-template-columns:var(--rail) minmax(0,1fr) var(--rail);grid-template-rows:minmax(0,1fr) auto}
+#app.infight #rrail{display:flex}
+#app.infight #chp{grid-column:1/-1;flex-direction:row;align-items:stretch;gap:6px;padding:4px;min-height:0}
+#app.infight #chp .chhead{flex:0 0 calc(var(--rail) - 10px);min-width:0;padding:2px 8px}
+#app.infight #chp .chhead h3{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app.infight #choices{flex:1;min-width:0;display:flex;align-items:stretch;gap:6px;padding:0;overflow:hidden}
+#app.infight #choices>.note{margin:auto 0;font-size:.8rem}
+/* 彈出清單：#choices 底下直接有選項按鈕（普通攻擊、技能、對策、行動、選目標）時，從底列往上蓋在紀錄上，左右不蓋到兩邊角色卡。
+   #chp 是 absolute 的格線子元素，要寫 grid-row:1/-1，否則包含塊是高度 0 的第 2 列，清單會塌掉 */
+#app.infight .cols:has(#choices>.ch){grid-template-rows:minmax(0,1fr) 0}
+#app.infight #chp:has(#choices>.ch){position:absolute;z-index:30;grid-row:1/-1;grid-column:1/-1;left:calc(var(--rail) + 8px);right:calc(var(--rail) + 8px);bottom:0;max-height:78%;flex-direction:column;padding:0 0 6px;background:rgba(12,11,9,.97);border-color:var(--gold);box-shadow:0 -6px 20px #000}
+#app.infight #chp:has(#choices>.ch) .chhead{flex:none}
+#app.infight #choices:has(>.ch){flex:0 1 auto;min-height:0;display:grid;overflow-y:auto;padding:0 6px}
+/* 手機直拿沒轉向（#stage.tall，打字時）：上面兩列橫排角色卡、敵人卡，中間紀錄，最下面行動列（標題一行、按鈕一行）；彈出清單蓋在紀錄上、左右撐滿 */
+#stage.tall #app.infight .cols{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
+#stage.tall #app.infight .cols:has(#choices>.ch){grid-template-rows:auto auto minmax(0,1fr) 0}
+#stage.tall #app.infight #rrail{grid-row:2}
+#stage.tall #app.infight #chp{flex-direction:column;max-height:none}
+#stage.tall #app.infight #chp .chhead,#stage.tall #app.infight #choices:not(:has(>.ch)){flex:none}
+#stage.tall .fmenu .ch{padding:6px 2px;font-size:.88rem}
+#stage.tall #app.infight #chp:has(#choices>.ch){grid-row:3/-1;left:0;right:0;max-height:100%}
+/* 所有清單的「返回」：一列（大字＋旁邊小字），固定在清單最下面 */
+#choices>.ch:is([data-ftab=""],[data-cancel]){position:sticky;bottom:0;z-index:2;align-items:center;padding:6px 12px;background:#1d1b17;box-shadow:0 -6px 10px rgba(0,0,0,.85)}
+#choices>.ch:is([data-ftab=""],[data-cancel]) .cm{flex-basis:auto;margin-top:0}
 /* v0.7.3 主頁分類卡：圖片鋪滿卡片，下方漸層疊字 */
 .hcat{position:relative;overflow:hidden;justify-content:flex-end;align-items:flex-start;text-align:left;padding:12px 14px;background:#070706 center/cover no-repeat}
 .hcat[data-cat=custom]{background-image:url(img/cat_custom.webp?zc-h=f6a30598339aac3edca2912ca4cd7b7dcc1bb13aede0ea6be8b9a0c3f0807140);background-position:center 40%}
@@ -645,8 +672,7 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 #stage.short .tools .btn{padding:3px 9px;min-height:30px;font-size:.76rem}
 #stage.short .lvl b{font-size:.96rem}
 #stage.short .topbar{min-height:34px}
-#stage.short .fmenu .ch{min-height:0;padding:4px 8px;row-gap:0}
-#stage.short .fmenu .ch .cs{line-height:1.3}
+#stage.short .fmenu .ch{min-height:36px;padding:4px 6px}
 #stage.short .fmenu{gap:4px}
 #stage.short #ov .seg{margin:2px 0 5px}#stage.short #ov .seg .btn{min-height:30px;padding:4px 12px}#stage.short #ov p.note{margin:2px 0}
 /* v0.8.0 時間 */
@@ -706,7 +732,7 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 /* v0.30.0 敵人卡浮字：傷害紅、未命中白 */
 .foe{position:relative}
 #foes .zc-slash-react{transform:translate(var(--zc-slash-x,0px),var(--zc-slash-y,0px))}
-#foes .zc-slash-react .fpic img{transform:translateX(-50%) translate(var(--zc-slash-px,0px),var(--zc-slash-y,0px)) rotate(var(--zc-slash-tilt,0deg))}
+#foes .zc-slash-react .fpic img{transform:translate(var(--zc-slash-px,0px),var(--zc-slash-y,0px)) rotate(var(--zc-slash-tilt,0deg))}
 #foes .foe.dead.zc-slash-react{filter:none;opacity:1}
 #foes .zc-blunt-react .hpb{transform:translateX(var(--zc-blunt-x,0px))}
 #foes .foe.dead.zc-blunt-react{filter:none;opacity:1}
@@ -723,7 +749,6 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 /* v0.55.1 窄的橫向畫面（Claude App 轉向後約 690×393）：武器選單說明最多兩行，四顆按鈕排成兩列、不用捲動 */
 .short #choices>.ch:is([data-fa="atk"],[data-fa="dual"]) .cs{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
 .short #choices>.ch:is([data-fa="atk"],[data-fa="dual"]){padding-top:4px;padding-bottom:4px;row-gap:0}
-.short #choices:has(>.ch[data-fa="dual"])>.ch[data-ftab=""]{grid-column:auto!important}
 /* 素材初始化畫面沿用既有色彩與轉向容器。 */
 #zc-asset-panel{position:absolute;inset:0;z-index:280;background:#100f0f;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center}
 #zc-asset-panel[hidden]{display:none}#zc-asset-panel .zc-asset-box{width:min(540px,90%);max-height:100%;overflow:auto}#zc-asset-panel progress{width:100%;accent-color:#c8ad70;height:12px}#zc-asset-panel .row{justify-content:center;flex-wrap:wrap}.zc-asset-image{min-width:48px;min-height:80px;background:#242020}
@@ -742,9 +767,11 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
     </nav>
   </header>
   <div id="tdd" hidden></div>
-  <div id="cbar" hidden><div id="foes"></div><div id="order"></div><div id="battle-party" aria-label="玩家戰鬥資訊"></div></div>
+  <div id="cbar" hidden><div id="order"></div></div>
   <div class="cols">
+    <div id="lrail"><div id="battle-party" aria-label="隊伍角色卡"></div></div>
     <div id="logp" class="panel"><div id="log" aria-live="polite"></div></div>
+    <div id="rrail"><div id="foes" aria-label="敵人角色卡"></div></div>
     <aside id="chp" class="panel">
       <div class="chhead"><h3 id="chTitle">要做什麼？</h3><span class="pill" id="chPill">探索</span></div>
       <div id="choices"></div>
@@ -761,7 +788,7 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 <div id="gate"><div class="in"><div class="mark" aria-hidden="true"><img src="img/opening-zero-mark.png" width="76" height="76" alt=""></div><span class="k">ZeroCase · Chapter One</span><h1>零號病例</h1><button class="btn go" id="gateGo"><b>進入遊戲</b></button><p class="note">會切換成橫向全螢幕並開啟音效。<br>若裝置不支援全螢幕，畫面仍會自動轉成橫向。</p><button class="ghost" id="gateNo">不要全螢幕，直接進入</button><div id="gacct" hidden></div></div></div>
 </div>
 <script>
-const ZC_VER={"v": "0.82.1", "b": 191, "t": "2026-12-07T16:49:25+08:00"};
+const ZC_VER={"v": "0.83.0", "b": 192, "t": "2026-12-08T02:36:34+08:00"};
 const ITEMS={
  // 醫療
  bandage:{n:'繃帶',t:'med',d:'止住流血，感染 −3，生命 +3。',stop:1,inf:3,hp:3,snd:'heal'},
@@ -5928,9 +5955,9 @@ const MAXP=8;
 const CREDITS=`音效沿用《零號病例》原專案素材。其中：“Headshot 2” by Dylan Kelk／SilverIllusionist（Freesound，CC BY 4.0）；“GROSS IMPACT” by magnuswaker（Freesound，CC0）；“Monster Bite on Armor WAV” by OGsoundFX（Freesound，CC BY 4.0）；“Acid Breath Attack” by Dylan Kelk／SilverIllusionist（Freesound，CC BY 4.0）；裝備切換音效取自 Ryan Conway “putting coat on and off with zippers”（Freesound，CC BY 4.0）。新增音效（CC0）：glassbreak—RangoAnimations（613879）、firealarm—simonjeffery13（792484）、genstart／genloop—jameswrowles（516759）、dryfire—serøutōnin--deprivəd（674568）、woodknock—RoyalRose（560295）、woodimpact—qubodup（160213）。<a href="docs/audio/LICENSES_AND_ORIGINS.md" target="_blank" rel="noopener">作者、Freesound 原始網址與授權紀錄</a>。第二批 CC0：踩玻璃 LukaCafuka（757830）、管線水聲 HenKonen（797674）、水泵 unfa（221551）、無線電雜訊 harrisonlace（812929）。人聲：VoiceBosch「RADIO SOLDIER」，降一個半音、切段、調整音量；衍生音檔採 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>，<a href="https://voicebosch.itch.io/radio-soldier-announcer-audio-pack" target="_blank" rel="noopener">作者來源</a>。以上音效作者與本作品無關，也未替本作品背書。穿刺命中音效：“Sword Stab Body Hit” by <a href="https://freesound.org/people/-GeorgeDiamond-/sounds/718259/" target="_blank" rel="noopener">-GeorgeDiamond-（Freesound 718259）</a>，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>；轉為 MP3，播放時調整音量。弓／弩發射音效：<a href="https://freesound.org/people/Erdie/sounds/65734/" target="_blank" rel="noopener">“bow02.wav” by Erdie</a>，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>；濾波、等化、縮尾與音量調整。骰子音效為程式即時合成。舊版戰鬥與遭遇配樂改作自 <a href="https://opengameart.org/content/imminent-threat" target="_blank" rel="noopener">Imminent Threat，Matthew Pablo</a>（Music by Matthew Pablo，<a href="https://www.matthewpablo.com" target="_blank" rel="noopener">www.matthewpablo.com</a>）；改作音訊採 <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>。《零號病例》版本曾進行混音、剪接、循環與音量處理。原作者未參與或背書本遊戲。一般戰鬥與激戰配樂：“Hitman” by <a href="https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1300013" target="_blank" rel="noopener">Kevin MacLeod（incompetech.com）</a>，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>；分段、首尾短淡化及轉檔，作者未替本遊戲背書。<br><br>霰彈機械音效：泵動拉機 TotallyPhilip（Freesound 755495，CC0）；管式填彈 AugustSandberg「Pump Action Shotgun Reload」（Freesound 508746，CC0）；單管塞彈 “Load Shotgun 1” by <a href="https://freesound.org/people/DrinkingWindGames/sounds/789642/" target="_blank" rel="noopener">DrinkingWindGames（Freesound 789642）</a>，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>；單管折開／關膛 sentryx86（Freesound 52202，CC0）。裁切、等化與音量調整。作者未替本作品背書。<br><br>左輪換彈音效：開巢 o_ciz（Freesound 475420，CC0）；退殼為 o_ciz（Freesound 475420）金屬推桿接 Yin_Yang_Jake007「Bullet Shells」（Freesound 406091，CC0）黃銅互撞，不使用落地聲；塞彈 Guy_Personface「Revolver Loading – Remington 1875」（Freesound 795317，CC0）；合上 AugustSandberg「Revolver Reload」（Freesound 508744，CC0）。裁切、等化與音量調整。作者未替本作品背書。<br><br>Model 500 開槍聲：“44 Magnum.wav” by <a href="https://freesound.org/people/dcsimon/sounds/139979/" target="_blank" rel="noopener">dcsimon（Freesound 139979）</a>，<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>；裁切、降噪、自然淡出與音量調整。作者未替本作品背書。<br><br>中文字型：全字庫正楷體（國家發展委員會，2018）；英文字型：Source Serif 4。<a href="fonts/SOURCES.md" target="_blank" rel="noopener">字型來源與授權</a>。`;
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let UI=Object.assign({snd:1,bgm:1,spd:1,orient:'auto',diff:'normal',qkey:'wasd'},LS.get('zc5-ui',{}));
-// 戰鬥友軍卡為本機偏好，不跟隨帳號的介面設定同步；iPad 桌面版識別也視為行動裝置。
-UI.partyCards=LS.get('zc-battle-party',typeof navigator!=='undefined'&&(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(navigator.userAgentData&&navigator.userAgentData.platform==='Android')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))?0:1);
-const saveUI=()=>{const {partyCards,...rest}=UI;LS.set('zc5-ui',rest);LS.set('zc-battle-party',partyCards)};
+// v0.83.0（主人 2026-12-08）：拿掉「戰鬥友軍角色卡」開關（角色卡一律顯示），舊的本機存放鍵載入時清掉。
+LS.del('zc-battle-party');
+const saveUI=()=>LS.set('zc5-ui',UI);
 let META=Object.assign({shards:0,unlocked:[],runs:0,clears:0,got:[]},LS.get('zc5-meta',{}));
 const saveMeta=()=>LS.set('zc5-meta',META);
 // 玩家頭像（不放進 G，另外同步）：pid → 圖片 data URL
@@ -10171,7 +10198,7 @@ function battlePlayerCards(){
     {const es=woundEntries(p);if(es.length)status.push(es.length===1?woundName(es[0][0],es[0][1]):'多處受傷')}
     if(p.stance)status.push(({block:'格擋',cover:'掩蔽'})[p.stance]||'');
     if(p.covering)status.push('掩護隊友');
-    const current=G.fight.group&&!G.fight.resolving&&G.fight.group.includes(p.pid)&&!p.dead&&!p.down&&!p.away&&teamHere(p);
+    const current=!!G.fight&&!!G.fight.group&&!G.fight.resolving&&G.fight.group.includes(p.pid)&&!p.dead&&!p.down&&!p.away&&teamHere(p);
     return `<div class="foe battle-player ${current?'battle-current':''} ${p.dead||p.down||p.away||!teamHere(p)?'battle-inactive':''}"><div class="fpic">${pr&&pr.img?`<img data-zc-src="img/${esc(pr.img)}.webp" alt="">`:av(p,1)}</div><div class="fin"><div class="fh"><b>${esc(p.name)}</b></div><div class="fhp"><small>生命</small><div class="hpb" data-hk="p${esc(p.pid)}"><s style="width:${hp/p.max*100}%"></s><u style="width:${hp/p.max*100}%"></u></div><span>${hp}/${p.max}</span></div>${maxShield>0?`<div class="fhp"><small>護盾</small><div class="hpb battle-shield"><u style="width:${shield/maxShield*100}%"></u></div><span>${shield}/${maxShield}</span>${shield<=0?'<small>已破</small>':!shdOn(p)?'<small>離手</small>':''}</div>`:''}${rhyMarkup(p)}<div class="fk"><span>基礎防禦 ${baseDef(p)}</span>${armorOf(p)?`<span>減傷 ${armorOf(p)}</span>`:''}${strBlock(p)?`<span>近戰格擋 ${strBlock(p)}</span>`:''}</div>${status.some(Boolean)?`<div class="fst">${status.filter(Boolean).map(t=>`<span class="bd">${t}</span>`).join('')}</div>`:''}</div></div>`;
   }).join('');
 }
@@ -10233,7 +10260,7 @@ function draw(){
   $('#skyClock').innerHTML=skyClockMarkup();$('#weather').innerHTML=weatherMarkup();
   $('#mids').innerHTML=`<b class="clk ${isNight()?'nt':''}">${timeTxt()}</b><b class="nz">　警戒 ${G.alarm}／10</b>`;
   if(!G.fight){FTAB=null;PEND=null}
-  const F=G.fight,cb=$('#cbar');
+  const F=G.fight,cb=$('#cbar');$('#app').classList.toggle('infight',!!F);
   if(F){cb.hidden=false;const pend=PEND&&myTurn();
     for(const f of F.foes)hpSet(foeHk(f),(f.dead?0:Math.max(0,f.hp))/f.max);
     fltScan(F);
@@ -10241,9 +10268,10 @@ function draw(){
       return `<div class="foe ${pend&&!dead?'pick':''} ${!dead&&F.cur==='f'+f.id?'tg':''} ${dead?'dead':''}" data-id="${f.id}" ${pend&&!dead?`data-tgt="${f.id}"`:''}><div class="fpic">${f.img&&!lurkHid(f)?`<img data-zc-src="${foeImg(f)}" alt="">`:'<i>?</i>'}</div><div class="fin"><div class="fh"><b>${f.n}</b></div><div class="fhp"><div class="hpb" data-hk="${foeHk(f)}"><s style="width:${Math.max(0,hp)/f.max*100}%"></s><u style="width:${Math.max(0,hp)/f.max*100}%"></u></div><span>${lurkHid(f)?'？':`${hpTxt}/${f.max}`}</span></div><div class="fk">${DF().num===0||lurkHid(f)?'':`<em>防禦 ${fDef(f)}${f.hcov?`（遠程 ${fDef(f,1)}）`:''}</em>`}${f.defDown?'護甲破損':''}</div><div class="fk fk2">${(lurkHid(f)?'弱點：？':knowTxt(f)).split('　').map(x=>`<span>${x}</span>`).join('')}</div>${dead?(f.fled?'<div class="fst"><span class="bd">離開</span></div>':''):st.length?`<div class="fst">${st.join('')}</div>`:''}</div></div>`}).join('');
     $('#order').innerHTML=`<span class="rd">${battleState()}</span>`+(F.order.length?`<span class="rd">${F.sneak?'搶先行動':`第 ${F.round} 回合`}</span>`+F.order.map((o,i)=>{if(o.k==='p'){const p=P(o.id);return `<span class="pl ${o.id===MYPID?'me':''} ${(F.group&&!F.resolving?F.group.includes(o.id):i===F.turn)?'now':''} ${p.dead||p.down||p.away||!teamHere(p)?'gone':''}" style="${MP()?`color:${p.col}`:''}">${esc(p.name)}<em>${o.init}</em></span>`}const f=F.foes[o.id];return `<span class="fo ${i===F.turn?'now':''} ${f.dead||f.hp<=0?'gone':''}">${f.n}<em>${o.init}</em></span>`}).join(''):'<span class="rd">擲骰中</span>');
     hpRun($('#foes'));fltRun($('#foes'));
-  }else{cb.hidden=true;for(const k in HPA)if(k[0]==='f')delete HPA[k];fltReset()}
+  }else{cb.hidden=true;$('#foes').innerHTML='';for(const k in HPA)if(k[0]==='f')delete HPA[k];fltReset()}
   for(const p of G.players)hpSet('p'+p.pid,p.dead?0:Math.max(0,p.hp)/p.max);
-  if(F){const party=$('#battle-party');party.hidden=!UI.partyCards;if(UI.partyCards){const left=party.scrollLeft;party.innerHTML=battlePlayerCards();party.scrollLeft=left;hpRun(party)}}
+  /* v0.83.0（主人 2026-12-08）：隊伍角色卡探索、戰鬥都一律顯示（拿掉設定裡的開關） */
+  {const party=$('#battle-party'),top=party.scrollTop,left=party.scrollLeft;party.innerHTML=battlePlayerCards();party.scrollTop=top;party.scrollLeft=left;hpRun(party)}
   $('#me').hidden=true;
   {const v=$('#vig'),v2=$('#vig2'),lg=$('#log');const r=m&&!m.dead?Math.max(0,m.hp)/m.max:1,sr=m&&!m.dead?(m.mad?0:fstg(m)>=3?.2:1):1;
    v.style.opacity=r<.3?String(Math.min(1,.35+(.3-r)*2.2)):'0';v.classList.toggle('beat',r<.15);
@@ -10318,8 +10346,8 @@ function cskBtns(m,hs){const k=m.skill,C=cskDef(k),left=skLeft(m,k);const tag=C.
   return chBtn(`data-fa="csk" data-id="${k}"`,C.n,shT(C),tag,'t-x',!left)}
 function fightMenu(m){
   const hs=atkHands(m);
-  if(FTAB==='atk'){return (canDual(m)?chBtn('data-fa="dual"','左右開弓',`左右手各普通攻擊一次（${hs.map(x=>x.w.n).join('、')}）；每下命中 −1、傷害 −1，耐久與子彈照扣；第一下打倒目標時，第二下隨機轉打其他敵人`,'','t-ck'):'')+hs.map(x=>{const blocked=(x.base.kind==='gun'&&x.g&&x.g.jam&&!x.bash)||(x.base.cock&&x.g&&!x.g.cocked&&!x.bash);
-      return chBtn(`data-fa="atk" data-h="${x.h}"`,`${x.lab}・${x.w.n}`,wLine(m,x.w,x.bash?null:x.g,x.h)+(blocked?'　（要先處理）':''),hitTag(m,x.w,x.h,null),'t-ck',blocked)}).join('')+`<p class="note">${dtBtn('hw')}　看武器與技能的完整說明</p>`+backBtn()}
+  if(FTAB==='atk'){return `<p class="note">${dtBtn('hw')}　看武器與技能的完整說明</p>`+(canDual(m)?chBtn('data-fa="dual"','左右開弓',`左右手各普通攻擊一次（${hs.map(x=>x.w.n).join('、')}）；每下命中 −1、傷害 −1，耐久與子彈照扣；第一下打倒目標時，第二下隨機轉打其他敵人`,'','t-ck'):'')+hs.map(x=>{const blocked=(x.base.kind==='gun'&&x.g&&x.g.jam&&!x.bash)||(x.base.cock&&x.g&&!x.g.cocked&&!x.bash);
+      return chBtn(`data-fa="atk" data-h="${x.h}"`,`${x.lab}・${x.w.n}`,wLine(m,x.w,x.bash?null:x.g,x.h)+(blocked?'　（要先處理）':''),hitTag(m,x.w,x.h,null),'t-ck',blocked)}).join('')+backBtn()}
   if(FTAB==='skill'){let h='<p class="note">武器技能　'+dtBtn('hw')+'</p>';let any=false;
     for(const x of hs){if(x.bash)continue;for(const sk of x.w.sk){any=true;const S=SKILL[sk];const un=S.uses||1,uc=(m.skUsed&&m.skUsed[sk])||0;const usd=S.per&&uc>=un;const rb=S.rhy?rhyBlock(m,S):'';h+=chBtn(`data-fa="atk" data-h="${x.h}" data-sk="${sk}"`,`${x.lab}・${S.n}`,`${x.w.n}：${shT(S)}`,S.rhy?(rb||'消耗節奏'):S.per?(usd?'已用完':un>1?`剩 ${un-uc} 次`:'每場一次'):S.prep?'':hitTag(m,x.w,x.h,sk),S.per||S.rhy?'t-x':'t-ck',!!rb||usd||(x.base.kind==='gun'&&(x.g.jam||(S.shots||1)>x.g.mag))||(x.base.kind==='ranged'&&(S.shots||1)>(m.items[x.base.ammo]||0)))}}
     if(!any)h+='<p class="note">手上的武器沒有技能。</p>';
@@ -10350,9 +10378,8 @@ function fightMenu(m){
     if(!G.fight.noflee){const hd=!!m.held;h+=chBtn('data-fa="flee"','逃跑',hd?'你被抓住了，現在跑不掉':'只判定自己；成功先到安全區等待，失敗消耗行動。不限次數',checkTag('AGI',12),'t-dg',hd)}
     else h+='<p class="note">懸在外牆上，無處可逃。</p>';
     return h+backBtn()}
-  const nt=Object.keys(TACT).filter(id=>tactAvail(id,m)).length;
-  const hasOther=m.held||G.fight.foes.some(f=>f.hid&&f.hp>0&&!f.dead)||handsOf(m).some(x=>x.g&&((x.w.kind==='gun'&&(x.g.jam||(x.g.mag<x.w.mag&&m.items[x.w.ammo])))||(x.w.cock&&!x.g.cocked)))||m.gear.some(g=>g.drop==='feet');
-  return `<div class="fmenu">${chBtn('data-ftab="atk"','普通攻擊',hs.map(x=>`${x.lab} ${x.w.n}`).join('／'),'','')}${chBtn('data-ftab="skill"','技能','武器、角色、道具技能','','')}${chBtn('data-ftab="tact"','對策',nt?`這裡有 ${nt} 種可以利用`:'看看環境和道具','','',false)}${chBtn('data-open="bag"','物品','用藥、換武器、穿裝備','','')}${chBtn('data-ftab="other"','行動',m.burn>0?'身上著火：拍熄、防守…':m.held?'被抓住了：掙脫、防守…':G.fight.foes.some(f=>f.hid&&f.hp>0&&!f.dead)?'搜尋、防守、協助隊友…':able().some(q=>q.mad)?'有隊友失控了：安撫、制伏…':hasOther?'裝填、撿武器、防守、逃跑…':'格擋、掩蔽、逃跑','','',false,'',m.held||able().some(q=>q.mad)?'mine':'')}</div>`}
+  /* v0.83.0（主人 2026-12-08）：底列五顆按鈕只留大字，拿掉副標小字 */
+  return `<div class="fmenu">${chBtn('data-ftab="atk"','普通攻擊','','','')}${chBtn('data-ftab="skill"','技能','','','')}${chBtn('data-ftab="tact"','對策','','','')}${chBtn('data-open="bag"','物品','','','')}${chBtn('data-ftab="other"','行動','','','',false,'',m.held||able().some(q=>q.mad)?'mine':'')}</div>`}
 function actLabel(m,a){if(a.a==='csk')return (cskDef(a.id)?cskDef(a.id).n:a.id)+(a.to&&P(a.to)?' → '+esc(P(a.to).name):'');if(a.a==='flee'&&a.csk)return cskDef(a.csk)?cskDef(a.csk).n:'逃跑';if(a.a==='atk'){const x=handsOf(m).find(y=>y.h===(a.h||'R'));return (x?x.lab+'・':'')+(a.csk&&cskDef(a.csk)?cskDef(a.csk).n:a.sk?SKILL[a.sk].n:'普通攻擊')+(a.t!=null&&G.fight.foes[a.t]?' → '+G.fight.foes[a.t].n:'')}if(a.a==='tact')return TACT[a.id].n;return {reload:'裝填',unjam:'排除卡彈',cock:'上弦',pickup:'撿起武器',kick:'踢回武器',molotov:'丟燃燒瓶',ext:'噴滅火器',flash:'強光照射',flee:'逃跑',free:'掙脫',use:'使用物品',revive:'救隊友',equip:'換武器',guard:'格擋',block:'格擋',cover:'掩蔽',dual:'左右開弓',calm:'安撫隊友',subdue:'制伏隊友'}[a.a]||a.a}
 const backBtn=()=>chBtn('data-ftab=""','返回','回到上一層','','');
 function targetBtns(m){const a=PEND.a;let w=null,sk=a.sk;if(a.a==='atk'){const x=atkHands(m).find(y=>y.h===(a.h||'R'));w=x.w}
@@ -10502,7 +10529,7 @@ function panel(k){
   }else if(k==='settings'){
     const seg=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="btn ${UI[key]===v?'on':''}" data-ui="${key}" data-v="${v}">${l}</button>`).join('')}</div>`;
     const hostOpt=ROLE==='host'&&G&&!G.over?`<p class="note">倒數（房主）</p><div class="seg">${[['off','關閉'],['host','房主按下才倒數'],['force','強制倒數']].map(([v,l])=>`<button class="btn ${G.opts.cd===v?'on':''}" data-gcd="${v}">${l}</button>`).join('')}</div><div class="seg">${[15,20,30].map(v=>`<button class="btn ${G.opts.sec===v?'on':''}" data-gsec="${v}">${v} 秒</button>`).join('')}</div>`:'';
-    openOv(`<div class="boxhead"><b>設定</b>${X}</div>${hostOpt}<p class="note">音效</p>${seg('snd',[[1,'開'],[0,'關']])}<p class="note">背景音樂</p>${seg('bgm',[[1,'開'],[0,'關']])}<p class="note">戰鬥友軍角色卡（包含自己）</p>${seg('partyCards',[[1,'開'],[0,'關']])}<p class="note">僅影響這台裝置的畫面，不影響隊友。</p><p class="note">擲骰與文字速度</p>${seg('spd',[[1,'完整'],[.55,'快速'],[.3,'極快']])}${qteTouch()?'':`<p class="note">突發反應（QTE）用的按鍵</p>${seg('qkey',[['wasd','WASD'],['arrow','方向鍵']])}`}<div class="seg"><button class="btn" data-full>全螢幕</button><button class="btn" data-open="credits">製作與授權</button>${SCR==='menu'?'<button class="btn" data-zc-asset-reset>重新下載遊戲素材</button>':''}${!G&&acctOn()?'<button class="btn" data-acctopen>帳號</button>':''}${G?`<button class="btn" data-quit>${ROLE==='solo'?'回到選單（沒存檔的進度會消失）':'離開房間'}</button>`:''}</div><p class="note">兌換碼（輸入朋友給的代碼，直接解鎖他的訪客角色）</p><div class="seg rcrow"><input class="inp" id="rcode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例如 XXX-XXXX-XXXX"><button class="btn" data-redeem>兌換</button></div>`);
+    openOv(`<div class="boxhead"><b>設定</b>${X}</div>${hostOpt}<p class="note">音效</p>${seg('snd',[[1,'開'],[0,'關']])}<p class="note">背景音樂</p>${seg('bgm',[[1,'開'],[0,'關']])}<p class="note">擲骰與文字速度</p>${seg('spd',[[1,'完整'],[.55,'快速'],[.3,'極快']])}${qteTouch()?'':`<p class="note">突發反應（QTE）用的按鍵</p>${seg('qkey',[['wasd','WASD'],['arrow','方向鍵']])}`}<div class="seg"><button class="btn" data-full>全螢幕</button><button class="btn" data-open="credits">製作與授權</button>${SCR==='menu'?'<button class="btn" data-zc-asset-reset>重新下載遊戲素材</button>':''}${!G&&acctOn()?'<button class="btn" data-acctopen>帳號</button>':''}${G?`<button class="btn" data-quit>${ROLE==='solo'?'回到選單（沒存檔的進度會消失）':'離開房間'}</button>`:''}</div><p class="note">兌換碼（輸入朋友給的代碼，直接解鎖他的訪客角色）</p><div class="seg rcrow"><input class="inp" id="rcode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例如 XXX-XXXX-XXXX"><button class="btn" data-redeem>兌換</button></div>`);
   }else if(k==='credits'){
     openOv(`<div class="boxhead"><b>製作與授權</b><span class="hbtns"><button class="btn" data-open="settings">← 回設定</button>${X}</span></div><p class="note">${CREDITS}</p>`);
   }
@@ -10583,7 +10610,7 @@ document.addEventListener('click',e=>{
   else if(d.drop){act({a:'drop',k:d.drop});later()}
   else if(d.gcd){G.opts.cd=d.gcd;if(d.gcd!=='force'&&G.phase!=='fight')stopCd();else if(G.phase==='node'||G.phase==='roller')startCd();push();draw();panel('settings')}
   else if(d.gsec){G.opts.sec=+d.gsec;push();panel('settings')}
-  else if(d.ui){const k=d.ui;UI[k]=k==='orient'||k==='qkey'?d.v:+d.v;saveUI();if(k==='partyCards'&&G)draw();if(k==='snd')setSoundEnabled(UI.snd);if(k==='bgm'){if(UI.bgm){ZC_ASSET_LOADER.recoverMedia(true);startBgm()}else stopBgm()}sfx('click',.6);panel('settings');layout()}
+  else if(d.ui){const k=d.ui;UI[k]=k==='orient'||k==='qkey'?d.v:+d.v;saveUI();if(k==='snd')setSoundEnabled(UI.snd);if(k==='bgm'){if(UI.bgm){ZC_ASSET_LOADER.recoverMedia(true);startBgm()}else stopBgm()}sfx('click',.6);panel('settings');layout()}
   else if(b.hasAttribute('data-full'))enterFull();
   else if(b.hasAttribute('data-acctopen')){closeOv();showAcct()}
   else if(b.hasAttribute('data-quit')){closeOv();quitGame()}
@@ -10874,6 +10901,18 @@ function layout(){
   const Z=!rot&&sw>=1280&&sh>=720?Math.min(sw/1280,sh/720):1;
   if(Z>1.04){st.style.zoom=Z;st.style.width=(W/Z)+'px';st.style.height=(H/Z)+'px'}else st.style.zoom='';
 }
+/* v0.83.0（主人 2026-12-08）：手機直拿、沒進全螢幕時 #stage 用 CSS 轉 90 度（.r90），Android Chrome 不會跟著手指捲動轉過的區塊（紀錄、選項、背包都拖不動）。
+   轉向時自己把手指位移換算成區塊內捲動：畫面轉了順時針 90 度，手指往右＝內容往下（scrollTop += dx）、手指往下＝內容往左（scrollLeft -= dy）。
+   移動超過 R90_DRAG_MIN 像素才算拖曳（點按不受影響），拖曳後吃掉那次點擊。沒轉向時完全不攔，交給瀏覽器。tests/r90-drag.test.cjs、tests/r90-drag.cjs 檢查。 */
+const R90_DRAG_MIN=6;let R90_T=null;
+function r90Scroller(el){for(let e=el;e&&e.id!=='stage';e=e.parentElement){const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowY+cs.overflowX)&&(e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1))return e}return null}
+function r90TouchStart(ev){R90_T=null;const st=$('#stage');if(!st||!st.classList.contains('r90')||!ev.touches||ev.touches.length!==1)return;const t=ev.touches[0];R90_T={x:t.clientX,y:t.clientY,el:r90Scroller(ev.target),moved:false}}
+function r90TouchMove(ev){const T=R90_T;if(!T||!T.el||!ev.touches||ev.touches.length!==1)return;const t=ev.touches[0],dx=t.clientX-T.x,dy=t.clientY-T.y;
+  if(!T.moved&&Math.abs(dx)+Math.abs(dy)<R90_DRAG_MIN)return;T.moved=true;if(ev.cancelable)ev.preventDefault();T.el.scrollTop+=dx;T.el.scrollLeft-=dy;T.x=t.clientX;T.y=t.clientY}
+function r90Click(ev){if(R90_T&&R90_T.moved){ev.stopPropagation();ev.preventDefault();R90_T=null}}
+function r90TouchEnd(){if(R90_T&&!R90_T.moved)R90_T=null}
+document.addEventListener('touchstart',r90TouchStart,{passive:true,capture:true});document.addEventListener('touchmove',r90TouchMove,{passive:false,capture:true});
+document.addEventListener('touchend',r90TouchEnd,{passive:true,capture:true});document.addEventListener('click',r90Click,true);
 let rzT=null;function onResize(){clearTimeout(rzT);rzT=setTimeout(layout,120)}
 window.addEventListener('resize',onResize);document.addEventListener('focusin',e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))layout()});document.addEventListener('focusout',e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))setTimeout(layout,60)});window.addEventListener('orientationchange',onResize);
 document.addEventListener('fullscreenchange',onResize);document.addEventListener('webkitfullscreenchange',onResize);
