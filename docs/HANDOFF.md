@@ -3,10 +3,10 @@
 這份只寫現況，固定 5 段。每個 PR 是**改寫**這 5 段，不往後加；每版的經過寫在 `docs/VERSIONS.md` 和 `更新說明.txt`。寫法規則在 `docs/RULES.md` 第七節（`tests/handoff.test.cjs` 檢查）。2026-12-07 以前的舊內容原文在 `docs/archive/handoff/`；拿掉的編號記在 `docs/VERSIONS.md` 最後的結案紀錄。
 
 ## 1. 目前版本
-- 版本：v0.83.0
-- Build：192
-- index.html SHA-256：`5c1a4af6a416369200bad57dd23d687756b9b086cefc541726a948655f683666`
-- main commit：`e8da23d`（PR #150 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
+- 版本：v0.84.0
+- Build：193
+- index.html SHA-256：`85d1fb823117e5b3540894f10a9ea6527195ebd823ee37105c2e6501f329e362`
+- main commit：`c206e40`（PR #152 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
 
 ## 2. 進行中的 PR
 - 目前沒有其他還開著的 PR。
@@ -17,6 +17,7 @@
 - **D-003**：上鎖備忘錄過時：拿到鑰匙或密碼但還沒回去用之前，仍寫「要找鑰匙」「不知道密碼」（6 個鎖都一樣）；`OF4.2` 在四樓被搬空（`ofempty`）後選項消失，備忘錄一直停在「不知道密碼」。主人 2026-12-02 選 A：這次不動、另議（要改是新規則）。
 - **D-004**：地圖紀錄排序的 A 方案：地點、樓層一律照固定清單排（不管造訪順序），目前所在地點置頂。等討論地圖方向時決定（主人 2026-12-01）。
 - **D-005**：同一個檔案裡「定義完再改」的補丁（`chars.js` 敵人的 `weak`／`res`、`qte.js` 隨機意外的 `woundDt`／`st`／`dc`）要不要改寫進定義。主人 2026-12-02：先鎖成基準。改寫後跑 `--update-same-file` 往下鎖，內容快照應該零差異。
+- **D-007**：核心方向與重玩性還在討論（開局之一、城市層倒數＋建築內單向遠征、每局不同的組合、要不要換怪談題材）：待主人決定的項目在 Claude 專案 `zerocase/PROPOSAL_CORE_DIRECTION.md` 第三～五節。主人 2026-12-09 先決定把旅館做完。
 
 ## 4. 待辦
 - **T-001**：公開遊戲前查清 `ng`（Retro_Error_01）與 `fumble` 的作者、來源網址、授權；查不到就換成授權明確的素材（主人 2026-12-03 指定，見 `docs/audio/LICENSES_AND_ORIGINS.md`）。
@@ -32,6 +33,8 @@
 - **T-011**：三樓卡 `AD3`「把偵測器拆下來」關警報沒有效果（結果有 `audioStop:'firealarm'`，但沒有任何地方為 AD3 播持續的警報聲），旅館重做時處理（主人 2026-12-02）。
 - **T-012**：合成頁的材料格加「詳情」。
 - **T-017**：三欄介面後續（v0.83.0 已上線）：8 人時左欄、敵人多時右欄目前只是捲動，要不要做特別版面；玩家卡比敵人卡略高（多了節奏、減傷等行）。主人 2026-12-08 未要求，先不做。定案見 `docs/DESIGN.md`「三欄介面」，規格與試作版在 Claude 專案 `zerocase/PROPOSAL_UI_LAYOUT.md`。
+- **T-019**：旅館每個選擇都有代價（v0.84.0 已上線，定案見 `docs/DESIGN.md`「旅館每個選擇都有代價」）：後續只剩牌庫裡零風險、但不是離開的選項（看、問、認出）要不要也加代價，另議（主人 2026-12-09 D4 選 A）。提案、量測與逐項清單在 Claude 專案 `zerocase/PROPOSAL_HOTEL_COST.md`。
+- **T-020**：旅館以外的「翻○○／繼續仔細翻○○」（`engine_c_surv.js` 的 `searchChoices`、`quickSearchRes`、`deepSearchRes`、`sqDone`、`deepLabel`、`SEARCH_CACHE`、存檔 `G.sq`、隨機事件的 `dl`）：街區、醫院、城市、A.C.R.U. 等地圖重做時改成搜一次就搜完，同一個 PR 拆掉這套程式（主人 2026-12-09 D1 選 A）。
 
 ## 5. 已知問題
 - **K-001**：授權待確認：`ng`、`fumble` 兩款音效（處理見 T-001）。

@@ -38,7 +38,7 @@ const BG2F={
   'img/bg_2f_exit.webp':['B4']
 };
 const ALLBG={...BG3F,...BG2F};
-const NOBG=['A4b','A4c','A4h','AUe','AUs','A3x','AE1','AM2','AW3','AT2','AT3','AT4','AQ'];
+const NOBG=['A4b','A4c','A4h','AUe','AUs','A3x','AE1','AM2','AW3','AT2','AT3','AT4'];/* v0.84.0 繼續翻卡 AQ、BXQ 刪掉了（主人 2026-12-09 定案），從清單拿掉 */
 
 test('三樓 5 張＋二樓 9 張背景的對照正確，每個節點都存在、只對到一張', ()=>{
   assert.deepEqual(J('Object.keys(SCENE_BG)'),Object.keys(ALLBG));
@@ -51,14 +51,14 @@ test('三樓 5 張＋二樓 9 張背景的對照正確，每個節點都存在�
     }
   }
   for(const k of NOBG){assert.ok(J(`!!N['${k}']`),k+' 節點要存在');assert.equal(g.run(`sceneBgOf('${k}')`),'',k+' 是獨立小空間，維持暗底');}
-  for(const k of ['BXQ','E1'])assert.equal(g.run(`sceneBgOf('${k}')`),'',k+' 不該有背景');
+  for(const k of ['E1'])assert.equal(g.run(`sceneBgOf('${k}')`),'',k+' 不該有背景');
 });
 
-test('二樓 17 個節點：16 個有背景、只有 BXQ 維持暗底', ()=>{
+test('二樓 16 個節點都有背景（v0.84.0 繼續翻卡 BXQ 刪掉了）', ()=>{
   const floor=J("Object.keys(N).filter(k=>N[k].L==='B').sort()");
   const mapped=Object.values(BG2F).flat().sort();
-  assert.deepEqual(floor.filter(k=>k!=='BXQ'),mapped);
-  assert.ok(floor.includes('BXQ'));
+  assert.deepEqual(floor,mapped);
+  assert.ok(!floor.includes('BXQ'));
 });
 
 test('14 張背景圖都在素材清單裡、不在開局必載清單', ()=>{

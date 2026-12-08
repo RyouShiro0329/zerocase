@@ -64,6 +64,7 @@ function ambientSpec(){
   if(a.kind==='generator')return {id:'genloop',key:base+':generator',loop:true,delay:Math.max(0,GEN_SFX_UNTIL-Date.now(),ROLE==='client'?0:G.audioGenNode===G.node?Math.min(7500,(G.audioGenAt||0)+7500-Date.now()):0)};
   if(a.kind==='pump')return {id:'pumpmix',key:base+':pump',loop:true};
   if(a.kind==='pipes')return {id:'waterpipe',key:base+':pipes',loop:true};
+  if(a.kind==='firealarm')return {id:'firealarm',key:base+':firealarm',loop:true,loopStart:1.6,loopEnd:5.66331};/* T-011：AD3 的煙霧偵測器一直叫，拆掉（audioStop）或離開就停。檔案頭尾各有約 1.3 秒靜音，只循環中間四個週期（自相關 0.9999，接縫聽不出來） */
   return {...a.rain,rain:true,key:G.rid+':rain:'+a.rain.id};
 }
 /* v0.82.0（T-014）：環境音的判斷抽出來，播放（ambientSpec）和預載範圍（ambientAt，ZC_ASSET_LOADER.plan 用）共用同一段，不會各寫一份對不上。 */
@@ -71,11 +72,12 @@ function ambientKind(node,lv,pumpOn=true){
   if((node==='G2'&&G.flags.power)||(node==='PP3'&&G.flags.ppgen))return {kind:'generator'};
   if(lv==='WP'&&pumpOn&&(node==='WP5'||node==='WP5b'&&!G.flags.wpfail&&G.flags.citywater))return {kind:'pump'};
   if(node==='WP4'&&G.flags.citywater)return {kind:'pipes'};
+  if(node==='AD3'&&G.audioAlarmOff!==(G.audioVisit||0))return {kind:'firealarm'};
   const rain=rainSpec(lv);return rain?{kind:'rain',rain}:null;
 }
 /* 某個節點會用到的環境音（含下雨時的雷聲）；只看資料與目前旗標、天氣，不動任何狀態 */
 function ambientAt(node){if(!G||!N[node])return [];const a=ambientKind(node,N[node].L);if(!a)return [];
-  if(a.kind==='generator')return ['genloop'];if(a.kind==='pump')return ['pumpmix'];if(a.kind==='pipes')return ['waterpipe'];
+  if(a.kind==='generator')return ['genloop'];if(a.kind==='pump')return ['pumpmix'];if(a.kind==='pipes')return ['waterpipe'];if(a.kind==='firealarm')return ['firealarm'];
   return [a.rain.id,'thunder_distant_01','thunder_distant_02']}
 function syncAmbience(){
   const soft=!!(UI.snd&&G&&!G.over&&!document.hidden);/* 只是換環境音：遠雷播完 */
@@ -88,7 +90,7 @@ function syncAmbience(){
     if(!now.loop&&ALARM_PLAYED.has(now.key))return;
     const a=audio(),buffer=BUF[now.id];if(!a||!buffer){AMBIENT_KEY='';return}
     const source=a.createBufferSource(),gain=a.createGain();source.buffer=buffer;source.loop=now.loop;gain.gain.value=sfxLevel(now.id,1);source.connect(gain);gain.connect(SFX_MASTER||a.destination);trackSfx(source,gain);
-    AMBIENT={id:now.id,source};source.start();syncThunder();
+    AMBIENT={id:now.id,source};if(now.loopEnd&&buffer.duration>now.loopEnd){source.loopStart=now.loopStart;source.loopEnd=now.loopEnd;source.start(0,now.loopStart)}else source.start();syncThunder();
     if(!now.loop){ALARM_PLAYED.add(now.key);if(ALARM_PLAYED.size>100)ALARM_PLAYED.delete(ALARM_PLAYED.values().next().value);source.stop(a.currentTime+Math.min(buffer.duration,now.ms/1000))}
   };
   const ready=()=>{if(token!==AMBIENT_TOKEN)return;const now=ambientSpec();if(!now||now.key!==spec.key)return;if(now.delay>0)AMBIENT_TIMER=setTimeout(start,now.delay);else start()};

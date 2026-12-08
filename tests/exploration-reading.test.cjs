@@ -51,8 +51,15 @@ test('閱讀與撿物品只用同一個等待，多人都準備好才走，撿�
  const clock=h.run('G.clock');await h.run(`groundGo(P('p1'))`);assert.equal(h.run('G.node'),'A4b');
  await h.run(`groundGo(P('p2'))`);assert.notEqual(h.run('G.node'),'A4b');assert.equal(h.run('G.clock'),clock);
  assert.equal(logs(h).filter(x=>x[0].startsWith('大家分頭動手：')).length,1,'分頭結果不重複結算');
- const snap=x=>{const v=JSON.parse(x.run('JSON.stringify(G)'));if(v.gw==null)delete v.gw;return v};assert.deepEqual(snap(h),snap(prior),'分頭結果及全部遊戲狀態必須與前一候選相同');
- assert.deepEqual(logs(h).filter(x=>x[0]!=='準備好了，再按「繼續往前」。'),logs(prior),'只多一行閱讀提示，其餘敘述相同');
+ const snap=x=>{const v=JSON.parse(x.run('JSON.stringify(G)'));if(v.gw==null)delete v.gw;return v};
+ // v0.84.0 旅館每個選擇都有代價（主人 2026-12-09 定案 D2 選 A）：A4b.0「掃一遍置物架」改成結果表、每個結果警戒 +1；RNG 固定 0 抽到「好」，拿到的東西和文字與舊版相同，只多警戒 +1。
+ //   這一局警戒從 2 變 3，照原本的規則跳出一次警戒 3 的提示（G.zal.hotel.w3 由 0 變 1、紀錄多一行 ZWARN 的句子），其餘必須相同。
+ const old=snap(prior);assert.equal(old.alarm,2);old.alarm=3;old.zal.hotel.w3=1;assert.deepEqual(snap(h),old,'分頭結果及全部遊戲狀態必須與前一候選相同（只多 A4b.0 的警戒 +1）');
+ const ZW=JSON.parse(h.run('JSON.stringify(ZWARN)')),warn=logs(h).filter(x=>ZW.includes(x[0]));assert.equal(warn.length,1,'警戒到 3 的提示只出現一次');
+ //   紀錄同理：A4b.0 結算後多一行「警戒 1／10」，最後的警戒列從「警戒 2／10」變成「警戒 3／10　有動靜」，其他逐行相同。
+ const want=logs(prior),k=want.findIndex(x=>x[0].includes('▸ 仔細翻那三只行李箱'));assert.ok(k>0);want.splice(k,0,['警戒 1／10','rule']);
+ const w2=want.findIndex(x=>x[0]==='警戒 2／10'&&x[1]==='rule');assert.ok(w2>k);want[w2]=['警戒 3／10　有動靜','rule'];
+ assert.deepEqual(logs(h).filter(x=>x[0]!=='準備好了，再按「繼續往前」。'&&!ZW.includes(x[0])),want,'只多一行閱讀提示（和上面說明的警戒變化），其餘敘述相同');
 });
 
 test('一般場景、重訪與隨機事件都有既有名稱；腳步後先等移動再輸出標題',async()=>{

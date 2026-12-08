@@ -64,7 +64,7 @@ const KEY={'A4.0':'mkey','A4d.0':'mkey','H1.1':'linenkey','G4.1':'labpw','P4.0':
 for(const [id,w] of Object.entries(WANT))test(`鎖打開之後的備忘錄和 P4.0 一樣：${id}`,async()=>{const g=setup(id);
  const i=g.run(`choices().findIndex(c=>chId(c)==='${id}')`);g.run(`zLockClick(${i})`);await tick();
  g.run(`G.flags.${KEY[id]}=1`);assert.equal(g.run(`choiceOk(choices()[${i}])`),true,'拿到鑰匙之後選得了');
- g.run(`globalThis.c=choices()[${i}];recordCodexChoice(c,c.ok,false)`);
+ g.run(`globalThis.c=choices()[${i}];recordCodexChoice(c,c.ok||c.tb.find(r=>r.g!=='bad'),false)`);/* v0.84.0 H1.1 改成結果表（主人 2026-12-09 定案 D2），成功的結果用表裡不是「壞」的那一筆 */
  const memo=JSON.parse(g.run(`JSON.stringify((G.codex&&G.codex.notes['lock:'+c.lockT])||null)`));
  if(!w.memo){assert.equal(memo,null,'沒有 lock: 那一筆');assert.match(g.run("codexMarkup('memo')"),/請感應授權卡/,'讀卡器結果記在鐵門那一筆')}
  else{assert.deepEqual(memo.history.map(h=>[h.key,h.text]),[['locked',w.memo[2]],['passed','已經找到辦法通過了。']]);assert.equal(memo.status,'已通過')}

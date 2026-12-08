@@ -24,6 +24,13 @@
 //   --kind rain-until   事件雨從 90 分鐘改成 360 分鐘，存檔 G.weatherOverride（kind 'rain'）的 until 晚 270 分鐘結束。
 //                       逐步比對：舊紀錄那一步的 G.weatherOverride 必須是事件雨，until 加 270 之後雜湊必須等於新紀錄那一步（動作、其他遊戲狀態、全部敘事文字、畫面選項都相同）；
 //                       步數必須相同。天氣不寫進存檔、不影響戰鬥與事件，所以不會有其他差異；有就算沒有解釋。
+// v0.84.0（旅館每個選擇都有代價、搜一次就搜完，主人 2026-12-09 定案 D6 選 A）多了一種，**只適用 v0.84.0**（舊的一邊必須是 v0.83.0、新的一邊必須是 v0.84.0，其他版本一律拒絕；
+// tests/helpers/archive-chain.cjs 也檢查 chain.json 只能有一段 hotelcost、綁定版本）：
+//   --kind hotelcost   白名單＝tests/baselines/content/removals/hotel-cost.json 列的選項代號（刪掉的快速翻、繼續翻卡的離開選項、改寫的 76 個選項；
+//                      內容快照用 docs/qa/hotel-cost/snapshot-diff.cjs 證明除了這些沒有別的差異）。逐步比對：
+//                      (1) 相同；(2) 動作相同，畫面選項清單拿掉白名單代號、徵兆提示改用選項代號對齊並拿掉白名單代號之後，雜湊完全相同（畫面上出現了改到的卡）；
+//                      (3) 第一個套用後還是不同的步驟：上一個畫面上，測試機器人選的那一格在新版是白名單選項，或同一格在舊版、新版指到不同的選項（刪掉快速翻後位置往前移），
+//                          之後的步驟算連帶不同。白名單以外的任何差異（其他卡的文字、選項、數值、旗標）一律算沒有解釋。
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto');
 const R=require('./replay-compare.cjs');
 const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
@@ -47,6 +54,7 @@ function checkRuVersions(oldHtml,newHtml){const ov=htmlVer(oldHtml),nv=htmlVer(n
 async function diffAll({oldHtml,newHtml,drop,kind='drop',evOrder,fields=[],only}){
  if(kind==='combat-rule')return combatRuleDiff({oldHtml,newHtml,only});
  if(kind==='window301')return window301Diff({oldHtml,newHtml,only});
+ if(kind==='hotelcost')return hotelCostDiff({oldHtml,newHtml,only});
  if(kind==='rain-until')checkRuVersions(oldHtml,newHtml);
  if(kind==='seed')throw new Error('--kind seed 已在 v0.76.0 隨對照組工具一起刪掉（docs/RULES.md 三之二第 12 條）');
  const ids=kind==='ev-id'?legacyOrder(evOrder):null;
@@ -240,6 +248,80 @@ async function window301Diff({oldHtml,newHtml,only}){
  return out;
 }
 
+// --kind hotelcost（只適用 v0.84.0；主人 2026-12-09 定案 D6 選 A）
+const HC_OLD='0.83.0',HC_NEW='0.84.0';
+const HC_LIST=path.resolve(__dirname,'../tests/baselines/content/removals/hotel-cost.json');
+function hcIds(p=HC_LIST){const j=JSON.parse(fs.readFileSync(p,'utf8'));const ids=new Set();
+ const del=(j.項目||[]).find(x=>/快速翻/.test(x.內容));
+ // 刪掉的快速翻：從路徑對不出代號，照 retired-ids 的 v0.84.0 那一組（同一份清單）
+ const ret=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../tests/baselines/retired-ids.json'),'utf8')).清單.find(g=>g.版本==='v'+HC_NEW);
+ if(!del||!ret)throw new Error('hotel-cost 清單或 retired-ids 的 v'+HC_NEW+' 那一組找不到');
+ for(const x of ret.選項)ids.add(x);
+ for(const v of Object.values(j.改寫的選項||{}))for(const x of v)ids.add(x);
+ return ids}
+function checkHcVersions(oldHtml,newHtml){const ov=htmlVer(oldHtml),nv=htmlVer(newHtml);
+ if(ov!==HC_OLD)throw new Error(`--kind hotelcost 只適用 v0.84.0：舊的一邊必須是 v${HC_OLD}，現在是 v${ov}`);
+ if(nv!==HC_NEW)throw new Error(`--kind hotelcost 只適用 v0.84.0：新的一邊必須是 v${HC_NEW}，現在是 v${nv}`);
+ return {ov,nv}}
+// 一步的白名單套用：畫面選項拿掉白名單代號；徵兆提示（G.hint、G.told，用畫面序號當鍵）改成用選項代號當鍵，再拿掉白名單代號
+function hcNorm(A,B,WL){
+ const o=JSON.parse(JSON.stringify(A)),n=JSON.parse(JSON.stringify(B)),used={選項:[],徵兆:0};
+ for(const rec of [o,n]){const st=rec.state;if(!st)continue;const ch=Array.isArray(st.ch)?st.ch:null;const G=st.G;
+  if(G&&ch){const re=h=>{const out={};for(const i of Object.keys(h)){const c=ch[+i];const id=c?c[0]:'#'+i;if(WL.has(id)){used.徵兆++;continue}out[id]=h[i]}return out};
+   if(G.hint)for(const pid of Object.keys(G.hint)){G.hint[pid]=re(G.hint[pid]);if(!Object.keys(G.hint[pid]).length)delete G.hint[pid]}
+   if(G.told)G.told=re(G.told)}
+  if(ch){const keep=ch.filter(x=>!WL.has(x[0]));for(const x of ch)if(WL.has(x[0]))used.選項.push(x[0]);st.ch=keep}}
+ used.選項=[...new Set(used.選項)];
+ return {o,n,used,一致:stepHash(o)===stepHash(n)}}
+// 第 k 步的動作是在哪個畫面、選了哪一格（兩邊各自看自己的畫面）
+function hcScreen(R,k){let j=k-1;while(j>=0&&!Array.isArray(R[j].state&&R[j].state.ch))j--;return j<0?null:{j,ch:R[j].state.ch}}
+function hcPick(A,B,k,WL){
+ const m=String(B[k]&&B[k].a||'').match(/^選項 (\d+) (.*)$/),mo=String(A[k]&&A[k].a||'').match(/^選項 (\d+) (.*)$/);
+ const sb=hcScreen(B,k),sa=hcScreen(A,k);if(!sb||!sa)return null;
+ const out={步:k,畫面在第幾步:sb.j,新的動作:B[k].a,舊的動作:A[k].a};
+ if(m){const c=sb.ch[+m[1]];out.新版選項=c?c[0]:null;out.新版是白名單=!!c&&WL.has(c[0])}
+ if(mo){const c=sa.ch[+mo[1]];out.舊版選項=c?c[0]:null;out.舊版是白名單=!!c&&WL.has(c[0])}
+ // 同一格在兩邊指到不同的選項（刪掉快速翻後位置往前移）
+ if(m&&mo&&m[1]===mo[1]){const a=sa.ch[+m[1]],b=sb.ch[+m[1]];out.同一格不同選項=!!a&&!!b&&a[0]!==b[0]}
+ out.畫面有改到的卡=sb.ch.some(x=>WL.has(x[0]))||sa.ch.some(x=>WL.has(x[0]));
+ out.解釋得了=!!(out.畫面有改到的卡&&(out.新版是白名單||out.舊版是白名單||out.同一格不同選項));
+ if(!out.解釋得了&&!m&&!mo){
+  // 這一步不是選選項（例如「離開掉落物」）：往回找最近一次選選項的步驟。那一步兩邊雜湊相同、選的都是白名單選項時，
+  // 是改成結果表後多抽了一次亂數，到這一步才看得出來（中間的步驟都相同，因為這一步是第一個不同的步驟）
+  let j=k-1;while(j>=0&&!/^選項 \d+ /.test(String(B[j].a||'')))j--;
+  if(j>=1&&A[j].a===B[j].a){const q=hcPick(A,B,j,WL);if(q&&(q.新版是白名單&&q.舊版是白名單)){out.上一次的選擇={步:j,選項:q.新版選項};out.解釋得了=true}}}
+ return out}
+async function hotelCostDiff({oldHtml,newHtml,only}){
+ const {ov,nv}=checkHcVersions(oldHtml,newHtml);const WL=hcIds();
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'zc-replay-hc-'));
+ const out={舊版本:'v'+ov,新版本:'v'+nv,舊成品SHA256:sha(fs.readFileSync(oldHtml)),新成品SHA256:sha(fs.readFileSync(newHtml)),允許的選項代號:[...WL].sort(),組:[],沒有解釋的差異:[]};
+ try{
+  for(const c of R.cases().filter(c=>!only||only.includes(c.id))){
+   const a=await R.runCase(c,{html:oldHtml,dumpDir:path.join(tmp,'old')}),b=await R.runCase(c,{html:newHtml,dumpDir:path.join(tmp,'new')});
+   const f=`case${String(c.id).padStart(2,'0')}.jsonl`;
+   const rd=d=>fs.readFileSync(path.join(tmp,d,f),'utf8').trim().split('\n').map(l=>JSON.parse(l));
+   const A=rd('old'),B=rd('new');
+   for(let i=0;i<A.length;i++)if(stepHash(A[i])!==a.steps[i])out.沒有解釋的差異.push(`第 ${c.id} 組第 ${i} 步：舊紀錄和雜湊對不上（工具問題）`);
+   for(let i=0;i<B.length;i++)if(stepHash(B[i])!==b.steps[i])out.沒有解釋的差異.push(`第 ${c.id} 組第 ${i} 步：新紀錄和雜湊對不上（工具問題）`);
+   const row={id:c.id,種子:c.seed,起點:c.startNode,步數:[A.length,B.length],刪除前總雜湊:a.all,刪除後總雜湊:b.all,相同步數:0,白名單步驟:[],分歧:null};
+   const n=Math.min(A.length,B.length);let i=0;
+   for(;i<n;i++){
+    if(a.steps[i]===b.steps[i]){row.相同步數++;continue}
+    const sameAct=A[i].a===B[i].a&&A[i].node===B[i].node&&A[i].phase===B[i].phase;
+    if(sameAct){const r=hcNorm(A[i],B[i],WL);
+     if(r.一致&&r.used.選項.length){row.白名單步驟.push({步:i,刪除前雜湊:a.steps[i],刪除後雜湊:b.steps[i],套用:r.used,一致:true});continue}}
+    const p=hcPick(A,B,i,WL);row.分歧=Object.assign({之後連帶不同的步數:[A.length-i,B.length-i]},p||{步:i,新的動作:B[i].a,舊的動作:A[i].a,解釋得了:false});
+    if(!p||!p.解釋得了)out.沒有解釋的差異.push(`第 ${c.id} 組第 ${i} 步：和上一步的白名單畫面接不起來（${JSON.stringify(A[i].a)}／${JSON.stringify(B[i].a)}）`);
+    else if(i<1)out.沒有解釋的差異.push(`第 ${c.id} 組第 0 步就分歧`);
+    break}
+   if(i===n&&A.length!==B.length)out.沒有解釋的差異.push(`第 ${c.id} 組：前 ${n} 步都解釋得了，但步數不同（${A.length}／${B.length}）`);
+   row.結果=row.分歧?`第 ${row.分歧.步} 步在改到的卡上做了不同的選擇，之後連帶不同`:row.白名單步驟.length?'只差在畫面上出現改到的卡':'完全相同';
+   row.刪除前逐步雜湊=a.steps;row.刪除後逐步雜湊=b.steps;row._new=b;out.組.push(row);
+  }
+ }finally{fs.rmSync(tmp,{recursive:true,force:true})}
+ return out;
+}
+
 if(require.main===module){
  const args=process.argv.slice(2),val=k=>{const i=args.indexOf(k);return i<0?undefined:args[i+1]};
  const oldHtml=val('--old'),newHtml=val('--new'),drop=(val('--drop-choice')||'').split(',').filter(Boolean),outP=val('--out');
@@ -250,12 +332,14 @@ if(require.main===module){
   if(kind==='drop-field'&&!fields.length){console.error('用法：node tools/replay-diff.cjs --kind drop-field --drop-field zv,zd,zc --old 舊.html --new 新.html [--out 結果.json] [--save-new 路徑]');process.exit(2)}
   if(kind==='combat-rule'){try{checkCrVersions(path.resolve(oldHtml),path.resolve(newHtml))}catch(e){console.error(e.message);process.exit(2)}}
   if(kind==='window301'){try{checkW301Versions(path.resolve(oldHtml),path.resolve(newHtml))}catch(e){console.error(e.message);process.exit(2)}}
+  if(kind==='hotelcost'){try{checkHcVersions(path.resolve(oldHtml),path.resolve(newHtml))}catch(e){console.error(e.message);process.exit(2)}}
   if(kind==='rain-until'){try{checkRuVersions(path.resolve(oldHtml),path.resolve(newHtml))}catch(e){console.error(e.message);process.exit(2)}}
   const r=await diffAll({oldHtml:path.resolve(oldHtml),newHtml:path.resolve(newHtml),drop,kind,evOrder,fields});
   const news=r.組.map(x=>{const b=x._new;delete x._new;return b});
   if(saveNew){fs.mkdirSync(path.dirname(path.resolve(saveNew)),{recursive:true});fs.writeFileSync(saveNew,JSON.stringify({說明:'tools/replay-diff.cjs --save-new 產生（證明鏈中間的一段，請勿手改）：新的那一邊的 30 組重播紀錄，格式同 replay.json。',組數:news.length,紀錄:news},null,1)+'\n')}
   const steps=r.組.reduce((s,x)=>s+x.步數[0],0);
-  const dif=kind==='window301'?r.組.filter(x=>x.白名單步驟.length||x.分歧).map(x=>`第 ${x.id} 組（${x.起點}）：${x.結果}；白名單步驟 ${x.白名單步驟.length} 個${x.分歧?`；第 ${x.分歧.步} 步選了「${x.分歧.文字||''}」（${x.分歧.代號||'?'}），之後連帶不同 ${x.分歧.之後連帶不同的步數.join('／')} 步`:''}`)
+  const dif=kind==='hotelcost'?r.組.filter(x=>x.白名單步驟.length||x.分歧).map(x=>`第 ${x.id} 組（${x.起點}）：${x.結果}；白名單步驟 ${x.白名單步驟.length} 個${x.分歧?`；第 ${x.分歧.步} 步：舊「${x.分歧.舊的動作}」（${x.分歧.舊版選項||'?'}）／新「${x.分歧.新的動作}」（${x.分歧.新版選項||'?'}），之後連帶不同 ${x.分歧.之後連帶不同的步數.join('／')} 步`:''}`)
+   :kind==='window301'?r.組.filter(x=>x.白名單步驟.length||x.分歧).map(x=>`第 ${x.id} 組（${x.起點}）：${x.結果}；白名單步驟 ${x.白名單步驟.length} 個${x.分歧?`；第 ${x.分歧.步} 步選了「${x.分歧.文字||''}」（${x.分歧.代號||'?'}），之後連帶不同 ${x.分歧.之後連帶不同的步數.join('／')} 步`:''}`)
    :kind==='combat-rule'?r.組.map(x=>`第 ${x.id} 組（${x.起點}）：${x.結果}${x.負血量步驟.length?`；只差負血量 ${x.負血量步驟.length} 步`:''}${x.第一個規則差異?`；第 ${x.第一個規則差異.步} 步觸發 ${x.第一個規則差異.觸發.map(e=>'第'+e.條+'條「'+e.規則+'」'+(e.面板?e.面板:'')).join('、')||'（沒有）'}，之後連帶不同 ${x.第一個規則差異.之後連帶不同的步數.join('／')} 步`:''}`)
    :kind==='seed'?r.組.filter(x=>x.子種子).map(x=>`第 ${x.id} 組：前 ${x.相同步數} 步相同；第 ${x.子種子.第一個不同的步驟} 步在事件 ${x.子種子.事件}（節點 ${x.子種子.做選擇時的節點}）裡做選擇「${String(x.子種子.這一步的動作).slice(0,30)}」開始不同，之後連帶不同 ${x.子種子.之後連帶不同的步數.join('／')} 步`)
    :kind==='drop-field'?r.組.flatMap(x=>x.差異步驟.map(d=>`第 ${x.id} 組第 ${d.步} 步：G 拿掉 ${d.拿掉的欄位?Object.entries(d.拿掉的欄位).map(([k,v])=>k+'='+JSON.stringify(v)).join('、'):'（沒有可拿掉的欄位）'}`))
@@ -266,14 +350,15 @@ if(require.main===module){
    'drop-field':'tools/replay-diff.cjs --kind drop-field 產生：刪除前／刪除後各跑一次 30 組重播，逐步比對完整紀錄。只接受「刪除前那一步的遊戲狀態 G 多了 --drop-field 列出的欄位」：拿掉這些欄位後每一步的雜湊必須等於刪除後那一步（動作、其他遊戲狀態、全部敘事文字、畫面選項都相同）。',
    'rain-until':'tools/replay-diff.cjs --kind rain-until 產生（只適用 v0.82.1，主人 2026-12-07 定案：事件雨從 90 分鐘改成 360 分鐘）：舊的一邊（「刪除前」欄位）是 v0.82.0，新的一邊（「刪除後」欄位）是 v0.82.1。步數必須相同；每一步：相同；或舊紀錄的 G.weatherOverride 是事件雨（kind rain），until 加 270 分鐘後雜湊（動作、遊戲狀態、全部敘事文字、畫面選項）完全等於新的那一步。其他任何差異都算沒有解釋。',
    'ev-id':'tools/replay-diff.cjs --kind ev-id 產生：舊的一邊（「刪除前」欄位）是 v0.75.7，新的一邊（「刪除後」欄位）是事件改記代號後的遊戲（當時用對照組跑：事件的子種子換回 v0.75.7 的第幾張）。只接受「G.ev／G.evSeen 從第幾張變成事件代號」：照 v0.75.7 的 EVPOOL 順序（--ev-order）換成代號後，每一步的雜湊（動作、遊戲狀態、全部敘事文字、畫面選項）必須等於新的那一步。',
+   hotelcost:'tools/replay-diff.cjs --kind hotelcost 產生（只適用 v0.84.0 旅館每個選擇都有代價、搜一次就搜完，主人 2026-12-09 定案 D6 選 A）：舊的一邊（「刪除前」欄位）是 v0.83.0，新的一邊（「刪除後」欄位）是 v0.84.0。白名單＝「允許的選項代號」（tests/baselines/content/removals/hotel-cost.json 改寫的選項＋tests/baselines/retired-ids.json v0.84.0 刪掉的選項）。每一步：相同；或動作相同、畫面選項拿掉白名單代號、徵兆提示改用代號對齊並拿掉白名單後雜湊完全相同；第一個還是不同的步驟，上一個畫面上測試機器人選的那一格在新版或舊版是白名單選項、或同一格兩邊指到不同選項，之後連帶不同。',
    window301:'tools/replay-diff.cjs --kind window301 產生（只適用 v0.78.0 的 301 窗戶捷徑，主人 2026-12-06 選 A）：舊的一邊（「刪除前」欄位）是 v0.77.0，新的一邊（「刪除後」欄位）是 v0.78.1（v0.78.0 內容＋只改按鈕名稱）。每一步：相同；或動作相同、只差在 v0.78.0 白名單（新增旗標 sawfireescape、rd_rwin 0→1、四段改寫的固定文字、A6 規則提示換句、窗戶選項 A1w.2／A1w.3／A6.3／A6.4／$win／$win2 以及畫面上指向這些選項的徵兆提示），套用後雜湊完全相同；第一個動作不同的步驟，新版必須是在上一個畫面選了上述窗戶選項，之後整局連帶不同。白名單以外的任何差異都算沒有解釋。',
    'combat-rule':'tools/replay-diff.cjs --kind combat-rule 產生（只適用 v0.76.0）：舊的一邊（「刪除前」欄位）是 v0.75.11，新的一邊（「刪除後」欄位）是 v0.76.0（骰子與連擊規則）。新的一邊在測試機器裡裝記錄鉤子，逐步記下實際觸發的第 2 條（單體連擊鎖定目標）、第 3 條（左右開弓第二下轉移）、第 4 條（敵人連擊合併成一個面板）。每一步：相同；或只差在死掉的敵人血量是負數（換回 0 後雜湊等於舊的那一步）；第一個換回 0 之後還是不同的步驟，新版在那一步必須實際記到觸發，之後算連帶不同。'};
-  const res={說明:DESC[kind],種類:kind,...(kind==='combat-rule'?{適用版本:'v'+CR_VER,舊版本:r.舊版本,新版本:r.新版本}:{}),...(kind==='rain-until'?{適用版本:'v'+RU_NEW,舊版本:'v'+RU_OLD,新版本:'v'+RU_NEW,延長分鐘:RAIN_EXT,舊成品SHA256:sha(fs.readFileSync(path.resolve(oldHtml))),新成品SHA256:sha(fs.readFileSync(path.resolve(newHtml)))}:{}),...(kind==='window301'?{適用版本:'v0.78.0',舊版本:r.舊版本,新版本:r.新版本,舊成品SHA256:r.舊成品SHA256,新成品SHA256:r.新成品SHA256,允許新增的旗標:['sawfireescape'],允許改成固定值的旗標:{rd_rwin:1},允許的選項代號:W301_CHOICES,文字白名單:r.文字白名單}:{}),
+  const res={說明:DESC[kind],種類:kind,...(kind==='combat-rule'?{適用版本:'v'+CR_VER,舊版本:r.舊版本,新版本:r.新版本}:{}),...(kind==='rain-until'?{適用版本:'v'+RU_NEW,舊版本:'v'+RU_OLD,新版本:'v'+RU_NEW,延長分鐘:RAIN_EXT,舊成品SHA256:sha(fs.readFileSync(path.resolve(oldHtml))),新成品SHA256:sha(fs.readFileSync(path.resolve(newHtml)))}:{}),...(kind==='hotelcost'?{適用版本:'v'+HC_NEW,舊版本:r.舊版本,新版本:r.新版本,舊成品SHA256:r.舊成品SHA256,新成品SHA256:r.新成品SHA256,允許的選項代號:r.允許的選項代號}:{}),...(kind==='window301'?{適用版本:'v0.78.0',舊版本:r.舊版本,新版本:r.新版本,舊成品SHA256:r.舊成品SHA256,新成品SHA256:r.新成品SHA256,允許新增的旗標:['sawfireescape'],允許改成固定值的旗標:{rd_rwin:1},允許的選項代號:W301_CHOICES,文字白名單:r.文字白名單}:{}),
    允許拿掉的選項:drop,允許拿掉的欄位:fields,組數:r.組.length,總步數:steps,差異步驟數:dif.length,差異清單:dif,沒有解釋的差異:r.沒有解釋的差異,組:r.組};
   if(outP){fs.mkdirSync(path.dirname(path.resolve(outP)),{recursive:true});fs.writeFileSync(outP,JSON.stringify(res,null,1)+'\n')}
   console.log(`${r.組.length} 組、${steps} 步；不同的步驟 ${dif.length} 個${dif.length?'：\n  '+dif.join('\n  '):''}`);
   if(r.沒有解釋的差異.length){console.error('沒有解釋的差異：\n  '+r.沒有解釋的差異.join('\n  '));process.exit(1)}
-  console.log(kind==='window301'?'其他差異：沒有（每一組都相同、只差 v0.78.0 白名單，或第一個動作不同的步驟是選了 v0.78.0 的窗戶選項）':kind==='combat-rule'?'其他差異：沒有（每一組都只差負血量，或第一個實質差異的那一步新版實際觸發了第 2、3、4 條）':kind==='seed'?'其他差異：沒有（每一組在第一次在事件裡做選擇之前逐步相同，第一個不同的步驟都是在事件裡做選擇）':'其他差異：沒有（每一步的動作、遊戲狀態、全部敘事文字、看得到的選項都相同）');
+  console.log(kind==='hotelcost'?'其他差異：沒有（每一組都相同、只差在畫面上出現改到的卡，或第一個動作不同的步驟是在改到的卡上做了不同的選擇）':kind==='window301'?'其他差異：沒有（每一組都相同、只差 v0.78.0 白名單，或第一個動作不同的步驟是選了 v0.78.0 的窗戶選項）':kind==='combat-rule'?'其他差異：沒有（每一組都只差負血量，或第一個實質差異的那一步新版實際觸發了第 2、3、4 條）':kind==='seed'?'其他差異：沒有（每一組在第一次在事件裡做選擇之前逐步相同，第一個不同的步驟都是在事件裡做選擇）':'其他差異：沒有（每一步的動作、遊戲狀態、全部敘事文字、看得到的選項都相同）');
  })().catch(e=>{console.error('工具出錯：'+(e&&e.stack||e));process.exit(2)});
 }
-module.exports={rainUntil,checkRuVersions,RAIN_EXT,RU_OLD,RU_NEW,diffAll,combatRuleDiff,checkCrVersions,CR_VER,window301Diff,checkW301Versions,w301Norm,w301Pick,w301Texts,W301_CHOICES,W301_RULE_OLD,W301_RULE_NEW,W301_TEXT_PATHS,W301_OLD,W301_NEW};
+module.exports={hotelCostDiff,checkHcVersions,hcNorm,hcPick,hcIds,HC_OLD,HC_NEW,rainUntil,checkRuVersions,RAIN_EXT,RU_OLD,RU_NEW,diffAll,combatRuleDiff,checkCrVersions,CR_VER,window301Diff,checkW301Versions,w301Norm,w301Pick,w301Texts,W301_CHOICES,W301_RULE_OLD,W301_RULE_NEW,W301_TEXT_PATHS,W301_OLD,W301_NEW};

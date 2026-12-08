@@ -236,18 +236,9 @@ function xpSync(id,load){const nd=N[id],C=nd&&XPL[nd.L];if(!C||C.ex.includes(id)
   const at=t=>t===id||t==='?'+id;if(X.k>0&&at(X.q[X.k-1]))return;/* 剛才就是照路線表走進來的 */
   let p=-1;for(let i=X.k;i<X.q.length;i++)if(at(X.q[i])){p=i;break}if(p<0)return;
   X.k=p+1;for(let i=p;i>=0;i--)if(X.q[i][0]==='@'){X.seg=X.q[i].slice(1);break}if(!X.seen.includes(id))X.seen.push(id)}
-// 搜索深挖：快速翻完，這張卡如果還有仔細翻的地方，換一張新的卡（繼續深入／帶著所得離開），原卡不再出現
-const xpDeepSrc=id=>(N[id]&&N[id].c||[]).filter(c=>c.t==='sd'&&!c._hid&&visible(c));
-function xpTook(res){const r=(res&&res.r)||{};return {items:Object.assign({},r.items||{}),gear:r.gear||null,usd:r.usd||0}}
-function xpDeepRes(res){const T=G.xp&&G.xp.dq&&G.xp.dq.took;if(!T||!res||!res.r)return res;const r=Object.assign({},res.r);let cut=0;
-  if(r.items){const it=Object.assign({},r.items);for(const [k,q] of Object.entries(T.items))if(it[k]){const x=Math.min(q,it[k]);it[k]-=x;cut+=x;if(it[k]<=0)delete it[k]}if(Object.keys(it).length)r.items=it;else delete r.items}
-  if(T.gear&&r.gear===T.gear){delete r.gear;delete r.mag;cut++}if(T.usd&&r.usd){r.usd=Math.max(0,r.usd-T.usd);if(!r.usd)delete r.usd;cut++}
-  return Object.assign({},res,{r,t:res.t+(cut?'\n\n剛才已經拿走的，這次沒有再算進去。':'')})}
 function xpNext(c,res){const X=xpSt();const C=XPL[X.L||'A'];const a=c.xpa;if(c.xpx==='run'||c===XP_RUN)xpRun();
   if(a==='listen'){X.rm.heard=res===c.ok?2:1;return 'AUl'}
   if(a==='in'){if(X.rm.lk&&X.rm.k==='empty')G.flags.xp_lk=1;else delete G.flags.xp_lk;return X.rm.k==='surv'?'AUs':'AUe'}
-  if(c.t==='sq'&&res&&!res.fight&&!res.go&&res.g!=='bad'&&!XP_SOLO){const d=xpDeepSrc(G.node);if(d.length){X.dq={from:G.node,took:xpTook(res)};return C.aq}}
-  if(G.node===C.aq)X.dq=null;
   return C.mark}
 function xpCh(cs){if(!xpOn()||!G.xp||!G.xp.q||(G.xp.L||'A')!==G.lv)return cs;const C=XPL[G.lv];const o=C.ch?C.ch(G.xp):[];
   return o.length?cs.concat(o):cs}

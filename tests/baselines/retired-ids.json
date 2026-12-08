@@ -176,6 +176,42 @@
     "p_trunk"
    ],
    "節點": []
+  },
+  {
+   "版本": "v0.84.0",
+   "commit": "見 v0.84.0 的 commit",
+   "刪除清單": "tests/baselines/content/removals/hotel-cost.json",
+   "選項": [
+    "A4b.2",
+    "A4c.2",
+    "AUe.0",
+    "AD6.0",
+    "AW2.0",
+    "AM2.0",
+    "AT5.2",
+    "BD1.2",
+    "BD3.0",
+    "ED1.0",
+    "ED3.0",
+    "ED5.0",
+    "ED7.0",
+    "ED8.0",
+    "GD4.0",
+    "PD3.0",
+    "RD2.0",
+    "AQ.0",
+    "BXQ.0"
+   ],
+   "事件": [],
+   "節點": [
+    "AQ",
+    "BXQ",
+    "EXQ",
+    "GXQ",
+    "CXQ",
+    "DXQ",
+    "RXQ"
+   ]
   }
  ]
 }

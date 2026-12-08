@@ -22,12 +22,13 @@ const XP_RUN={t:'mv',kind:'移動',l:'不再停留，直接往東側樓梯那頭
 {
 // $ 開頭的常數：同一個物件原本就在好幾個地方共用（不是複製），名字是它第一次出現的位置。其他常數是節點的 getter、函式要用的（原本寫在同一個區塊裡）。
 const GG=()=>{try{return G}catch(e){return null}};
-const AQL={t:'mv',kind:'移動',l:'帶著拿到的東西離開',ok:{t:'你把拿到的東西收好，沒有再翻下去。'},id:'AQ.0'};
-const AQC=new Map();
 const RM=()=>{const g=GG();return (g&&g.xp&&g.xp.rm)||{n:'311',k:'empty',v:0,heard:0}};
 const $AU_c_get_AUC_foe_0={t:'q',l:'推開門進去',sign:{t:'門縫底下的地毯有一道濕的拖痕，拖進房間裡。',dc:12},ok:{get t(){return `你推開門。窗簾拉著，房間裡比走廊還暗。床和牆之間蹲著一個人，背對著門，聽到門軸的聲音，才慢慢站了起來。`},fight:{n:1,mode:'normal',names:['房裡的感染者']},get win(){return FOEW[RM().v]}},id:'AU.3'};
 const $AU_c_get_AUC_foe_1={t:'q',l:'貼著門縫聽一下',k:'PER',d:11,s:'感知檢定',xpa:'listen',ok:{t:'你蹲下來，把耳朵貼近門縫，屏住呼吸。'},ng:{t:'你把耳朵貼在門縫上，可是走廊另一頭一直有拖著腳的聲音，你分不出門後有沒有動靜。'},id:'AU.1'};
-const $AU_c_get_AUC_foe_2={t:'mv',kind:'移動',l:'不進去，繼續走',ok:{t:'你從那扇門前走過去，沒有碰它。'},id:'AU.2'};
+const $AU_c_get_AUC_foe_2={t:'mv',kind:'移動',l:'從 311 門前快步走過',
+   tb:[
+    {g:'mid',w:3,t:'你從那扇門前走過去，沒有碰它。'},
+    {g:'bad',w:1,t:'你經過門口的時候，門縫裡有東西動了一下，門板被輕輕推開了一點，又停住。你沒有停下來。',p:{fear:4}}],id:'AU.2'};
 const $AU_c_get_AUC_empty_0={t:'q',l:'推開門進去',xpa:'in',ok:{t:'你推開門，側身進去，再把門虛掩回去。'},id:'AU.0'};
 const $AU_c_get_AUC_surv_0={t:'q',l:'推開門進去',xpa:'in',sign:{t:'門縫裡有一點手機螢幕的光，一下就被遮住了。',dc:12},ok:{t:'你推開門。房間裡有人倒抽了一口氣。'},id:'AU.4'};
 const AUC={foe:[$AU_c_get_AUC_foe_0,$AU_c_get_AUC_foe_1,$AU_c_get_AUC_foe_2],empty:[$AU_c_get_AUC_empty_0,$AU_c_get_AUC_foe_1,$AU_c_get_AUC_foe_2],surv:[$AU_c_get_AUC_surv_0,$AU_c_get_AUC_foe_1,$AU_c_get_AUC_foe_2]};
@@ -47,26 +48,18 @@ const AULC={foe2:[
 const AUET=['房間裡沒有人。床單被扯到地上，一只行李箱攤開在行李架上，衣服翻得到處都是。浴室的門開著，洗手台上排著住客的盥洗用品。','房間裡沒有人。床鋪得平平的，只有書桌的椅子被拉到窗邊，窗簾拉開了一條縫。一只行李箱靠在衣櫃旁邊，拉鍊沒拉。'];
 const AUECS=[
  [
-  {t:'sq',kind:'搜尋',l:'翻那只行李箱',solo:1,spot:'bag',
-   tb:[
-    {g:'good',w:1,t:'你拉開行李箱，只翻最上面那一層。衣服底下塞著能用的東西。',r:{items:{water:1}}},
-    {g:'mid',w:1,t:'最上面那一層只有換洗衣服和一雙拖鞋。'}],id:'AUe.0'},
   {t:'sd',kind:'搜尋',l:'把衣櫃、浴室和抽屜都翻一遍',k:'PER',d:11,s:'感知檢定',solo:1,spot:'room',
    tb:[
-    {g:'good',w:2,t:'你從衣櫃翻到浴室，再翻書桌的抽屜。浴室的鏡櫃裡有住客自己帶的東西，抽屜最裡面還塞著一些。',r:{items:{water:1,bandage:1,painkiller:1}}},
-    {g:'mid',w:2,t:'衣櫃裡只有旅館的浴袍，抽屜是空的。你在浴室架子上拿了一條乾淨的毛巾。',r:{items:{cloth:1}}},
-    {g:'bad',w:1,t:'你拉開衣櫃的時候，整排衣架嘩啦一聲掉了下來。你僵在原地等了很久，走廊上有東西停下來，又慢慢走開了。',p:{alarm:1}}],id:'AUe.1'},
+    {g:'good',w:2,t:'你從衣櫃翻到浴室，再翻書桌的抽屜。浴室的鏡櫃裡有住客自己帶的東西，抽屜最裡面還塞著一些。',r:{items:{water:1,bandage:1,painkiller:1}},p:{alarm:1}},
+    {g:'mid',w:2,t:'衣櫃裡只有旅館的浴袍，抽屜是空的。你在浴室架子上拿了一條乾淨的毛巾。',r:{items:{cloth:1}},p:{alarm:1}},
+    {g:'bad',w:1,t:'你拉開衣櫃的時候，整排衣架嘩啦一聲掉了下來。你僵在原地等了很久，走廊上有東西停下來，又慢慢走開了。',p:{alarm:2}}],id:'AUe.1'},
   {t:'mv',kind:'移動',l:'退回走廊',ok:{t:'你把門帶上，回到走廊上。'},id:'AUe.2'}],
  [
-  {t:'sq',kind:'搜尋',l:'翻那只行李箱',solo:1,spot:'bag',
-   tb:[
-    {g:'good',w:1,t:'你拉開行李箱，只翻最上面那一層。衣服底下塞著能用的東西。',r:{items:{cookie:1}}},
-    {g:'mid',w:1,t:'最上面那一層只有換洗衣服和一雙拖鞋。'}],id:'AUe.0'},
   {t:'sd',kind:'搜尋',l:'把衣櫃、浴室和抽屜都翻一遍',k:'PER',d:11,s:'感知檢定',solo:1,spot:'room',
    tb:[
-    {g:'good',w:2,t:'你從衣櫃翻到浴室，再翻書桌的抽屜。浴室的鏡櫃裡有住客自己帶的東西，抽屜最裡面還塞著一些。',r:{items:{cookie:1,bar:1,tape:1}}},
-    {g:'mid',w:2,t:'衣櫃裡只有旅館的浴袍，抽屜是空的。你在浴室架子上拿了一條乾淨的毛巾。',r:{items:{cloth:1}}},
-    {g:'bad',w:1,t:'你拉開衣櫃的時候，整排衣架嘩啦一聲掉了下來。你僵在原地等了很久，走廊上有東西停下來，又慢慢走開了。',p:{alarm:1}}],id:'AUe.1'},
+    {g:'good',w:2,t:'你從衣櫃翻到浴室，再翻書桌的抽屜。浴室的鏡櫃裡有住客自己帶的東西，抽屜最裡面還塞著一些。',r:{items:{cookie:1,bar:1,tape:1}},p:{alarm:1}},
+    {g:'mid',w:2,t:'衣櫃裡只有旅館的浴袍，抽屜是空的。你在浴室架子上拿了一條乾淨的毛巾。',r:{items:{cloth:1}},p:{alarm:1}},
+    {g:'bad',w:1,t:'你拉開衣櫃的時候，整排衣架嘩啦一聲掉了下來。你僵在原地等了很久，走廊上有東西停下來，又慢慢走開了。',p:{alarm:2}}],id:'AUe.1'},
   {t:'mv',kind:'移動',l:'退回走廊',ok:{t:'你把門帶上，回到走廊上。'},id:'AUe.2'}]];
 const C2=new Map();
 const REST={t:'qh',kind:'躲藏',l:'扣上門閂，安靜躲一陣子',quiet:1,need:'xp_lk',ok:{t:`你把門閂扣上，背靠著門坐在地毯上。走廊上有東西拖著腳經過，在門外停了一下，又走開了。
@@ -150,9 +143,14 @@ AO3:{L:'A',n:'301 號房',op:1,opev:1,onEnter(){G.flags.opfire=1;snd('firealarm'
    tb:[
     {g:'mid',w:2,t:'你拉開門衝出去。所有東西都在往鈴聲的方向擠，沒有一個回頭看你。'},
     {g:'bad',w:1,t:'你衝出門的時候，對面的房門也正好被撞開了。',p:{fear:6},fight:{n:1,mode:'ambush',names:['被鈴聲引來的感染者']}}],id:'AO3.1'},
-  {t:'q',l:'不等了，趁所有東西都往鈴聲那邊擠，現在就走',need:'sawstreet',opout:1,ok:{t:`你剛才看過窗外：警察只守在街口，沒有人會上樓救火。鈴聲停之前，是這一層最亂、也最安全的時候。
+  {t:'q',l:'不等了，趁所有東西都往鈴聲那邊擠，現在就走',need:'sawstreet',opout:1,
+   tb:[
+    {g:'mid',w:3,t:`你剛才看過窗外：警察只守在街口，沒有人會上樓救火。鈴聲停之前，是這一層最亂、也最安全的時候。
 
-你貼著牆走出去，沒有一個東西回頭。`},id:'AO3.2'},
+你貼著牆走出去，沒有一個東西回頭。`},
+    {g:'bad',w:1,t:`你剛才看過窗外：警察只守在街口，沒有人會上樓救火。
+
+你貼著牆走出去。一扇門在你身邊被撞開，一個東西衝出來，擦過你的肩膀，往鈴聲那頭跑去了。你的心臟跳得快要炸開。`,p:{fear:6}}],id:'AO3.2'},
   {t:'q',l:'門頂好了，靠著書桌等它停',need:'barred',ok:{t:`書桌卡在門後。鈴聲響了很久，你的門被撞了兩下，書桌紋風不動。
 
 鈴聲停的時候，走廊上安靜了很多。`,p:{fear:3}},id:'AO3.3'}]},
@@ -202,10 +200,6 @@ AO5:{L:'A',n:'301 號房',op:1,opev:1,
 你慢慢吐了一口氣。`,r:{flag:'h302'},p:{fear:2}},id:'AO5.3'}]},
 /* 只是一個記號：enterNode 走到這裡時換成下一個情境 */
 AN:{L:'A',n:'三樓走廊',t:'',c:[],xpm:1,next:'A6'},
-/* ---- 搜索深挖（快速翻完，這裡還有仔細翻的地方才出現） ---- */
-AQ:{L:'A',n:'三樓・繼續翻',get t(){return `看得到的你先拿了。底下、夾層和角落還有沒翻到的地方，要翻下去，得再多花上一陣子。`},
- get c(){const g=GG(),from=g&&g.xp&&g.xp.dq&&g.xp.dq.from;if(!from||!N[from])return [AQL];if(AQC.has(from))return AQC.get(from);
-  const cs=(N[from].c||[]).filter(c=>c.t==='sd'&&!c._hid).map(c=>Object.assign({},c,{_xpDeep:1,solo:undefined,spot:undefined}));const o=cs.concat([AQL]);AQC.set(from,o);return o}},
 AU:{L:'A',get n(){return '三樓走廊・'+RM().n},
  get t(){return `${RM().n} 的門沒有關緊，門板和門框之間留著一指寬的縫。門鎖的小燈是暗的，電池大概沒電了，鎖舌沒有彈出來。
 門縫裡很暗，看不出裡面有什麼。`},get c(){return AUC[RM().k]}},
@@ -222,7 +216,10 @@ A1w:{L:'A',n:'301 號房・窗邊',op:1,
 
 走廊上有人在跑，跑過你的門口，一路往東邊去。跑步聲後面跟著另一種聲音：拖著腳，很慢，可是一直沒有停。`,
  c:[
-  {t:'mv',kind:'移動',l:'趁那陣聲音還沒過來，摸到門邊',ok:{t:'你繞過床尾，摸到門邊。拖行聲經過你的門口，沒有停，往走廊另一頭去了。'},opgo:'A1d',id:'A1w.0'},
+  {t:'mv',kind:'移動',l:'趁那陣聲音還沒過來，摸到門邊',
+   tb:[
+    {g:'mid',w:3,t:'你繞過床尾，摸到門邊。拖行聲經過你的門口，沒有停，往走廊另一頭去了。'},
+    {g:'bad',w:1,t:'你摸到門邊的時候，拖行聲剛好經過你的門口，停了一下。門板底下的光被什麼擋住了。過了很久，那個聲音才往走廊另一頭去。',p:{fear:5}}],opgo:'A1d',id:'A1w.0'},
   {t:'q',l:'把窗簾縫拉緊，先把迷你吧裡能帶的塞進口袋',ok:{t:`你把窗簾的縫拉緊，蹲到迷你吧前面。小冰箱已經不冷了，裡面還有一瓶礦泉水和一小瓶旅館附的威士忌，旁邊的抽屜裡躺著一個印著旅館名字的打火機。
 
 你把它們塞進口袋。拖行聲經過你的門口，往走廊另一頭去了。`,r:{items:{water:1,whiskey:1,lighter:1}}},opgo:'A1z',id:'A1w.1'},
@@ -252,7 +249,7 @@ A1z:$A1r
 });
 Object.assign(XPL,{
 /* 火警時衝出門的人，不是推開一條縫 */
-A:{mark:'AN',aq:'AQ',ex:['A6','A6e'],last:'A6',cnt:'e',fix:XPFIX,
+A:{mark:'AN',ex:['A6','A6e'],last:'A6',cnt:'e',fix:XPFIX,
  plan(rg,X){const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rg()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   const R=(a,b)=>Array(a+Math.floor(rg()*(b-a+1))).fill('R');
   const w=sh(['A3c','A4','A4d',...R(2,3)]),mr=R(2,3),at=Math.floor(rg()*(mr.length+1));mr.splice(at,0,'A4e','?A4f');

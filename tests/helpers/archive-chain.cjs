@@ -41,6 +41,9 @@ function structure(ch){
  for(const c of RU){const d=rdRepo(c.差異);assert.equal(c.適用版本,'v0.82.1');assert.equal(d.適用版本,'v0.82.1');assert.equal(d.新版本,'v0.82.1');assert.equal(d.舊版本,'v0.82.0');assert.equal(d.延長分鐘,RAIN_EXT)}
  const w3=chain.filter(c=>c.種類==='window301');assert.ok(w3.length<=1,'window301 只能用一次（v0.78.0）');
  for(const c of w3){const d=rdRepo(c.差異);assert.equal(c.適用版本,'v0.78.0');assert.equal(d.適用版本,'v0.78.0');assert.equal(d.新版本,'v0.78.1');assert.equal(d.舊版本,'v0.77.0')}
+ // hotelcost 只適用 v0.84.0（旅館每個選擇都有代價，主人 2026-12-09 定案 D6 選 A）：全部只能有一段，綁定版本，以後不能沿用
+ const hc=chain.filter(c=>c.種類==='hotelcost');assert.ok(hc.length<=1,'hotelcost 只能用一次（v0.84.0）');
+ for(const c of hc){const d=rdRepo(c.差異);assert.equal(c.適用版本,'v0.84.0');assert.equal(d.適用版本,'v0.84.0');assert.equal(d.新版本,'v0.84.0');assert.equal(d.舊版本,'v0.83.0')}
  // 最後一段的新基準就是現在用的 replay.json
  assert.equal(chain.at(-1).新基準,'replay.json');
  // drop-field 那一段：差異說明允許拿掉的欄位就是 chain.json 列的
@@ -56,6 +59,11 @@ const H0=x=>sha(AG.buf(x));
 
 // rain-until（只適用 v0.82.1，主人 2026-12-07 定案）：事件雨從 90 分鐘改成 360 分鐘，存檔裡 G.weatherOverride.until 晚 270 分鐘
 const RAIN_EXT=270;
+// hotelcost 的白名單：tests/baselines/content/removals/hotel-cost.json 改寫的選項＋tests/baselines/retired-ids.json v0.84.0 刪掉的選項
+const HC_IDS=()=>{const root=path.join(__dirname,'../..');const ids=new Set();
+ const j=JSON.parse(fs.readFileSync(path.join(root,'tests/baselines/content/removals/hotel-cost.json'),'utf8'));for(const v of Object.values(j.改寫的選項))for(const x of v)ids.add(x);
+ const g=JSON.parse(fs.readFileSync(path.join(root,'tests/baselines/retired-ids.json'),'utf8')).清單.find(g=>g.版本==='v0.84.0');for(const x of g.選項)ids.add(x);
+ return ids};
 // 引用的每個 commit 都是目前測試版本（HEAD）的祖先：回傳不是的清單；淺層 clone 判斷不了就丟錯（呼叫端：本機寫未測試、CI 失敗）
 function headAncestry(ch,root){const AR=require('../../tools/archive-ref.cjs');
  const commits=[...new Set(Object.values(AG.index(ch)).map(r=>r.commit))];
@@ -119,6 +127,25 @@ function segment(c,J=J0,H=H0){
     assert.ok(u.旗標.every(x=>W_FLAG.includes(x))&&u.文字.every(x=>W_TX.includes(x))&&u.選項.every(x=>W_CH.includes(x)),'第 '+r.id+' 組第 '+i+' 步套用了白名單以外的項目');
     assert.deepEqual(Object.keys(u).filter(x=>!['旗標','文字','規則提示','選項','窗戶選項的徵兆'].includes(x)),[])}
    if(r.分歧){assert.ok(k>=1&&r.分歧.是窗戶選項&&W_CH.includes(r.分歧.代號)&&r.分歧.畫面在第幾步<k,'第 '+r.id+' 組第一個動作不同的步驟不是選了 v0.78.0 的窗戶選項');assert.notEqual(o.steps[k],n.steps[k])}
+   else assert.equal(o.steps.length,n.steps.length);
+   continue}
+  if(kind==='hotelcost'){
+   // v0.84.0 旅館每個選擇都有代價（主人 2026-12-09 定案 D6 選 A）：舊 v0.83.0、新 v0.84.0，綁定兩份成品的 SHA-256；
+   // 白名單＝刪掉、改寫的選項代號（hotel-cost.json＋retired-ids 的 v0.84.0 那一組），差異檔列的必須和這兩份清單完全一致。
+   assert.equal(c.適用版本,'v0.84.0');assert.equal(d.適用版本,'v0.84.0');assert.equal(d.舊版本,'v0.83.0');assert.equal(d.新版本,'v0.84.0');
+   assert.deepEqual(d.允許的選項代號,[...HC_IDS()].sort(),'允許的選項代號和 hotel-cost.json／retired-ids 對不上');
+   for(const [p,hash] of [[c.舊成品,d.舊成品SHA256],[c.新成品,d.新成品SHA256]])assert.equal(H(p),hash);
+   const WL=new Set(d.允許的選項代號);
+   const k=r.分歧?r.分歧.步:o.steps.length;
+   assert.equal(r.相同步數+r.白名單步驟.length,k,'第 '+r.id+' 組在第一個動作不同的步驟之前的步數對不上');
+   for(let i=0;i<k;i++){const s=r.白名單步驟.find(x=>x.步===i);
+    if(o.steps[i]===n.steps[i]){assert.equal(s,undefined);continue}
+    assert.ok(s&&s.一致&&s.刪除前雜湊===o.steps[i]&&s.刪除後雜湊===n.steps[i],'第 '+r.id+' 組第 '+i+' 步不是只差在畫面上出現改到的卡');
+    assert.ok(s.套用.選項.length&&s.套用.選項.every(x=>WL.has(x)),'第 '+r.id+' 組第 '+i+' 步套用了白名單以外的選項');
+    assert.deepEqual(Object.keys(s.套用).filter(x=>!['選項','徵兆'].includes(x)),[])}
+   if(r.分歧){const q=r.分歧;assert.ok(k>=1&&q.解釋得了&&q.畫面有改到的卡&&q.畫面在第幾步<k,'第 '+r.id+' 組第一個動作不同的步驟不是在改到的卡上');
+    const why=(q.新版是白名單&&WL.has(q.新版選項))||(q.舊版是白名單&&WL.has(q.舊版選項))||q.同一格不同選項===true||(q.上一次的選擇&&WL.has(q.上一次的選擇.選項)&&q.上一次的選擇.步<k);
+    assert.ok(why,'第 '+r.id+' 組第 '+k+' 步分歧的理由不成立');assert.notEqual(o.steps[k],n.steps[k])}
    else assert.equal(o.steps.length,n.steps.length);
    continue}
   if(kind==='combat-rule'){
