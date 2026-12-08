@@ -41,7 +41,6 @@
    技術債第 3a 步：藥局 J2、急診 OE10、電廠 PP5、淨水廠 WP3 已經直接寫在各自的地點檔（story_street.js、story_hospital.js、story_infra.js），這裡只剩旅館的。槍擊的那幾筆是及時趴下、躲進窗台底下的事，不是徒手躲子彈。 */
 const CHAPTER={n:'第一章',title:'旅館',en:'CHAPTER ONE · THE HOTEL'};
 /* v0.64.0 合併選項結果時保留 getter（有些文字要等遊戲開始才算得出來） */
-// 繼續翻（搜索深挖）：每一層一張，跟三樓的 AQ 一樣
 const XPMRG=(o,a)=>Object.defineProperties(Object.defineProperties({},Object.getOwnPropertyDescriptors(o||{})),Object.getOwnPropertyDescriptors(a||{}));
 // v0.39.0 旅館改成單向路線（下面的 ROUTE）；停用的區域系統在技術債第 4 步刪除 PR（三）刪掉了
 /* ================= v0.39.0 單向路線（docs/HOTEL_ROUTE_SPEC.md，主人 2026-11-19 同意先做離線版） =================

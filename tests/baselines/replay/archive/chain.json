@@ -255,7 +255,12 @@
     "路徑": "tests/baselines/replay/archive/v0.82.1-rain-until-diff.json",
     "sha256": "1bbae564cadaee89ba6aecaa20b1a68c4f222c4e26997de7505470ddb08a5cf6"
    },
-   "新基準": "replay.json",
+   "新基準": {
+    "名稱": "v0.82.1/replay.json",
+    "commit": "ca419e34ea01aa3542f8afcce4598226a577856f",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "5a20e64025df1e50e821989766b2bf62952039447194d251feebfe3364ad7e7f"
+   },
    "舊成品": {
     "名稱": "v0.82.0/index.html",
     "commit": "f637b66e7e8e46b1a7f45b1b1923100d6ee6aaf8",
@@ -267,6 +272,37 @@
     "commit": "64efd299b72cbc72590b75f59b942bc26575580b",
     "路徑": "index.html",
     "sha256": "1b8974d61c727f3fc36d968c42b2402dcf43705c905dee9e2d60f6f2e10b9e70"
+   }
+  },
+  {
+   "原因": "v0.84.0 旅館每個選擇都有代價、搜一次就搜完（主人 2026-12-09 定案，Claude 專案 zerocase/PROPOSAL_HOTEL_COST.md 第六節；D6 選 A：新增只適用這一版的差異說明 hotelcost）。刻意的內容改動：刪掉 17 個快速翻與 7 張繼續翻卡（retired-ids v0.84.0）、改寫 76 個選項（tests/baselines/content/removals/hotel-cost.json；內容快照用 docs/qa/hotel-cost/snapshot-diff.cjs 證明清單外沒有差異）。舊版 v0.83.0 對新版 v0.84.0 各跑一次 30 組重播（tools/replay-diff.cjs --kind hotelcost）：28 組完全相同；第 1 組第 2 步選了改成結果表的「趁那陣聲音還沒過來，摸到門邊」（A1w.0），之後連帶不同；第 21 組第 5 步選了改成結果表的「不看，專心踩穩」（D1.1，結果文字相同、但結果表多抽一次亂數），第 6 步開始不同。函式效果基準沒有變。差異完整版放在本 PR 較早的 commit。",
+   "種類": "hotelcost",
+   "適用版本": "v0.84.0",
+   "舊基準": {
+    "名稱": "v0.82.1/replay.json",
+    "commit": "ca419e34ea01aa3542f8afcce4598226a577856f",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "5a20e64025df1e50e821989766b2bf62952039447194d251feebfe3364ad7e7f"
+   },
+   "差異": "archive/v0.84.0-hotelcost-diff.json",
+   "差異完整版": {
+    "名稱": "完整版/v0.84.0-hotelcost-diff.json",
+    "commit": "2a842a59fb6de3c41e30b23fa25b595a37eaaedd",
+    "路徑": "tests/baselines/replay/archive/v0.84.0-hotelcost-diff.json",
+    "sha256": "a6902b88a707031d2b978d160bb6c54e0323008cb233e0bc7253dd4efd0edd65"
+   },
+   "新基準": "replay.json",
+   "舊成品": {
+    "名稱": "v0.83.0/index.html",
+    "commit": "c206e40dcc94c8c81fbc70e4671e9c81095f2c60",
+    "路徑": "index.html",
+    "sha256": "5c1a4af6a416369200bad57dd23d687756b9b086cefc541726a948655f683666"
+   },
+   "新成品": {
+    "名稱": "v0.84.0/index.html",
+    "commit": "2a842a59fb6de3c41e30b23fa25b595a37eaaedd",
+    "路徑": "index.html",
+    "sha256": "04d33a1c8f47f02ef9a25cee0c403c8ff544337b245fbf0fd3547941f8ae0ff6"
    }
   }
  ],

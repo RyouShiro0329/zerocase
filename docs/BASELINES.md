@@ -112,3 +112,9 @@
 - 函式效果：`node tools/fn-effects-diff.cjs --kind window301 --old …v0.77.0… --new …v0.78.1… --base tests/baselines/replay/archive/v0.75.11/fn-effects.json --out tests/baselines/replay/archive/v0.78.0-window301-fn-diff.json --save-new tests/baselines/replay/fn-effects.json`：119 個函式 × 24 組狀態只有 `A6.onEnter` 第 20 組不同，拿掉舊版規則提示和它寫的 `rdn_rwin` 後逐字相同；旗標清單沿用舊基準。
 - 反向測試：`tests/replay-diff-window301.test.cjs`（版本拒絕、改無關文字／多一個旗標／別的節點 onEnter 都必須判定為沒有解釋的差異、白名單單元檢查）。
 - 內容快照照 `--update-snapshot` 更新（31 處，全部是 v0.78.0 的窗戶改動，清單在 `docs/qa/window301/baseline-update.md`）；`GOLDEN` 的 full-maggie-s3、full-dar-s5 兩組、`hotel-xp` 的 win3 路線逐項在該行寫原因；`exploration-reading` 把 `rd_rwin` 固定成新版的 1（舊版 0.35 機率造成時好時壞）。
+
+## 八、v0.84.0 旅館每個選擇都有代價的基準更新（主人 2026-12-09 定案 D6 選 A：新增只適用這一版的差異說明）
+- 內容快照：刪掉的路徑與改寫的 76 個選項代號列在 `tests/baselines/content/removals/hotel-cost.json`。這次同時有刪除與改寫，`tools/snapshot-classify.cjs` 只能證明純刪除，所以改用 `node docs/qa/hotel-cost/snapshot-diff.cjs <v0.83.0 的快照> tests/baselines/content/snapshot.json`：選項照代號對齊，清單外有任何差異就失敗（刪掉節點 7、刪掉選項 17、改寫選項 76、XPL 拿掉 aq 7 處，清單外沒有差異）。退役代號加在 `tests/baselines/retired-ids.json` 的 v0.84.0 那一組（選項 19、節點 7）。
+- 重播：`node tools/replay-diff.cjs --kind hotelcost --old <v0.83.0 index.html> --new <v0.84.0 index.html> --out …`（只適用 v0.84.0：舊 v0.83.0、新 v0.84.0，工具擋下其他版本，`chain.json` 只能有一段、寫 `適用版本`）。白名單＝`hotel-cost.json` 改寫的選項＋`retired-ids.json` v0.84.0 刪掉的選項。每一步：相同；或動作相同、畫面選項拿掉白名單代號、徵兆提示改用代號對齊並拿掉白名單後雜湊完全相同；第一個還是不同的步驟，必須是在改到的卡上做了不同的選擇（新版或舊版選的那一格是白名單選項、同一格兩邊指到不同選項，或這一步不是選選項、往回最近一次選的兩邊都是白名單選項——改成結果表後多抽一次亂數），之後連帶不同。結果：28 組完全相同；第 1 組第 2 步（A1w.0）、第 21 組第 5 步選了 D1.1、第 6 步開始不同。新的 `replay.json` 用 `replay-compare.cjs --record` 記，和工具 `--save-new` 的紀錄完全相同。差異完整版在本 PR 較早的 commit，瘦身檔接進 `chain.json`。
+- 函式效果基準沒有變。反向測試：`tests/replay-diff-hotelcost.test.cjs`（版本拒絕、白名單清單和兩份清單一致、單元檢查、改一句旅館以外的文字一定擋下）；`tools/archive-equivalence.cjs` 加 hotelcost 的竄改案例 M25～M29。
+- 固定種子戰鬥基準 `GOLDEN`：full-maggie-s3、full-dar-s5、full-trio-s2 三組從旅館開局，經過改寫的選項後路線不同（逐組原因寫在該行）；戰鬥程式沒改，arena 三組不變。

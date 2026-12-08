@@ -39,7 +39,7 @@ async function walkF(seed,start,W,pre,flags){const g=setup();g.run(`G.sd=${seed}
 
 test('三樓不變：引擎拆開之後，同一個種子、同一套走法遇到的卡和 v0.63.1 一模一樣',async()=>{
  const want={stairs1:["A1","A2","A1d","A1z","A3","A4d","A4","AE1","A3c","AD6","A6d","AM3","A4e","AD4","AD7","A6","A6e"],
-  deep2:["A1","AO2","A1d","A1z","A3","A3c","AW2","AQ","A4d","AW3","A4","A6d","AD3","A4e","AE5","AD6","AQ","A6","A6e"],
+  deep2:["A1","AO2","A1d","A1z","A3","A3c","AW2","A4d","AW3","A4","A6d","AD3","A4e","AE5","AD6","A6","A6e"],/* v0.84.0 搜一次就搜完（主人 2026-12-09 定案）：拿掉繼續翻卡 AQ，原本 AW2、AD6 快速翻後進的兩次 AQ 不見了，其餘的卡和順序完全相同 */
   win3:["A1","A1w","A1z","A3","A4"],/* v0.78.0 301 窗戶捷徑（主人 2026-12-06 選 A）：窗戶改成「親眼看窗外」（A1w）才打開，不再靠看路線圖；這一局因此從 A1 看窗外（A1w）而不是 A1d，其餘照舊 */
   lift4:["A1","AO2","A1d","A1z","A3","A3c","A4","AD2","A4d","AW4","AW3","A6d","AM4","AU","A4e","A4f","AT5","AT2","A6"]};
  for(const [k,seq] of Object.entries(want)){const m=k.replace(/\d+$/,''),s=+k.match(/\d+$/)[0];
@@ -123,15 +123,16 @@ test('戰鬥後續：二樓打完照當下的狀態接下一個情境；一樓�
  await f.run(`(async()=>{const c=choices().find(c=>c.l==='開槍');await applyRes(c,c.ok,G.players[0],false)})()`);assert.equal(f.run('G.flags.hboom'),1);assert.notEqual(f.run('G.node'),'F3','不再跳去隨機事件格');assert.equal(f.run('G.lv'),'E');
 });
 
-test('多人：二樓保全的屍體和三間房可以分頭做（同一個地方一個人、時間算最長的一件）；各樓層的繼續翻是自己那一層的卡',async()=>{
+test('多人：二樓保全的屍體和三間房可以分頭做（同一個地方一個人、時間算最長的一件）；各樓層搜完就往自己那一層的下一個情境',async()=>{
  const g=setup(TWO,'mp');g.run("G.sd=5;G.route=['A'];G.lv='B';G.node='B2';delete G.xp;xpSt('B');G.xp.k=G.xp.q.indexOf('B2')+1;G.phase='node';G.votes={};G.players.forEach(p=>p.items={})");
  assert.equal(g.run('xpSplit()'),true);const i1=g.run("choices().findIndex(c=>c.l==='進 203：門上有彈孔的那間')"),i2=g.run("choices().findIndex(c=>c.l==='進 205：門被釘過的那間')");
  g.run(`vote('p1',${i1})`);g.run(`vote('p2',${i1})`);assert.equal(g.run('G.votes.p2'),undefined,'203 已經有人在翻');
  const c0=g.run('G.clock');g.run(`G.votes.p2=${i2}`);await g.run('xpSplitResolve()');assert.notEqual(g.run('G.node'),'B2');
  assert.ok(g.run("(G.players[0].items.tape||0)>=1"),'甲翻 203');assert.ok(g.run("(G.players[1].items.nails||0)>=1"),'乙翻 205');assert.ok(g.run('G.clock')-c0<=75,'時間只算一次');
- const h=setup();for(const L of ['B','E','G','C','D','R'])assert.equal(h.run(`N[XPL.${L}.aq].L+N[XPL.${L}.mark].L`),L+L);
- const k=setup();k.run("G.sd=5;G.route=['A'];G.lv='B';delete G.xp;xpSt('B');G.xp.seg='w';G.node='BD1';G.players[0].items={}");await pickL(k,'順手翻門口那只行李箱');assert.equal(k.run('G.node'),'BXQ');assert.equal(k.run('G.lv'),'B','繼續翻不會跳回三樓');
- await pickL(k,'趁光轉開，把 204 翻一遍');assert.ok(!['BD1','BXQ'].includes(k.run('G.node')));
+ const h=setup();for(const L of ['B','E','G','C','D','R'])assert.equal(h.run(`N[XPL.${L}.mark].L`),L);
+ /* v0.84.0（主人 2026-12-09 定案）：繼續翻卡拿掉了，搜一次就往這一層的下一個情境，不會跳回三樓 */
+ const k=setup();k.run("G.sd=5;G.route=['A'];G.lv='B';delete G.xp;xpSt('B');G.xp.seg='w';G.node='BD1';G.players[0].items={}");
+ await pickL(k,'趁光轉開，把 204 翻一遍');assert.ok(!['BD1','BXQ'].includes(k.run('G.node')));assert.equal(k.run('G.lv'),'B','搜完不會跳回三樓');assert.equal(k.run(`N[G.node].L`),'B');
 });
 
 test('沒有原地反覆：地下的發電機發動後是新的情境；頂樓撞不開機房不會一直重來；瓦斯關了就不會再有人點菸；帶著老夫妻要先到吧台',async()=>{

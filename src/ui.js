@@ -370,7 +370,7 @@ const SCENE_BG={
   'img/bg_3f_barricade.webp':['AT1'],
   'img/bg_3f_exit.webp':['A6','A6b'],
   'img/bg_3f_stairs.webp':['A6e'],
-  /* v0.81.0（主人 2026-12-07 定案）：旅館二樓 9 張；BXQ（二樓・繼續翻）維持暗底 */
+  /* v0.81.0（主人 2026-12-07 定案）：旅館二樓 9 張（v0.84.0 繼續翻卡 BXQ 已刪） */
   'img/bg_2f_corridor_guard.webp':['B1','B2','B1w'],
   'img/bg_2f_corridor_mid.webp':['BXN','BD1','BD2','BD6'],
   'img/bg_2f_security.webp':['B2p'],

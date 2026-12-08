@@ -18,12 +18,11 @@ async function walk(seed,mode,rd){const g=setup();g.run(`G.sd=${seed};G.dk={on:{
    if(M==='win'){const w=ok.find(i=>cs[i].xpx&&/窗戶/.test(cs[i].l));if(w!=null)return w}
    if(M==='stairs'){const r=ok.find(i=>cs[i].xpx&&/東側樓梯/.test(cs[i].l));if(r!=null)return r}
    const calm=ok.filter(i=>!res(cs[i]).fight&&!cs[i].xpx);
-   if(M==='deep'){const s=calm.find(i=>/^s[qd]$/.test(cs[i].t));if(s!=null)return s}
+   if(M==='deep'){const s=calm.find(i=>cs[i].t==='sd');if(s!=null)return s}
    const mv=calm.find(i=>cs[i].t==='mv'&&!(res(cs[i]).go&&N[res(cs[i]).go]));if(M!=='deep'&&mv!=null)return mv;
    return calm.length?calm[0]:ok[0]??-1})()`);
   assert.ok(i>=0,`${id} 沒有選得了的選項（種子 ${seed}，${mode}）`);
-  const cnt=g.run(`(()=>{const c=choices()[${i}];return !(c._xpDeep)})()`);
-  const f0=g.run('FT_LOG.length');await g.run(`(async()=>{const c=choices()[${i}];const res=c.tb?c.tb[0]:c.ok;await applyRes(c,res,G.players[0],false)})()`);if(cnt)n++;
+  const f0=g.run('FT_LOG.length');await g.run(`(async()=>{const c=choices()[${i}];const res=c.tb?c.tb[0]:c.ok;await applyRes(c,res,G.players[0],false)})()`);n++;
   if(g.run('FT_LOG.length')>f0&&g.run('G.node')===id)await g.run('enterNode(G.after)')}
  return {n,seen,lv:g.run('G.lv'),g}}
 
@@ -61,15 +60,19 @@ test('E03：未知客房的內容開局就定好；先聽門再進去、直接�
   if(r.k==='foe')assert.equal(g.run('FT_LOG.length'),f0+1,'房裡有感染者就開打');else assert.equal(g.run('G.node'),r.k==='surv'?'AUs':'AUe')}
  assert.deepEqual([...kinds].sort(),['empty','foe','surv']);
 });
-test('E04／E05：快速翻完換一張新的卡（繼續仔細翻／帶著東西離開），原卡不再出現；仔細翻不重複發已經拿走的；沒有到處都能休息',async()=>{
- const g=setup();g.run("G.lv='A';G.sd=5;delete G.xp;xpSt();G.xp.seg='w';G.xp.k=3;G.node='A4c';G.players[0].items={}");
- await pickL(g,'快速翻他的口袋','good');assert.notEqual(g.run('G.node'),'AQ','沒帶布：沒有能繼續翻的方法，直接往下走');assert.ok(g.run("hasI(G.players[0],'g:beretta')"));
- const g2=setup();g2.run("G.lv='A';G.sd=5;delete G.xp;xpSt();G.xp.seg='w';G.xp.k=3;G.node='A4c';G.players[0].items={cloth:1}");await pickL(g2,'快速翻他的口袋','good');assert.equal(g2.run('G.node'),'AQ');
- await pickL(g2,'用布包著手翻','good');assert.equal(g2.run("G.players[0].gear.filter(w=>(w.k||w.id)==='beretta').length"),1,'槍不會拿到兩把');
- const h=setup();h.run("G.lv='A';G.sd=5;delete G.xp;xpSt();G.xp.seg='w';G.xp.k=3;G.node='AW2';G.players[0].items={}");
- await pickL(h,'快速翻椅背的置物袋','good');assert.equal(h.run('G.node'),'AQ');assert.ok(labels(h).includes('把置物袋整個倒出來翻'));assert.ok(!labels(h).includes('快速翻椅背的置物袋'),'原卡的選項不再出現');
- await pickL(h,'把置物袋整個倒出來翻','good');assert.equal(h.run('G.players[0].items.water||0'),1,'水只拿到一次');assert.notEqual(h.run('G.node'),'AW2');
- const k=setup();k.run("G.lv='A';G.sd=5;delete G.xp;xpSt();G.xp.seg='w';G.xp.k=3;G.node='AW2'");await pickL(k,'不碰');assert.notEqual(k.run('G.node'),'AQ','不碰就直接走');
+test('E04／E05：搜一次就搜完（v0.84.0 主人 2026-12-09 定案）：沒有快速翻、沒有繼續翻卡；搜完原卡關閉；每個搜索結果都會出聲；離開也有代價；沒有到處都能休息',async()=>{
+ const g=setup();
+ const sq=JSON.parse(g.run("JSON.stringify(Object.keys(N).filter(id=>['A','B','E','F','I','H','G','P','C','D','R'].includes(N[id].L)).flatMap(id=>{let cs=[];try{cs=N[id].c||[]}catch(e){}return cs.filter(c=>c.t==='sq').map(c=>id)}))"));
+ assert.deepEqual(sq,[],'旅館沒有快速翻');assert.ok(g.run("['AQ','BXQ','EXQ','GXQ','CXQ','DXQ','RXQ'].every(k=>!N[k])&&Object.values(XPL).every(C=>!('aq' in C))"),'繼續翻卡和 aq 欄位都拿掉了');
+ // 旅館每個搜索（t:'sd'）都是結果表，每個結果都至少警戒 +1（打起來的除外）；藍色工具選項沒有壞結果
+ const sd=JSON.parse(g.run("JSON.stringify(Object.keys(N).filter(id=>['A','B','E','F','I','H','G','P','C','D','R'].includes(N[id].L)).flatMap(id=>{let cs=[];try{cs=N[id].c||[]}catch(e){}return cs.filter(c=>c.t==='sd').map(c=>({id:c.id,tb:c.tb&&c.tb.map(r=>({g:r.g,al:(r.p||{}).alarm||0,f:!!r.fight})),blu:!!c.blu}))}))"));
+ assert.ok(sd.length>=30,'搜索點 '+sd.length);
+ for(const x of sd){assert.ok(x.tb,x.id+' 要是結果表');for(const r of x.tb)assert.ok(r.al>=1||r.f,x.id+' '+r.g+' 沒有聲音');if(x.blu)assert.ok(x.tb.every(r=>r.g!=='bad'),x.id+' 藍色選項不放壞結果')}
+ const h=setup();h.run("G.lv='A';G.sd=5;delete G.xp;xpSt();G.xp.seg='w';G.xp.k=3;G.node='AW2';G.players[0].items={};G.alarm=0");
+ assert.ok(!labels(h).some(l=>/快速翻/.test(l)));
+ await pickL(h,'把置物袋整個倒出來翻','good');assert.equal(h.run('G.players[0].items.water||0'),1);assert.ok(!['AW2','AQ'].includes(h.run('G.node')),'搜完直接往下一個情境');assert.equal(h.run('G.alarm'),1,'搜索會出聲');
+ const k=setup();k.run("G.lv='A';G.sd=5;delete G.xp;xpSt();G.xp.seg='w';G.xp.k=3;G.node='AW2';G.alarm=0");assert.ok(!labels(k).includes('不碰'),'沒有免費的不碰');
+ await pickL(k,'從輪椅旁邊繞過去','bad');assert.notEqual(k.run('G.node'),'AW2');assert.equal(k.run('G.alarm'),1,'繞過去的壞結果會出聲');
  // 休息只在能躲的地方（309、兩頭夾擊時閃進空房）；三樓其他卡沒有休息、睡覺
  const rest=JSON.parse(g.run("JSON.stringify(Object.keys(N).filter(id=>N[id].L==='A').flatMap(id=>{let cs=[];try{cs=N[id].c||[]}catch(e){}return cs.filter(c=>!c._hid&&(c.quiet||c.t==='sleep'||c.t==='nap'||/休息/.test(c.l))).map(c=>id)}))"));
  assert.deepEqual([...new Set(rest)].sort(),['A4h','AUe'],'三樓能休息的地方（309、門閂扣得上的空房）：'+rest.join());

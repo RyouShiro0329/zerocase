@@ -78,6 +78,7 @@ function ambientAt(node){if(!G||!N[node])return [];const a=ambientKind(node,N[no
   if(a.kind==='generator')return ['genloop'];if(a.kind==='pump')return ['pumpmix'];if(a.kind==='pipes')return ['waterpipe'];
   return [a.rain.id,'thunder_distant_01','thunder_distant_02']}
 function syncAmbience(){
+  if(G&&G.audioAlarmOff!=null&&G.audioAlarmOff===(G.audioVisit||0))stopSfxOf('firealarm');/* T-011：拆掉偵測器（audioStop）就停；隊友收到新狀態（setG）時也停 */
   const soft=!!(UI.snd&&G&&!G.over&&!document.hidden);/* 只是換環境音：遠雷播完 */
   const spec=ambientSpec();if(!spec){if(AMBIENT_KEY)stopAmbience(soft);return}
   if(AMBIENT_KEY===spec.key){syncThunder();return;}
@@ -95,11 +96,14 @@ function syncAmbience(){
   if(BUF[spec.id])ready();else ZC_ASSET_LOADER.sound(spec.id,1).then(ready).catch(()=>{});
 }
 function setSoundEnabled(on){UI.snd=on?1:0;if(!on){stopAmbience();stopSfx();if(SFX_MASTER)SFX_MASTER.gain.value=0}else{ZC_ASSET_LOADER.resetFailures();audio();if(SFX_MASTER)SFX_MASTER.gain.value=.86;syncAmbience();loading=null;loadSounds().then(syncAmbience)}}
+/* v0.84.0 T-011（主人 2026-12-09）：AD3 煙霧偵測器響一段時間就自己停，不循環、不蓋掉雨聲；檔案開頭約 1.3 秒靜音，8 秒＝約 6.5 秒的警報聲 */
+const AUDIO_MAX={firealarm:8000};
+function stopSfxOf(id){if(!BUF[id])return;for(const s of [...ACTIVE_SFX])if(s.buffer===BUF[id]){try{s.stop()}catch(e){}}}
 function resultAudio(o){
   if(!o)return;
   if(o.audioStop==='firealarm'){G.audioAlarmOff=G.audioVisit||0;syncAmbience()}
   if(o.audio==='genstart'){if(G.flags[o.audioFlag])return;G.audioGenAt=Date.now();G.audioGenNode=G.node;snd('genstart',1,7500)}
-  else if(o.audio)for(const k of [].concat(o.audio))snd(k,1);/* v0.67.0 可以是陣列 */
+  else if(o.audio)for(const k of [].concat(o.audio))snd(k,1,AUDIO_MAX[k]);/* v0.67.0 可以是陣列；AUDIO_MAX 有寫的照那個長度播 */
 }
 function foeStep(f){return FT(f).fac==='inf'?'zstep':'step'}
 function encounterStep(foes){return foes.some(f=>FT(f).fac==='inf')?'zstep':'step'}

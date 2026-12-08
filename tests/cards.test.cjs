@@ -79,8 +79,8 @@ test('選擇卡地點（v2）：沒有停留選項、沒有繼續仔細翻；純
  const bad=JSON.parse(g.run("JSON.stringify(Object.keys(N).filter(id=>['A','B','E','G','C','D','R'].includes(N[id].L)).flatMap(id=>{let cs=[];try{cs=N[id].c||[]}catch(e){}return cs.filter(c=>!c._hid&&(c.stay||(c.ok&&c.ok.stay))).map(c=>id+'|'+c.l)}))"));
  assert.deepEqual(bad,[],'v2 地點不能有 stay');
  for(const id of ['A4b','A4c','A3c','AD6']){g.run(`G.lv='A';G.node='${id}';G.players[0].items={cloth:1,flashlight:1,tableleg:1}`);assert.ok(!labels(g).some(l=>/^繼續仔細翻/.test(l)),id);assert.ok(!g.run("choices().some(c=>c._searchMode)"),id)}
- // 搜索點三選一：快速翻／仔細翻／不碰（＋藍色）
- g.run("G.node='A4c'");assert.deepEqual(labels(g).sort(),['把屍體翻過來','收拾推車上的東西就走','快速翻他的口袋','用布包著手翻'].sort());
+ // 搜索點：v0.84.0 起搜一次就搜完，沒有快速翻（主人 2026-12-09 定案，PROPOSAL_HOTEL_COST）
+ g.run("G.node='A4c'");assert.deepEqual(labels(g).sort(),['把屍體翻過來','收拾推車上的東西就走','用布包著手翻'].sort());
  const luck=JSON.parse(g.run("JSON.stringify(Object.keys(N).filter(id=>N[id].L==='A').flatMap(id=>(N[id].c||[]).filter(c=>c.luck).map(c=>({id,tb:c.tb}))))"));
  assert.ok(luck.length<=2,'三樓純運氣 '+luck.length+' 個');for(const x of luck)for(const r of x.tb)assert.ok(!r.fight&&!((r.p||{}).hp<0)&&!((r.p||{}).inf>0),x.id+' 的純運氣不能放重的壞結果');
  // 一張卡一件事：做完就往前
@@ -104,7 +104,7 @@ test('瓊的藥袋只在帶著老夫妻、有人流血時出現；收下來止�
 });
 test('二樓窗邊：退伍軍人數過探照燈（swcount），可以直接走過去、沒有 QTE',()=>{const g=setup();g.run("G.lv='B';G.node='B1w';G.flags={}");
  assert.ok(!labels(g).includes('照剛才數好的時間，直接走過去'));g.run("G.flags.swcount=1");assert.ok(labels(g).includes('照剛才數好的時間，直接走過去'));
- assert.ok(!labels(g).includes('看準探照燈轉開的空檔，直接走過去'));assert.ok(g.run("!N.B1w.c.find(c=>c.need==='swcount').ok.qte"));
+ assert.ok(!labels(g).includes('看準探照燈轉開的空檔，直接走過去'));assert.ok(g.run("N.B1w.c.find(c=>c.need==='swcount').tb.every(r=>!r.qte&&!r.hz)"),'v0.84.0 起改成結果表（壞的是被光掃到、警戒），仍然沒有 QTE');
 });
 test('藍色選項在畫面上是藍色（.ch.blu）',()=>{const g=setup();assert.match(g.run("document.querySelector?String(chBtn('x','y','','','',false,'','blu')):''"),/class="ch blu"/)});
 

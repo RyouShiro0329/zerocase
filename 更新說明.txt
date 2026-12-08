@@ -1,3 +1,19 @@
+零號病例 v0.84.0・Build193（Claude，旅館每個選擇都有代價、搜一次就搜完）
+Build時間：2026-12-09T02:43:03+08:00（Asia/Taipei）。上一版 v0.83.0・Build192；開工最新 main c206e40（PR #152），分支 feat/hotel-cost（合併仍等主人說「可以合併」）
+- 主人 2026-12-09 定案（Claude 專案 zerocase/PROPOSAL_HOTEL_COST.md；第六節的量測與逐項清單，D1～D6 全部選 A），一個 PR、升 minor；定案寫進 docs/DESIGN.md「旅館每個選擇都有代價」。範圍只有旅館。
+- 刪除（node tools/reach-measure.cjs 完整量測 3060 局後主人同意）：快速翻 17 個選項、繼續翻卡 7 張（AQ、BXQ、EXQ、GXQ、CXQ、DXQ、RXQ）、XPL 的 aq 欄位、引擎的搜索深挖（xpDeepSrc、xpTook、xpDeepRes、X.dq、c._xpDeep）。代號登記在 tests/baselines/retired-ids.json（v0.84.0：選項 19、節點 7）。存檔停在這 7 張卡上會被既有的 saveGone 擋下；舊存檔的 G.xp.dq 不再讀。
+- 離開選項 46 個原地改寫（代號不變）：「走開／不碰／走過去」改成一個有代價的行動（例：從輪椅旁邊繞過去、放輕腳步走過布巾室、摀著口鼻快步穿過廚房），照結果表抽（普通 3：壞 1），壞的結果只扣一點（警戒 +1～2、壓力、小傷、感染；G2g.2 會打起來）；A4e.2 要敏捷 10；AT1.3、BD1.0、AM4.2 改成要一陣子。房間（split）的「往前走」照定案保留。PD3.2 本來就有壓力代價，只改標籤。
+- 搜索：17 個合併點只留原本的仔細翻當唯一的搜索，每個結果至少警戒 +1；快速翻原本拿得到、仔細翻沒有的東西併進「好」（BD1 水、ED7 牛排刀、ED8 針線盒和膠帶、GD4 鉗子）；PD3 補一個普通結果；藍色工具選項沒有壞結果、一樣警戒 +1；A4c.0（把屍體翻過來）時間改成 sd。本來只搜一次、結果固定的 15 處加 A4b.0、A4c.1 也改成好／普通／壞結果表（主人 D2 選 A），原本會打起來的 B2x.1、P2.0 壞結果權重 2（接近原本檢定失敗一定打起來）。
+- T-011：AD3 煙霧偵測器：走進這張卡響一段時間就自己停（節點加 audio:'firealarm'，engine_b.js 新增 AUDIO_MAX：firealarm 播 8 秒＝開頭約 1.3 秒靜音＋約 6.5 秒警報，隊友收到同樣長度），不循環、不蓋掉雨聲；拆掉（原本就有的 audioStop）就停，隊友收到新狀態（setG → syncAmbience）時也停（新增 stopSfxOf）。主人 2026-12-09 03:03 改定：原本提的「一直響、雨聲暫停」（D5）不要，只要讓玩家知道警報響了。K-003 一起結案。
+- 新測試：tests/hotel-firealarm.test.cjs 2 項、tests/replay-diff-hotelcost.test.cjs 4 項；tests/explore.test.cjs 的 E04／E05 改寫成新規則（旅館沒有快速翻、每個 sd 都是結果表、每個結果都有聲音或打起來、藍色沒有壞結果、離開會出聲）。
+- 改到的既有測試（主人這次改了決定）：cards.test.cjs（306 的選項少了快速翻；B1w.3 改成結果表仍沒有 QTE）、hotel-xp.test.cjs（deep2 路線少了兩次 AQ、其餘相同；各樓層繼續翻那一段改成搜完往同一層的下一個情境）、lock-hint.test.cjs（H1.1 改結果表，用不是壞的那一筆）、scene-bg.test.cjs（拿掉 AQ、BXQ）、reach-measure.test.cjs（「沒走到」的例子 CXQ 刪了，改用 AE3）、exploration-reading.test.cjs（A4b.0 多了警戒 +1：舊版那一邊照實補上警戒 2→3、警戒 3 的提示一行與警戒列，其餘逐項相同）、archive-chain.test.cjs（最新一段改成 hotelcost，rain-until 的「只能用一次」改成指名複製）。沒有刪測試、沒有放寬檢查。
+- 反向檢查（暫時改壞，做完已還原）：AD3 拿掉 audio → tests/hotel-firealarm.test.cjs 2 項都失敗；syncAmbience 開頭停警報那一行拿掉 → 失敗 1 項；ED5.1 普通結果拿掉警戒 → explore.test.cjs 失敗「ED5.1 mid 沒有聲音」；docs/qa/hotel-cost/snapshot-diff.cjs 清單拿掉 ED10.2 → 失敗；tests/replay-diff-hotelcost.test.cjs 改一句旅館以外的文字一定擋下。
+- 基準更新（docs/BASELINES.md 第八節）：內容快照（docs/qa/hotel-cost/snapshot-diff.cjs 證明清單外沒有差異）；重播基準新增只適用這一版的 tools/replay-diff.cjs --kind hotelcost（主人 D6 選 A），30 組：28 組完全相同、第 1 組第 2 步、第 21 組第 6 步在改到的卡上分歧；函式效果基準沒有變；GOLDEN 三組（full-maggie-s3、full-dar-s5、full-trio-s2）照新路線更新（主人 2026-12-09 03:03 逐組看過原因後核准；逐組原因寫在該行）；arena 三組不變。畫面基準截圖沒有改到（固定畫面是 A2）。
+- 截圖：AW2、ED1、A4c 三張卡在 844×390、393×690、1280×720 親眼看過，選項文字完整、沒有被擋住或裁切。
+- 字型：新增 12 個字，python3 tools/make_font_subset.py 重做子集。
+- 測試：見 PR（本機 FAST 與 GitHub「完整測試」）。Android 實機：待主人實機驗收（離開與搜索的節奏、AD3 火警聲的長度與開頭約 1.3 秒的空白）。
+- 原設計規則：取代 v0.55.0「搜索逐步深入」在旅館的部分（旅館以外照舊，HANDOFF T-020）、v0.39.0「繼續仔細翻不算一次選擇」在旅館的部分。
+
 零號病例 v0.83.0・Build192（Claude，三欄介面＋轉向拖曳修正）
 Build時間：2026-12-08T02:36:34+08:00（Asia/Taipei）。上一版 v0.82.1・Build191；開工最新 main 74c7b8c（PR #149），分支 feat/ui-three-col（合併仍等主人說「可以合併」）。
 - 主人 2026-12-08 定案（Claude 專案 zerocase/PROPOSAL_UI_LAYOUT.md；主人在 Android 實機玩過試作版），一個 PR、升 minor；定案寫進 docs/DESIGN.md「三欄介面」，HANDOFF 加 T-017（未做的後續）。
