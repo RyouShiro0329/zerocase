@@ -788,7 +788,7 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 <div id="gate"><div class="in"><div class="mark" aria-hidden="true"><img src="img/opening-zero-mark.png" width="76" height="76" alt=""></div><span class="k">ZeroCase · Chapter One</span><h1>零號病例</h1><button class="btn go" id="gateGo"><b>進入遊戲</b></button><p class="note">會切換成橫向全螢幕並開啟音效。<br>若裝置不支援全螢幕，畫面仍會自動轉成橫向。</p><button class="ghost" id="gateNo">不要全螢幕，直接進入</button><div id="gacct" hidden></div></div></div>
 </div>
 <script>
-const ZC_VER={"v": "0.84.0", "b": 193, "t": "2026-12-09T02:43:03+08:00"};
+const ZC_VER={"v": "0.84.1", "b": 194, "t": "2026-12-09T16:36:28+08:00"};
 const ITEMS={
  // 醫療
  bandage:{n:'繃帶',t:'med',d:'止住流血，感染 −3，生命 +3。',stop:1,inf:3,hp:3,snd:'heal'},
@@ -6774,7 +6774,11 @@ async function dmgRoll(groups,plus,label,foe,cm){/* v0.32.0 傷害骰在背景�
   return tot;
 }
 /* ================= 敘事輸出 ================= */
-let typing=Promise.resolve(),skipType=false;
+/* 2026-12-09 主人定案（docs/DESIGN.md「打字效果」）：skipType＝全部補完（戰鬥瞬間 QTE 用）；skipOne＝玩家點一下只補完正在打的這一段，下一段照常打。
+   「完整」一個字 TYPE_FULL_MS（約一秒 45 字）；「快速」照舊（一個字 8×速度 ms）；「極快」不打字。 */
+let typing=Promise.resolve(),skipType=false,skipOne=false,typingNow=0;
+const TYPE_FULL_MS=22;
+const typeDelay=()=>UI.spd>=1?TYPE_FULL_MS:8*UI.spd;
 function out(html,cls,instant){E('o',[html,cls||'',instant?1:0]);L_out(html,cls,instant)}
 // v0.40.0 只給某些玩家看的敘述（麥琪的內心話）：連線時只送給那幾位；不進共用紀錄，免得同步時被別人看到
 function outMe(ps,html,cls){if(!MP()){if(ps.length){L_out(html,cls);LOG.pop()}return}for(const p of ps){if(p.pid===MYPID){L_out(html,cls);LOG.pop()}else E('pv',{to:p.pid,h:html,c:cls||''})}}
@@ -6796,9 +6800,9 @@ function scrollLog(){const l=$('#log');l.scrollTop=l.scrollHeight}
 async function typeInto(p,html){
   const tmp=document.createElement('div');tmp.innerHTML=html.replace(/<br>/g,'\n').replace(/<\/p><p[^>]*>/g,'\n\n');const txt=tmp.textContent;
   if(skipType||FAST||txt.length<4){p.innerHTML=html;scrollLog();return}
-  p.style.whiteSpace='pre-wrap';
-  for(let i=1;i<=txt.length;i+=2){if(skipType||FAST)break;p.textContent=txt.slice(0,i);scrollLog();await wait(16*UI.spd)}
-  p.style.whiteSpace='';p.innerHTML=html;scrollLog();
+  p.style.whiteSpace='pre-wrap';typingNow=1;
+  for(let i=1;i<=txt.length;i++){if(skipType||skipOne||FAST)break;p.textContent=txt.slice(0,i);scrollLog();await wait(typeDelay())}
+  typingNow=0;skipOne=false;p.style.whiteSpace='';p.innerHTML=html;scrollLog();
 }
 async function flush(){await typing;skipType=false}
 function hd(t){if(t&&!/^[\s—─–-]+$/.test(t))out(esc(t),'hd',true)}
@@ -7785,7 +7789,7 @@ function xpDraw(seg){const X=G.xp,L=X.L||'A',C=XPL[L],rg=subRng(seedKey(G.sd||0,
 // 走進下一個情境：路線表往前走到第一張成立的卡；沒有合格的情境就照地理走到下一段，最後一定到出口
 function xpGen(L){const X=xpSt(L),C=XPL[X.L||'A'];
   for(let n=0;n<60&&X.k<X.q.length;n++){const t=X.q[X.k++];
-   if(t[0]==='@'){X.seg=t.slice(1);const s=C.segIn?C.segIn(X,t):C.segt&&C.segt[X.seg];if(s)out(s,'',true);continue}
+   if(t[0]==='@'){X.seg=t.slice(1);const s=C.segIn?C.segIn(X,t):C.segt&&C.segt[X.seg];if(s)out(s,'');continue}/* 2026-12-09：換段落的過場也用打的（原本直接出現） */
    if(t==='R'){const d=xpDraw(X.seg);if(d){if(X.seg===C.cnt)X.ne++;return d}continue}
    if(t[0]==='#'){if(C.gate&&!C.gate(t.slice(1),X)){while(X.k<X.q.length&&X.q[X.k]!=='/')X.k++;X.k++}continue}/* 「#名稱」到「/」是一段只在條件成立時才走的路（例：從員工樓梯下來的人，才從員工通道繞到前場） */
    if(t==='/')continue;
@@ -10701,7 +10705,7 @@ document.addEventListener('click',e=>{
 function later2(){setTimeout(()=>{if(OVK==='shop')panel('shop')},ROLE==='client'?500:80)}
 function later(){setTimeout(()=>{if(OVK==='bag'||OVK==='gear')panel(OVK)},ROLE==='client'?500:80)}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'){closeOv();SEL=null}});
-$('#logp').addEventListener('click',()=>{skipType=true});
+$('#logp').addEventListener('click',()=>{if(typingNow)skipOne=true});/* 2026-12-09：點一下只跳過正在打的這一段 */
 setInterval(()=>{if(G&&G.cd&&$('#scr').hidden){const l=cdLeft();const pl=$('#chPill');if(pl)pl.textContent=`${Math.ceil(l/1000)} 秒`}},300);
 function creditShards(){if(!G||!G.over||!G.over.sh||META.got.includes(G.rid))return;const s=G.over.sh[MYPID];if(s==null)return;META.shards+=s;META.runs++;if(!G.over.dead)META.clears++;META.got.push(G.rid);META.got=META.got.slice(-30);saveMeta()}
 function showGame(){SCR='game';$('#scr').hidden=true;closeOv();renderLog();draw()}
@@ -10724,7 +10728,7 @@ document.addEventListener('keydown',e=>{
   if(!$('#dice').hidden&&(e.key===' '||e.key==='Enter')){e.preventDefault();return}
   if(!scrOn&&!$('#lvcard').hidden&&(e.key===' '||e.key==='Enter')){$('#lvcard').click();e.preventDefault();return}
   if(scrOn||!$('#ov').hidden||!G)return;
-  if(e.key===' '||e.key==='Enter'){if(G.busy){skipType=true;e.preventDefault()}return}
+  if(e.key===' '||e.key==='Enter'){if(G.busy){if(typingNow)skipOne=true;e.preventDefault()}return}
   return;
 });
 /* ================= v0.75.0 詳情視窗（主人 2026-12-01 定案） =================

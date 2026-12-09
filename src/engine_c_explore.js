@@ -224,7 +224,7 @@ function xpDraw(seg){const X=G.xp,L=X.L||'A',C=XPL[L],rg=subRng(seedKey(G.sd||0,
 // 走進下一個情境：路線表往前走到第一張成立的卡；沒有合格的情境就照地理走到下一段，最後一定到出口
 function xpGen(L){const X=xpSt(L),C=XPL[X.L||'A'];
   for(let n=0;n<60&&X.k<X.q.length;n++){const t=X.q[X.k++];
-   if(t[0]==='@'){X.seg=t.slice(1);const s=C.segIn?C.segIn(X,t):C.segt&&C.segt[X.seg];if(s)out(s,'',true);continue}
+   if(t[0]==='@'){X.seg=t.slice(1);const s=C.segIn?C.segIn(X,t):C.segt&&C.segt[X.seg];if(s)out(s,'');continue}/* 2026-12-09：換段落的過場也用打的（原本直接出現） */
    if(t==='R'){const d=xpDraw(X.seg);if(d){if(X.seg===C.cnt)X.ne++;return d}continue}
    if(t[0]==='#'){if(C.gate&&!C.gate(t.slice(1),X)){while(X.k<X.q.length&&X.q[X.k]!=='/')X.k++;X.k++}continue}/* 「#名稱」到「/」是一段只在條件成立時才走的路（例：從員工樓梯下來的人，才從員工通道繞到前場） */
    if(t==='/')continue;
