@@ -1,3 +1,11 @@
+即時版原型上線（Claude，2026-12-09，Asia/Taipei；文字版不升版，仍是 v0.84.1・Build194，index.html 沒動）
+- 主人 2026-12-09 要求：把即時版（斜俯視 3D、雙搖桿）放上網站，網址 https://ryoushiro0329.github.io/zerocase/realtime/ 。原始碼與開發紀錄在 RyouShiro0329/zerocase-tactics 的 prototypes/realtime-street（分支 ccr-749928d9-pm5q0s），這裡只放建置好的 realtime/index.html 與 realtime/assets/。
+- 新增多人連線第一階段（主人選定「Firebase 開房、點對點直連傳遊戲資料」）：最多 4 人；房間沿用文字版的 rooms/zc-房號 格式（presence 與 ev 欄位相同、ev 送出 60 秒後自己刪掉），開房時房號裡已有人就換一個，不會跟文字版房間撞在一起。遊戲資料走 WebRTC 直連，直連不上改用 Firebase 轉送（限速每人每秒 5 次）。
+- 沒有改到 src/、根目錄 index.html、sw.js、Firebase 規則或任何測試；Service Worker 只管理文字版自己的素材清單，不影響 realtime/。
+- 測試：本機 FAST 通過（防弱化檢查 PASS；Node 邏輯 807 項通過 804、暫緩 3）。即時版另在 zerocase-tactics 用 BroadcastChannel 模擬四人（大廳、直連、射擊結算、敵人打隊友、門、樓層跟隨、火焰）與強制轉送測過。
+- 未測試：正式 Firebase（開發環境不寫入正式資料庫）、跨網路的直連、Android 實機，待主人實機驗收。
+- 原設計規則：沒有變更。
+
 零號病例 v0.84.1・Build194（Claude，打字效果）
 Build時間：2026-12-09T16:36:28+08:00（Asia/Taipei）。上一版 v0.84.0・Build193；開工最新 main 3ed8c52（PR #153），分支 feat/typewriter（合併仍等主人說「可以合併」）
 - 主人 2026-12-09 定案（Claude 專案 zerocase/PROPOSAL_HOTEL_TEXT.md 第七節 A、Q6 A：打字效果獨立一個小 PR 先做），升 patch；定案寫進 docs/DESIGN.md「打字效果」。
