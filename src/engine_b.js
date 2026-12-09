@@ -341,7 +341,11 @@ async function dmgRoll(groups,plus,label,foe,cm){/* v0.32.0 傷害骰在背景�
   return tot;
 }
 /* ================= 敘事輸出 ================= */
-let typing=Promise.resolve(),skipType=false;
+/* 2026-12-09 主人定案（docs/DESIGN.md「打字效果」）：skipType＝全部補完（戰鬥瞬間 QTE 用）；skipOne＝玩家點一下只補完正在打的這一段，下一段照常打。
+   「完整」一個字 TYPE_FULL_MS（約一秒 45 字）；「快速」照舊（一個字 8×速度 ms）；「極快」不打字。 */
+let typing=Promise.resolve(),skipType=false,skipOne=false,typingNow=0;
+const TYPE_FULL_MS=22;
+const typeDelay=()=>UI.spd>=1?TYPE_FULL_MS:8*UI.spd;
 function out(html,cls,instant){E('o',[html,cls||'',instant?1:0]);L_out(html,cls,instant)}
 // v0.40.0 只給某些玩家看的敘述（麥琪的內心話）：連線時只送給那幾位；不進共用紀錄，免得同步時被別人看到
 function outMe(ps,html,cls){if(!MP()){if(ps.length){L_out(html,cls);LOG.pop()}return}for(const p of ps){if(p.pid===MYPID){L_out(html,cls);LOG.pop()}else E('pv',{to:p.pid,h:html,c:cls||''})}}
@@ -363,9 +367,9 @@ function scrollLog(){const l=$('#log');l.scrollTop=l.scrollHeight}
 async function typeInto(p,html){
   const tmp=document.createElement('div');tmp.innerHTML=html.replace(/<br>/g,'\n').replace(/<\/p><p[^>]*>/g,'\n\n');const txt=tmp.textContent;
   if(skipType||FAST||txt.length<4){p.innerHTML=html;scrollLog();return}
-  p.style.whiteSpace='pre-wrap';
-  for(let i=1;i<=txt.length;i+=2){if(skipType||FAST)break;p.textContent=txt.slice(0,i);scrollLog();await wait(16*UI.spd)}
-  p.style.whiteSpace='';p.innerHTML=html;scrollLog();
+  p.style.whiteSpace='pre-wrap';typingNow=1;
+  for(let i=1;i<=txt.length;i++){if(skipType||skipOne||FAST)break;p.textContent=txt.slice(0,i);scrollLog();await wait(typeDelay())}
+  typingNow=0;skipOne=false;p.style.whiteSpace='';p.innerHTML=html;scrollLog();
 }
 async function flush(){await typing;skipType=false}
 function hd(t){if(t&&!/^[\s—─–-]+$/.test(t))out(esc(t),'hd',true)}

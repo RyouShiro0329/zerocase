@@ -229,7 +229,7 @@ document.addEventListener('click',e=>{
 function later2(){setTimeout(()=>{if(OVK==='shop')panel('shop')},ROLE==='client'?500:80)}
 function later(){setTimeout(()=>{if(OVK==='bag'||OVK==='gear')panel(OVK)},ROLE==='client'?500:80)}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'){closeOv();SEL=null}});
-$('#logp').addEventListener('click',()=>{skipType=true});
+$('#logp').addEventListener('click',()=>{if(typingNow)skipOne=true});/* 2026-12-09：點一下只跳過正在打的這一段 */
 setInterval(()=>{if(G&&G.cd&&$('#scr').hidden){const l=cdLeft();const pl=$('#chPill');if(pl)pl.textContent=`${Math.ceil(l/1000)} 秒`}},300);
 function creditShards(){if(!G||!G.over||!G.over.sh||META.got.includes(G.rid))return;const s=G.over.sh[MYPID];if(s==null)return;META.shards+=s;META.runs++;if(!G.over.dead)META.clears++;META.got.push(G.rid);META.got=META.got.slice(-30);saveMeta()}
 function showGame(){SCR='game';$('#scr').hidden=true;closeOv();renderLog();draw()}
@@ -252,6 +252,6 @@ document.addEventListener('keydown',e=>{
   if(!$('#dice').hidden&&(e.key===' '||e.key==='Enter')){e.preventDefault();return}
   if(!scrOn&&!$('#lvcard').hidden&&(e.key===' '||e.key==='Enter')){$('#lvcard').click();e.preventDefault();return}
   if(scrOn||!$('#ov').hidden||!G)return;
-  if(e.key===' '||e.key==='Enter'){if(G.busy){skipType=true;e.preventDefault()}return}
+  if(e.key===' '||e.key==='Enter'){if(G.busy){if(typingNow)skipOne=true;e.preventDefault()}return}
   return;
 });
