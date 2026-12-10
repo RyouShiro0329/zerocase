@@ -44,6 +44,9 @@ function structure(ch){
  // hotelcost 只適用 v0.84.0（旅館每個選擇都有代價，主人 2026-12-09 定案 D6 選 A）：全部只能有一段，綁定版本，以後不能沿用
  const hc=chain.filter(c=>c.種類==='hotelcost');assert.ok(hc.length<=1,'hotelcost 只能用一次（v0.84.0）');
  for(const c of hc){const d=rdRepo(c.差異);assert.equal(c.適用版本,'v0.84.0');assert.equal(d.適用版本,'v0.84.0');assert.equal(d.新版本,'v0.84.0');assert.equal(d.舊版本,'v0.83.0')}
+ // hotelchoice 只適用 v0.86.0（旅館文字改寫 PR 2 加選項，主人 2026-12-10 選 A）：全部只能有一段，綁定版本與舊成品的 SHA-256，以後不能沿用
+ const hch=chain.filter(c=>c.種類==='hotelchoice');assert.ok(hch.length<=1,'hotelchoice 只能用一次（v0.86.0）');
+ for(const c of hch){const d=rdRepo(c.差異);const RD=require('../../tools/replay-diff.cjs');assert.equal(c.適用版本,'v0.86.0');assert.equal(d.適用版本,'v0.86.0');assert.equal(d.新版本,'v0.86.0');assert.equal(d.舊版本,'v0.86.0');assert.equal(d.舊成品SHA256,RD.HCH_OLD_SHA,'hotelchoice 舊的一邊不是 v0.86.0 只改文字的那一份');assert.equal(c.舊成品.sha256,RD.HCH_OLD_SHA,'hotelchoice 舊成品的紀錄不是 v0.86.0 只改文字的那一份');assert.notEqual(d.新成品SHA256,d.舊成品SHA256)}
  // hoteltext（旅館文字改寫 T-021 三個 PR 共用，主人 2026-12-10 選 A）：每一段都要綁 tools/replay-diff.cjs HT_PAIRS 列的一組版本、範圍一致，同一組版本只能用一次
  const HTP=HT_PAIRS(),htSeen=new Set();
  for(const c of chain.filter(c=>c.種類==='hoteltext')){const d=rdRepo(c.差異);const p=HTP.find(x=>'v'+x.新===c.適用版本);
@@ -153,6 +156,27 @@ function segment(c,J=J0,H=H0){
    if(r.分歧){const q=r.分歧;assert.ok(k>=1&&q.解釋得了&&q.畫面有改到的卡&&q.畫面在第幾步<k,'第 '+r.id+' 組第一個動作不同的步驟不是在改到的卡上');
     const why=(q.新版是白名單&&WL.has(q.新版選項))||(q.舊版是白名單&&WL.has(q.舊版選項))||q.同一格不同選項===true||(q.上一次的選擇&&WL.has(q.上一次的選擇.選項)&&q.上一次的選擇.步<k);
     assert.ok(why,'第 '+r.id+' 組第 '+k+' 步分歧的理由不成立');assert.notEqual(o.steps[k],n.steps[k])}
+   else assert.equal(o.steps.length,n.steps.length);
+   continue}
+  if(kind==='hotelchoice'){
+   // v0.86.0 旅館文字改寫 PR 2 加選項（主人 2026-12-10 選 A）：兩邊都是 v0.86.0，舊的一邊綁「只改文字的那一份」的 SHA-256；
+   // 白名單＝這次新增的 9 個選項代號（tools/replay-diff.cjs 的 HCH_IDS），差異檔列的必須完全一致。
+   const RD=require('../../tools/replay-diff.cjs');
+   assert.equal(c.適用版本,'v0.86.0');assert.equal(d.適用版本,'v0.86.0');assert.equal(d.舊版本,'v0.86.0');assert.equal(d.新版本,'v0.86.0');
+   assert.deepEqual(d.允許的選項代號,RD.HCH_IDS,'允許的選項代號和 HCH_IDS 對不上');
+   for(const [p,hash] of [[c.舊成品,d.舊成品SHA256],[c.新成品,d.新成品SHA256]])assert.equal(H(p),hash);
+   assert.equal(d.舊成品SHA256,RD.HCH_OLD_SHA,'舊的一邊不是 v0.86.0 只改文字的那一份');
+   const WL=new Set(d.允許的選項代號);
+   const k=r.分歧?r.分歧.步:o.steps.length;
+   assert.equal(r.相同步數+r.白名單步驟.length,k,'第 '+r.id+' 組在第一個動作不同的步驟之前的步數對不上');
+   for(let i=0;i<k;i++){const s=r.白名單步驟.find(x=>x.步===i);
+    if(o.steps[i]===n.steps[i]){assert.equal(s,undefined);continue}
+    assert.ok(s&&s.一致&&s.刪除前雜湊===o.steps[i]&&s.刪除後雜湊===n.steps[i],'第 '+r.id+' 組第 '+i+' 步不是只差在畫面上多了新選項');
+    assert.ok((s.套用.選項.length||s.套用.徵兆)&&s.套用.選項.every(x=>WL.has(x)),'第 '+r.id+' 組第 '+i+' 步套用了白名單以外的選項');
+    assert.deepEqual(Object.keys(s.套用).filter(x=>!['選項','徵兆'].includes(x)),[])}
+   if(r.分歧){const q=r.分歧;
+    assert.ok(k>=1&&q.解釋得了&&q.畫面只差新增的選項&&q.畫面在第幾步<k&&Array.isArray(q.新增的選項)&&q.新增的選項.length&&q.新增的選項.every(x=>WL.has(x)),'第 '+r.id+' 組第一個動作不同的步驟不是在多了新選項的畫面上');
+    assert.ok((q.新版是白名單&&WL.has(q.新版選項))||(q.新版選項&&q.舊版選項&&q.新版選項!==q.舊版選項),'第 '+r.id+' 組第 '+k+' 步分歧的理由不成立');assert.notEqual(o.steps[k],n.steps[k])}
    else assert.equal(o.steps.length,n.steps.length);
    continue}
   if(kind==='hoteltext'){

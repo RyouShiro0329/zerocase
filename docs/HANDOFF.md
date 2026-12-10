@@ -3,10 +3,10 @@
 這份只寫現況，固定 5 段。每個 PR 是**改寫**這 5 段，不往後加；每版的經過寫在 `docs/VERSIONS.md` 和 `更新說明.txt`。寫法規則在 `docs/RULES.md` 第七節（`tests/handoff.test.cjs` 檢查）。2026-12-07 以前的舊內容原文在 `docs/archive/handoff/`；拿掉的編號記在 `docs/VERSIONS.md` 最後的結案紀錄。
 
 ## 1. 目前版本
-- 版本：v0.85.0
-- Build：195
-- index.html SHA-256：`2a236c5b0799df0c60ec3c526bfc91bf6bac1ae34f70f1a16a6db33a638d76d2`
-- main commit：`0660dfb`（PR #158 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
+- 版本：v0.86.1
+- Build：197
+- index.html SHA-256：`cf4da13c8eb3f9be1a12c840ae39d60e9455519dd8f4467ecfa217a87cfd6ca0`
+- main commit：`b81207f`（PR #159 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
 
 ## 2. 進行中的 PR
 - 目前沒有其他還開著的 PR。
@@ -34,7 +34,8 @@
 - **T-017**：三欄介面後續（v0.83.0 已上線）：8 人時左欄、敵人多時右欄目前只是捲動，要不要做特別版面；玩家卡比敵人卡略高（多了節奏、減傷等行）。主人 2026-12-08 未要求，先不做。定案見 `docs/DESIGN.md`「三欄介面」，規格與試作版在 `docs/proposals/PROPOSAL_UI_LAYOUT.md`。
 - **T-019**：旅館每個選擇都有代價（v0.84.0 已上線，定案見 `docs/DESIGN.md`「旅館每個選擇都有代價」）：後續只剩牌庫裡零風險、但不是離開的選項（看、問、認出）要不要也加代價，另議（主人 2026-12-09 D4 選 A）。提案、量測與逐項清單在 `docs/proposals/PROPOSAL_HOTEL_COST.md`。
 - **T-020**：旅館以外的「翻○○／繼續仔細翻○○」（`engine_c_surv.js` 的 `searchChoices`、`quickSearchRes`、`deepSearchRes`、`sqDone`、`deepLabel`、`SEARCH_CACHE`、存檔 `G.sq`、隨機事件的 `dl`）：街區、醫院、城市、A.C.R.U. 等地圖重做時改成搜一次就搜完，同一個 PR 拆掉這套程式（主人 2026-12-09 D1 選 A）。
-- **T-021**：旅館文字檢查與改寫（主人 2026-12-09 定案，提案、逐項問題清單與決定在 `docs/proposals/PROPOSAL_HOTEL_TEXT.md`；寫法定案在 `docs/DESIGN.md`「旅館文字」）：本文 100～160 字、結果 50～80 字，修 14 項邏輯錯誤，34 張卡加選項，感染者一律寫「它」，旅館是三層樓加頂樓、頂樓機房是三樓提到的七個人。分 3 個 PR 做（一個 PR 一個對話）：**PR 1 三樓已在 v0.85.0 做完（待合併）**；下一個是 PR 2 二樓＋一樓（L11～L14、E2s.2 改力量、BD6、E1、E2x、E1s、ED3、ED5、ED7、ED8、ED9 加選項），再來 PR 3 地下＋捷徑（L2、L3、L6，AT3 七個人與 AT3 其他文字）。重播差異說明用 `hoteltext`：每個 PR 在 `tools/replay-diff.cjs` 的 `HT_PAIRS` 加一組版本與範圍（`docs/BASELINES.md` 第二、九節）；加選項會讓機器人路線分岔時 hoteltext 解釋不了，要先停下來跟主人定。
+- **T-021**：旅館文字檢查與改寫（主人 2026-12-09 定案，提案、逐項問題清單與決定在 `docs/proposals/PROPOSAL_HOTEL_TEXT.md`；寫法定案在 `docs/DESIGN.md`「旅館文字」）：本文 100～160 字、結果 50～80 字，修 14 項邏輯錯誤，34 張卡加選項，感染者一律寫「它」，旅館是三層樓加頂樓、頂樓機房是三樓提到的七個人。分 3 個 PR 做：**PR 1 三樓已合併（v0.85.0，#158）；PR 2 二樓＋一樓已在 v0.86.1 做完**（v0.86.0 沒有單獨上線）；下一個是 PR 3 地下＋捷徑（L2、L3、L6，AT3 七個人與 AT3 其他文字；GD1、GD3、GD4、PD1～PD3、P1k、C2、C2x、D1、R1、RD1、RD2、CD1～CD5、DD1～DD5 加選項）。重播差異說明：只改文字用 `hoteltext`，每個 PR 在 `tools/replay-diff.cjs` 的 `HT_PAIRS` 加一組版本與範圍；加選項會讓機器人路線分岔，hoteltext 解釋不了，PR 2 的做法是分段證明（先只改文字、再加選項用只適用那一版的 `hotelchoice`，`docs/BASELINES.md` 第十節），PR 3 要比照時先跟主人定。
+- **T-022**：共用的「小睡一下」結果文字（`src/rules_sleep.js` 的 `napC`，所有地點同一句）只有 44 字，不到旅館文字定的 50 字。它不是旅館內容，改了會動到所有地點，hoteltext 也解釋不了；主人 2026-12-10 決定 PR 2 不動，之後改共用小睡文字時一起處理（`tests/hotel-text-pr2.test.cjs` 的 `LATER` 記著這一項）。
 
 ## 5. 已知問題
 - **K-001**：授權待確認：`ng`、`fumble` 兩款音效（處理見 T-001）。
