@@ -59,6 +59,14 @@ test('閱讀與撿物品只用同一個等待，多人都準備好才走，撿�
  //   紀錄同理：A4b.0 結算後多一行「警戒 1／10」，最後的警戒列從「警戒 2／10」變成「警戒 3／10　有動靜」，其他逐行相同。
  const want=logs(prior),k=want.findIndex(x=>x[0].includes('▸ 仔細翻那三只行李箱'));assert.ok(k>0);want.splice(k,0,['警戒 1／10','rule']);
  const w2=want.findIndex(x=>x[0]==='警戒 2／10'&&x[1]==='rule');assert.ok(w2>k);want[w2]=['警戒 3／10　有動靜','rule'];
+ // v0.85.0 旅館文字改寫三樓（主人 2026-12-10 核准，HANDOFF T-021）：這一局抽到的 A4b.0、A4b.1 兩段「好」結果文字改寫，拿到的東西、旗標、警戒都沒變：
+ //   A4b.0 整段加長（補上 302 地上的女人與髮膠噴罐）：舊的那一行換成新版同一個欄位的文字（從新版讀出、不手抄），舊文字必須剛好一行。
+ //   A4b.1 只改一句不通順的「三只連吊牌編號都只差一號」→「三只行李箱的吊牌編號是連號的」：新版欄位必須剛好等於舊版欄位換掉這一句，紀錄那一行也只換這一句。
+ {const old='你抓了一卷布膠帶、兩包蘇打餅乾和一瓶 75% 的外用酒精，塞進口袋就往外走。';const i=want.findIndex(x=>x[0]===old);
+  assert.ok(i>0&&want.filter(x=>x[0]===old).length===1,'A4b.0 舊版文字找不到或不只一行');const nu=h.run('N.A4b.c[0].tb[0].t');assert.notEqual(nu,old);want[i]=[nu,want[i][1]]}
+ {const A1="N.A4b.c.find(c=>c.id==='A4b.1').tb[0].t",o1='三只連吊牌編號都只差一號',n1='三只行李箱的吊牌編號是連號的';
+  assert.equal(h.run(A1),prior.run(A1).replace(o1,n1),'A4b.1 除了那一句還改了別的');
+  const rows=want.filter(x=>x[0].includes(o1));assert.equal(rows.length,1,'A4b.1 舊版那一行找不到或不只一行');rows[0][0]=rows[0][0].replace(o1,n1)}
  assert.deepEqual(logs(h).filter(x=>x[0]!=='準備好了，再按「繼續往前」。'&&!ZW.includes(x[0])),want,'只多一行閱讀提示（和上面說明的警戒變化），其餘敘述相同');
 });
 

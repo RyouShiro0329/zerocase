@@ -10,7 +10,9 @@
   "v0.76.2/replay.json",
   "v0.76.3/index.html",
   "v0.77.0/index.html",
-  "v0.78.1/index.html"
+  "v0.78.1/index.html",
+  "v0.83.0/index.html",
+  "v0.84.0/index.html"
  ],
  "紀錄": [
   {
@@ -291,7 +293,12 @@
     "路徑": "tests/baselines/replay/archive/v0.84.0-hotelcost-diff.json",
     "sha256": "a6902b88a707031d2b978d160bb6c54e0323008cb233e0bc7253dd4efd0edd65"
    },
-   "新基準": "replay.json",
+   "新基準": {
+    "名稱": "v0.84.0/replay.json",
+    "commit": "3ed8c52011cb2e1c91ccb85ecd202700dd97e6c2",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "999f3baad1e010fd02bd831c29ccfc3b7e3fcd49f31fece3f44f384f38e54d46"
+   },
    "舊成品": {
     "名稱": "v0.83.0/index.html",
     "commit": "c206e40dcc94c8c81fbc70e4671e9c81095f2c60",
@@ -303,6 +310,37 @@
     "commit": "2a842a59fb6de3c41e30b23fa25b595a37eaaedd",
     "路徑": "index.html",
     "sha256": "04d33a1c8f47f02ef9a25cee0c403c8ff544337b245fbf0fd3547941f8ae0ff6"
+   }
+  },
+  {
+   "原因": "v0.85.0 旅館文字改寫 PR 1：三樓（主人 2026-12-09 定案，Claude 專案 zerocase/PROPOSAL_HOTEL_TEXT.md；HANDOFF T-021）。2026-12-10 主人逐項核准基準更新，重播選 A：新增三個 PR 共用的差異說明 hoteltext（版本綁在 tools/replay-diff.cjs 的 HT_PAIRS）。刻意的內容改動：三樓本文與結果加長、修 L1 L4 L5 L7 L8 L9 L10 與用語、感染者寫「它」、A4c.0 改力量、A3.2 改感知、萬用房卡只有一張、AD4.2 與 AD7.2 新增（內容快照用 docs/qa/hotel-text-3f/snapshot-diff.cjs 證明清單外沒有差異）。舊版 v0.84.1 對新版 v0.85.0 各跑一次 30 組重播（tools/replay-diff.cjs --kind hoteltext）：29 組完全相同；第 1 組 216 步只差三樓文字（AO2、A1d、A1z、A1r.0、A3.1、A4d），動作、狀態、選項代號、步數都相同。函式效果基準沒有變。差異完整版放在本 PR 較早的 commit。",
+   "種類": "hoteltext",
+   "適用版本": "v0.85.0",
+   "舊基準": {
+    "名稱": "v0.84.0/replay.json",
+    "commit": "3ed8c52011cb2e1c91ccb85ecd202700dd97e6c2",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "999f3baad1e010fd02bd831c29ccfc3b7e3fcd49f31fece3f44f384f38e54d46"
+   },
+   "差異": "archive/v0.85.0-hoteltext-diff.json",
+   "差異完整版": {
+    "名稱": "完整版/v0.85.0-hoteltext-diff.json",
+    "commit": "005ce13b1266f1365bedd0acf36287392d89624e",
+    "路徑": "tests/baselines/replay/archive/v0.85.0-hoteltext-diff.json",
+    "sha256": "b2c409e1531a929e1284b4f4f837794917d2acf933eefb7ed711c99fd36a1a35"
+   },
+   "新基準": "replay.json",
+   "舊成品": {
+    "名稱": "v0.84.1/index.html",
+    "commit": "5d22c003e5d97dbb6b14cea6df3821a3d2f6d015",
+    "路徑": "index.html",
+    "sha256": "7c62a8352b9bb2a6a956a66e152ada711bc64fd03782204b53827547a2581220"
+   },
+   "新成品": {
+    "名稱": "v0.85.0/index.html",
+    "commit": "005ce13b1266f1365bedd0acf36287392d89624e",
+    "路徑": "index.html",
+    "sha256": "2a236c5b0799df0c60ec3c526bfc91bf6bac1ae34f70f1a16a6db33a638d76d2"
    }
   }
  ],

@@ -110,7 +110,9 @@ test('結構反向案例：舊檔寫回路徑、名稱兩種紀錄、子種子�
  assert.throws(()=>CH.structure(bad(c=>{delete c.紀錄.findLast(x=>x.函式效果差異).函式效果差異完整版})),/函式效果差異完整版/);
  assert.throws(()=>CH.structure(bad(c=>{c.紀錄.push(structuredClone(c.紀錄[4]))})),/combat-rule 只能用一次|接不上/);
  assert.throws(()=>CH.structure(bad(c=>{c.每個PR要用的封存檔.push('不存在/index.html')})),/不在 chain\.json/);
- /* v0.84.0 起最新一段是 hotelcost：最新一段複製一次（接得上）要擋在「只能用一次」；rain-until 那一段改成指名複製 */
- assert.throws(()=>CH.structure(bad(c=>{const x=structuredClone(c.紀錄.at(-1));c.紀錄.at(-1).新基準=x.舊基準;c.紀錄.push(x)})),/hotelcost 只能用一次/);
+ /* v0.85.0 起最新一段是 hoteltext：最新一段複製一次（接得上）要擋在「同一組版本只能用一次」；hotelcost、rain-until 那一段改成指名複製 */
+ assert.throws(()=>CH.structure(bad(c=>{const x=structuredClone(c.紀錄.at(-1));c.紀錄.at(-1).新基準=x.舊基準;c.紀錄.push(x)})),/hoteltext 同一組版本只能用一次/);
+ assert.throws(()=>CH.structure(bad(c=>{c.紀錄.at(-1).適用版本='v0.86.0'})),/不在 HT_PAIRS/);
+ assert.throws(()=>CH.structure(bad(c=>{const i=c.紀錄.findIndex(x=>x.種類==='hotelcost');const x=structuredClone(c.紀錄[i]);x.舊基準=c.紀錄.at(-1).新基準;x.新基準='replay.json';c.紀錄.at(-1).新基準=structuredClone(c.紀錄.at(-1).舊基準);c.紀錄.push(x)})),/hotelcost 只能用一次|接不上/);
  assert.throws(()=>CH.structure(bad(c=>{const i=c.紀錄.findIndex(x=>x.種類==='rain-until');const x=structuredClone(c.紀錄[i]);x.舊基準=c.紀錄.at(-1).新基準;x.新基準='replay.json';c.紀錄.push(x)})),/rain-until 只能用一次/);
 });
