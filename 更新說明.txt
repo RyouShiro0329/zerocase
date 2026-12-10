@@ -1,3 +1,9 @@
+刪除舊的即時版網址（Claude，2026-12-10，Asia/Taipei；文字版不升版，仍是 v0.84.1・Build194，index.html 沒動）
+- 主人 2026-12-10 要求：即時版已搬到獨立倉庫 RyouShiro0329/zerocase-realtime（新網址 https://ryoushiro0329.github.io/zerocase-realtime/ ），刪掉這裡的 realtime/ 資料夾。舊網址 https://ryoushiro0329.github.io/zerocase/realtime/ 之後會顯示找不到網頁。
+- 只刪 realtime/（index.html 與 assets/），沒有改到 src/、根目錄 index.html、sw.js、Firebase 規則或任何測試。
+- 測試：本機 FAST 見 PR。
+- 原設計規則：沒有變更。
+
 即時版連線第二階段（Claude，2026-12-09，Asia/Taipei；文字版不升版，仍是 v0.84.1・Build194，index.html 沒動）
 - 主人 2026-12-09 要求：做連線第二階段（搜刮與物品同步）並發布到網站。只換 realtime/index.html，其他檔案都沒動。
 - 修正：加入房間的人一直「連線中」、9 秒後顯示「找不到這個房間」（房主那邊看得到有人進來）。原因是 Firebase 只在名單有變動時才通知，加入的人第一次收到的名單（裡面有房主）在程式登記接收之前就到了，被漏掉；改成登記時補送一次。跟電腦或手機無關。
