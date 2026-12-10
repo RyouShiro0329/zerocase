@@ -137,5 +137,5 @@ v0.86.0 沒有單獨上線：同一個 PR 裡有兩份 v0.86.0 成品（commit `
 - 中間兩份重播紀錄（工具 `--save-new` 產生）和三份差異說明的完整版放在本 PR 較早的 commit，`chain.json` 記 git 紀錄；現在的 `replay.json` 用 `replay-compare.cjs --record` 記，逐組和第三段 `--save-new` 的紀錄相同。前一段（v0.85.0）的新基準改成指向它的 git 紀錄，內容不變。
 - 內容快照：照 `--update-snapshot` 更新，用 `node docs/qa/hotel-text-pr2/snapshot-diff.cjs <v0.85.0 的快照> tests/baselines/content/snapshot.json` 證明：二樓、一樓節點的 `t`、`l` 文字 214 處；getter 只改字 3 處；逐項核准的結構改動 12 處（E2s.2 的 `k` INT→STR 與小字、H1 本文字串改 getter、9 個新選項）；清單外沒有差異（反向：改一個難度就失敗）。
 - 函式效果基準沒有變。
-- 固定種子戰鬥基準 `GOLDEN`（主人 2026-12-10 核准只換這兩組）：full-maggie-s3 第 69 步 BD6 多了 BD6.2，機器人從選項 0 變成選項 1；full-trio-s2 第 119 步 E1 選了新選項 E1.2；之後路線不同（原因與舊值寫在該行）。只改文字的那一份和 v0.85.0 逐步相同，v0.86.1 和加選項的那一份數值相同；full-dar-s5、arena 三組實測不變。
+- 固定種子戰鬥基準 `GOLDEN`（主人 2026-12-11 核准只換這兩組）：full-maggie-s3 第 69 步 BD6 多了 BD6.2，機器人從選項 0 變成選項 1；full-trio-s2 第 119 步 E1 選了新選項 E1.2；之後路線不同（原因與舊值寫在該行）。只改文字的那一份和 v0.85.0 逐步相同，v0.86.1 和加選項的那一份數值相同；full-dar-s5、arena 三組實測不變。
 - 反向測試：`tests/replay-diff-hotelchoice.test.cjs`（版本與 SHA-256 綁定、兩邊對調、同一份成品、少一個新選項；單元：原本的選項文字、旗標、白名單以外的選項、畫面不是只多了新選項、兩邊選同一個選項、不是選選項的步驟；整組：改原本的選項文字、改新選項代號、改分歧前的本文、改旅館以外的文字，都擋下）；`tests/helpers/archive-chain.cjs` 的 `structure()` 擋 hotelchoice 用第二次或換版本、換舊成品；`tools/archive-equivalence.cjs` 加 hotelchoice 的竄改案例。
