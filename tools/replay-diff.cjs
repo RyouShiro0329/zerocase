@@ -403,7 +403,8 @@ async function hotelChoiceDiff({oldHtml,newHtml,only}){
 // 版本綁定：只接受 HT_PAIRS 列的舊版→新版（一個 PR 一組，下一個 PR 要加一組，主人核准過的範圍）；tests/helpers/archive-chain.cjs 檢查每一段都在這張表裡。
 // 白名單以外的任何差異（動作、數值、旗標、選項多一個少一個、旅館以外的文字）一律算沒有解釋。
 const HT_PAIRS=[{舊:'0.84.1',新:'0.85.0',層:['A'],結局:['END_main'],探索:['A'],說明:'T-021 PR 1：三樓'},
- {舊:'0.85.0',新:'0.86.0',層:['B','E','I'],結局:[],探索:['B','E'],說明:'T-021 PR 2：二樓＋一樓（只改文字的那一份；加選項另用 hotelchoice）'}];
+ {舊:'0.85.0',新:'0.86.0',層:['B','E','I'],結局:[],探索:['B','E'],說明:'T-021 PR 2：二樓＋一樓（只改文字的那一份；加選項另用 hotelchoice）'},
+ {舊:'0.86.0',新:'0.86.1',層:['B','E','I'],結局:[],探索:['B','E'],說明:'T-021 PR 2 修正（v0.86.0 加了選項的那一份→v0.86.1；主人 2026-12-10 核准）：L14 照旗標、H2.4、E1s.2、E2x.2 文字，ED5.3 分級標記'}];
 function checkHtVersions(oldHtml,newHtml){const ov=htmlVer(oldHtml),nv=htmlVer(newHtml);
  const p=HT_PAIRS.find(x=>x.舊===ov&&x.新===nv);
  if(!p)throw new Error(`--kind hoteltext 只適用 ${HT_PAIRS.map(x=>'v'+x.舊+'→v'+x.新).join('、')}：現在是 v${ov}→v${nv}`);
