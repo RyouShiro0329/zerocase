@@ -1,0 +1,17 @@
+# 提案文件（docs/proposals/）
+
+這裡放從 claude.ai 專案搬進倉庫的提案與審查報告，原文不改字。**已定案的內容以 `docs/DESIGN.md` 為準**；這裡的文件只是當時的討論與逐項清單。新提案的寫法與搬進來的時機見 `docs/RULES.md`「對話流程」。
+
+| 檔案 | 狀態 |
+|---|---|
+| `PROPOSAL_HOTEL_COST.md` | 已定案、已實作（v0.84.0；定案內容以 `docs/DESIGN.md`「旅館每個選擇都有代價」為準） |
+| `PROPOSAL_UI_LAYOUT.md` | 已定案、已實作（v0.83.0；定案內容以 `docs/DESIGN.md`「三欄介面」為準） |
+| `PROPOSAL_INSTALL_APP.md` | 定案、還沒做（加入主畫面、全螢幕按鈕、強制載完素材） |
+| `PROPOSAL_HOTEL_TEXT.md` | 進行中（HANDOFF T-021：PR 1 三樓已做；PR 2 二樓＋一樓、PR 3 地下＋捷徑還沒做） |
+| `PROPOSAL_CORE_DIRECTION.md` | 討論中、未定案（HANDOFF D-007） |
+| `REVIEW_CORE_GAMEPLAY.md` | 討論中、未定案（核心玩法審查報告） |
+| `PROPOSAL_EXPEDITION.md` | 討論中、未定案（出門搜刮與城市循環） |
+
+這些文件裡寫的 `zerocase/…` 路徑是 claude.ai 專案裡的位置；上面 7 份在倉庫裡請看本資料夾。
+
+世界觀（WORLD_DESIGN、ENEMY_ROSTER、DATA_SHEET、三陣營設計）和其他舊提案還在 claude.ai 專案，Claude Code 讀不到；需要時請主人在專案對話請露涅希亞搬進來。
