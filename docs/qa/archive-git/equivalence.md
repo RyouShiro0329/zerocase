@@ -1,6 +1,6 @@
 # 差異說明檔瘦身＋舊檔改指向 git：檢查力對照（HANDOFF T-013）
 
-由 `node tools/archive-equivalence.cjs --md docs/qa/archive-git/equivalence.md` 產生（2026-12-07 05:45 台北時間）。
+由 `node tools/archive-equivalence.cjs --md docs/qa/archive-git/equivalence.md` 產生（2026-12-10 12:44 台北時間）。
 
 - 舊檢查：`3ff8fcd`（PR #142 合併）`tests/replay.test.cjs`「重記過的重播基準接得上舊基準」原文，讀完整差異檔與原本的複製檔（從 git 取出、驗過 SHA-256）。
 - 新檢查：`tests/helpers/archive-chain.cjs`，讀瘦身檔與 git 紀錄。
@@ -94,5 +94,55 @@
 | M18 | 函式效果差異少列一筆 | 第 7 段（window301） | 擋下 | 擋下 |
 | M19 | 函式效果差異某一筆標成「不一致」 | 第 7 段（window301） | 擋下 | 擋下 |
 | M20 | 函式效果新基準的旗標清單改掉 | 第 7 段（window301） | 擋下 | 擋下 |
+| M01 | 舊基準某一組改一步（總雜湊照著重算） | 第 8 段（rain-until） | —（3ff8fcd 之後新增） | 擋下 |
+| M02 | 新基準某一組改一步（總雜湊照著重算） | 第 8 段（rain-until） | —（3ff8fcd 之後新增） | 擋下 |
+| M03 | 舊基準某一組的總雜湊被改 | 第 8 段（rain-until） | —（3ff8fcd 之後新增） | 擋下 |
+| M04 | 差異檔某一組「刪除前總雜湊」被改 | 第 8 段（rain-until） | —（3ff8fcd 之後新增） | 擋下 |
+| M05 | 差異檔某一組「刪除後總雜湊」被改 | 第 8 段（rain-until） | —（3ff8fcd 之後新增） | 擋下 |
+| M06 | 差異檔少列一筆不同的步驟 | 第 8 段（rain-until） | —（3ff8fcd 之後新增） | 擋下 |
+| M07 | 差異檔某一步標成「不一致」 | 第 8 段（rain-until） | —（3ff8fcd 之後新增） | 擋下 |
+| M08 | 差異檔「種類」被改 | 第 8 段（rain-until） | —（3ff8fcd 之後新增） | 擋下 |
+| M09 | 差異檔「沒有解釋的差異」多一筆 | 第 8 段（rain-until） | —（3ff8fcd 之後新增） | 擋下 |
+| M10 | 舊基準少一組 | 第 8 段（rain-until） | —（3ff8fcd 之後新增） | 擋下 |
+| M11 | 差異檔多列一筆不存在的不同步驟 | 第 8 段（rain-until） | —（3ff8fcd 之後新增） | 擋下 |
+| M21 | rain-until：某一步的事件雨晚結束分鐘數被改 | 第 8 段（rain-until） | —（3ff8fcd 之後新增） | 擋下 |
+| M22 | rain-until：差異檔「延長分鐘」被改 | 第 8 段（rain-until） | —（3ff8fcd 之後新增） | 擋下 |
+| M23 | rain-until：差異檔「適用版本」被改 | 第 8 段（rain-until） | —（3ff8fcd 之後新增） | 擋下 |
+| M24 | rain-until：某一步的事件雨清單被清空 | 第 8 段（rain-until） | —（3ff8fcd 之後新增） | 擋下 |
+| M15 | 舊成品內容改一個位元組 | 第 8 段（rain-until） | —（3ff8fcd 之後新增） | 擋下 |
+| M16 | 新成品內容改一個位元組 | 第 8 段（rain-until） | —（3ff8fcd 之後新增） | 擋下 |
+| M01 | 舊基準某一組改一步（總雜湊照著重算） | 第 9 段（hotelcost） | —（3ff8fcd 之後新增） | 擋下 |
+| M02 | 新基準某一組改一步（總雜湊照著重算） | 第 9 段（hotelcost） | —（3ff8fcd 之後新增） | 擋下 |
+| M03 | 舊基準某一組的總雜湊被改 | 第 9 段（hotelcost） | —（3ff8fcd 之後新增） | 擋下 |
+| M04 | 差異檔某一組「刪除前總雜湊」被改 | 第 9 段（hotelcost） | —（3ff8fcd 之後新增） | 擋下 |
+| M05 | 差異檔某一組「刪除後總雜湊」被改 | 第 9 段（hotelcost） | —（3ff8fcd 之後新增） | 擋下 |
+| M08 | 差異檔「種類」被改 | 第 9 段（hotelcost） | —（3ff8fcd 之後新增） | 擋下 |
+| M09 | 差異檔「沒有解釋的差異」多一筆 | 第 9 段（hotelcost） | —（3ff8fcd 之後新增） | 擋下 |
+| M10 | 舊基準少一組 | 第 9 段（hotelcost） | —（3ff8fcd 之後新增） | 擋下 |
+| M25 | hotelcost：差異檔「適用版本」被改 | 第 9 段（hotelcost） | —（3ff8fcd 之後新增） | 擋下 |
+| M26 | hotelcost：允許的選項代號少一個 | 第 9 段（hotelcost） | —（3ff8fcd 之後新增） | 擋下 |
+| M27 | hotelcost：分歧標成「解釋不了」 | 第 9 段（hotelcost） | —（3ff8fcd 之後新增） | 擋下 |
+| M28 | hotelcost：分歧那一步選的換成白名單以外的選項 | 第 9 段（hotelcost） | —（3ff8fcd 之後新增） | 擋下 |
+| M29 | hotelcost：分歧的步驟往後挪一步 | 第 9 段（hotelcost） | —（3ff8fcd 之後新增） | 擋下 |
+| M15 | 舊成品內容改一個位元組 | 第 9 段（hotelcost） | —（3ff8fcd 之後新增） | 擋下 |
+| M16 | 新成品內容改一個位元組 | 第 9 段（hotelcost） | —（3ff8fcd 之後新增） | 擋下 |
+| M01 | 舊基準某一組改一步（總雜湊照著重算） | 第 10 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M02 | 新基準某一組改一步（總雜湊照著重算） | 第 10 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M03 | 舊基準某一組的總雜湊被改 | 第 10 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M04 | 差異檔某一組「刪除前總雜湊」被改 | 第 10 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M05 | 差異檔某一組「刪除後總雜湊」被改 | 第 10 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M06 | 差異檔少列一筆不同的步驟 | 第 10 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M07 | 差異檔某一步標成「不一致」 | 第 10 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M08 | 差異檔「種類」被改 | 第 10 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M09 | 差異檔「沒有解釋的差異」多一筆 | 第 10 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M10 | 舊基準少一組 | 第 10 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M11 | 差異檔多列一筆不存在的不同步驟 | 第 10 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M30 | hoteltext：差異檔「適用版本」被改 | 第 10 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M31 | hoteltext：文字白名單少掉實際用到的一條 | 第 10 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M32 | hoteltext：某一步套用的文字換成白名單以外的路徑 | 第 10 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M33 | hoteltext：範圍被放寬 | 第 10 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M34 | hoteltext：文字白名單混進檢定能力欄位 | 第 10 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M15 | 舊成品內容改一個位元組 | 第 10 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M16 | 新成品內容改一個位元組 | 第 10 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
 
-共 86 項：兩邊結果相同，竄改全部擋下、沒竄改全部通過。
+共 136 項：兩邊結果相同，竄改全部擋下、沒竄改全部通過。
