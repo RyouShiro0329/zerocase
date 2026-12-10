@@ -44,6 +44,11 @@ function structure(ch){
  // hotelcost 只適用 v0.84.0（旅館每個選擇都有代價，主人 2026-12-09 定案 D6 選 A）：全部只能有一段，綁定版本，以後不能沿用
  const hc=chain.filter(c=>c.種類==='hotelcost');assert.ok(hc.length<=1,'hotelcost 只能用一次（v0.84.0）');
  for(const c of hc){const d=rdRepo(c.差異);assert.equal(c.適用版本,'v0.84.0');assert.equal(d.適用版本,'v0.84.0');assert.equal(d.新版本,'v0.84.0');assert.equal(d.舊版本,'v0.83.0')}
+ // hoteltext（旅館文字改寫 T-021 三個 PR 共用，主人 2026-12-10 選 A）：每一段都要綁 tools/replay-diff.cjs HT_PAIRS 列的一組版本、範圍一致，同一組版本只能用一次
+ const HTP=HT_PAIRS(),htSeen=new Set();
+ for(const c of chain.filter(c=>c.種類==='hoteltext')){const d=rdRepo(c.差異);const p=HTP.find(x=>'v'+x.新===c.適用版本);
+  assert.ok(p,'hoteltext 的適用版本 '+c.適用版本+' 不在 HT_PAIRS');assert.ok(!htSeen.has(c.適用版本),'hoteltext 同一組版本只能用一次（'+c.適用版本+'）');htSeen.add(c.適用版本);
+  assert.equal(d.適用版本,c.適用版本);assert.equal(d.新版本,'v'+p.新);assert.equal(d.舊版本,'v'+p.舊);assert.deepEqual(d.範圍,{層:p.層,結局:p.結局,探索:p.探索})}
  // 最後一段的新基準就是現在用的 replay.json
  assert.equal(chain.at(-1).新基準,'replay.json');
  // drop-field 那一段：差異說明允許拿掉的欄位就是 chain.json 列的
@@ -59,6 +64,8 @@ const H0=x=>sha(AG.buf(x));
 
 // rain-until（只適用 v0.82.1，主人 2026-12-07 定案）：事件雨從 90 分鐘改成 360 分鐘，存檔裡 G.weatherOverride.until 晚 270 分鐘
 const RAIN_EXT=270;
+// hoteltext 的版本表：tools/replay-diff.cjs 的 HT_PAIRS（一個 PR 一組，主人核准過的範圍）
+const HT_PAIRS=()=>require('../../tools/replay-diff.cjs').HT_PAIRS;
 // hotelcost 的白名單：tests/baselines/content/removals/hotel-cost.json 改寫的選項＋tests/baselines/retired-ids.json v0.84.0 刪掉的選項
 const HC_IDS=()=>{const root=path.join(__dirname,'../..');const ids=new Set();
  const j=JSON.parse(fs.readFileSync(path.join(root,'tests/baselines/content/removals/hotel-cost.json'),'utf8'));for(const v of Object.values(j.改寫的選項))for(const x of v)ids.add(x);
@@ -147,6 +154,24 @@ function segment(c,J=J0,H=H0){
     const why=(q.新版是白名單&&WL.has(q.新版選項))||(q.舊版是白名單&&WL.has(q.舊版選項))||q.同一格不同選項===true||(q.上一次的選擇&&WL.has(q.上一次的選擇.選項)&&q.上一次的選擇.步<k);
     assert.ok(why,'第 '+r.id+' 組第 '+k+' 步分歧的理由不成立');assert.notEqual(o.steps[k],n.steps[k])}
    else assert.equal(o.steps.length,n.steps.length);
+   continue}
+  if(kind==='hoteltext'){
+   // 旅館文字改寫（T-021，主人 2026-12-10 選 A）：步數相同、動作與狀態相同，不同的步驟只差在文字白名單（舊／新文字是兩份成品同一個旅館內容路徑上的字串）
+   const p=HT_PAIRS().find(x=>'v'+x.新===c.適用版本);assert.ok(p,'hoteltext 的適用版本不在 HT_PAIRS');
+   assert.equal(d.適用版本,c.適用版本);assert.equal(d.舊版本,'v'+p.舊);assert.equal(d.新版本,'v'+p.新);assert.deepEqual(d.範圍,{層:p.層,結局:p.結局,探索:p.探索});
+   for(const [q,hash] of [[c.舊成品,d.舊成品SHA256],[c.新成品,d.新成品SHA256]])assert.equal(H(q),hash);
+   const RD=require('../../tools/replay-diff.cjs');
+   assert.ok(Array.isArray(d.文字白名單)&&d.文字白名單.length&&d.文字白名單.every(RD.htTextPath),'文字白名單有不是顯示文字的欄位');
+   assert.ok(d.文字白名單.every(x=>/^N\./.test(x)||/^const\./.test(x)||p.結局.some(k=>x.startsWith('END.'+k+'.')||x==='END.'+k)||p.探索.some(k=>x.startsWith('XPL.'+k+'.'))),'文字白名單有範圍以外的路徑');
+   const WL=new Set(d.文字白名單);
+   assert.equal(o.steps.length,n.steps.length,'第 '+r.id+' 組步數不同（只改文字不會改變步數）');assert.deepEqual(r.步數,[o.steps.length,n.steps.length]);
+   assert.equal(r.相同步數+r.差異步驟.length,o.steps.length,'第 '+r.id+' 組步數對不上');
+   assert.deepEqual(r.差異步驟.map(s=>s.步),diffSteps(o.steps,n.steps),'第 '+r.id+' 組差異檔列的步驟和基準實際不同的步驟不一致');
+   for(const s of r.差異步驟){
+    assert.ok(s.一致&&s.刪除前雜湊===o.steps[s.步]&&s.刪除後雜湊===n.steps[s.步],'第 '+r.id+' 組第 '+s.步+' 步不是只差在旅館文字');
+    const u=s.套用;assert.ok(u&&Array.isArray(u.文字)&&Array.isArray(u.選項文字)&&(u.文字.length||u.選項文字.length),'第 '+r.id+' 組第 '+s.步+' 步沒有套用任何白名單');
+    assert.deepEqual(Object.keys(u).sort(),['文字','選項文字'].sort());
+    assert.ok([...u.文字,...u.選項文字].every(x=>WL.has(x)),'第 '+r.id+' 組第 '+s.步+' 步套用了白名單以外的文字')}
    continue}
   if(kind==='combat-rule'){
    // v0.76.0 骰子與連擊規則：相同、只差負血量（換回 0 後等於舊的那一步），第一個實質差異的那一步新版實際觸發第 2、3、4 條

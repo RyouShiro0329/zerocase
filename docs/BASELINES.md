@@ -52,6 +52,7 @@
      - `seed`：同一份遊戲，對照組對正式版，只差在事件裡的子種子（技術債第 4 步刪除 PR（二）用過；v0.76.0 已連同對照組工具刪掉，`archive/` 的證明檔保留）。
      - `drop-field`：`G` 少了幾個欄位（`--drop-field 欄位,…`）。
      - `combat-rule`：**只適用 v0.76.0**（骰子與連擊規則，主人 2026-12-02 選 A 並收緊；工具擋下其他版本，`chain.json` 只能有一段、寫 `適用版本`）。新版裝記錄鉤子逐步記下實際觸發的規則；每一步相同、或只差死掉的敵人血量是負數（換回 0 後相同），第一個實質差異的那一步新版必須實際觸發第 2、3、4 條。以後改戰鬥規則要另外跟主人定差異說明的方式，不能沿用。
+     - `hoteltext`：**旅館文字改寫 T-021 三個 PR 共用**（主人 2026-12-10 選 A），只適用 `tools/replay-diff.cjs` 的 `HT_PAIRS` 列的舊版→新版（一個 PR 一組，下一個 PR 加一組；`chain.json` 每一組版本只能一段、寫 `適用版本`，範圍要和 `HT_PAIRS` 一致）。步數相同；每一步相同，或動作、節點、遊戲狀態 `G`、畫面選項的代號與數量完全相同，只差在敘事紀錄的某幾行或選項文字，而且每一行的舊文字、新文字剛好是兩份成品**同一個內容路徑**上的字串（「文字白名單」：範圍內節點的 `t`／`l`／`n`／`peek`，以及它們的函式用到的常數字串；檢定能力、選項小字、代號、去向、敵人名稱一律不算文字）。改到選項數量、數值、旗標、旅館以外的文字一律算沒有解釋，要另外跟主人定。
      - `window301`：**只適用 v0.78.0**（301 窗戶捷徑，主人 2026-12-06 選 A；舊的一邊必須是 v0.77.0、新的一邊必須是 v0.78.1，工具擋下其他版本，`chain.json` 只能有一段、寫 `適用版本`）。每一步相同；或動作相同、只差在 v0.78.0 白名單（新增旗標 `sawfireescape`、`rd_rwin` 0→1、四段改寫的固定文字、A6 規則提示換句、窗戶選項 `A1w.2`／`A1w.3`／`A6.3`／`A6.4`／`$win`／`$win2` 以及指向它們的徵兆提示），套用後雜湊完全相同；第一個動作不同的步驟，新版必須是在上一個畫面選了上述窗戶選項，之後連帶不同。以後的內容改動不能沿用。
   3. 結果（`--out`）用 `tools/archive-slim.cjs` 的 `slim()` 瘦身後放進 `archive/`（完整版先 commit、合併進 main，記成這一段的「差異完整版」），在 `archive/chain.json` 加一段（舊基準 → 差異說明 → 新基準）。`tests/replay.test.cjs` 檢查整條鏈接得上，最後一段的新基準就是現在的 `replay.json`。
   4. 有任何解釋不了的差異，就停下來回報，不重記。
@@ -118,3 +119,11 @@
 - 重播：`node tools/replay-diff.cjs --kind hotelcost --old <v0.83.0 index.html> --new <v0.84.0 index.html> --out …`（只適用 v0.84.0：舊 v0.83.0、新 v0.84.0，工具擋下其他版本，`chain.json` 只能有一段、寫 `適用版本`）。白名單＝`hotel-cost.json` 改寫的選項＋`retired-ids.json` v0.84.0 刪掉的選項。每一步：相同；或動作相同、畫面選項拿掉白名單代號、徵兆提示改用代號對齊並拿掉白名單後雜湊完全相同；第一個還是不同的步驟，必須是在改到的卡上做了不同的選擇（新版或舊版選的那一格是白名單選項、同一格兩邊指到不同選項，或這一步不是選選項、往回最近一次選的兩邊都是白名單選項——改成結果表後多抽一次亂數），之後連帶不同。結果：28 組完全相同；第 1 組第 2 步（A1w.0）、第 21 組第 5 步選了 D1.1、第 6 步開始不同。新的 `replay.json` 用 `replay-compare.cjs --record` 記，和工具 `--save-new` 的紀錄完全相同。差異完整版在本 PR 較早的 commit，瘦身檔接進 `chain.json`。
 - 函式效果基準沒有變。反向測試：`tests/replay-diff-hotelcost.test.cjs`（版本拒絕、白名單清單和兩份清單一致、單元檢查、改一句旅館以外的文字一定擋下）；`tools/archive-equivalence.cjs` 加 hotelcost 的竄改案例 M25～M29。
 - 固定種子戰鬥基準 `GOLDEN`：full-maggie-s3、full-dar-s5、full-trio-s2 三組從旅館開局，經過改寫的選項後路線不同（逐組原因寫在該行）；戰鬥程式沒改，arena 三組不變。
+
+## 九、v0.85.0 旅館文字改寫 PR 1（三樓）的基準更新（主人 2026-12-10 逐項核准；重播差異說明選 A：新增三個 PR 共用的 hoteltext）
+- 內容快照：照 `--update-snapshot` 更新，用 `node docs/qa/hotel-text-3f/snapshot-diff.cjs <v0.84.1 的快照> tests/baselines/content/snapshot.json` 證明：選項照代號對齊；三樓節點與 `END_main` 的 `t`、`l` 文字 292 處；getter 只改字 5 處（拿掉所有字串、模板字面值後程式一字不差）；逐項核准的結構改動 9 處（A3.2 的 `k` INT→PER、A4c.0 的 `k` INT→STR 與小字、A3c.0 加 `hide:'mkey'`、A3c 本文與 A3c.4 結果改成 getter、A4f 本文 getter 改用 `replace` 拿掉重複的房號、AD4.2 與 AD7.2 新增）；清單外沒有差異（反向：改一個數值、改其他資料表、改獎勵都會失敗）。
+- 重播：`node tools/replay-diff.cjs --kind hoteltext --old <v0.84.1 index.html> --new <v0.85.0 index.html> --out …`。文字白名單 299 條（工具從兩份成品同一個路徑讀出，含三樓開場檔區塊裡的 HEARD、AUET、AUST、AUECS、AUSCS 等常數）。結果：29 組完全相同；第 1 組（A1 開局）216 步只差三樓文字（AO2、A1d、A1z、A1r.0、A3.1、A4d 的本文或結果），動作、狀態、選項代號都相同，步數相同。新的 `replay.json` 用 `replay-compare.cjs --record` 記，和工具 `--save-new` 的紀錄完全相同。差異完整版在本 PR 較早的 commit，瘦身檔接進 `chain.json`。
+- 函式效果基準沒有變。畫面基準截圖沒有變（固定場景用 A2，選項文字沒改；GitHub「固定版面基準截圖」通過）。
+- 固定種子戰鬥基準 `GOLDEN`：只有 full-trio-s2 的 traceSha 不同（A3.2 改成感知，擲骰人從 p3 換成 p2；結果與其他數值相同，原因寫在該行）；其他組實測不變。
+- `tests/exploration-reading.test.cjs`：拿 302 的紀錄跟 v0.76.2 逐行比，照 v0.84.0 的寫法逐行標註 A4b.0（整段換成新版同一欄位的文字）、A4b.1（只換「吊牌編號」那一句，並檢查新版欄位剛好等於舊版換掉這一句），其他檢查不放寬。
+- 反向測試：`tests/replay-diff-hoteltext.test.cjs`（白名單外的文字、只對到一半、紀錄種類、多一行、數值、旗標、多一個選項、選項代號都擋下；版本綁定；白名單欄位；區塊常數的初始值配對）；`tools/archive-equivalence.cjs` 加 hoteltext 的竄改案例 M30～M34。
