@@ -331,7 +331,8 @@ async function hotelCostDiff({oldHtml,newHtml,only}){
 // 內容路徑只看旅館的節點（N 裡 L 是 HT_PAIRS 列的層）、END 列的結局、XPL 列的層，以及這些內容的函式／getter 原始碼裡用到的全大寫常數與 $ 開頭常數。
 // 版本綁定：只接受 HT_PAIRS 列的舊版→新版（一個 PR 一組，下一個 PR 要加一組，主人核准過的範圍）；tests/helpers/archive-chain.cjs 檢查每一段都在這張表裡。
 // 白名單以外的任何差異（動作、數值、旗標、選項多一個少一個、旅館以外的文字）一律算沒有解釋。
-const HT_PAIRS=[{舊:'0.84.1',新:'0.85.0',層:['A'],結局:['END_main'],探索:['A'],說明:'T-021 PR 1：三樓'}];
+const HT_PAIRS=[{舊:'0.84.1',新:'0.85.0',層:['A'],結局:['END_main'],探索:['A'],說明:'T-021 PR 1：三樓'},
+ {舊:'0.85.0',新:'0.86.0',層:['B','E','I'],結局:[],探索:['B','E'],說明:'T-021 PR 2：二樓＋一樓（只改文字的那一份；加選項另用 hotelchoice）'}];
 function checkHtVersions(oldHtml,newHtml){const ov=htmlVer(oldHtml),nv=htmlVer(newHtml);
  const p=HT_PAIRS.find(x=>x.舊===ov&&x.新===nv);
  if(!p)throw new Error(`--kind hoteltext 只適用 ${HT_PAIRS.map(x=>'v'+x.舊+'→v'+x.新).join('、')}：現在是 v${ov}→v${nv}`);
