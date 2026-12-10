@@ -6,7 +6,7 @@
 - 版本：v0.86.1
 - Build：197
 - index.html SHA-256：`cf4da13c8eb3f9be1a12c840ae39d60e9455519dd8f4467ecfa217a87cfd6ca0`
-- main commit：`b81207f`（PR #159 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
+- main commit：`61c2497`（PR #160 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
 
 ## 2. 進行中的 PR
 - 目前沒有其他還開著的 PR。
@@ -36,6 +36,7 @@
 - **T-020**：旅館以外的「翻○○／繼續仔細翻○○」（`engine_c_surv.js` 的 `searchChoices`、`quickSearchRes`、`deepSearchRes`、`sqDone`、`deepLabel`、`SEARCH_CACHE`、存檔 `G.sq`、隨機事件的 `dl`）：街區、醫院、城市、A.C.R.U. 等地圖重做時改成搜一次就搜完，同一個 PR 拆掉這套程式（主人 2026-12-09 D1 選 A）。
 - **T-021**：旅館文字檢查與改寫（主人 2026-12-09 定案，提案、逐項問題清單與決定在 `docs/proposals/PROPOSAL_HOTEL_TEXT.md`；寫法定案在 `docs/DESIGN.md`「旅館文字」）：本文 100～160 字、結果 50～80 字，修 14 項邏輯錯誤，34 張卡加選項，感染者一律寫「它」，旅館是三層樓加頂樓、頂樓機房是三樓提到的七個人。分 3 個 PR 做：**PR 1 三樓已合併（v0.85.0，#158）；PR 2 二樓＋一樓已在 v0.86.1 做完**（v0.86.0 沒有單獨上線）；下一個是 PR 3 地下＋捷徑（L2、L3、L6，AT3 七個人與 AT3 其他文字；GD1、GD3、GD4、PD1～PD3、P1k、C2、C2x、D1、R1、RD1、RD2、CD1～CD5、DD1～DD5 加選項）。重播差異說明：只改文字用 `hoteltext`，每個 PR 在 `tools/replay-diff.cjs` 的 `HT_PAIRS` 加一組版本與範圍；加選項會讓機器人路線分岔，hoteltext 解釋不了，PR 2 的做法是分段證明（先只改文字、再加選項用只適用那一版的 `hotelchoice`，`docs/BASELINES.md` 第十節），PR 3 要比照時先跟主人定。
 - **T-022**：共用的「小睡一下」結果文字（`src/rules_sleep.js` 的 `napC`，所有地點同一句）只有 44 字，不到旅館文字定的 50 字。它不是旅館內容，改了會動到所有地點，hoteltext 也解釋不了；主人 2026-12-10 決定 PR 2 不動，之後改共用小睡文字時一起處理（`tests/hotel-text-pr2.test.cjs` 的 `LATER` 記著這一項）。
+- **T-023**：一樓 ED5.3「用手電筒先照架子後面」漏標藍色選項（PR 3 一起修）：提案第六節寫「藍色，需要手電筒」，實作寫成一般的需要道具（`req:'flashlight'`＋小字「需要手電筒」），所以選項文字不是藍字、小字是灰字，沒有手電筒時看得到但不能按。三樓同類選項（AW2、AM2 等「用手電筒照著翻」）是 `blu:{item:'flashlight'}`：藍字、沒有手電筒就看不到。改成 `blu` 會讓沒帶手電筒的人少看到一個選項（重播的畫面選項會變，hoteltext 解釋不了，要先跟主人定證明方式），`tests/hotel-text-pr2.test.cjs` 裡 `req` 的檢查也要跟著改。主人 2026-12-11 決定留到 PR 3。
 
 ## 5. 已知問題
 - **K-001**：授權待確認：`ng`、`fumble` 兩款音效（處理見 T-001）。
