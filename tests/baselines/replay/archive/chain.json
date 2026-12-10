@@ -12,7 +12,9 @@
   "v0.77.0/index.html",
   "v0.78.1/index.html",
   "v0.83.0/index.html",
-  "v0.84.0/index.html"
+  "v0.84.0/index.html",
+  "v0.86.0-text/index.html",
+  "v0.86.0/index.html"
  ],
  "紀錄": [
   {
@@ -329,7 +331,12 @@
     "路徑": "tests/baselines/replay/archive/v0.85.0-hoteltext-diff.json",
     "sha256": "b2c409e1531a929e1284b4f4f837794917d2acf933eefb7ed711c99fd36a1a35"
    },
-   "新基準": "replay.json",
+   "新基準": {
+    "名稱": "v0.85.0/replay.json",
+    "commit": "005ce13b1266f1365bedd0acf36287392d89624e",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "88cfce537dada8076573d8f046d999cbdf8f14e0c8aa86933e93718169c7ea4e"
+   },
    "舊成品": {
     "名稱": "v0.84.1/index.html",
     "commit": "5d22c003e5d97dbb6b14cea6df3821a3d2f6d015",
@@ -341,6 +348,109 @@
     "commit": "005ce13b1266f1365bedd0acf36287392d89624e",
     "路徑": "index.html",
     "sha256": "2a236c5b0799df0c60ec3c526bfc91bf6bac1ae34f70f1a16a6db33a638d76d2"
+   }
+  },
+  {
+   "原因": "v0.86.0～v0.86.1 旅館文字改寫 PR 2：二樓＋一樓（主人 2026-12-09 定案、2026-12-10 再決定，docs/proposals/PROPOSAL_HOTEL_TEXT.md 第十節 P2-Q1 選 A：重播分段證明；HANDOFF T-021；做法見 docs/BASELINES.md 第十節）。v0.86.0 沒有單獨上線，是同一個 PR 的中間版本。第一段（只改文字，commit eaca7f6）：二樓、一樓本文與結果加長、L11～L14、H1.1、H2 夜班、H2.1 筆、感染者寫「它」；選項數量、檢定、數值都沒動。舊版 v0.85.0 對 v0.86.0 只改文字的那一份各跑一次 30 組重播（tools/replay-diff.cjs --kind hoteltext，HT_PAIRS 第二組，層 B、E、I）：28 組完全相同；第 1 組 196 步、第 21 組 436 步只差二樓、一樓文字，動作、狀態、選項代號、步數都相同。函式效果基準沒有變。差異完整版與新基準（工具 --save-new 產生）放在本 PR 較早的 commit。",
+   "種類": "hoteltext",
+   "適用版本": "v0.86.0",
+   "舊基準": {
+    "名稱": "v0.85.0/replay.json",
+    "commit": "005ce13b1266f1365bedd0acf36287392d89624e",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "88cfce537dada8076573d8f046d999cbdf8f14e0c8aa86933e93718169c7ea4e"
+   },
+   "差異": "archive/v0.86.0-hoteltext-diff.json",
+   "差異完整版": {
+    "名稱": "完整版/v0.86.0-hoteltext-diff.json",
+    "commit": "25955a43feb627804698b0072b5589126b6ba917",
+    "路徑": "tests/baselines/replay/archive/v0.86.0-hoteltext-diff.json",
+    "sha256": "f11fe8277894cd5d84147741308717984b0128b4c789baf3424066374e3a0968"
+   },
+   "新基準": {
+    "名稱": "v0.86.0-text/replay.json",
+    "commit": "25955a43feb627804698b0072b5589126b6ba917",
+    "路徑": "tests/baselines/replay/archive/v0.86.0-text-replay.json",
+    "sha256": "a5335df03505d00467e5bc6686794d96ce17a8a9eb35397bea4285f2dff9826e"
+   },
+   "舊成品": {
+    "名稱": "v0.85.0/index.html",
+    "commit": "005ce13b1266f1365bedd0acf36287392d89624e",
+    "路徑": "index.html",
+    "sha256": "2a236c5b0799df0c60ec3c526bfc91bf6bac1ae34f70f1a16a6db33a638d76d2"
+   },
+   "新成品": {
+    "名稱": "v0.86.0-text/index.html",
+    "commit": "eaca7f6931d7aad364c677a483eb1d98f2c8c0aa",
+    "路徑": "index.html",
+    "sha256": "fcd31fda2bff5e0432d8435b697f58271633805f8d50802372caee7294754ec0"
+   }
+  },
+  {
+   "原因": "v0.86.0～v0.86.1 旅館文字改寫 PR 2：二樓＋一樓（主人 2026-12-09 定案、2026-12-10 再決定，docs/proposals/PROPOSAL_HOTEL_TEXT.md 第十節 P2-Q1 選 A：重播分段證明；HANDOFF T-021；做法見 docs/BASELINES.md 第十節）。v0.86.0 沒有單獨上線，是同一個 PR 的中間版本。第二段（加選項，commit 375c688）：BD6.2、E1.2、E2x.2、E1s.2、ED3.3、ED5.3、ED7.3、ED8.3、ED9.2 九個新選項、E2s.2 改力量檢定（內容快照用 docs/qa/hotel-text-pr2/snapshot-diff.cjs 證明清單外沒有差異）。新增只適用 v0.86.0 的差異說明 hotelchoice：舊的一邊綁「只改文字的那一份」成品的 SHA-256，白名單＝九個新選項代號。兩份 v0.86.0 成品各跑一次 30 組重播：29 組完全相同；第 21 組第 18、19、20、44、60 步只差畫面上多了新選項（BD6.2、ED3.3、ED8.3），第 61 步在 ED8 從「從燙衣間門口走過」（ED8.2）變成選新選項 ED8.3，之後連帶不同。函式效果基準沒有變。差異完整版與新基準放在本 PR 較早的 commit。",
+   "種類": "hotelchoice",
+   "適用版本": "v0.86.0",
+   "舊基準": {
+    "名稱": "v0.86.0-text/replay.json",
+    "commit": "25955a43feb627804698b0072b5589126b6ba917",
+    "路徑": "tests/baselines/replay/archive/v0.86.0-text-replay.json",
+    "sha256": "a5335df03505d00467e5bc6686794d96ce17a8a9eb35397bea4285f2dff9826e"
+   },
+   "差異": "archive/v0.86.0-hotelchoice-diff.json",
+   "差異完整版": {
+    "名稱": "完整版/v0.86.0-hotelchoice-diff.json",
+    "commit": "25955a43feb627804698b0072b5589126b6ba917",
+    "路徑": "tests/baselines/replay/archive/v0.86.0-hotelchoice-diff.json",
+    "sha256": "4f8035b6e83d88b178c3f8c8bf34ad0034e4d83c03a2c37c47a65d3aa185dee3"
+   },
+   "新基準": {
+    "名稱": "v0.86.0/replay.json",
+    "commit": "25955a43feb627804698b0072b5589126b6ba917",
+    "路徑": "tests/baselines/replay/archive/v0.86.0-replay.json",
+    "sha256": "f8a7bbe9a5377356917c212095ca098cd360b7e20c201f94e339e4221dae9543"
+   },
+   "舊成品": {
+    "名稱": "v0.86.0-text/index.html",
+    "commit": "eaca7f6931d7aad364c677a483eb1d98f2c8c0aa",
+    "路徑": "index.html",
+    "sha256": "fcd31fda2bff5e0432d8435b697f58271633805f8d50802372caee7294754ec0"
+   },
+   "新成品": {
+    "名稱": "v0.86.0/index.html",
+    "commit": "375c688bcfb88fc19e25f9345aab00f3cca73390",
+    "路徑": "index.html",
+    "sha256": "b87e8b751337d9e48c29bd29c9841373e4577ff36bb1da755b4d0b79e7692e43"
+   }
+  },
+  {
+   "原因": "v0.86.0～v0.86.1 旅館文字改寫 PR 2：二樓＋一樓（主人 2026-12-09 定案、2026-12-10 再決定，docs/proposals/PROPOSAL_HOTEL_TEXT.md 第十節 P2-Q1 選 A：重播分段證明；HANDOFF T-021；做法見 docs/BASELINES.md 第十節）。v0.86.0 沒有單獨上線，是同一個 PR 的中間版本。第三段（修正，v0.86.1；主人 2026-12-10 逐項核准）：H1 本文改成照三樓 AW4 的旗標 chute 多一句（L14）、H2.4 睡覺短版本補字、E1s.2 好結果收到 80 字、E2x.2 好結果聽得出是男人、ED5.3 分級標記改正。v0.86.0 加選項的那一份對 v0.86.1 各跑一次 30 組重播（tools/replay-diff.cjs --kind hoteltext，HT_PAIRS 第三組）：28 組完全相同；第 1 組 196 步、第 21 組 391 步只差 H1 本文（N.H1.t），動作、狀態、選項代號、步數都相同；其他四處重播沒有走到，由內容快照分類證明。函式效果基準沒有變。差異完整版放在本 PR 較早的 commit。",
+   "種類": "hoteltext",
+   "適用版本": "v0.86.1",
+   "舊基準": {
+    "名稱": "v0.86.0/replay.json",
+    "commit": "25955a43feb627804698b0072b5589126b6ba917",
+    "路徑": "tests/baselines/replay/archive/v0.86.0-replay.json",
+    "sha256": "f8a7bbe9a5377356917c212095ca098cd360b7e20c201f94e339e4221dae9543"
+   },
+   "差異": "archive/v0.86.1-hoteltext-diff.json",
+   "差異完整版": {
+    "名稱": "完整版/v0.86.1-hoteltext-diff.json",
+    "commit": "25955a43feb627804698b0072b5589126b6ba917",
+    "路徑": "tests/baselines/replay/archive/v0.86.1-hoteltext-diff.json",
+    "sha256": "6f2c90dff329a8e577af0a10ef8c7ef14ad207aedc8ee8e2f59871b969e409ef"
+   },
+   "新基準": "replay.json",
+   "舊成品": {
+    "名稱": "v0.86.0/index.html",
+    "commit": "375c688bcfb88fc19e25f9345aab00f3cca73390",
+    "路徑": "index.html",
+    "sha256": "b87e8b751337d9e48c29bd29c9841373e4577ff36bb1da755b4d0b79e7692e43"
+   },
+   "新成品": {
+    "名稱": "v0.86.1/index.html",
+    "commit": "25955a43feb627804698b0072b5589126b6ba917",
+    "路徑": "index.html",
+    "sha256": "cf4da13c8eb3f9be1a12c840ae39d60e9455519dd8f4467ecfa217a87cfd6ca0"
    }
   }
  ],
