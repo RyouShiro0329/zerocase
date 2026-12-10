@@ -17,5 +17,6 @@
 2. `docs/HANDOFF.md`：目前版本現況與待辦
 3. `docs/MODULE_MAP.md`：查這次要改的函式、劇情代號在哪個 `src/` 檔案（不寫行號；要看行號用 `node tools/audit_deps.cjs --symbol <名稱>`）
 4. `docs/DESIGN.md`：主人的設計決定——**只用關鍵字搜尋這次要改的那一塊，不要整份讀**
+5. `docs/proposals/README.md`：從 claude.ai 專案搬進來的提案與各份狀態（定案內容以 `docs/DESIGN.md` 為準；只讀這次要用的那一份）
 
 規則有衝突時，以主人（了白）在對話裡最新的明確指示為準，並在回報裡寫出衝突。
