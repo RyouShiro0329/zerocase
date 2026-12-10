@@ -15,6 +15,7 @@ Build時間：2026-12-10T12:34:14+08:00（Asia/Taipei）。上一版 v0.84.1・B
 - 截圖：AD7、302、AE5 三張卡在 844×390、393×690、1280×720 親眼看過，文字清楚、沒有被擋住。
 - 測試：見 PR（本機 FAST 與 GitHub「完整測試」）。Android 實機：待主人實機驗收（加長後的閱讀節奏、新選項）。
 - 原設計規則：「感染者用它、他、牠混用」改成一律「它」；A4c.0、A3.2 的檢定能力換掉（主人 Q3、Q4 選定）。
+
 刪除舊的即時版網址（Claude，2026-12-10，Asia/Taipei；文字版不升版，仍是 v0.84.1・Build194，index.html 沒動）
 - 主人 2026-12-10 要求：即時版已搬到獨立倉庫 RyouShiro0329/zerocase-realtime（新網址 https://ryoushiro0329.github.io/zerocase-realtime/ ），刪掉這裡的 realtime/ 資料夾。舊網址 https://ryoushiro0329.github.io/zerocase/realtime/ 之後會顯示找不到網頁。
 - 只刪 realtime/（index.html 與 assets/），沒有改到 src/、根目錄 index.html、sw.js、Firebase 規則或任何測試。
