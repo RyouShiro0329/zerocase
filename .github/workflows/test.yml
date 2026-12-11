@@ -16,6 +16,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# 2026-12-12（主人選 A，HANDOFF T-034）：同一個 PR 有新的推送時，取消還在跑的舊一輪，只留最新 commit 的那一輪。
+# 手動啟動（workflow_dispatch）和 PR 不同組，互不取消。合併只看最新 commit 的「總結」，舊 commit 的結果本來就用不到；被取消的那一輪在舊 commit 上會顯示取消或失敗，屬正常。
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   run_all:
     name: 主體（run_all.sh full）
