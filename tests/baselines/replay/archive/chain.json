@@ -18,7 +18,9 @@
   "v0.87.0-text/index.html",
   "v0.87.1/index.html",
   "v0.87.2/index.html",
-  "v0.87.3/index.html"
+  "v0.87.3/index.html",
+  "v0.87.4/index.html",
+  "v0.87.5/index.html"
  ],
  "紀錄": [
   {
@@ -587,7 +589,12 @@
     "路徑": "tests/baselines/replay/archive/v0.87.3-hoteltext-diff.json",
     "sha256": "320eae1380d5b99328adbe9eed385757853dbe2f8bcc4e80063da23f9c1f89ac"
    },
-   "新基準": "replay.json",
+   "新基準": {
+    "名稱": "v0.87.3/replay.json",
+    "commit": "c6e0d9faa7f7303727e852fa8e2b76341754f42e",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "f1160721fd689763ba5fb0202b96915e4561dc22489bcd076a9fe3460063ef34"
+   },
    "舊成品": {
     "名稱": "v0.87.2/index.html",
     "commit": "7ecda2483ae37f762f482a1aec2f982e317ae8c3",
@@ -599,6 +606,37 @@
     "commit": "51f7ee950ebe96bfb808b540283488f584c89186",
     "路徑": "index.html",
     "sha256": "ca86c3dcafbb36f19356f23ca218f88927ddfc3aec1de11ba99f2a2a4a323bef"
+   }
+  },
+  {
+   "原因": "v0.87.5 開戰前先讀完文字（主人 2026-12-11 定案；做法見 docs/BASELINES.md 第十三節）。選項結果帶戰鬥、三樓分頭行動的結果、警戒 6／10 兩波引來敵人時，文字打完先出現「繼續」，按了才開戰（連線全員都按才開戰）。v0.87.4 對 v0.87.5 各跑一次 30 組重播（tools/fight-reading-diff.cjs，比照 v0.76.2 閱讀節奏的嚴格對照，只適用這一版、舊的一邊綁 v0.87.4 成品的 SHA-256）：舊 7,712 步每一步都對到新版的一步或兩步；新版只在舊版直接開戰的那一步後面多一個按「繼續」的步驟（30 組共 251 個，新紀錄 7,963 步），按下去之後完整存檔 G、亂數狀態、畫面選項、每一行敘述都和舊版那一步相同；沒有任何文字放行（這次的等待不加提示句）。結局、步數以外的結果 30 組都相同。v0.87.4（同一個 PR 的第一段：310 老夫妻自我介紹、搜屍體的 sfx 標記）對 v0.87.3 的重播 30 組 7,712 步完全相同，所以不另外接一段，舊基準就是 v0.87.3 的紀錄。函式效果基準沒有變。差異完整版放在本 PR 較早的 commit。",
+   "種類": "fight-reading",
+   "適用版本": "v0.87.5",
+   "舊基準": {
+    "名稱": "v0.87.3/replay.json",
+    "commit": "c6e0d9faa7f7303727e852fa8e2b76341754f42e",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "f1160721fd689763ba5fb0202b96915e4561dc22489bcd076a9fe3460063ef34"
+   },
+   "差異": "archive/v0.87.5-fight-reading-diff.json",
+   "差異完整版": {
+    "名稱": "完整版/v0.87.5-fight-reading-diff.json",
+    "commit": "fc7c995a470e332302450f314c913dfe905a9beb",
+    "路徑": "tests/baselines/replay/archive/v0.87.5-fight-reading-diff.json",
+    "sha256": "03abbba2f58b1a2bee10b96b6bce30c073ae71f4103e0ce5cd7483c49e14a6e9"
+   },
+   "新基準": "replay.json",
+   "舊成品": {
+    "名稱": "v0.87.4/index.html",
+    "commit": "e1004e34733c55b5dcbebed4e46dca868249e2f0",
+    "路徑": "index.html",
+    "sha256": "8b7a0e62850ebe831e4c7ce8e4672f5c5cacc7c83f32f3357d7810c21973ecb9"
+   },
+   "新成品": {
+    "名稱": "v0.87.5/index.html",
+    "commit": "fc7c995a470e332302450f314c913dfe905a9beb",
+    "路徑": "index.html",
+    "sha256": "1cd26c9f04a047c5984b63eb4cf81ee2d10e904804fa964babfae027cb2b6397"
    }
   }
  ],

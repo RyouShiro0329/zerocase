@@ -1,6 +1,6 @@
 # 差異說明檔瘦身＋舊檔改指向 git：檢查力對照（HANDOFF T-013）
 
-由 `node tools/archive-equivalence.cjs --md docs/qa/archive-git/equivalence.md` 產生（2026-12-11 12:58 台北時間）。
+由 `node tools/archive-equivalence.cjs --md docs/qa/archive-git/equivalence.md` 產生（2026-12-11 16:22 台北時間）。
 
 - 舊檢查：`3ff8fcd`（PR #142 合併）`tests/replay.test.cjs`「重記過的重播基準接得上舊基準」原文，讀完整差異檔與原本的複製檔（從 git 取出、驗過 SHA-256）。
 - 新檢查：`tests/helpers/archive-chain.cjs`，讀瘦身檔與 git 紀錄。
@@ -279,5 +279,23 @@
 | M45 | hoteltext：動作欄白名單整個被拿掉 | 第 17 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
 | M15 | 舊成品內容改一個位元組 | 第 17 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
 | M16 | 新成品內容改一個位元組 | 第 17 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M01 | 舊基準某一組改一步（總雜湊照著重算） | 第 18 段（fight-reading） | —（3ff8fcd 之後新增） | 擋下 |
+| M02 | 新基準某一組改一步（總雜湊照著重算） | 第 18 段（fight-reading） | —（3ff8fcd 之後新增） | 擋下 |
+| M03 | 舊基準某一組的總雜湊被改 | 第 18 段（fight-reading） | —（3ff8fcd 之後新增） | 擋下 |
+| M04 | 差異檔某一組「刪除前總雜湊」被改 | 第 18 段（fight-reading） | —（3ff8fcd 之後新增） | 擋下 |
+| M05 | 差異檔某一組「刪除後總雜湊」被改 | 第 18 段（fight-reading） | —（3ff8fcd 之後新增） | 擋下 |
+| M06 | 差異檔少列一筆不同的步驟 | 第 18 段（fight-reading） | —（3ff8fcd 之後新增） | 擋下 |
+| M08 | 差異檔「種類」被改 | 第 18 段（fight-reading） | —（3ff8fcd 之後新增） | 擋下 |
+| M09 | 差異檔「沒有解釋的差異」多一筆 | 第 18 段（fight-reading） | —（3ff8fcd 之後新增） | 擋下 |
+| M10 | 舊基準少一組 | 第 18 段（fight-reading） | —（3ff8fcd 之後新增） | 擋下 |
+| M51 | fight-reading：差異檔「適用版本」被改 | 第 18 段（fight-reading） | —（3ff8fcd 之後新增） | 擋下 |
+| M52 | fight-reading：某一步多了別的欄位（想塞放行） | 第 18 段（fight-reading） | —（3ff8fcd 之後新增） | 擋下 |
+| M53 | fight-reading：把開戰確認拿掉一筆 | 第 18 段（fight-reading） | —（3ff8fcd 之後新增） | 擋下 |
+| M54 | fight-reading：某一步的狀態雜湊兩邊不同 | 第 18 段（fight-reading） | —（3ff8fcd 之後新增） | 擋下 |
+| M55 | fight-reading：亂數狀態兩邊不同 | 第 18 段（fight-reading） | —（3ff8fcd 之後新增） | 擋下 |
+| M56 | fight-reading：沒多一步的地方硬標成開戰確認 | 第 18 段（fight-reading） | —（3ff8fcd 之後新增） | 擋下 |
+| M57 | fight-reading：舊成品 SHA-256 被換成別份 | 第 18 段（fight-reading） | —（3ff8fcd 之後新增） | 擋下 |
+| M15 | 舊成品內容改一個位元組 | 第 18 段（fight-reading） | —（3ff8fcd 之後新增） | 擋下 |
+| M16 | 新成品內容改一個位元組 | 第 18 段（fight-reading） | —（3ff8fcd 之後新增） | 擋下 |
 
-共 271 項：兩邊結果相同，竄改全部擋下、沒竄改全部通過。
+共 289 項：兩邊結果相同，竄改全部擋下、沒竄改全部通過。
