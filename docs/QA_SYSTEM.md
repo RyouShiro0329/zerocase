@@ -24,7 +24,7 @@
 
 ## 防弱化檢查（`tests/helpers/integrity.cjs`）
 和基準（`QA_BASE`，預設 `origin/main`；CI 是 PR 要合進去的分支）比：
-- `tests/guard.test.cjs` 任何一個位元不同或被刪 → **失敗**。主人明確同意改 guard 的那個 PR 會失敗，PR 要寫出來，主人說可以合併才合併。
+- `tests/guard.test.cjs` 任何一個位元不同或被刪 → **失敗**。這一項沒有例外流程：`guard` 永遠不改（`docs/RULES.md` 第二節）；「總結」紅燈時 main 的保護不讓任何人合併（2026-12-12 主人定案，刪掉原本「主人同意就合併」的寫法，因為實際上走不通）。
 - 測試檔被刪或改名、某支檔案的 `test(` 變少、skip／todo 變多 → **警告**（寫進報告，不擋）。
 - 另外記錄 index.html 和基準是否逐位元相同。
 
