@@ -21,7 +21,7 @@ Build時間：2026-12-11T06:41:40+08:00（Asia/Taipei）。上一版（正式站
   1. tests/helpers/archive-chain.cjs：hotelchoice「全部只能有一段、寫死 v0.86.0」改成「查 HCH_PAIRS，每一組版本只能有一段，各自綁版本、舊成品 SHA-256、代號清單」；v0.86.0 那一組要對的值相同，另外多檢查表裡第一組等於 HCH_OLD_SHA／HCH_IDS。
   2. tests/archive-chain.test.cjs：三條反向案例原本用「最後一段」（c.紀錄.at(-1)）代表最後一段 hoteltext，現在最後一段是 hotelchoice，改成明確找最後一段 hoteltext；要擋下的訊息不變。另外加四條第二組 hotelchoice 的反向案例（複製一次、換成表裡沒有的版本、換成另一組的版本、舊成品換掉）。
   3. tests/hotel-text-pr2.test.cjs：ED5.3 原本檢查 req 是 flashlight，照 T-023 改成檢查 blu（主人 2026-12-11 定）。
-- 固定種子戰鬥基準：見 PR 與回報（逐組說明，主人核准後才換）。
+- 固定種子戰鬥基準（主人 2026-12-11 核准只換這兩組；戰鬥程式沒改）：full-maggie-s3 第 87 步在停車場 PD3 選的還是「不再停留」，但多了 PD3.3 後它換了一格，花的時間抽到 11 分鐘（原本 13），之後每一步相同、只有時鐘早 2 分鐘；full-dar-s5 第 2 步在 D1 選了新選項 D1.2，一樣 9 步死在 B2p，時鐘 97→103。full-trio-s2、arena 三組實測不變；只改文字的那一份六組都和 v0.86.1 逐步相同。
 - 截圖與測試：見 PR（本機 FAST 與 GitHub「完整測試」）。Android 實機：待主人實機驗收（加長後的閱讀節奏、新選項、ED5.3 藍字）。
 - 原設計規則：沒有改核心規則。和提案不同的地方記在 docs/DESIGN.md「旅館文字」（L6 的寫法、P4.3 維持「牠們」、頂樓敲門的做法）。
 
