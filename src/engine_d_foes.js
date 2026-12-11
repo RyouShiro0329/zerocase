@@ -312,8 +312,9 @@ async function kill(f,p,melee,nox){if(f.dead)return;
   if(p&&melee)maggieSay(p,'kill');
   if(!nox)teamXP(FT(f).xp||1);
   /* v0.24.3 先把畫面畫出來（血條降到底、卡片變灰），死亡音效照播但不等它播完 */
-  await flush();push();draw();snd('death',.9,2600);
-  await wait(Math.round(650*Math.max(.4,UI.spd)));
+  const fl=flurryLive();/* 趁勝追擊連打中：不停下來等倒地，剩下的拳照拍子打完 */
+  if(!fl)await flush();push();draw();snd('death',.9,2600);
+  if(!fl)await wait(Math.round(650*Math.max(.4,UI.spd)));
   // v0.25.1 主人：劫匪和滅菌部隊一樣，生命歸零就是倒下（可以搜身），不會逃走
   out(`${f.n}倒了下去，不再動彈。`,'good');
   // v0.25.1 主人取消戰鬥零掉落（PROPOSAL_MAP 第十一節）：人類敵人的武器與零星子彈，戰鬥結束時交給打倒他的人（沒有的話給第一個還站著的人）；A.C.R.U. 不會因為誰倒下而動搖
