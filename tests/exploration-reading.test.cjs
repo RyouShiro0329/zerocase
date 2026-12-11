@@ -19,7 +19,10 @@ test('探索結果先等閱讀：空地沿用前進確認，結果只結算一�
  assert.equal(await g.run(`groundWait(G.node,true)`),false,'留在原地不新增閱讀停點');
  g.run(`startFight=async()=>{G.fight={};G.phase='fight'}`);
  await g.run(`applyRes({go:'J4'},{t:'感染者衝了過來。',fight:{n:1}},P('p1'),false)`);
- assert.equal(g.run('G.phase'),'fight','立即危險不插入閱讀確認');
+ /* v0.87.5（主人 2026-12-11 改了決定）：帶戰鬥的結果也先等玩家讀完，出現「繼續」，按了才開戰；不走空地的「準備往前走」。 */
+ assert.equal(g.run('G.phase'),'gw','戰鬥前先停一次');assert.ok(g.run('!!(G.gw.fight&&!G.fight)'),'還沒開戰');assert.equal(g.run('G.gw.go'),undefined);
+ await g.run(`groundGo(P('p1'))`);
+ assert.equal(g.run('G.phase'),'fight','按了「繼續」才開戰');assert.equal(g.run('G.after'),'J4');
  // 舊版抵達休息點會因疲勞睡著；閱讀確認不能略過這個檢查或重扣行動時間。
  const path=require('node:path'),old=setup(ARC.files['v0.76.1/index.html']),now=setup();
  for(const x of [old,now]){x.run(`G.node='Z0';G.lv='Z';P('p1').fat=8;RNG=()=>0`);await x.run(`doChoice(choices().findIndex(c=>(c.go||(c.ok&&c.ok.go))==='T0'),P('p1'))`)}

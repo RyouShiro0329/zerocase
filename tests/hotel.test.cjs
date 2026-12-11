@@ -3,12 +3,13 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const {game}=require('./helpers/audio-game.cjs');
 // 隨機事件牌拿掉（evCands 回空），算的是一般路線上固定的選擇
 function setup(){const g=game();g.run("newRun([{kind:'custom',pid:'p1',name:'甲',st:{STR:2,AGI:2,CON:2,PER:2,INT:2,CHA:2},load:{}}],{diff:'normal'},'solo');G.node='Z0';G.lv='Z';G.ev=null;LOG=[];globalThis.FT_LOG=[];startFight=async s=>{FT_LOG.push(s)};card=async()=>{};chapterCard=async()=>{};hazard=async()=>false;startCd=()=>{};reportEffects=()=>{};reportGround=()=>{};deathCheck=async()=>false;tickAll=async()=>true;qte=async()=>true;dice=async()=>{};/* v0.65.0 電梯井抓鋼索改成力量檢定，會擲骰 */evCands=()=>[];groundWait=async()=>false;FAST=1");return g}
+/* v0.87.5（主人 2026-12-11）：帶戰鬥的結果先出現「繼續」，按了才開戰；這裡只補按那一下，其餘檢查不變 */
 const labels=g=>JSON.parse(g.run('JSON.stringify(choices().filter(visible).map(c=>c.l))'));
 // 照劇情結果直接套用（不擲骰）；每一步先把警戒歸零，免得測路線時被警戒打斷
 async function pick(g,l,ok=true){g.run('G.alarm=0;G.ground=[]');const i=g.run(`choices().findIndex(c=>c.l===${JSON.stringify(l)}&&visible(c))`);assert.ok(i>=0,`${g.run('G.node')} 找不到選項：${l}（${labels(g).join('、')}）`);
  // 移動、繼續仔細翻、「不再找了」不算；搜索點挑房間算一次
  const mv=g.run(`(()=>{const c=choices()[${i}];const room=c.go&&N[c.go]&&N[c.go].next===G.node;return (c.t==='mv'&&!room)||c._searchMode==='careful'||!!c.srOut})()`);
- await g.run(`(async()=>{const c=choices()[${i}];const res=c.tb?(c.tb.find(r=>r.g===(${ok}?'good':'bad'))||c.tb[0]):${ok}?c.ok:c.ng;await applyRes(c,res,G.players[0],${!ok})})()`);return mv?0:1}
+ await g.run(`(async()=>{const c=choices()[${i}];const res=c.tb?(c.tb.find(r=>r.g===(${ok}?'good':'bad'))||c.tb[0]):${ok}?c.ok:c.ng;await applyRes(c,res,G.players[0],${!ok});if(G.phase==='gw'&&G.gw&&G.gw.fight)for(const q of [...ctl()])await groundGo(q)})()`);return mv?0:1}
 // 陣列＝確認現在在哪一張卡；{fight:'下一張'}＝這一步會開打（戰鬥在測試裡略過），打完接到下一張卡
 async function walk(g,steps){let n=0;for(const s of steps){if(Array.isArray(s)){assert.equal(g.run('G.node'),s[0],'應該在 '+s[0]);continue}
  if(s&&s.fight){n+=await pick(g,s.l);await g.run(`enterNode(${JSON.stringify(s.fight)})`);continue}n+=await pick(g,s)}return n}
@@ -27,7 +28,7 @@ async function walk3F(seed,rd,exit){const g=setup();g.run(`G.sd=${seed};G.dk={on
    const calm=ok.filter(i=>!res(cs[i]).fight&&!(dest(cs[i])&&N[dest(cs[i])]&&N[dest(cs[i])].next===G.node));return calm.length?calm[0]:ok[0]??-1})()`);
   assert.ok(i>=0,`${id} 沒有選得了的選項（種子 ${seed}，路況 ${JSON.stringify(rd)}，出口 ${exit}）`);
   const fk=g.run(`!!N[G.node].fork`);/* v0.60.0：選路不算一次選擇 */
-  const f0=g.run('FT_LOG.length');await g.run(`(async()=>{const c=choices()[${i}];const res=c.tb?c.tb[0]:c.ok;await applyRes(c,res,G.players[0],false)})()`);if(!fk)n++;
+  const f0=g.run('FT_LOG.length');await g.run(`(async()=>{const c=choices()[${i}];const res=c.tb?c.tb[0]:c.ok;await applyRes(c,res,G.players[0],false);if(G.phase==='gw'&&G.gw&&G.gw.fight)for(const q of [...ctl()])await groundGo(q)})()`);if(!fk)n++;
   if(g.run('FT_LOG.length')>f0&&g.run('G.node')===id)await g.run('enterNode(G.after)')}
  return {n,seen,lv:g.run('G.lv'),g}}
 test('旅館是四層單向路線＋捷徑，共用一個警戒區域；每層進場有環境提示',()=>{const g=setup();
@@ -57,7 +58,7 @@ async function walkF(seed,start,mode,want,pre){const g=setup();g.run(`G.sd=${see
    const calm=ok.filter(i=>!res(cs[i]).fight&&!cs[i].xpx);if(M==='deep'){const s=calm.find(i=>/^s[qd]$/.test(cs[i].t));if(s!=null)return s}
    return calm.length?calm[0]:ok[0]??-1})()`);
   assert.ok(i>=0,`${id} 沒有選得了的選項（種子 ${seed}）`);
-  const f0=g.run('FT_LOG.length');await g.run(`(async()=>{const c=choices()[${i}];const res=c.tb?c.tb[0]:c.ok;await applyRes(c,res,G.players[0],false)})()`);n++;
+  const f0=g.run('FT_LOG.length');await g.run(`(async()=>{const c=choices()[${i}];const res=c.tb?c.tb[0]:c.ok;await applyRes(c,res,G.players[0],false);if(G.phase==='gw'&&G.gw&&G.gw.fight)for(const q of [...ctl()])await groundGo(q)})()`);n++;
   if(g.run('FT_LOG.length')>f0)await g.run('enterNode(G.after)');else if(g.run('G.lv')===L0)assert.notEqual(g.run('G.node'),id,`${id} 選了之後還停在同一張卡（種子 ${seed}）`)}
  return {n,seen,lv:g.run('G.lv'),g}}
 test('一般路線（v0.64.0 情境探索）：二樓、一樓、地下、捷徑每一層都走得到出口；一張卡只出現一次；長度隨種子浮動',async()=>{

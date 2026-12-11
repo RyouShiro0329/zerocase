@@ -548,6 +548,7 @@ function optionFoley(l,fallback){
   if(/翻|櫃|抽屜|箱|袋|架|找|搜/.test(l))return 'drawer';
   return fallback==null?null:fallback;
 }
+/* 選項資料上的 sfx 優先於關鍵字（主人 2026-12-11）：搜屍體、翻人身上的選項標 sfx:'rummage'，不靠文字猜。 */
 function optionFoleyVol(k){return k==='step'?.55:.6}
 /* v0.80.0（主人 2026-12-06）：攀／爬選項播了 step，接著移動時 enterNode 不再補播同一個 step；翻找、抽屜＋腳步（v0.71.2）照舊。每個選項開始時先清掉。 */
 let FOLEY_STEP=0;
@@ -555,7 +556,7 @@ function foleyPlay(k){FOLEY_STEP=k==='step'?1:0;if(k)snd(k,optionFoleyVol(k),180
 async function doPlain(i,actor){
   const c=choices()[i];
   if(MP()&&reqList(c).length)out(`由${nm(actor)}來。`,'sys',true);
-  const foley=optionFoley(c.l,'rummage');foleyPlay(foley);
+  const foley=c.sfx||optionFoley(c.l,'rummage');foleyPlay(foley);
   if(await spendTime(c))return;
   const res=c.tb?pickRes(c,null,i):c.ok;
   await applyRes(c,res,actor,!!(c.tb&&res.g==='bad'));
@@ -574,7 +575,7 @@ async function doCheck(i,roller){
   let res=r.ok?c.ok:c.ng,bad=!r.ok;
   // v0.59.0 結果表：大成功只出最好的、大失敗只出最壞的，成功從好＋普通、失敗從普通＋壞裡照權重抽
   if(c.tb){res=pickRes(c,r.crit?'crit':r.fumble?'fumble':r.ok?'ok':'fail',i);bad=res.g==='bad'}
-  const foley=optionFoley(c.l);foleyPlay(foley&&!(bad&&/^door/.test(foley))?foley:null);
+  const foley=c.sfx||optionFoley(c.l);foleyPlay(foley&&!(bad&&/^door/.test(foley))?foley:null);
   await applyRes(c,res,roller,bad);
   await dozeCheck();
 }
@@ -609,7 +610,7 @@ async function applyRes(c,res,actor,bad){CURC=c;if(c.darGo)G.guided=1;
   if(stayHere&&!res.fight)return zStayHere(c);
   const target=res.go||(stayHere?G.node:nextId);
   // v0.14.0 win：打贏（不是逃跑）才給的獎勵，在 endFight 結算
-  if(res.fight){G.after=target;G.winR=res.win||null;await startFight(moreFoes(res.fight));return}
+  if(res.fight){await fightStart(moreFoes(res.fight),{after:target,winR:res.win||null});return}
   if(await groundWait(target,!!res.t))return;
   if(await alarmCheck(target))return;
   await enterNode(target);
@@ -628,7 +629,16 @@ async function groundWait(go,reading=false){if(!G||G.over||G.fight||!go||END[go]
   out(G.ground&&G.ground.length?'地上還有東西。要撿的打開背包撿起來，好了再按「繼續往前」。':'準備好了，再按「繼續往前」。','sys',true);push();draw();return true}
 async function groundGo(p){const W=G.gw;if(!W||G.phase!=='gw')return;W.ready[p.pid]=1;push();draw();
   if(!ctl().every(q=>W.ready[q.pid]))return;
+  if(W.fight){G.gw=null;Object.assign(G,W.resume);G.phase='busy';await fightBegin(W.fight);if(W.doze)await dozeCheck();return}
   G.gw=null;if(W.resume)Object.assign(G,W.resume);if(!W.reading||G.ground.length)G.gwOk=W.go;G.phase='busy';if(await alarmCheck(W.go))return;await enterNode(W.go);if(W.doze)await dozeCheck()}
+/* 開戰前先讀完文字（主人 2026-12-11）：結果文字、警戒引來敵人的那一段照常打完，出現「繼續」，按了才開戰；連線時全員都按了才開戰。
+   沿用「準備往前走」的等待（G.gw），多記 fight：{spec 敵人, after 打完去哪, winR 打贏的獎勵, ft 警戒波 1 小 2 大}。
+   reading:1 讓狀態變化的回報、打瞌睡檢查都延到按下去之後，順序和原本直接開戰時一樣；沒有人能按（全員倒地）就不等。 */
+async function fightBegin(F){G.after=F.after;if('winR' in F)G.winR=F.winR;if(F.ft)G.alarmFt=F.ft;await startFight(F.spec)}
+async function fightStart(spec,o){const F=Object.assign({spec},o);
+  if(!G||G.over||G.fight||!ctl().length)return fightBegin(F);
+  await flush();
+  G.gw={fight:F,ready:{},reading:1,resume:{votes:G.votes,rv:G.rv,pc:G.pc}};G.votes={};G.rv={};G.pc=null;G.phase='gw';stopCd();push();draw()}
 // 這是搜索點、選項結果留在原地用的，不是已刪除的區域系統，名稱是歷史遺留
 async function zStayHere(c){G.votes={};G.rv={};G.pc=null;if(await alarmCheck(null,true))return;makeHints();G.phase='node';startCd();autoSave()}
 async function alarmCheck(target,here){
@@ -636,8 +646,8 @@ async function alarmCheck(target,here){
   if(G.fight||G.over||G.guided)return false;const a=ALV(),f=zFac();
   // 戰鬥中升到 3 的預警，打完才說
   if(G.alarm>=3&&G.alarm<6&&!a.w3){a.w3=1;out(pick(ZWARN),'bad');snd('zstep',.5)}
-  if(G.alarm>=10&&!a.big){a.big=1;a.w6=1;a.w3=1;await flush();snd('zstep');snd('groan');out(ZBIG[f]||ZBIG.inf,'bad');G.after=target;G.alarmFt=2;await startFight(bigWave());return true}
-  if(G.alarm>=6&&!a.w6){a.w6=1;await flush();snd('zstep');snd('groan');out(ZSMALL[f]||ZSMALL.inf,'bad');G.after=target;G.alarmFt=1;await startFight(smallWave());return true}
+  if(G.alarm>=10&&!a.big){a.big=1;a.w6=1;a.w3=1;await flush();snd('zstep');snd('groan');out(ZBIG[f]||ZBIG.inf,'bad');await fightStart(bigWave(),{after:target,ft:2});return true}
+  if(G.alarm>=6&&!a.w6){a.w6=1;await flush();snd('zstep');snd('groan');out(ZSMALL[f]||ZSMALL.inf,'bad');await fightStart(smallWave(),{after:target,ft:1});return true}
   return false}
 function itemTag(t){return `<span class="pk">${t}</span>`}
 async function outcome(o,actor){

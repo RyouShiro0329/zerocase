@@ -3,10 +3,10 @@
 這份只寫現況，固定 5 段。每個 PR 是**改寫**這 5 段，不往後加；每版的經過寫在 `docs/VERSIONS.md` 和 `更新說明.txt`。寫法規則在 `docs/RULES.md` 第七節（`tests/handoff.test.cjs` 檢查）。2026-12-07 以前的舊內容原文在 `docs/archive/handoff/`；拿掉的編號記在 `docs/VERSIONS.md` 最後的結案紀錄。
 
 ## 1. 目前版本
-- 版本：v0.87.3
-- Build：201
-- index.html SHA-256：`ca86c3dcafbb36f19356f23ca218f88927ddfc3aec1de11ba99f2a2a4a323bef`
-- main commit：`8a606f0`（PR #162 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
+- 版本：v0.87.5
+- Build：203
+- index.html SHA-256：`1cd26c9f04a047c5984b63eb4cf81ee2d10e904804fa964babfae027cb2b6397`
+- main commit：`c6e0d9f`（PR #163 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
 
 ## 2. 進行中的 PR
 - 目前沒有其他還開著的 PR。
@@ -20,6 +20,7 @@
 - **D-007**：核心方向與重玩性還在討論（開局之一、城市層倒數＋建築內單向遠征、每局不同的組合、要不要換怪談題材）：待主人決定的項目在 `docs/proposals/PROPOSAL_CORE_DIRECTION.md` 第三～五節。主人 2026-12-09 先決定把旅館做完。
 - **D-008**：地下盡頭 G4.0 的貨梯不管有沒有發電機都按得動（PR 3 檢查時看到，不在提案的 14 項裡）。要不要改成要先發動發電機（改路線，要另外定）。主人 2026-12-11 選 A：只改電梯井底 C4.0 的徵兆提示（v0.87.3 已改成停電中的說法），貨梯另議。
 - **D-009**：測試機器人選到的選項，文字仍會出現在重播的動作欄（「選項 N 文字」）和劇情紀錄「▸ 文字」那一行；v0.87.3 的「動作欄」規則只認 P4.3 一對文字。以後改這種選項的文字，hoteltext 一樣解釋不了。要不要另開 PR 把重播這兩處的比對改成看選項代號（會動到重播基準的記法，要另外定怎麼證明）；不做的話，改字前先用 `replay-compare --dump` 查有沒有被選到。
+- **D-010**：連線時三樓「分頭做」的選項（`xpSplitResolve`）完全不播選項動作音（開門、翻找、搜屍體都沒有；單人和全隊一起做的才有）。T-026 檢查搜屍體的聲音時看到，不是這次改的。要不要補（每個人各播一聲，或只播一聲）。
 
 ## 4. 待辦
 - **T-001**：公開遊戲前查清 `ng`（Retro_Error_01）與 `fumble` 的作者、來源網址、授權；查不到就換成授權明確的素材（主人 2026-12-03 指定，見 `docs/audio/LICENSES_AND_ORIGINS.md`）。

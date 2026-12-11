@@ -4,9 +4,10 @@ const {game}=require('./helpers/audio-game.cjs');
 const ST={STR:2,AGI:2,CON:2,PER:2,INT:2,CHA:2};
 const TWO=[{kind:'custom',pid:'p1',name:'甲',st:ST,load:{}},{kind:'custom',pid:'p2',name:'乙',st:ST,load:{}}];
 function setup(players,mode){const g=game();g.run(`newRun(${JSON.stringify(players||[{kind:'custom',pid:'p1',name:'甲',st:ST,load:{}}])},{diff:'normal'},'${mode||'solo'}');G.node='Z0';G.lv='Z';G.ev=null;LOG=[];globalThis.FT_LOG=[];startFight=async s=>{FT_LOG.push(s)};card=async()=>{};chapterCard=async()=>{};hazard=async()=>false;startCd=()=>{};reportEffects=()=>{};reportGround=()=>{};deathCheck=async()=>false;tickAll=async()=>true;qte=async()=>true;groundWait=async()=>false;dice=async()=>{};FAST=1`);return g}
+/* v0.87.5（主人 2026-12-11）：帶戰鬥的結果先出現「繼續」，按了才開戰；這裡只補按那一下，其餘檢查不變 */
 const labels=g=>JSON.parse(g.run('JSON.stringify(choices().filter(visible).map(c=>c.l))'));
 const log=g=>g.run("LOG.map(x=>x[0]).join('\\n')");
-const pickL=(g,l,r)=>g.run(`(async()=>{G.alarm=0;const c=choices().find(c=>visible(c)&&c.l===${JSON.stringify(l)});if(!c)throw new Error(G.node+' 沒有選項 ${l}：'+choices().filter(visible).map(c=>c.l).join('、'));const res=c.tb?(c.tb.find(x=>x.g===${JSON.stringify(r||'good')})||c.tb[0]):${r==='bad'?'(c.ng||c.ok)':'c.ok'};await applyRes(c,res,G.players[0],${r==='bad'})})()`);
+const pickL=(g,l,r)=>g.run(`(async()=>{G.alarm=0;const c=choices().find(c=>visible(c)&&c.l===${JSON.stringify(l)});if(!c)throw new Error(G.node+' 沒有選項 ${l}：'+choices().filter(visible).map(c=>c.l).join('、'));const res=c.tb?(c.tb.find(x=>x.g===${JSON.stringify(r||'good')})||c.tb[0]):${r==='bad'?'(c.ng||c.ok)':'c.ok'};await applyRes(c,res,G.players[0],${r==='bad'});if(G.phase==='gw'&&G.gw&&G.gw.fight)for(const q of [...ctl()])await groundGo(q)})()`);
 // 三樓的走法跟 tests/explore.test.cjs 一樣
 async function walk3(seed,mode,rd){const g=setup();g.run(`G.sd=${seed};G.dk={on:{},seen:[],cc:{},ret:null};Object.assign(G.flags,${JSON.stringify(rd||{})});G.players[0].gear.push(newGear('crowbar'))`);
  await g.run("enterNode('A1')");const seen=[];
@@ -23,7 +24,7 @@ async function walk3(seed,mode,rd){const g=setup();g.run(`G.sd=${seed};G.dk={on:
    if(M==='deep'){const s=calm.find(i=>/^s[qd]$/.test(cs[i].t));if(s!=null)return s}
    const mv=calm.find(i=>cs[i].t==='mv'&&!(res(cs[i]).go&&N[res(cs[i]).go]));if(M!=='deep'&&mv!=null)return mv;
    return calm.length?calm[0]:ok[0]??-1})()`);
-  const f0=g.run('FT_LOG.length');await g.run(`(async()=>{const c=choices()[${i}];const res=c.tb?c.tb[0]:c.ok;await applyRes(c,res,G.players[0],false)})()`);
+  const f0=g.run('FT_LOG.length');await g.run(`(async()=>{const c=choices()[${i}];const res=c.tb?c.tb[0]:c.ok;await applyRes(c,res,G.players[0],false);if(G.phase==='gw'&&G.gw&&G.gw.fight)for(const q of [...ctl()])await groundGo(q)})()`);
   if(g.run('FT_LOG.length')>f0&&g.run('G.node')===id)await g.run('enterNode(G.after)')}
  return seen}
 // 其他樓層：W＝優先挑的選項
@@ -33,7 +34,7 @@ async function walkF(seed,start,W,pre,flags){const g=setup();g.run(`G.sd=${seed}
   const i=g.run(`(()=>{const cs=choices();const ok=cs.map((c,i)=>i).filter(i=>visible(cs[i])&&choiceOk(cs[i])&&!(cs[i].ok&&cs[i].ok.code));const W=${JSON.stringify(W||[])};
    const res=c=>c.tb?c.tb[0]:c.ok||{};for(const w of W){const m=ok.find(i=>cs[i].l===w);if(m!=null)return m}
    const calm=ok.filter(i=>!res(cs[i]).fight&&!cs[i].xpx);return calm.length?calm[0]:ok[0]??-1})()`);
-  const f0=g.run('FT_LOG.length');await g.run(`(async()=>{const c=choices()[${i}];const res=c.tb?c.tb[0]:c.ok;await applyRes(c,res,G.players[0],false)})()`);
+  const f0=g.run('FT_LOG.length');await g.run(`(async()=>{const c=choices()[${i}];const res=c.tb?c.tb[0]:c.ok;await applyRes(c,res,G.players[0],false);if(G.phase==='gw'&&G.gw&&G.gw.fight)for(const q of [...ctl()])await groundGo(q)})()`);
   if(g.run('FT_LOG.length')>f0)await g.run('enterNode(G.after)')}
  return {seen,g}}
 
@@ -106,7 +107,7 @@ test('文字合理：生物災難不是靈異，東西不會自己動；停電�
 });
 
 test('存讀檔、種子：二樓走到一半存檔讀回來，下一個情境一樣；v0.63.1 的舊存檔停在二樓以下，接在走到的地方',async()=>{
- const g=setup();g.run("G.sd=321;G.route=['A'];G.lv='A'");await g.run("enterNode('B1')");await g.run(`(async()=>{const c=choices()[0];await applyRes(c,c.ok,G.players[0],false)})()`);await g.run('enterNode(G.after)');
+ const g=setup();g.run("G.sd=321;G.route=['A'];G.lv='A'");await g.run("enterNode('B1')");await g.run(`(async()=>{const c=choices()[0];await applyRes(c,c.ok,G.players[0],false);if(G.phase==='gw'&&G.gw&&G.gw.fight)for(const q of [...ctl()])await groundGo(q)})()`);await g.run('enterNode(G.after)');
  assert.equal(g.run('G.node'),'B2');g.run('globalThis.S1=JSON.stringify(G)');
  await pickL(g,'搜保全的屍體');const a=g.run('G.node');g.run('G=migrateG(JSON.parse(S1))');await pickL(g,'搜保全的屍體');assert.equal(g.run('G.node'),a,'讀檔後一樣');
  // 舊存檔：G.xp 還是三樓的（沒有 L），人停在二樓的楓葉廳
@@ -120,7 +121,7 @@ test('戰鬥後續：二樓打完照當下的狀態接下一個情境；一樓�
  const g=setup();g.run("G.sd=8;G.route=['A'];G.lv='A'");await g.run("enterNode('B1')");await pickL(g,'站在原地迎戰');assert.equal(g.run('G.after'),'BXN','打起來的時候還沒抽下一張');
  await g.run('enterNode(G.after)');assert.equal(g.run('G.node'),'B2');
  const f=setup();f.run("G.sd=8;G.route=['A','B'];G.lv='B'");await f.run("enterNode('F2')");f.run("G.players[0].gear.push(newGear('beretta'));G.players[0].gear.at(-1).mag=4");assert.ok(labels(f).includes('開槍'));
- await f.run(`(async()=>{const c=choices().find(c=>c.l==='開槍');await applyRes(c,c.ok,G.players[0],false)})()`);assert.equal(f.run('G.flags.hboom'),1);assert.notEqual(f.run('G.node'),'F3','不再跳去隨機事件格');assert.equal(f.run('G.lv'),'E');
+ await f.run(`(async()=>{const c=choices().find(c=>c.l==='開槍');await applyRes(c,c.ok,G.players[0],false);if(G.phase==='gw'&&G.gw&&G.gw.fight)for(const q of [...ctl()])await groundGo(q)})()`);assert.equal(f.run('G.flags.hboom'),1);assert.notEqual(f.run('G.node'),'F3','不再跳去隨機事件格');assert.equal(f.run('G.lv'),'E');
 });
 
 test('多人：二樓保全的屍體和三間房可以分頭做（同一個地方一個人、時間算最長的一件）；各樓層搜完就往自己那一層的下一個情境',async()=>{

@@ -3,8 +3,9 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const {game}=require('./helpers/audio-game.cjs');
 const ST={STR:2,AGI:2,CON:2,PER:2,INT:2,CHA:2};
 function setup(players,mode){const g=game();g.run(`newRun(${JSON.stringify(players||[{kind:'custom',pid:'p1',name:'甲',st:ST,load:{}}])},{diff:'normal'},'${mode||'solo'}');G.node='Z0';G.lv='Z';G.ev=null;LOG=[];globalThis.FT_LOG=[];startFight=async s=>{FT_LOG.push(s)};card=async()=>{};chapterCard=async()=>{};hazard=async()=>false;startCd=()=>{};reportEffects=()=>{};reportGround=()=>{};deathCheck=async()=>false;tickAll=async()=>true;qte=async()=>true;groundWait=async()=>false;dice=async()=>{};FAST=1`);return g}
+/* v0.87.5（主人 2026-12-11）：帶戰鬥的結果先出現「繼續」，按了才開戰；這裡只補按那一下，其餘檢查不變 */
 const labels=g=>JSON.parse(g.run('JSON.stringify(choices().filter(visible).map(c=>c.l))'));
-const pickL=(g,l,r)=>g.run(`(async()=>{const c=choices().find(c=>visible(c)&&c.l===${JSON.stringify(l)});if(!c)throw new Error(G.node+' 沒有選項 ${l}：'+choices().filter(visible).map(c=>c.l).join('、'));const res=c.tb?(c.tb.find(x=>x.g===${JSON.stringify(r||'good')})||c.tb[0]):${r==='bad'?'(c.ng||c.ok)':'c.ok'};await applyRes(c,res,G.players[0],${r==='bad'})})()`);
+const pickL=(g,l,r)=>g.run(`(async()=>{const c=choices().find(c=>visible(c)&&c.l===${JSON.stringify(l)});if(!c)throw new Error(G.node+' 沒有選項 ${l}：'+choices().filter(visible).map(c=>c.l).join('、'));const res=c.tb?(c.tb.find(x=>x.g===${JSON.stringify(r||'good')})||c.tb[0]):${r==='bad'?'(c.ng||c.ok)':'c.ok'};await applyRes(c,res,G.players[0],${r==='bad'});if(G.phase==='gw'&&G.gw&&G.gw.fight)for(const q of [...ctl()])await groundGo(q)})()`);
 // 走出三樓：每張卡挑一個不開打的選項；mode：stairs 直接逃、deep 盡量翻東西、win 走窗戶、lift 電梯
 async function walk(seed,mode,rd){const g=setup();g.run(`G.sd=${seed};G.dk={on:{},seen:[],cc:{},ret:null};Object.assign(G.flags,${JSON.stringify(rd||{})});G.players[0].gear.push(newGear('crowbar'))`);
  await g.run("enterNode('A1')");let n=0;const seen=[];
@@ -22,7 +23,7 @@ async function walk(seed,mode,rd){const g=setup();g.run(`G.sd=${seed};G.dk={on:{
    const mv=calm.find(i=>cs[i].t==='mv'&&!(res(cs[i]).go&&N[res(cs[i]).go]));if(M!=='deep'&&mv!=null)return mv;
    return calm.length?calm[0]:ok[0]??-1})()`);
   assert.ok(i>=0,`${id} 沒有選得了的選項（種子 ${seed}，${mode}）`);
-  const f0=g.run('FT_LOG.length');await g.run(`(async()=>{const c=choices()[${i}];const res=c.tb?c.tb[0]:c.ok;await applyRes(c,res,G.players[0],false)})()`);n++;
+  const f0=g.run('FT_LOG.length');await g.run(`(async()=>{const c=choices()[${i}];const res=c.tb?c.tb[0]:c.ok;await applyRes(c,res,G.players[0],false);if(G.phase==='gw'&&G.gw&&G.gw.fight)for(const q of [...ctl()])await groundGo(q)})()`);n++;
   if(g.run('FT_LOG.length')>f0&&g.run('G.node')===id)await g.run('enterNode(G.after)')}
  return {n,seen,lv:g.run('G.lv'),g}}
 
@@ -98,7 +99,7 @@ test('E10：牌庫抽乾、條件都不成立時，照地理走到下一段和�
 });
 test('E12：同一個種子存讀檔，下一個情境、未知客房的內容、結果都一樣；戰鬥後才決定下一張',async()=>{
  const g=setup();g.run("G.lv='A';G.sd=77;delete G.xp;xpSt();G.node='A3';G.stp=4;globalThis.S1=JSON.stringify(G)");
- const go=async()=>{g.run('G=migrateG(JSON.parse(S1))');await g.run('doChoice(choices().findIndex(c=>c.l===\'站穩，正面迎戰\'),G.players[0])');return g.run('G.after')};
+ const go=async()=>{g.run('G=migrateG(JSON.parse(S1))');await g.run('doChoice(choices().findIndex(c=>c.l===\'站穩，正面迎戰\'),G.players[0])');await g.run("(async()=>{if(G.phase==='gw'&&G.gw&&G.gw.fight)for(const q of [...ctl()])await groundGo(q)})()");return g.run('G.after')};
  assert.equal(await go(),'AN','打起來的時候還沒抽下一張');await g.run('enterNode(G.after)');const a=g.run('G.node');await go();await g.run('enterNode(G.after)');assert.equal(g.run('G.node'),a);
 });
 /* E13（v0.62.0 走廊、搜索卡舊存檔轉到新流程）：技術債第 4 步（主人 2026-12-01 定案）連同 AH、ASw～ASe 和 migrateG 的轉換一起刪掉；停在已刪除節點的舊存檔由 tests/save-fixtures.test.cjs 檢查會被擋下來 */
@@ -119,7 +120,7 @@ test('301 號房（v0.63.1 主人 17:46）：每個選擇都換一張新的情�
  for(let s=1;s<=40;s++){const g=setup();g.run(`G.lv='A';G.sd=${s*17}`);await g.run("enterNode('A1')");const path=[];
   for(let k=0;k<8&&g.run('G.lv')==='A'&&!/^A[3-6]/.test(g.run('G.node'));k++){const id=g.run('G.node');path.push(id);const ls=labels(g);
    const i=g.run(`(()=>{const cs=choices();const ok=cs.map((c,i)=>i).filter(i=>visible(cs[i])&&choiceOk(cs[i]));return ok[${s}%ok.length]})()`);
-   const f0=g.run('FT_LOG.length');await g.run(`(async()=>{const c=choices()[${i}];const r=c.tb?c.tb[0]:c.ok;await applyRes(c,r,G.players[0],false)})()`);
+   const f0=g.run('FT_LOG.length');await g.run(`(async()=>{const c=choices()[${i}];const r=c.tb?c.tb[0]:c.ok;await applyRes(c,r,G.players[0],false);if(G.phase==='gw'&&G.gw&&G.gw.fight)for(const q of [...ctl()])await groundGo(q)})()`);
    if(g.run('FT_LOG.length')>f0&&g.run('G.node')===id)await g.run('enterNode(G.after)');/* 打完接下一個情境 */
    if(g.run('G.node')===id)assert.fail('同一張卡沒有換：'+id)}
   const room=path.filter(id=>/^A1/.test(id));assert.equal(new Set(room).size,room.length,'房間的情境不重複：'+path.join('→'));assert.ok(room.length<=4,'房間最多四個情境（醒來、窗邊、門邊、門後）：'+path.join('→'));path.forEach(x=>seen.add(x))}
