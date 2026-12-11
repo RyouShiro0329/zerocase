@@ -548,6 +548,7 @@ function optionFoley(l,fallback){
   if(/翻|櫃|抽屜|箱|袋|架|找|搜/.test(l))return 'drawer';
   return fallback==null?null:fallback;
 }
+/* 選項資料上的 sfx 優先於關鍵字（主人 2026-12-11）：搜屍體、翻人身上的選項標 sfx:'rummage'，不靠文字猜。 */
 function optionFoleyVol(k){return k==='step'?.55:.6}
 /* v0.80.0（主人 2026-12-06）：攀／爬選項播了 step，接著移動時 enterNode 不再補播同一個 step；翻找、抽屜＋腳步（v0.71.2）照舊。每個選項開始時先清掉。 */
 let FOLEY_STEP=0;
@@ -555,7 +556,7 @@ function foleyPlay(k){FOLEY_STEP=k==='step'?1:0;if(k)snd(k,optionFoleyVol(k),180
 async function doPlain(i,actor){
   const c=choices()[i];
   if(MP()&&reqList(c).length)out(`由${nm(actor)}來。`,'sys',true);
-  const foley=optionFoley(c.l,'rummage');foleyPlay(foley);
+  const foley=c.sfx||optionFoley(c.l,'rummage');foleyPlay(foley);
   if(await spendTime(c))return;
   const res=c.tb?pickRes(c,null,i):c.ok;
   await applyRes(c,res,actor,!!(c.tb&&res.g==='bad'));
@@ -574,7 +575,7 @@ async function doCheck(i,roller){
   let res=r.ok?c.ok:c.ng,bad=!r.ok;
   // v0.59.0 結果表：大成功只出最好的、大失敗只出最壞的，成功從好＋普通、失敗從普通＋壞裡照權重抽
   if(c.tb){res=pickRes(c,r.crit?'crit':r.fumble?'fumble':r.ok?'ok':'fail',i);bad=res.g==='bad'}
-  const foley=optionFoley(c.l);foleyPlay(foley&&!(bad&&/^door/.test(foley))?foley:null);
+  const foley=c.sfx||optionFoley(c.l);foleyPlay(foley&&!(bad&&/^door/.test(foley))?foley:null);
   await applyRes(c,res,roller,bad);
   await dozeCheck();
 }
