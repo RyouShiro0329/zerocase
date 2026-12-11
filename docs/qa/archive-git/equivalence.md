@@ -1,6 +1,6 @@
 # 差異說明檔瘦身＋舊檔改指向 git：檢查力對照（HANDOFF T-013）
 
-由 `node tools/archive-equivalence.cjs --md docs/qa/archive-git/equivalence.md` 產生（2026-12-11 05:06 台北時間）。
+由 `node tools/archive-equivalence.cjs --md docs/qa/archive-git/equivalence.md` 產生（2026-12-11 10:58 台北時間）。
 
 - 舊檢查：`3ff8fcd`（PR #142 合併）`tests/replay.test.cjs`「重記過的重播基準接得上舊基準」原文，讀完整差異檔與原本的複製檔（從 git 取出、驗過 SHA-256）。
 - 新檢查：`tests/helpers/archive-chain.cjs`，讀瘦身檔與 git 紀錄。
@@ -199,5 +199,42 @@
 | M34 | hoteltext：文字白名單混進檢定能力欄位 | 第 13 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
 | M15 | 舊成品內容改一個位元組 | 第 13 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
 | M16 | 新成品內容改一個位元組 | 第 13 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M01 | 舊基準某一組改一步（總雜湊照著重算） | 第 14 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M02 | 新基準某一組改一步（總雜湊照著重算） | 第 14 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M03 | 舊基準某一組的總雜湊被改 | 第 14 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M04 | 差異檔某一組「刪除前總雜湊」被改 | 第 14 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M05 | 差異檔某一組「刪除後總雜湊」被改 | 第 14 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M06 | 差異檔少列一筆不同的步驟 | 第 14 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M07 | 差異檔某一步標成「不一致」 | 第 14 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M08 | 差異檔「種類」被改 | 第 14 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M09 | 差異檔「沒有解釋的差異」多一筆 | 第 14 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M10 | 舊基準少一組 | 第 14 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M11 | 差異檔多列一筆不存在的不同步驟 | 第 14 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M30 | hoteltext：差異檔「適用版本」被改 | 第 14 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M31 | hoteltext：文字白名單少掉實際用到的一條 | 第 14 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M32 | hoteltext：某一步套用的文字換成白名單以外的路徑 | 第 14 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M33 | hoteltext：範圍被放寬 | 第 14 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M34 | hoteltext：文字白名單混進檢定能力欄位 | 第 14 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M15 | 舊成品內容改一個位元組 | 第 14 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M16 | 新成品內容改一個位元組 | 第 14 段（hoteltext） | —（3ff8fcd 之後新增） | 擋下 |
+| M01 | 舊基準某一組改一步（總雜湊照著重算） | 第 15 段（hotelchoice） | —（3ff8fcd 之後新增） | 擋下 |
+| M02 | 新基準某一組改一步（總雜湊照著重算） | 第 15 段（hotelchoice） | —（3ff8fcd 之後新增） | 擋下 |
+| M03 | 舊基準某一組的總雜湊被改 | 第 15 段（hotelchoice） | —（3ff8fcd 之後新增） | 擋下 |
+| M04 | 差異檔某一組「刪除前總雜湊」被改 | 第 15 段（hotelchoice） | —（3ff8fcd 之後新增） | 擋下 |
+| M05 | 差異檔某一組「刪除後總雜湊」被改 | 第 15 段（hotelchoice） | —（3ff8fcd 之後新增） | 擋下 |
+| M06 | 差異檔少列一筆不同的步驟 | 第 15 段（hotelchoice） | —（3ff8fcd 之後新增） | 擋下 |
+| M07 | 差異檔某一步標成「不一致」 | 第 15 段（hotelchoice） | —（3ff8fcd 之後新增） | 擋下 |
+| M08 | 差異檔「種類」被改 | 第 15 段（hotelchoice） | —（3ff8fcd 之後新增） | 擋下 |
+| M09 | 差異檔「沒有解釋的差異」多一筆 | 第 15 段（hotelchoice） | —（3ff8fcd 之後新增） | 擋下 |
+| M10 | 舊基準少一組 | 第 15 段（hotelchoice） | —（3ff8fcd 之後新增） | 擋下 |
+| M35 | hotelchoice：差異檔「適用版本」被改 | 第 15 段（hotelchoice） | —（3ff8fcd 之後新增） | 擋下 |
+| M36 | hotelchoice：允許的選項代號少一個 | 第 15 段（hotelchoice） | —（3ff8fcd 之後新增） | 擋下 |
+| M37 | hotelchoice：分歧標成「解釋不了」 | 第 15 段（hotelchoice） | —（3ff8fcd 之後新增） | 擋下 |
+| M38 | hotelchoice：分歧那個畫面新增的選項換成白名單以外的 | 第 15 段（hotelchoice） | —（3ff8fcd 之後新增） | 擋下 |
+| M39 | hotelchoice：分歧的步驟往後挪一步 | 第 15 段（hotelchoice） | —（3ff8fcd 之後新增） | 擋下 |
+| M40 | hotelchoice：分歧那一步兩邊其實選了同一個舊選項 | 第 15 段（hotelchoice） | —（3ff8fcd 之後新增） | 擋下 |
+| M41 | hotelchoice：白名單步驟套用了白名單以外的選項 | 第 15 段（hotelchoice） | —（3ff8fcd 之後新增） | 擋下 |
+| M15 | 舊成品內容改一個位元組 | 第 15 段（hotelchoice） | —（3ff8fcd 之後新增） | 擋下 |
+| M16 | 新成品內容改一個位元組 | 第 15 段（hotelchoice） | —（3ff8fcd 之後新增） | 擋下 |
 
-共 191 項：兩邊結果相同，竄改全部擋下、沒竄改全部通過。
+共 228 項：兩邊結果相同，竄改全部擋下、沒竄改全部通過。

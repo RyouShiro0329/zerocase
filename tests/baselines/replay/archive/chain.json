@@ -14,7 +14,9 @@
   "v0.83.0/index.html",
   "v0.84.0/index.html",
   "v0.86.0-text/index.html",
-  "v0.86.0/index.html"
+  "v0.86.0/index.html",
+  "v0.87.0-text/index.html",
+  "v0.87.1/index.html"
  ],
  "紀錄": [
   {
@@ -439,7 +441,12 @@
     "路徑": "tests/baselines/replay/archive/v0.86.1-hoteltext-diff.json",
     "sha256": "6f2c90dff329a8e577af0a10ef8c7ef14ad207aedc8ee8e2f59871b969e409ef"
    },
-   "新基準": "replay.json",
+   "新基準": {
+    "名稱": "v0.86.1/replay.json",
+    "commit": "61c2497db9f3c4e384b8b8db6e809496017b2d62",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "0d841c8c98c2ff4c2eaa2f64a24189e53fea13bc0a11be53086c31a824c667d7"
+   },
    "舊成品": {
     "名稱": "v0.86.0/index.html",
     "commit": "375c688bcfb88fc19e25f9345aab00f3cca73390",
@@ -451,6 +458,73 @@
     "commit": "25955a43feb627804698b0072b5589126b6ba917",
     "路徑": "index.html",
     "sha256": "cf4da13c8eb3f9be1a12c840ae39d60e9455519dd8f4467ecfa217a87cfd6ca0"
+   }
+  },
+  {
+   "原因": "v0.87.0～v0.87.1 旅館文字改寫 PR 3：地下＋捷徑（主人 2026-12-09 定案、2026-12-11 開工時再決定：頂樓只加敲門、舊選項留著；重播比照 PR 2 分段證明，hotelchoice 改成查表加一組；HANDOFF T-021、T-023；做法見 docs/BASELINES.md 第十一節）。v0.87.0 沒有單獨上線，是同一個 PR 的中間版本。第一段（只改文字，commit 944b150）：地下、電梯井、消防梯、頂樓的本文與結果加長，三樓 AT3 剩下的文字；L2 的文字部分（頂樓機房裡是 AT3 那七個人）、L3（R2 四層樓高）、L6（CD2.0 改成井底維修門被氣流吸放）；感染者寫「它」（P4.3 的選項文字例外，維持原文）。選項數量、檢定、數值、旗標都沒動。v0.86.1 對 v0.87.0 各跑一次 30 組重播（tools/replay-diff.cjs --kind hoteltext，HT_PAIRS 第四組，層 G、C、D、R、A）：文字白名單 198 條；28 組完全相同；第 1 組 205 步、第 21 組 444 步只差地下與捷徑的文字，動作、狀態、選項代號、步數都相同。函式效果基準沒有變。差異完整版與新基準放在本 PR 較早的 commit。",
+   "種類": "hoteltext",
+   "適用版本": "v0.87.0",
+   "舊基準": {
+    "名稱": "v0.86.1/replay.json",
+    "commit": "61c2497db9f3c4e384b8b8db6e809496017b2d62",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "0d841c8c98c2ff4c2eaa2f64a24189e53fea13bc0a11be53086c31a824c667d7"
+   },
+   "差異": "archive/v0.87.0-hoteltext-diff.json",
+   "差異完整版": {
+    "名稱": "完整版/v0.87.0-hoteltext-diff.json",
+    "commit": "1bdf7911381d759ab3fdfff8df846c4fdf9d3edd",
+    "路徑": "tests/baselines/replay/archive/v0.87.0-hoteltext-diff.json",
+    "sha256": "a8f73d298b1fe82fc024573db193d7772b8d15397ce48cff3cde59ec11adad09"
+   },
+   "新基準": {
+    "名稱": "v0.87.0-text/replay.json",
+    "commit": "1bdf7911381d759ab3fdfff8df846c4fdf9d3edd",
+    "路徑": "tests/baselines/replay/archive/v0.87.0-text-replay.json",
+    "sha256": "b040d7266694fc1518e04c39f762a78f4e4bebcdcf1e527b76524dcfd0738a9e"
+   },
+   "舊成品": {
+    "名稱": "v0.86.1/index.html",
+    "commit": "25955a43feb627804698b0072b5589126b6ba917",
+    "路徑": "index.html",
+    "sha256": "cf4da13c8eb3f9be1a12c840ae39d60e9455519dd8f4467ecfa217a87cfd6ca0"
+   },
+   "新成品": {
+    "名稱": "v0.87.0-text/index.html",
+    "commit": "944b15054c2913c1ce94070d99fd374d895a2ad4",
+    "路徑": "index.html",
+    "sha256": "8dded63a4014821bd8f753b3a565fa97c201ab2d96feecf3ca50812683c611b1"
+   }
+  },
+  {
+   "原因": "v0.87.0～v0.87.1 旅館文字改寫 PR 3：地下＋捷徑（主人 2026-12-09 定案、2026-12-11 開工時再決定：頂樓只加敲門、舊選項留著；重播比照 PR 2 分段證明，hotelchoice 改成查表加一組；HANDOFF T-021、T-023；做法見 docs/BASELINES.md 第十一節）。v0.87.0 沒有單獨上線，是同一個 PR 的中間版本。第二段（加選項，v0.87.1）：GD1.2、GD3.2、GD4.3、PD1.2、PD2.2、PD3.3、P1k.2、C2.2、C2x.2、D1.2、R1.2、R4.3、RD1.2、RD2.3、CD1.2～CD5.2、DD1.2～DD5.2 共 24 個新選項；AT3.1 多一個旗標 roofwater；T-023 一樓 ED5.3 改成藍色選項（內容快照用 docs/qa/hotel-text-pr3/snapshot-diff.cjs 證明清單外沒有差異）。hotelchoice 改成查表（HCH_PAIRS），這一段是第二組：舊的一邊綁 v0.87.0 只改文字的那一份成品的 SHA-256，白名單＝24 個新選項代號。兩份成品各跑一次 30 組重播：28 組完全相同；第 1 組第 13 步（D1 的畫面多了 D1.2）、第 17 步（R1 的畫面多了 R1.2）只差畫面上多了新選項，第 18 步在 R1 多了 R1.2 的畫面上從「靠近坐著的那個人」（R1.0）變成「去看探照燈的方向」（R1.1），之後連帶不同；第 21 組第 4 步只差畫面上多了 D1.2，第 5 步從「不看，專心踩穩」（D1.1）變成選新選項 D1.2，之後連帶不同。重播 30 組都沒有走到 AT3、ED5，那兩處由內容快照分類與 tests/hotel-text-pr3.test.cjs 證明。函式效果基準沒有變。差異完整版放在本 PR 較早的 commit。",
+   "種類": "hotelchoice",
+   "適用版本": "v0.87.1",
+   "舊基準": {
+    "名稱": "v0.87.0-text/replay.json",
+    "commit": "1bdf7911381d759ab3fdfff8df846c4fdf9d3edd",
+    "路徑": "tests/baselines/replay/archive/v0.87.0-text-replay.json",
+    "sha256": "b040d7266694fc1518e04c39f762a78f4e4bebcdcf1e527b76524dcfd0738a9e"
+   },
+   "差異": "archive/v0.87.1-hotelchoice-diff.json",
+   "差異完整版": {
+    "名稱": "完整版/v0.87.1-hotelchoice-diff.json",
+    "commit": "1bdf7911381d759ab3fdfff8df846c4fdf9d3edd",
+    "路徑": "tests/baselines/replay/archive/v0.87.1-hotelchoice-diff.json",
+    "sha256": "dbc01e7931012e76943ee61fa1b73f321d2b8b772a9cccb27ffd5eaac32a289f"
+   },
+   "新基準": "replay.json",
+   "舊成品": {
+    "名稱": "v0.87.0-text/index.html",
+    "commit": "944b15054c2913c1ce94070d99fd374d895a2ad4",
+    "路徑": "index.html",
+    "sha256": "8dded63a4014821bd8f753b3a565fa97c201ab2d96feecf3ca50812683c611b1"
+   },
+   "新成品": {
+    "名稱": "v0.87.1/index.html",
+    "commit": "e80123fc8a648492df38f147f40d43bcbfcab6ef",
+    "路徑": "index.html",
+    "sha256": "8682d420dfae86998152e8b5882db2b934ab1d6e4dbd4aa7b6c727965b4012b8"
    }
   }
  ],
