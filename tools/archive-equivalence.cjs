@@ -78,6 +78,7 @@ function mutateNew(seg,store){
 const ff='f'.repeat(20);
 const recalc=r=>{r.all=sha(r.steps.join(''))};
 const stepLists=g=>g.差異步驟||g.負血量步驟||g.白名單步驟||g.逐步證明||null;
+const hrS=o=>o.組.find(g=>g.id===21).差異步驟;/* hotel-risk：第 21 組的差異步驟 */
 const CASES=[
  {id:'M01',說明:'舊基準某一組改一步（總雜湊照著重算）',role:'舊基準',f:(o)=>{const r=o.紀錄[0];r.steps[0]=ff;recalc(r)}},
  {id:'M02',說明:'新基準某一組改一步（總雜湊照著重算）',role:'新基準',f:(o)=>{const r=o.紀錄[1];r.steps[r.steps.length-1]=ff;recalc(r)}},
@@ -130,6 +131,25 @@ const CASES=[
  {id:'M55',說明:'fight-reading：亂數狀態兩邊不同',role:'差異',when:o=>o.種類==='fight-reading',f:(o)=>{const s=o.組[0].逐步證明[5];s.亂數狀態=[s.亂數狀態,s.亂數狀態+1]}},
  {id:'M56',說明:'fight-reading：沒多一步的地方硬標成開戰確認',role:'差異',when:o=>o.種類==='fight-reading',f:(o)=>{const g=o.組[0];const s=g.逐步證明.find(s=>!s.開戰確認);s.開戰確認=true;g.開戰確認數++}},
  {id:'M57',說明:'fight-reading：舊成品 SHA-256 被換成別份',role:'差異',when:o=>o.種類==='fight-reading',f:(o)=>{o.舊成品SHA256='0'.repeat(64)}},
+ {id:'M58',說明:'hotel-risk：差異檔「適用版本」被改',role:'差異',when:o=>o.種類==='hotel-risk',f:(o)=>{o.適用版本='v0.87.10'}},
+ {id:'M59',說明:'hotel-risk：某一步多了別的欄位（想塞放行）',role:'差異',when:o=>o.種類==='hotel-risk',f:(o)=>{hrS(o)[3].放行=['G.flags']}},
+ {id:'M60',說明:'hotel-risk：alarm 多加 2',role:'差異',when:o=>o.種類==='hotel-risk',f:(o)=>{const s=hrS(o)[0];s.alarm=[s.alarm[0],s.alarm[0]+2]}},
+ {id:'M61',說明:'hotel-risk：zal 多一個別的鍵不同（qh）',role:'差異',when:o=>o.種類==='hotel-risk',f:(o)=>{const s=hrS(o).find(s=>Object.keys(s.zal).length);Object.values(s.zal)[0].qh=[0,1]}},
+ {id:'M62',說明:'hotel-risk：zal 的 v 差 2',role:'差異',when:o=>o.種類==='hotel-risk',f:(o)=>{const z=Object.values(hrS(o).find(s=>Object.values(s.zal).some(z=>z.v)).zal).find(z=>z.v);z.v=[z.v[0],z.v[0]+2]}},
+ {id:'M63',說明:'hotel-risk：警戒行差 2',role:'差異',when:o=>o.種類==='hotel-risk',f:(o)=>{const s=hrS(o).find(s=>s.警戒行.length);s.警戒行[0]=[s.警戒行[0][0],s.警戒行[0][0]+2]}},
+ {id:'M64',說明:'hotel-risk：新版多出來的行放了別的句子',role:'差異',when:o=>o.種類==='hotel-risk',f:(o)=>{hrS(o)[0].新增行.push('警戒 5／10　有動靜')}},
+ {id:'M65',說明:'hotel-risk：舊版多一句不是預告的行',role:'差異',when:o=>o.種類==='hotel-risk',f:(o)=>{const s=hrS(o).find(s=>s.舊版後來的預告.length);s.舊版後來的預告[0]='你聽見樓上有人在走動。'}},
+ {id:'M66',說明:'hotel-risk：沒有提早卻少一句預告',role:'差異',when:o=>o.種類==='hotel-risk',f:(o)=>{for(const s of hrS(o))s.預告提早=[]}},
+ {id:'M67',說明:'hotel-risk：亂數差兩次抽取',role:'差異',when:o=>o.種類==='hotel-risk',f:(o)=>{const s=hrS(o).find(s=>Array.isArray(s.亂數狀態));s.亂數狀態=[s.亂數狀態[0],(s.亂數狀態[0]+2*o.一次抽取)>>>0]}},
+ {id:'M68',說明:'hotel-risk：亂數差一次但方向相反',role:'差異',when:o=>o.種類==='hotel-risk',f:(o)=>{const s=hrS(o).find(s=>Array.isArray(s.亂數狀態));s.亂數狀態=[s.亂數狀態[1],s.亂數狀態[0]]}},
+ {id:'M69',說明:'hotel-risk：沒有預告的步驟亂數不同',role:'差異',when:o=>o.種類==='hotel-risk',f:(o)=>{const s=hrS(o)[1];s.亂數狀態=[s.亂數狀態,(s.亂數狀態+o.一次抽取)>>>0]}},
+ {id:'M70',說明:'hotel-risk：w3 在區間外不同',role:'差異',when:o=>o.種類==='hotel-risk',f:(o)=>{const s=hrS(o).at(-1);const z=Object.keys(s.zal)[0];s.zal[z].w3=[0,1]}},
+ {id:'M71',說明:'hotel-risk：舊成品 SHA-256 被換成別份',role:'差異',when:o=>o.種類==='hotel-risk',f:(o)=>{o.舊成品SHA256='0'.repeat(64)}},
+ {id:'M72',說明:'hotel-risk：別的組塞一個差異步驟',role:'差異',when:o=>o.種類==='hotel-risk',f:(o)=>{o.組.find(g=>g.id!==21).差異步驟.push(structuredClone(hrS(o)[0]))}},
+ {id:'M73',說明:'hotel-risk：規則參數（新字）被改',role:'差異',when:o=>o.種類==='hotel-risk',f:(o)=>{o.新字=o.新字+'你順手拿了外套。'}},
+ {id:'M74',說明:'hotel-risk：第一個差異步驟被改',role:'差異',when:o=>o.種類==='hotel-risk',f:(o)=>{o.組.find(g=>g.id===21).第一個差異步驟++}},
+ {id:'M75',說明:'hotel-risk：預告期間 w3 被拿掉',role:'差異',when:o=>o.種類==='hotel-risk',f:(o)=>{const s=hrS(o).find(s=>Object.values(s.zal).some(z=>z.w3));for(const z of Object.values(s.zal))delete z.w3}},
+ {id:'M76',說明:'hotel-risk：允許不同的組多列一組',role:'差異',when:o=>o.種類==='hotel-risk',f:(o)=>{o.不同的組.push(1)}},
  {id:'M15',說明:'舊成品內容改一個位元組',role:'舊成品',f:(o,fmt,store,k)=>{const b=Buffer.from(o);b[100]^=1;store[k]=b},buf:true},
  {id:'M16',說明:'新成品內容改一個位元組',role:'新成品',f:(o,fmt,store,k)=>{const b=Buffer.from(o);b[100]^=1;store[k]=b},buf:true},
  {id:'M17',說明:'函式效果舊基準某個函式改一筆結果',role:'函式效果舊基準',f:(o)=>{const r=Object.values(o.結果.函式)[0];r.結果[0]='x'}},

@@ -20,7 +20,9 @@
   "v0.87.2/index.html",
   "v0.87.3/index.html",
   "v0.87.4/index.html",
-  "v0.87.5/index.html"
+  "v0.87.5/index.html",
+  "v0.87.8/index.html",
+  "v0.87.9/index.html"
  ],
  "紀錄": [
   {
@@ -625,7 +627,12 @@
     "路徑": "tests/baselines/replay/archive/v0.87.5-fight-reading-diff.json",
     "sha256": "03abbba2f58b1a2bee10b96b6bce30c073ae71f4103e0ce5cd7483c49e14a6e9"
    },
-   "新基準": "replay.json",
+   "新基準": {
+    "名稱": "v0.87.5/replay.json",
+    "commit": "8f8818b0456aae5122e3dd5e55265de2493eec14",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "137f0c1d0dea86def0f7af23f09596b1d9263397cbb3e6d4d6cda52bee81e2c4"
+   },
    "舊成品": {
     "名稱": "v0.87.4/index.html",
     "commit": "e1004e34733c55b5dcbebed4e46dca868249e2f0",
@@ -637,6 +644,37 @@
     "commit": "fc7c995a470e332302450f314c913dfe905a9beb",
     "路徑": "index.html",
     "sha256": "1cd26c9f04a047c5984b63eb4cf81ee2d10e904804fa964babfae027cb2b6397"
+   }
+  },
+  {
+   "原因": "v0.87.9 旅館牌庫 11 個零風險選項加代價（T-019，主人 2026-12-11 定案；做法見 docs/BASELINES.md 第十四節）。v0.87.6～v0.87.8（趁勝追擊節奏、分頭做的動作音、地下貨梯要有電）對 v0.87.5 的重播 30 組 7,963 步完全相同，所以不另外接一段，舊基準就是 v0.87.5 的紀錄。v0.87.8 對 v0.87.9 各跑一次 30 組重播（tools/hotel-risk-diff.cjs，只適用這一版、舊的一邊綁 v0.87.8 成品的 SHA-256；規則是主人 2026-12-11 逐條核准並收緊的）：29 組逐步相同；只有第 21 組不同，從第 71 步（測試機器人在一樓員工通道選了 ED10.0「翻那一格」）開始。第 21 組 462 步的動作、節點、階段、畫面選項都相同；遊戲狀態只差 alarm（20 步，新＝舊＋1）與 zal 旅館那一區的 v（舊 6 新 7）、w3（第 78～80 步舊 0 新 1）；敘事紀錄逐行配對只差 ED10.0 的舊字新字、「警戒 2／10→3／10」「6／10→7／10」、新版多一行「警戒 1／10」；警戒到 3 的預告（三句隨機抽一句、一個區域一次）新版在第 78 步提早出現、舊版在第 81 步才出現的那一句新版不再出現，這兩步的亂數狀態剛好差一次抽取，下一步恢復相同。其他 10 個改到的選項 30 組都沒有選到，由內容快照證明。函式效果基準沒有變。差異完整版放在本 PR 較早的 commit。",
+   "種類": "hotel-risk",
+   "適用版本": "v0.87.9",
+   "舊基準": {
+    "名稱": "v0.87.5/replay.json",
+    "commit": "8f8818b0456aae5122e3dd5e55265de2493eec14",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "137f0c1d0dea86def0f7af23f09596b1d9263397cbb3e6d4d6cda52bee81e2c4"
+   },
+   "差異": "archive/v0.87.9-hotel-risk-diff.json",
+   "差異完整版": {
+    "名稱": "完整版/v0.87.9-hotel-risk-diff.json",
+    "commit": "9f8e5336787b23f69c1ee6b2a372877bb400aade",
+    "路徑": "tests/baselines/replay/archive/v0.87.9-hotel-risk-diff.json",
+    "sha256": "77f2af99ca7b9fb894c24e8860899057ed02bf83e9dbdb62e688af16e4fef065"
+   },
+   "新基準": "replay.json",
+   "舊成品": {
+    "名稱": "v0.87.8/index.html",
+    "commit": "0e6084cd4e1043a6c7f9704fded2a1405e6f01c1",
+    "路徑": "index.html",
+    "sha256": "8b9af233fee1fa9fb0064083ffabfb1d2de179ba329e08a66fa7eae298990e4e"
+   },
+   "新成品": {
+    "名稱": "v0.87.9/index.html",
+    "commit": "9f8e5336787b23f69c1ee6b2a372877bb400aade",
+    "路徑": "index.html",
+    "sha256": "27e9cc099c9fa1ec0428de9bbe6880ea2aab289006aa07d6109fcbadf05d3bff"
    }
   }
  ],
