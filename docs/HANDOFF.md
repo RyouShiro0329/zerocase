@@ -42,8 +42,9 @@
 - **T-029**：慢速網路開頁太久（主人 2026-12-11）：正式站在 400 kbps／400 毫秒下開頁（`index.html` 載完）要 47 秒，進場後還要再等約 87 秒中文字型才載完，這段時間是替代字型。主因是 `index.html`（gzip 後 0.55 MB）還在下載時，開場兩張 PNG（`img/opening-zero-mark.png` 1.68 MB、`img/opening-case-cover.png` 1.96 MB）、三首配樂（0.69、2.32、1.63 MB）和字型（1.47 MB、0.22 MB）就開始搶頻寬，不符合 `qa/asset-loading/SPEC.md` AL-02「必要資源優先、背景任務不壟斷」；只載 `index.html` 時理論上約 12 秒。開工時要和 `docs/proposals/PROPOSAL_INSTALL_APP.md`（全部素材載完才進遊戲）一起考慮，**先提方案給主人選**。實測數字在 `更新說明.txt`「AL-02 測試伺服器照正式站用 gzip」。
 - **T-034**：流程健康檢查後續（2026-12-12 主人看過三份檢查報告後定案；規則文件對齊已做）。還沒做的：
   - CI：`.github/workflows/ui-baseline.yml` 只在 `feat/`、`fix/`、`ci/` 分支觸發，`ccr-`、`chore/` 分支不會跑快速截圖檢查（#165、#167～#169 都沒跑）；要改成所有非 main 分支，檔頭註解的「約 25 分鐘」順便改。
-  - 結案標記的代價：開 PR 後補 `[完成 #PR號]` 的 commit 會讓完整測試多跑一輪（兩輪同時跑，主人不用多等，浪費的是機器時間）。兩種做法等主人選：`test.yml` 加「新的推送取消舊的一輪」（即時版已這樣做）；或改成下一個 PR 才補標記（缺點：合併後到下一個 PR 之前，HANDOFF 還列著已做完的條目）。
+  - 結案標記的代價：開 PR 後補 `[完成 #PR號]` 的 commit 會讓完整測試多跑一輪（兩輪同時跑，主人不用多等，浪費的是機器時間）。兩種做法等主人選：`test.yml` 加「新的推送取消舊的一輪」（另一個倉庫 `RyouShiro0329/zerocase-realtime` 的 `test.yml` 已這樣做）；或改成下一個 PR 才補標記（缺點：合併後到下一個 PR 之前，HANDOFF 還列著已做完的條目）。
   - `tests/helpers/integrity.cjs` 開頭註解還留著「主人同意改 guard 的 PR 主人說可以就合併」的舊說法（`docs/QA_SYSTEM.md` 已刪）。
+  - 第一節第 1 條「一個任務一個分支」和實際不符：#167～#169 三個 PR 沿用同一個系統分支 `ccr-2e8f3930-4qtb00`（前一個合併後才開下一個），沒出問題；要不要寫成允許，等主人決定。
   - 文件瘦身（不急）：`docs/QA10_RELIABILITY.md`、`docs/QA10_RELIABILITY_PLAN.md` 搬進 `docs/archive/`；`docs/BASELINES.md` 的歷史段落拆檔；`docs/QA_SYSTEM.md` 的「本次 PR-E」「這次對話可讀的文件」等過時寫法；`docs/QA_SYSTEM.md`、`docs/DESIGN.md` 指向 claude.ai 專案文件的地方註明「原文在專案，未搬」或搬進倉庫。
 
 ## 5. 已知問題
