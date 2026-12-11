@@ -6,7 +6,7 @@
 - 版本：v0.87.5
 - Build：203
 - index.html SHA-256：`1cd26c9f04a047c5984b63eb4cf81ee2d10e904804fa964babfae027cb2b6397`
-- main commit：`c6e0d9f`（PR #163 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
+- main commit：`8f8818b`（PR #164 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
 
 ## 2. 進行中的 PR
 - 目前沒有其他還開著的 PR。
@@ -38,6 +38,7 @@
 - **T-019**：旅館每個選擇都有代價（v0.84.0 已上線，定案見 `docs/DESIGN.md`「旅館每個選擇都有代價」）：後續只剩牌庫裡零風險、但不是離開的選項（看、問、認出）要不要也加代價，另議（主人 2026-12-09 D4 選 A）。提案、量測與逐項清單在 `docs/proposals/PROPOSAL_HOTEL_COST.md`。
 - **T-020**：旅館以外的「翻○○／繼續仔細翻○○」（`engine_c_surv.js` 的 `searchChoices`、`quickSearchRes`、`deepSearchRes`、`sqDone`、`deepLabel`、`SEARCH_CACHE`、存檔 `G.sq`、隨機事件的 `dl`）：街區、醫院、城市、A.C.R.U. 等地圖重做時改成搜一次就搜完，同一個 PR 拆掉這套程式（主人 2026-12-09 D1 選 A）。
 - **T-022**：共用的「小睡一下」結果文字（`src/rules_sleep.js` 的 `napC`，所有地點同一句）只有 44 字，不到旅館文字定的 50 字。它不是旅館內容，改了會動到所有地點，hoteltext 也解釋不了；主人 2026-12-10 決定 PR 2 不動，之後改共用小睡文字時一起處理（`tests/hotel-text-pr2.test.cjs` 的 `LATER` 記著這一項）。
+- **T-029**：慢速網路開頁太久（主人 2026-12-11）：正式站在 400 kbps／400 毫秒下開頁（`index.html` 載完）要 47 秒，進場後還要再等約 87 秒中文字型才載完，這段時間是替代字型。主因是 `index.html`（gzip 後 0.55 MB）還在下載時，開場兩張 PNG（`img/opening-zero-mark.png` 1.68 MB、`img/opening-case-cover.png` 1.96 MB）、三首配樂（0.69、2.32、1.63 MB）和字型（1.47 MB、0.22 MB）就開始搶頻寬，不符合 `qa/asset-loading/SPEC.md` AL-02「必要資源優先、背景任務不壟斷」；只載 `index.html` 時理論上約 12 秒。開工時要和 `docs/proposals/PROPOSAL_INSTALL_APP.md`（全部素材載完才進遊戲）一起考慮，**先提方案給主人選**。實測數字在 `更新說明.txt`「AL-02 測試伺服器照正式站用 gzip」。
 
 ## 5. 已知問題
 - **K-001**：授權待確認：`ng`、`fumble` 兩款音效（處理見 T-001）。
