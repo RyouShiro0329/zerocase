@@ -80,7 +80,7 @@ test('9 個新選項：固定代號接在最後面、標時間種類、照「每
  // 搜索點：每個結果警戒至少 +1
  for(const id of ['ED3.3','ED5.3','ED7.3']){assert.equal(c(id).t,'sd');for(const r of c(id).tb)assert.ok(r.p.alarm>=1,id+' 警戒至少 +1')}
  // ED5.3 藍色（需要手電筒）：沒有壞結果，「好」拿得比「普通」多（v0.86.1 改正分級）
- const e5=c('ED5.3');assert.equal(e5.req,'flashlight');assert.deepEqual(e5.tb.map(r=>r.g),['mid','good']);
+ /* v0.87.1（T-023，主人 2026-12-11 決定 PR 3 一起修）：req:'flashlight' 改成藍色選項 blu，這一行原本檢查 e5.req==='flashlight' */const e5=c('ED5.3');assert.deepEqual(e5.blu,{item:'flashlight'});assert.equal(e5.req,undefined);assert.deepEqual(e5.tb.map(r=>r.g),['mid','good']);
  const cnt=r=>Object.values(r.r.items).reduce((a,b)=>a+b,0);assert.ok(cnt(e5.tb[1])>cnt(e5.tb[0])&&!(e5.tb[1].p.fear>0)&&e5.tb[0].p.fear>0,'ED5.3 好結果拿得多、沒有壓力');
  // ED8.3 只拿針線盒和膠帶：一定比翻口袋最好的結果少，警戒照樣 +1
  const e8=c('ED8.3'),best=c('ED8.1').tb.find(r=>r.g==='good');

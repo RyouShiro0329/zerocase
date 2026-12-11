@@ -45,8 +45,13 @@ function structure(ch){
  const hc=chain.filter(c=>c.種類==='hotelcost');assert.ok(hc.length<=1,'hotelcost 只能用一次（v0.84.0）');
  for(const c of hc){const d=rdRepo(c.差異);assert.equal(c.適用版本,'v0.84.0');assert.equal(d.適用版本,'v0.84.0');assert.equal(d.新版本,'v0.84.0');assert.equal(d.舊版本,'v0.83.0')}
  // hotelchoice 只適用 v0.86.0（旅館文字改寫 PR 2 加選項，主人 2026-12-10 選 A）：全部只能有一段，綁定版本與舊成品的 SHA-256，以後不能沿用
- const hch=chain.filter(c=>c.種類==='hotelchoice');assert.ok(hch.length<=1,'hotelchoice 只能用一次（v0.86.0）');
- for(const c of hch){const d=rdRepo(c.差異);const RD=require('../../tools/replay-diff.cjs');assert.equal(c.適用版本,'v0.86.0');assert.equal(d.適用版本,'v0.86.0');assert.equal(d.新版本,'v0.86.0');assert.equal(d.舊版本,'v0.86.0');assert.equal(d.舊成品SHA256,RD.HCH_OLD_SHA,'hotelchoice 舊的一邊不是 v0.86.0 只改文字的那一份');assert.equal(c.舊成品.sha256,RD.HCH_OLD_SHA,'hotelchoice 舊成品的紀錄不是 v0.86.0 只改文字的那一份');assert.notEqual(d.新成品SHA256,d.舊成品SHA256)}
+ // v0.87.1（主人 2026-12-11）：PR 3 比照再用一次，改成查 tools/replay-diff.cjs 的 HCH_PAIRS：每一組版本只能有一段，各自綁定版本與舊成品的 SHA-256；v0.86.0 那一組的數值與檢查不變
+ const hch=chain.filter(c=>c.種類==='hotelchoice');const hchSeen=new Set();
+ for(const c of hch){const d=rdRepo(c.差異);const RD=require('../../tools/replay-diff.cjs');const p=RD.HCH_PAIRS.find(x=>'v'+x.新===c.適用版本);
+  assert.ok(p,'hotelchoice 的適用版本 '+c.適用版本+' 不在 HCH_PAIRS（'+RD.HCH_PAIRS.map(x=>'v'+x.新).join('、')+'）');
+  assert.ok(!hchSeen.has(c.適用版本),'hotelchoice 只能用一次（同一組版本 '+c.適用版本+'）');hchSeen.add(c.適用版本);
+  if(c.適用版本==='v0.86.0'){assert.equal(p.舊成品SHA256,RD.HCH_OLD_SHA);assert.equal(p.舊,'0.86.0')}
+  assert.equal(d.適用版本,c.適用版本);assert.equal(d.新版本,'v'+p.新);assert.equal(d.舊版本,'v'+p.舊);assert.equal(d.舊成品SHA256,p.舊成品SHA256,'hotelchoice 舊的一邊不是 v'+p.舊+' 只改文字的那一份');assert.equal(c.舊成品.sha256,p.舊成品SHA256,'hotelchoice 舊成品的紀錄不是 v'+p.舊+' 只改文字的那一份');assert.notEqual(d.新成品SHA256,d.舊成品SHA256)}
  // hoteltext（旅館文字改寫 T-021 三個 PR 共用，主人 2026-12-10 選 A）：每一段都要綁 tools/replay-diff.cjs HT_PAIRS 列的一組版本、範圍一致，同一組版本只能用一次
  const HTP=HT_PAIRS(),htSeen=new Set();
  for(const c of chain.filter(c=>c.種類==='hoteltext')){const d=rdRepo(c.差異);const p=HTP.find(x=>'v'+x.新===c.適用版本);
@@ -162,10 +167,12 @@ function segment(c,J=J0,H=H0){
    // v0.86.0 旅館文字改寫 PR 2 加選項（主人 2026-12-10 選 A）：兩邊都是 v0.86.0，舊的一邊綁「只改文字的那一份」的 SHA-256；
    // 白名單＝這次新增的 9 個選項代號（tools/replay-diff.cjs 的 HCH_IDS），差異檔列的必須完全一致。
    const RD=require('../../tools/replay-diff.cjs');
-   assert.equal(c.適用版本,'v0.86.0');assert.equal(d.適用版本,'v0.86.0');assert.equal(d.舊版本,'v0.86.0');assert.equal(d.新版本,'v0.86.0');
-   assert.deepEqual(d.允許的選項代號,RD.HCH_IDS,'允許的選項代號和 HCH_IDS 對不上');
+   const hp=RD.HCH_PAIRS.find(x=>'v'+x.新===c.適用版本);assert.ok(hp,'hotelchoice 的適用版本不在 HCH_PAIRS');
+   assert.equal(d.適用版本,c.適用版本);assert.equal(d.舊版本,'v'+hp.舊);assert.equal(d.新版本,'v'+hp.新);
+   if(c.適用版本==='v0.86.0')assert.deepEqual(hp.代號,RD.HCH_IDS);
+   assert.deepEqual(d.允許的選項代號,hp.代號,'允許的選項代號和 HCH_IDS 對不上');
    for(const [p,hash] of [[c.舊成品,d.舊成品SHA256],[c.新成品,d.新成品SHA256]])assert.equal(H(p),hash);
-   assert.equal(d.舊成品SHA256,RD.HCH_OLD_SHA,'舊的一邊不是 v0.86.0 只改文字的那一份');
+   assert.equal(d.舊成品SHA256,hp.舊成品SHA256,'舊的一邊不是 v'+hp.舊+' 只改文字的那一份');
    const WL=new Set(d.允許的選項代號);
    const k=r.分歧?r.分歧.步:o.steps.length;
    assert.equal(r.相同步數+r.白名單步驟.length,k,'第 '+r.id+' 組在第一個動作不同的步驟之前的步數對不上');
