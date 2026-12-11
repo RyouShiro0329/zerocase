@@ -98,3 +98,61 @@ function maggieMigrate(g){const mx=WEAP.knuckles.dur;
     for(const x of p.gear||[])if(x&&x.id==='knuckles'&&x.dur!=null&&x.dur>mx)x.dur=mx;
   }
   for(const q of g.ground||[])if(q&&q.g&&q.g.id==='knuckles'&&q.g.dur!=null&&q.g.dur>mx)q.g.dur=mx}
+/* ---- 趁勝追擊的連打演出（主人 2026-12-11 定案，見 docs/DESIGN.md「趁勝追擊的連打節奏」）----
+   四下的骰子在 attackCore 一次擲完，這裡只管播放：每一下固定隔 FLURRY.beat 毫秒出拳，命中、沒中都一樣；
+   左拳（原圖）、右拳（左右鏡射）交替；沒中只播揮拳弧線（鈍擊圖前 4 格）往前帶過去淡出，不播撞擊、敵人卡不晃，配原本的揮空聲。
+   命中的拳擊聲、圖、血條更新時間點沿用鈍擊特效（BLUNT_TIMING.impact）。前一拳的碎散還沒播完就出下一拳，所以同時畫好幾個。
+   連線：房主每一下送一個 flurry 事件；隊友收到第一下後延後 FLURRY.buffer 毫秒起拍，之後照自己的時鐘每 beat 毫秒播一下，網路快慢不影響間隔。
+   這裡不擲骰、不用亂數、不改任何數值。 */
+const FLURRY={beat:320,get impact(){return BLUNT_TIMING.impact},whiff:300,swing:135,missAt:100,buffer:120,fx:[],raf:0,seq:null,rseq:null};
+/* 進戰鬥就把鈍擊特效圖載好（隊伍裡有人帶冠軍指虎時）：單人原本就會等它，連線的房主和隊友原本不會先載，第一次用招可能多等 */
+function flurryPreload(){const F=G&&G.fight;if(!F||typeof Image!=='function')return;const key=F.musicId||F;if(FLURRY.pre===key)return;/* 同一場戰鬥只叫一次（隊友端每次收到狀態都會進來） */
+  if((G.players||[]).some(p=>(p.gear||[]).some(x=>x&&x.id==='knuckles'))){FLURRY.pre=key;loadBluntVfx().catch(()=>{})}}
+function flurryBegin(n){FLURRY.seq={t0:0,n,end:0,live:1,battle:G.fight};if(typeof Image==='function')loadBluntVfx().catch(()=>{});return 1}
+/* 連打播放中：打死敵人不停下來等倒地演出，剩下的拳照拍子補在牠身上（kill 用） */
+function flurryLive(){const Q=FLURRY.seq;return !!(Q&&Q.live&&G&&G.fight===Q.battle)}
+/* 隊友端連打播放中：文字不等逐字顯示，免得拖慢下一拳（pump 用） */
+function flurryRemoteLive(){const Q=FLURRY.rseq;return !!(Q&&performance.now()<Q.t0+Q.n*Q.beat+FLURRY.impact)}
+function flurryClear(){document.querySelectorAll('#foes .zc-flurry-fx').forEach(e=>e.remove());document.querySelectorAll('#foes .foe.zc-blunt-react').forEach(e=>{e.classList.remove('zc-blunt-react');e.style.removeProperty('--zc-blunt-x')})}
+/* 畫一拳：ms 是這一拳開始後過了幾毫秒；回傳敵人卡要晃的位移 */
+function flurryDraw(ctx,fx,ms,cx,cy,k,w,reduced){const S=BLUNT_SHEET,dir=fx.right?-1:1;let f,a=1,dx=0,dy=0,shake=0;
+  if(fx.hit){f=reduced?5:bluntFrame(ms);if(reduced)a=Math.min(1,ms/120)*Math.max(0,1-ms/BLUNT_TIMING.total);else{const h=ms-FLURRY.impact;if(h>=0)shake=dir*Math.sin(h*.1)*Math.exp(-h/65)*Math.min(5,w*.025)}}
+  else{const q=Math.max(0,(ms-FLURRY.swing)/(FLURRY.whiff-FLURRY.swing));f=reduced?3:Math.min(3,bluntFrame(ms));a=reduced?Math.max(0,1-ms/FLURRY.whiff):1-q;dx=(.5+q*.5)*S.cw*.16*k;dy=-(.5+q*.5)*S.ch*.1*k}
+  if(f>=0&&a>0){ctx.save();ctx.globalAlpha=a;ctx.translate(cx,cy);ctx.scale(dir,1);ctx.drawImage(BLUNT_VFX.image,f%4*S.cw,Math.floor(f/4)*S.ch,S.cw,S.ch,dx-S.hx*k,dy-S.hy*k,S.cw*k,S.ch*k);ctx.restore()}
+  return shake}
+function flurryRender(){FLURRY.raf=0;const now=performance.now();
+  FLURRY.fx=FLURRY.fx.filter(x=>now-x.t<(x.hit?BLUNT_TIMING.total:FLURRY.whiff)&&!document.hidden&&G&&!G.over&&G.rid===x.rid&&G.fight&&G.fight.musicId===x.mid);
+  if(!FLURRY.fx.length||!BLUNT_VFX.image){flurryClear();if(FLURRY.fx.length)FLURRY.raf=requestAnimationFrame(flurryRender);return}
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  for(const id of new Set(FLURRY.fx.map(x=>x.id))){const card=document.querySelector('#foes .foe[data-id="'+id+'"]');if(!card)continue;
+    let canvas=card.querySelector('.zc-flurry-fx');if(!canvas){canvas=document.createElement('canvas');canvas.className='zc-flurry-fx';canvas.setAttribute('aria-hidden','true');card.appendChild(canvas)}
+    const w=card.clientWidth,h=card.clientHeight,d=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);
+    const ctx=canvas.getContext('2d');if(!ctx)continue;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+    const fin=card.querySelector('.fin'),hp=card.querySelector('.fhp .hpb');
+    let cx=w*.6,cy=h*.35;if(hp){cx=hp.offsetWidth/2;cy=hp.offsetHeight/2;for(let e=hp;e&&e!==card;e=e.offsetParent){cx+=e.offsetLeft;cy+=e.offsetTop}}
+    if(fin){ctx.beginPath();ctx.rect(fin.offsetLeft,0,fin.clientWidth,h);ctx.clip()}
+    const k=Math.min(w*.73,h*2.15)/432;let shake=0;
+    for(const fx of FLURRY.fx)if(fx.id===id)shake+=flurryDraw(ctx,fx,now-fx.t,cx,cy,k,w,reduced);
+    if(!reduced){card.classList.add('zc-blunt-react');card.style.setProperty('--zc-blunt-x',shake+'px')}}
+  FLURRY.raf=requestAnimationFrame(flurryRender)}
+/* 播一下。d={id 敵人,s 第幾下(0 起),hit,n 總下數,beat,state}；等到這一下的撞擊點（更新血條、跳「未命中」）才回來 */
+async function playFlurryBeat(d,remote=false,seq=0){
+  if(!d||!G||!d.state||G.rid!==d.state.rid||G.node!==d.state.node||G.clock!==d.state.clock||!G.fight||remote&&(!Number.isSafeInteger(seq)||seq<=SLASH_VFX.stateSeq))return;
+  const battle=G.fight,mid=battle.musicId,valid=()=>G&&!G.over&&G.rid===d.state.rid&&G.node===d.state.node&&G.fight&&(remote?G.fight.musicId===mid:G.fight===battle);
+  const impact=()=>{if(!valid())return;if(remote){if(seq<=SLASH_VFX.stateSeq)return;SLASH_VFX.stateSeq=seq;setG(d.state)}else{push();draw()}};
+  const quick=()=>{d.hit?sfx('fist',.9,900):sfx('miss');impact()};
+  if(typeof requestAnimationFrame!=='function'||document.hidden){quick();return}/* 沒有畫面（背景分頁、測試環境）：只播聲音、更新狀態，不等 */
+  const now=()=>performance.now(),beat=remote?Math.max(120,Math.min(600,Number(d.beat)||FLURRY.beat)):FLURRY.beat;let Q;
+  if(remote){Q=FLURRY.rseq;if(!Q||Q.mid!==mid||d.s===0||now()>Q.t0+(d.s+1)*Q.beat+1000)Q=FLURRY.rseq={t0:now()+FLURRY.buffer-d.s*beat,n:d.n||4,beat,mid}}
+  else{Q=FLURRY.seq;if(!Q||Q.battle!==battle)Q=FLURRY.seq={t0:0,n:d.n||4,end:0,live:1,battle};if(!Q.t0)Q.t0=now()-d.s*beat}
+  const start=Q.t0+d.s*beat,late=now()-start;
+  if(FAST&&late>beat){quick();return}/* 隊友端事件積太多、已經落後一拍以上：直接補上 */
+  if(late<0)await wait(-late);
+  if(!valid())return;
+  const fx={id:d.id,hit:!!d.hit,right:d.s%2,t:now(),rid:G.rid,mid};FLURRY.fx.push(fx);Q.end=fx.t+(fx.hit?BLUNT_TIMING.total:FLURRY.whiff);
+  if(fx.hit)sfx('fist',.9,900);else ZC_ASSET_LOADER.later(()=>sfx('miss'),FLURRY.missAt);
+  if(!FLURRY.raf)FLURRY.raf=requestAnimationFrame(flurryRender);
+  await wait(Math.max(0,FLURRY.impact-(now()-fx.t)));impact()}
+async function flurryBeat(f,s,hit){const Q=FLURRY.seq,d={id:f.id,s,hit:hit?1:0,n:Q?Q.n:4,beat:FLURRY.beat,state:snap()};E('flurry',d);await playFlurryBeat(d)}
+/* 整招收尾：等最後一拳的圖播完 */
+async function flurryEnd(){const Q=FLURRY.seq;if(!Q)return;Q.live=0;if(typeof requestAnimationFrame==='function'&&!document.hidden){const rest=Q.end-performance.now();if(rest>0)await wait(rest)}if(FLURRY.seq===Q)FLURRY.seq=null}

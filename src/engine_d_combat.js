@@ -177,7 +177,7 @@ async function startFight(spec){
   for(const p of G.players){if(!teamHere(p))continue;p.combo=0;p.counter=0;p.rhy=0;p.rhyKey=null;p.rhyAcc=null;p.rbSnap=null;p.cFist=0;p.brace=0;p.actUsed=0;p.defPen=0;p.aimed=0;p.stance=null;p.held=0;if(!p.evacWounds){p.dazed=0;p.humus=0}p.calmUsed=0;p.skUsed={};p.tlUsed={};p.covering=0;p.grit=0;p.reflexUsed=0;p.fastCockUsed=0;p.gritWound=0;p.senseHit=0;p.guardCut=0;p.guardSelf=0;p.guardRip=0}
   for(const p of G.players)if(teamHere(p))darStart(p);
   G.fight={foes,musicStarted:!!G.pendingBurn,musicIntense:G.alarmFt===2,P:Math.max(1,P0),sl:{},hb:{},bg:{},noise:null,order:[],turn:0,round:1,arrows:{},opening:openMode,first:openMode==='first',cur:null,escaped:[],noflee:G.lv==='D',nocover:['D','R'].includes(G.lv),tUsed:{}};
-  if(!MP()&&typeof Image==='function')await zcAssetPrepareFight(foes);
+  if(!MP()&&typeof Image==='function')await zcAssetPrepareFight(foes);flurryPreload();
   G.phase='fight';const stgId=stgOpen('enc',G.fight.musicIntense?'intense':'battle',{mode:openMode,foes:foes.filter(f=>!lurkHid(f)).map(f=>({n:f.n,img:f.img||''}))},!G.pendingBurn);
   beginEncounterBgm();await flush();snd(encounterStep(foes));push();draw();
   if((LV[G.lv].fx||{}).fightAlarm)addAlarm(1,null);
@@ -458,6 +458,7 @@ async function attackCore(p,h,sk,ti,counter,csk){
         dice:preJ.map((x,i)=>dieOf(x.R,pm,x.tot,x.j==='crit'?'crit':x.j==='fumble'?'fumble':x.hit?'ok':'ng',jwJ(x),`第${i+1}${unit}`)),
         result:`<span class="${nH?'s':'f'}">${nH?`命中 ${nH}／${shots}${anyC?'・爆擊':''}`:'落空'}</span>`,cls:anyC?'crit':nH?'ok':'ng'});
       out(`擲骰｜${MP()?esc(p.name)+' ':''}${w.n}（${shots} ${word}） ${preJ.map((x,i)=>`第${i+1}${unit} d20(<b>${x.R.a}</b>)${pm>=0?'+':'−'}${Math.abs(pm)}＝<b>${x.tot}</b> <span class="${x.hit?'s':'f'}">${jwJ(x)}</span>`).join('；')}`,'roll',true)}}
+  const fl=sk==='m_flurry'&&preJ?flurryBegin(shots):0;
   for(let s=0;s<shots;s++){
     if(!locked&&(!t||t.dead||t.hp<=0))t=aliveF()[0];if(!t)break;
     if(w.kind==='gun'&&!g.mag){snd('dryfire',1,350);out('扳機扣下去，只剩空響。彈匣空了。','sys');break}
@@ -482,11 +483,12 @@ async function attackCore(p,h,sk,ti,counter,csk){
     else if(w.kind==='ranged'){takeI(p,w.ammo);if(isBow(w)){if(!anyH)await arrowAttack(t,w.ammo==='bolt'?'crossbow':'bow',false)}else snd('whoosh');
       if(w.cock){if(tr(p,'j_veteran')&&!p.fastCockUsed){p.fastCockUsed=1;g.cocked=1;out(`${nm(p)}順著後座力一拉，俐落地把下一支弩箭扣回弦上。`,'good',true)}else g.cocked=0}}
     else if(w.kind==='spray'){g.dur--;snd('mimpact',.6,900)}
+    if(fl&&!anyH)await flurryBeat(t,s,0);
     if(fum&&!anyH){
       if(w.kind==='gun'){if(!w.nojam&&!(p.jamGuard>0)&&!(tr(p,'gunner')&&RNG()<.5)){g.jam=1;out('槍響之後，滑套卡在半途。卡彈了。','dmg')}else out('擊錘落下，只聽到一聲空響。是啞彈。','sys')}
       else if(melee&&g&&!w.bash&&RNG()<.3){const far=RNG()<.4;g.drop=far?'far':'feet';if(p.hand.R===g.u)p.hand.R=null;if(p.hand.L===g.u)p.hand.L=null;snd('fumble');
         out(far?`${nm(p)}的${w.n}脫手飛了出去，撞在走廊另一頭。只能等打完再去撿。`:`${nm(p)}的${w.n}從${h==='L'?'左手':'右手'}滑了出去，掉在腳邊。`,'dmg')}
-      else{if(!isBow(w))snd('miss');out('揮空了，整個人被自己的力道帶得失去平衡。','sys')}
+      else{if(!isBow(w)&&!fl)snd('miss');out('揮空了，整個人被自己的力道帶得失去平衡。','sys')}
       if(g&&g.dur!=null&&melee)g.dur-=csk==='j_cleave'?(s===0?1:0):2;
     }else{
       let anyHit=false;
@@ -505,7 +507,7 @@ async function attackCore(p,h,sk,ti,counter,csk){
         const TX=lethal?(humK?KBTXT:KILLTXT):HITTXT;
         out(headHit?`子彈正中${x.n}的額頭。`:pick(TX[wdt[0]]||TX.blunt)+(crit?'抓準了破綻，這一下特別重。':''),'');
         const dd=applyDmg(x,d,wdt,p,false,igRes);if(dd>0)rhyDealt++;
-        if(isBow(w))await arrowAttack(x,w.ammo==='bolt'?'crossbow':'bow');else if(x.lastDt==='blunt')await bluntAttack(x);else if(useGunVfx)await gunAttack(x,w,{id:g.id,head:headHit,shot:s,shots});else if(melee){if(x.lastDt==='slash')await slashAttack(x);else if(x.lastDt==='pierce')await pierceAttack(x);else snd('knife',.9,900)}
+        if(isBow(w))await arrowAttack(x,w.ammo==='bolt'?'crossbow':'bow');else if(x.lastDt==='blunt')await(fl?flurryBeat(x,s,1):bluntAttack(x));else if(useGunVfx)await gunAttack(x,w,{id:g.id,head:headHit,shot:s,shots});else if(melee){if(x.lastDt==='slash')await slashAttack(x);else if(x.lastDt==='pierce')await pierceAttack(x);else snd('knife',.9,900)}
         if(melee&&FT(x).human){x.contact=1;if(x.type==='oldhunter')x.hcov=0;if(x.charge&&['collector','oldhunter','quickdraw','arsonist'].includes(x.type)){x.charge=null;out(x.type==='arsonist'?`${x.n}被貼身打中，點著的瓶子摔在地上燒成一灘，這一瓶廢了。`:`${x.n}被貼身打中，瞄準被打斷了。`,'good',true)}}
         if(sk==='scatter'){const o=aliveF().find(y=>y!==x);if(o){applyDmg(o,Math.ceil(d/2),wdt,p,true);out(`散開的彈丸也打中了${o.n}。`,'good',true);if(o.hp<=0)await kill(o,p)}}
         if(sk==='pierce'&&(w.kind==='gun'||w.kind==='ranged')){const o=aliveF().find(y=>y!==x);if(o){applyDmg(o,d,wdt,p,true,true);out(`貫穿過去，連後面的${o.n}也一起打中。`,'good',true);if(isBow(w))await arrowAttack(o,w.ammo==='bolt'?'crossbow':'bow',true,true);if(o.hp<=0)await kill(o,p)}}
@@ -531,7 +533,7 @@ async function attackCore(p,h,sk,ti,counter,csk){
         if(x.hp<=0)await kill(x,p,melee);if(x.hp<=0&&sk==='dbite')darBite(p);
       }
       if(anyHit){if(sk==='cleave'||sk==='swing')p.defPen=2}
-      else{if(w.kind!=='gun'&&!isBow(w))snd('miss');out(w.kind==='gun'?'子彈擦過牠的耳邊，打進後面的牆裡。':w.kind==='ranged'?'射偏了，釘在牆上。':'牠偏了一下頭，打了個空。','sys')}
+      else{if(w.kind!=='gun'&&!isBow(w)&&!fl)snd('miss');out(w.kind==='gun'?'子彈擦過牠的耳邊，打進後面的牆裡。':w.kind==='ranged'?'射偏了，釘在牆上。':'牠偏了一下頭，打了個空。','sys')}
       if(fum&&melee&&g&&!w.bash&&!g.drop&&RNG()<.3){const far=RNG()<.4;g.drop=far?'far':'feet';if(p.hand.R===g.u)p.hand.R=null;if(p.hand.L===g.u)p.hand.L=null;snd('fumble');
         out(far?`掃到一半，${nm(p)}的${w.n}脫手飛了出去，撞在走廊另一頭。只能等打完再去撿。`:`掃到一半，${nm(p)}的${w.n}從手裡滑了出去，掉在腳邊。`,'dmg')}
       if(g&&g.dur!=null&&melee&&!w.bash){const baseWear=csk==='j_cleave'?(s===0?1:0):(tr(p,'heavy')&&RNG()<.35?0:1);g.dur-=baseWear+(S&&S.dur||0)}
@@ -540,6 +542,7 @@ async function attackCore(p,h,sk,ti,counter,csk){
     if(g&&g.drop)break;
     push();draw();
   }
+  if(fl)await flurryEnd();
   if(rhyMelee&&rhyExec)rhyAcc(p,{exec:rhyExec,hit:rhyHit,dealt:rhyDealt,cost:S&&S.rhy?1:0,miss:S&&S.rhyMiss||1});
   if(rhyMelee&&rhyDealt>0&&!(S&&S.rhy))maggieSay(p,'atk');
   if(!p.dual){p.gritWound=0;await woundDeteriorate(p)}

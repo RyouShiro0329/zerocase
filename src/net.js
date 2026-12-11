@@ -174,12 +174,13 @@ async function pump(){qRun=true;
   while(Q.length){const o=Q.shift();FAST=Q.length>5?1:0;
     if(o.peer&&SLASH_VFX.peer!==o.peer){SLASH_VFX.peer=o.peer;SLASH_VFX.stateSeq=0}
     try{
-      if(o.t==='o'){L_out(o.d[0],o.d[1],o.d[2]);if(!FAST)await typing}
+      if(o.t==='o'){L_out(o.d[0],o.d[1],o.d[2]);if(!FAST&&!flurryRemoteLive())await typing}
       else if(o.t==='bgm'){if(G&&G.fight&&o.d.rid===G.rid&&o.d.id===G.fight.musicId){if(G.fight.musicIntense==null&&typeof o.d.intense==='boolean')G.fight.musicIntense=o.d.intense;G.fight.musicStarted=true;syncBgmState()}}
       else if(o.t==='d'){await showDice(o.d)}
       else if(o.t==='s'){if(o.d[3]&&o.d[3].arrow)await playArrowShot(o.d[3],true,o.seq);else{if(!ZC_ASSET_LOADER.allowReceived(o)){const s=o.assetScope;if(o.d[0]==='pumpstop'&&s&&G&&s.rid===G.rid&&s.node===G.node&&s.visit===(G.audioVisit||0))sfx('pumpstop',0);continue}const ms=sfx(o.d[0],o.d[1],o.d[2]||undefined);if(['bowhit','bowmiss','arrowhit','arrowmiss','xbowhit','xbowmiss'].includes(o.d[0]))await wait(ms||1500)}}
       else if(o.t==='slash'){await playSlashHit(o.d,true,o.seq)}
       else if(o.t==='blunt'){await playBluntHit(o.d,true,o.seq)}
+      else if(o.t==='flurry'){await playFlurryBeat(o.d,true,o.seq)}
       else if(o.t==='pierce'){await playPierceHit(o.d,true,o.seq)}
       else if(o.t==='gun'){await playGunShot(o.d,true,o.seq)}
       else if(o.t==='c'){await flush();await levelCard(o.d)}
@@ -197,7 +198,7 @@ async function pump(){qRun=true;
   }
   FAST=0;qRun=false}
 let cdAt=0;
-function setG(g){AUDIO_MOVING=false;const first=!G||G.rid!==g.rid;stgSyncIn(g);G=g;syncAmbience();cdAt=Date.now();if(first&&typeof showGame==='function')showGame();if(G.over)creditShards();draw()}
+function setG(g){AUDIO_MOVING=false;const first=!G||G.rid!==g.rid;stgSyncIn(g);G=g;syncAmbience();cdAt=Date.now();if(first&&typeof showGame==='function')showGame();if(G.over)creditShards();flurryPreload();draw()}
 function requestSync(){NET.needN++;setPres()}
 /* ================= v0.22.0 探索紀錄：只記錄隊伍已知資訊 ================= */
 // 每個地點畫面裡「移動」的選項（用選項代號 id；選項文字改了也不會失效）。註解是寫這份清單時的選項文字，只供閱讀。
