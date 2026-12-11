@@ -7,7 +7,7 @@
 | `PROPOSAL_HOTEL_COST.md` | 已定案、已實作（v0.84.0；定案內容以 `docs/DESIGN.md`「旅館每個選擇都有代價」為準） |
 | `PROPOSAL_UI_LAYOUT.md` | 已定案、已實作（v0.83.0；定案內容以 `docs/DESIGN.md`「三欄介面」為準） |
 | `PROPOSAL_INSTALL_APP.md` | 定案、還沒做（加入主畫面、全螢幕按鈕、強制載完素材） |
-| `PROPOSAL_HOTEL_TEXT.md` | 進行中（HANDOFF T-021：PR 1 三樓、PR 2 二樓＋一樓已做；PR 3 地下＋捷徑還沒做） |
+| `PROPOSAL_HOTEL_TEXT.md` | 已做完（T-021：PR 1 三樓 v0.85.0、PR 2 二樓＋一樓 v0.86.1、PR 3 地下＋捷徑 v0.87.1）；定案在 `docs/DESIGN.md`「旅館文字」 |
 | `PROPOSAL_CORE_DIRECTION.md` | 討論中、未定案（HANDOFF D-007） |
 | `REVIEW_CORE_GAMEPLAY.md` | 討論中、未定案（核心玩法審查報告） |
 | `PROPOSAL_EXPEDITION.md` | 討論中、未定案（出門搜刮與城市循環） |
