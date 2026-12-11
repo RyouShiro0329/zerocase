@@ -30,11 +30,13 @@ test('地下、電梯井、消防梯、頂樓與 AT3：每張卡本文 100 字�
  for(const fl of [{},{roofjam:1}]){g.run(`G.flags=${JSON.stringify(fl)}`);const n=L(g.run('N.R4.t'));assert.ok(n>=100&&n<=160,'R4 本文 '+n+' 字')}
 });
 
-test('感染者寫「它」：捷徑檔沒有「牠」；地下檔只剩 P4.3 的選項文字（改了會讓重播的動作、圖鑑標籤、紀錄三處不同，主人 2026-12-11 決定先不改，HANDOFF 有待辦）',()=>{
+// v0.87.3（T-024 第二段，主人 2026-12-11 定案）：圖鑑改成只記選項代號之後，P4.3 的選項文字照原本的計畫改成「它們」，地下檔也沒有「牠」了。
+//   原本這一項鎖的是「地下檔只剩 P4.3 一處『牠』、文字維持『丟東西引開牠們』」（PR 3 時改不了，HANDOFF T-024）；現在改成鎖新文字，其餘檢查不變。
+test('感染者寫「它」：捷徑檔、地下檔都沒有「牠」；P4.3 的選項文字是「丟東西引開它們」',()=>{
  const rd=f=>fs.readFileSync(path.join(__dirname,'../src',f),'utf8');
  assert.equal((rd('story_hotel_shaft_roof.js').match(/牠/g)||[]).length,0);
- const b1=rd('story_hotel_b1.js');assert.equal((b1.match(/牠/g)||[]).length,1);assert.ok(b1.includes("l:'丟東西引開牠們'"));
- const g=setup();assert.equal(g.run(`N.P4.c.find(c=>c.id==='P4.3').l`),'丟東西引開牠們');
+ const b1=rd('story_hotel_b1.js');assert.equal((b1.match(/牠/g)||[]).length,0);assert.ok(b1.includes("l:'丟東西引開它們'"));
+ const g=setup();assert.equal(g.run(`N.P4.c.find(c=>c.id==='P4.3').l`),'丟東西引開它們');
 });
 
 test('L2 頂樓機房裡是 AT3 那七個人；L3 旅館是三層樓加頂樓；L6 停電中沒有通風扇',()=>{
