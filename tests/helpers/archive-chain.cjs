@@ -56,7 +56,15 @@ function structure(ch){
  const HTP=HT_PAIRS(),htSeen=new Set();
  for(const c of chain.filter(c=>c.種類==='hoteltext')){const d=rdRepo(c.差異);const p=HTP.find(x=>'v'+x.新===c.適用版本);
   assert.ok(p,'hoteltext 的適用版本 '+c.適用版本+' 不在 HT_PAIRS');assert.ok(!htSeen.has(c.適用版本),'hoteltext 同一組版本只能用一次（'+c.適用版本+'）');htSeen.add(c.適用版本);
-  assert.equal(d.適用版本,c.適用版本);assert.equal(d.新版本,'v'+p.新);assert.equal(d.舊版本,'v'+p.舊);assert.deepEqual(d.範圍,{層:p.層,結局:p.結局,探索:p.探索})}
+  assert.equal(d.適用版本,c.適用版本);assert.equal(d.新版本,'v'+p.新);assert.equal(d.舊版本,'v'+p.舊);assert.deepEqual(d.範圍,{層:p.層,結局:p.結局,探索:p.探索});
+  // v0.87.3（T-024 第二段，主人 2026-12-11 核准）：有「動作欄」規則的那一組，舊成品的紀錄必須就是規則綁的那一份；沒有規則的組，差異檔不准帶動作欄白名單
+  if(p.動作欄){assert.equal(c.舊成品.sha256,p.動作欄.舊成品SHA256,'hoteltext '+c.適用版本+' 舊成品的紀錄不是「動作欄」規則綁的那一份');assert.equal(d.舊成品SHA256,p.動作欄.舊成品SHA256);assert.deepEqual(d.動作欄白名單,{路徑:p.動作欄.路徑,舊:p.動作欄.舊,新:p.動作欄.新},'hoteltext '+c.適用版本+' 的動作欄白名單和 HT_PAIRS 不一致')}
+  else assert.ok(!('動作欄白名單' in d),'hoteltext '+c.適用版本+' 沒有「動作欄」規則，差異檔不能帶動作欄白名單')}
+ // codex-ch 只適用 v0.87.2（T-024 第一段，主人 2026-12-11 定案：圖鑑只記選項代號）：全部只能有一段，綁定版本與舊成品的 SHA-256，以後不能沿用
+ const cxc=chain.filter(c=>c.種類==='codex-ch');assert.ok(cxc.length<=1,'codex-ch 只能用一次（v0.87.2）');
+ for(const c of cxc){const d=rdRepo(c.差異);const RD=require('../../tools/replay-diff.cjs');
+  assert.equal(c.適用版本,'v'+RD.CXC_NEW);assert.equal(c.適用版本,'v0.87.2');assert.equal(d.適用版本,'v0.87.2');assert.equal(d.新版本,'v0.87.2');assert.equal(d.舊版本,'v0.87.1');
+  assert.equal(d.舊成品SHA256,RD.CXC_OLD_SHA,'codex-ch 舊的一邊不是 v0.87.1 的成品');assert.equal(c.舊成品.sha256,RD.CXC_OLD_SHA,'codex-ch 舊成品的紀錄不是 v0.87.1 的成品');assert.notEqual(d.新成品SHA256,d.舊成品SHA256)}
  // 最後一段的新基準就是現在用的 replay.json
  assert.equal(chain.at(-1).新基準,'replay.json');
  // drop-field 那一段：差異說明允許拿掉的欄位就是 chain.json 列的
@@ -200,9 +208,31 @@ function segment(c,J=J0,H=H0){
    assert.deepEqual(r.差異步驟.map(s=>s.步),diffSteps(o.steps,n.steps),'第 '+r.id+' 組差異檔列的步驟和基準實際不同的步驟不一致');
    for(const s of r.差異步驟){
     assert.ok(s.一致&&s.刪除前雜湊===o.steps[s.步]&&s.刪除後雜湊===n.steps[s.步],'第 '+r.id+' 組第 '+s.步+' 步不是只差在旅館文字');
-    const u=s.套用;assert.ok(u&&Array.isArray(u.文字)&&Array.isArray(u.選項文字)&&(u.文字.length||u.選項文字.length),'第 '+r.id+' 組第 '+s.步+' 步沒有套用任何白名單');
-    assert.deepEqual(Object.keys(u).sort(),['文字','選項文字'].sort());
-    assert.ok([...u.文字,...u.選項文字].every(x=>WL.has(x)),'第 '+r.id+' 組第 '+s.步+' 步套用了白名單以外的文字')}
+    const u=s.套用;const ua=u&&u.動作欄與選擇紀錄;
+    assert.ok(u&&Array.isArray(u.文字)&&Array.isArray(u.選項文字)&&(u.文字.length||u.選項文字.length||ua!==undefined),'第 '+r.id+' 組第 '+s.步+' 步沒有套用任何白名單');
+    // v0.87.3：只有 HT_PAIRS 那一組有「動作欄」規則時才准多這個欄位，而且只能是規則綁的那一條路徑
+    if(ua!==undefined){assert.ok(p.動作欄,'第 '+r.id+' 組第 '+s.步+' 步套用了動作欄規則，但這一組版本沒有這條規則');assert.deepEqual(ua,[p.動作欄.路徑],'第 '+r.id+' 組第 '+s.步+' 步動作欄規則套用了白名單以外的文字')}
+    assert.deepEqual(Object.keys(u).sort(),(ua!==undefined?['文字','選項文字','動作欄與選擇紀錄']:['文字','選項文字']).sort());
+    assert.ok([...u.文字,...u.選項文字,...(ua||[])].every(x=>WL.has(x)),'第 '+r.id+' 組第 '+s.步+' 步套用了白名單以外的文字')}
+   if(p.動作欄){assert.deepEqual(d.動作欄白名單,{路徑:p.動作欄.路徑,舊:p.動作欄.舊,新:p.動作欄.新},'動作欄白名單和 HT_PAIRS 不一致');assert.equal(d.舊成品SHA256,p.動作欄.舊成品SHA256,'舊的一邊不是「動作欄」規則綁的那一份成品');assert.ok(WL.has(p.動作欄.路徑),'動作欄白名單那一條不在文字白名單裡')}
+   else assert.ok(!('動作欄白名單' in d),'這一組版本沒有「動作欄」規則');
+   continue}
+  if(kind==='codex-ch'){
+   // v0.87.2 圖鑑只記選項代號（T-024 第一段，主人 2026-12-11 定案）：舊 v0.87.1（綁成品 SHA-256）、新 v0.87.2；只換表示法、沒有放行：
+   // 步數相同；不同的步驟每一步都是「圖鑑版本 3→4、label 換成 ch 之後雜湊完全相同」（一致）；差異檔列的步驟＝兩份基準實際不同的步驟。
+   const RD=require('../../tools/replay-diff.cjs');
+   assert.equal(c.適用版本,'v0.87.2');assert.equal(d.適用版本,'v0.87.2');assert.equal(d.舊版本,'v0.87.1');assert.equal(d.新版本,'v0.87.2');assert.deepEqual(d.圖鑑版本,[3,4]);
+   for(const [q,hash] of [[c.舊成品,d.舊成品SHA256],[c.新成品,d.新成品SHA256]])assert.equal(H(q),hash);
+   assert.equal(d.舊成品SHA256,RD.CXC_OLD_SHA,'舊的一邊不是 v0.87.1 的成品');
+   assert.equal(o.steps.length,n.steps.length,'第 '+r.id+' 組步數不同（只換表示法不會改變步數）');assert.deepEqual(r.步數,[o.steps.length,n.steps.length]);
+   assert.equal(r.相同步數+r.差異步驟.length,o.steps.length,'第 '+r.id+' 組步數對不上');
+   assert.deepEqual(r.差異步驟.map(s=>s.步),diffSteps(o.steps,n.steps),'第 '+r.id+' 組差異檔列的步驟和基準實際不同的步驟不一致');
+   for(const s of r.差異步驟){assert.equal(s.一致,true,'第 '+r.id+' 組第 '+s.步+' 步換成代號後仍不同');
+    assert.ok(Number.isInteger(s.換成代號)&&s.換成代號>=0,'第 '+r.id+' 組第 '+s.步+' 步「換成代號」不是條數');
+    assert.deepEqual(Object.keys(s).sort(),['一致','換成代號','步'].sort(),'第 '+r.id+' 組第 '+s.步+' 步有別的欄位（codex-ch 沒有任何放行）')}
+   // 有換過代號的組一定列得出換了哪些路線，每一條都是「路口→去向 代號「文字」」
+   const any=r.差異步驟.some(s=>s.換成代號>0);assert.ok(Array.isArray(r.換過的路線)&&(r.換過的路線.length>0)===any,'第 '+r.id+' 組「換過的路線」和步驟對不上');
+   assert.ok(r.換過的路線.every(x=>/^\S+→\S+ \S+「.+」/.test(x)),'第 '+r.id+' 組「換過的路線」格式不對');
    continue}
   if(kind==='combat-rule'){
    // v0.76.0 骰子與連擊規則：相同、只差負血量（換回 0 後等於舊的那一步），第一個實質差異的那一步新版實際觸發第 2、3、4 條

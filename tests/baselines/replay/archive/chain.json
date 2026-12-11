@@ -16,7 +16,9 @@
   "v0.86.0-text/index.html",
   "v0.86.0/index.html",
   "v0.87.0-text/index.html",
-  "v0.87.1/index.html"
+  "v0.87.1/index.html",
+  "v0.87.2/index.html",
+  "v0.87.3/index.html"
  ],
  "紀錄": [
   {
@@ -513,7 +515,12 @@
     "路徑": "tests/baselines/replay/archive/v0.87.1-hotelchoice-diff.json",
     "sha256": "dbc01e7931012e76943ee61fa1b73f321d2b8b772a9cccb27ffd5eaac32a289f"
    },
-   "新基準": "replay.json",
+   "新基準": {
+    "名稱": "v0.87.1/replay.json",
+    "commit": "8a606f0e5b4dfb218512686be7f2751cedc2bf09",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "4a70b2ca7ce0b9aedadc54858daa30c3ce2c43e8afe5a0cb6f5cf27912c1d547"
+   },
    "舊成品": {
     "名稱": "v0.87.0-text/index.html",
     "commit": "944b15054c2913c1ce94070d99fd374d895a2ad4",
@@ -525,6 +532,73 @@
     "commit": "e80123fc8a648492df38f147f40d43bcbfcab6ef",
     "路徑": "index.html",
     "sha256": "8682d420dfae86998152e8b5882db2b934ab1d6e4dbd4aa7b6c727965b4012b8"
+   }
+  },
+  {
+   "原因": "v0.87.2～v0.87.3 T-024 圖鑑只記選項代號＋D-008 選 A（主人 2026-12-11 定案，三個決定都選 A；做法見 docs/BASELINES.md 第十二節）。v0.87.2 沒有單獨上線，是同一個 PR 的中間版本。第一段（只改存檔格式，commit 7ecda24）：圖鑑未探索的出口原本把選項文字抄進存檔（G.codex.places[去向].label），改成只記選項代號（ch），顯示時才查文字；圖鑑存檔第 3 版→第 4 版。劇情內容一個字都沒動（內容快照零差異）。v0.87.1 對 v0.87.2 各跑一次 30 組重播（tools/replay-diff.cjs --kind codex-ch，只適用這一版、舊的一邊綁 v0.87.1 成品的 SHA-256）：30 組 7,712 步每一步都不同（圖鑑版本號就不同），把舊紀錄的版本 3 換成 4、每個 label 照舊成品的路線表換成代號之後，每一步的雜湊完全等於新紀錄；沒有任何放行。同文字的兩個選項只有街區「到北口檢查站」（Z0.8／Z0.9），照舊紀錄那一步的畫面或旗標判定。函式效果基準沒有變。差異完整版與新基準放在本 PR 較早的 commit。",
+   "種類": "codex-ch",
+   "適用版本": "v0.87.2",
+   "舊基準": {
+    "名稱": "v0.87.1/replay.json",
+    "commit": "8a606f0e5b4dfb218512686be7f2751cedc2bf09",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "4a70b2ca7ce0b9aedadc54858daa30c3ce2c43e8afe5a0cb6f5cf27912c1d547"
+   },
+   "差異": "archive/v0.87.2-codex-ch-diff.json",
+   "差異完整版": {
+    "名稱": "完整版/v0.87.2-codex-ch-diff.json",
+    "commit": "23cf2f923aa92d37279c0796576dc7ba43854fd8",
+    "路徑": "tests/baselines/replay/archive/v0.87.2-codex-ch-diff.json",
+    "sha256": "6ef0c8133704f07b800c56c14c70f1e7c3d653982e947207a25312cb9eb64cf1"
+   },
+   "新基準": {
+    "名稱": "v0.87.2/replay.json",
+    "commit": "23cf2f923aa92d37279c0796576dc7ba43854fd8",
+    "路徑": "tests/baselines/replay/archive/v0.87.2-replay.json",
+    "sha256": "4406fd67e99f71ee7aa5e091a051d09d9e2c081eb10e70aa64bf17da7502dd3d"
+   },
+   "舊成品": {
+    "名稱": "v0.87.1/index.html",
+    "commit": "e80123fc8a648492df38f147f40d43bcbfcab6ef",
+    "路徑": "index.html",
+    "sha256": "8682d420dfae86998152e8b5882db2b934ab1d6e4dbd4aa7b6c727965b4012b8"
+   },
+   "新成品": {
+    "名稱": "v0.87.2/index.html",
+    "commit": "7ecda2483ae37f762f482a1aec2f982e317ae8c3",
+    "路徑": "index.html",
+    "sha256": "eecd7b1cc9ef4146233efc11f6512da2ca474ff845e2b0a544e647a1c5d50bc3"
+   }
+  },
+  {
+   "原因": "v0.87.2～v0.87.3 T-024 圖鑑只記選項代號＋D-008 選 A（主人 2026-12-11 定案；做法見 docs/BASELINES.md 第十二節）。第二段（只改文字，v0.87.3，commit 51f7ee9）：停車場 P4.3 的選項文字「丟東西引開牠們」→「丟東西引開它們」（PR 3 改不了的那一句）；電梯井底 C4.0 的徵兆提示改成停電中的說法（D-008 選 A，貨梯另議）。v0.87.2 對 v0.87.3 各跑一次 30 組重播（tools/replay-diff.cjs --kind hoteltext，HT_PAIRS 第五組，層 G、C）：文字白名單 2 條；29 組完全相同；第 1 組 150 步只差 P4.3 那一對文字：第 69 步是畫面上的選項文字，第 70 步起是動作欄「選項 3 …」和劇情紀錄「▸ …」那一行（測試機器人在第 70 步選了它，那一行一路留到這一局結束）。動作欄與選擇紀錄用主人 2026-12-11 核准的「動作欄」規則：和畫面選項文字同一條規則、同一份白名單，只給這一組版本、只認 P4.3 這一對舊字新字，舊的一邊綁 v0.87.2 成品的 SHA-256；存檔 G、步數、選項代號都相同。C4.0 的徵兆提示 30 組都沒有顯示過，重播沒有差異，由內容快照（docs/qa/t024/snapshot-diff.cjs）證明。函式效果基準沒有變。差異完整版放在本 PR 較早的 commit。",
+   "種類": "hoteltext",
+   "適用版本": "v0.87.3",
+   "舊基準": {
+    "名稱": "v0.87.2/replay.json",
+    "commit": "23cf2f923aa92d37279c0796576dc7ba43854fd8",
+    "路徑": "tests/baselines/replay/archive/v0.87.2-replay.json",
+    "sha256": "4406fd67e99f71ee7aa5e091a051d09d9e2c081eb10e70aa64bf17da7502dd3d"
+   },
+   "差異": "archive/v0.87.3-hoteltext-diff.json",
+   "差異完整版": {
+    "名稱": "完整版/v0.87.3-hoteltext-diff.json",
+    "commit": "23cf2f923aa92d37279c0796576dc7ba43854fd8",
+    "路徑": "tests/baselines/replay/archive/v0.87.3-hoteltext-diff.json",
+    "sha256": "320eae1380d5b99328adbe9eed385757853dbe2f8bcc4e80063da23f9c1f89ac"
+   },
+   "新基準": "replay.json",
+   "舊成品": {
+    "名稱": "v0.87.2/index.html",
+    "commit": "7ecda2483ae37f762f482a1aec2f982e317ae8c3",
+    "路徑": "index.html",
+    "sha256": "eecd7b1cc9ef4146233efc11f6512da2ca474ff845e2b0a544e647a1c5d50bc3"
+   },
+   "新成品": {
+    "名稱": "v0.87.3/index.html",
+    "commit": "51f7ee950ebe96bfb808b540283488f584c89186",
+    "路徑": "index.html",
+    "sha256": "ca86c3dcafbb36f19356f23ca218f88927ddfc3aec1de11ba99f2a2a4a323bef"
    }
   }
  ],
