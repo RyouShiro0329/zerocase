@@ -114,10 +114,20 @@ test('結構反向案例：舊檔寫回路徑、名稱兩種紀錄、子種子�
  /* v0.87.1：最新一段現在是 hotelchoice，改成複製最後一段 hoteltext 並插在它後面（一樣接得上）；要擋下的訊息不變 */
  assert.throws(()=>CH.structure(bad(c=>{const i=c.紀錄.findLastIndex(x=>x.種類==='hoteltext');const x=structuredClone(c.紀錄[i]);c.紀錄[i].新基準=x.舊基準;c.紀錄.splice(i+1,0,x)})),/hoteltext 同一組版本只能用一次/);
  /* v0.87.1 新增：hotelchoice 第二組（PR 3）也一樣，複製一次、換適用版本、換舊成品都擋下 */
- assert.throws(()=>CH.structure(bad(c=>{const x=structuredClone(c.紀錄.at(-1));c.紀錄.at(-1).新基準=x.舊基準;c.紀錄.push(x)})),/hotelchoice 只能用一次/);
- assert.throws(()=>CH.structure(bad(c=>{c.紀錄.at(-1).適用版本='v0.87.0'})),/不在 HCH_PAIRS/);
- assert.throws(()=>CH.structure(bad(c=>{c.紀錄.at(-1).適用版本='v0.86.0'})),/hotelchoice 只能用一次/);
- assert.throws(()=>CH.structure(bad(c=>{const x=c.紀錄.at(-1);x.舊成品={...x.舊成品,sha256:x.新成品.sha256}})),/兩種不同的紀錄|只改文字的那一份/);
+ /* v0.87.3：最後一段現在是 hoteltext（T-024 第二段），這四條原本用 c.紀錄.at(-1) 指最後一段 hotelchoice，改成明確找最後一段 hotelchoice（複製的那一段插在它後面，一樣接得上）；要擋下的訊息不變 */
+ const lastHch=c=>c.紀錄.findLastIndex(x=>x.種類==='hotelchoice');
+ assert.throws(()=>CH.structure(bad(c=>{const i=lastHch(c),x=structuredClone(c.紀錄[i]);c.紀錄[i].新基準=x.舊基準;c.紀錄.splice(i+1,0,x)})),/hotelchoice 只能用一次/);
+ assert.throws(()=>CH.structure(bad(c=>{c.紀錄[lastHch(c)].適用版本='v0.87.0'})),/不在 HCH_PAIRS/);
+ assert.throws(()=>CH.structure(bad(c=>{c.紀錄[lastHch(c)].適用版本='v0.86.0'})),/hotelchoice 只能用一次/);
+ assert.throws(()=>CH.structure(bad(c=>{const x=c.紀錄[lastHch(c)];x.舊成品={...x.舊成品,sha256:x.新成品.sha256}})),/兩種不同的紀錄|只改文字的那一份/);
+ /* v0.87.3 新增：codex-ch（T-024 第一段）只能用一次、綁 v0.87.2 與 v0.87.1 成品；hoteltext 有「動作欄」規則的那一組綁舊成品、沒有規則的組不准帶動作欄白名單 */
+ const cxc=c=>c.紀錄.findIndex(x=>x.種類==='codex-ch');
+ assert.ok(cxc(ch)>=0,'證明鏈裡要有 codex-ch 那一段');
+ assert.throws(()=>CH.structure(bad(c=>{const i=cxc(c),x=structuredClone(c.紀錄[i]);c.紀錄[i].新基準=x.舊基準;c.紀錄.splice(i+1,0,x)})),/codex-ch 只能用一次/);
+ assert.throws(()=>CH.structure(bad(c=>{c.紀錄[cxc(c)].適用版本='v0.87.3'})),/v0\.87\.2|Expected values to be strictly equal/);
+ assert.throws(()=>CH.structure(bad(c=>{const x=c.紀錄[cxc(c)];x.舊成品={...x.舊成品,名稱:'別份/index.html',sha256:'0'.repeat(64)}})),/不是 v0\.87\.1 的成品/);
+ assert.throws(()=>CH.structure(bad(c=>{const x=c.紀錄.at(-1);assert.equal(x.種類,'hoteltext');x.舊成品={...x.舊成品,名稱:'別份/index.html',sha256:'0'.repeat(64)}})),/「動作欄」規則綁的那一份/);
+ assert.throws(()=>CH.structure(bad(c=>{c.紀錄.at(-1).適用版本='v0.87.0'})),/hoteltext 同一組版本只能用一次/);
  /* v0.86.1：v0.86.0 已經在 HT_PAIRS 裡（改成 v0.86.0 會先撞到「同一組版本只能用一次」），這一條改用不存在的版本；另外補一條撞版本的 */
   /* v0.87.1：最後一段現在是 hotelchoice（PR 3 第二段），這兩條原本用 c.紀錄.at(-1) 指最後一段 hoteltext，改成明確找最後一段 hoteltext；檢查內容不變 */
  assert.throws(()=>CH.structure(bad(c=>{c.紀錄.findLast(x=>x.種類==='hoteltext').適用版本='v0.99.0'})),/不在 HT_PAIRS/);
