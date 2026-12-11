@@ -479,8 +479,8 @@ function draw(){
   }else if(G.phase==='shop'&&G.shop){const S=G.shop,sh=SHOPS[S.id];if(S.key!==SHOPKEY){SHOPKEY=S.key;SHOPSHUT=false;SHOPSEL=0;SHOPMODE='buy'}if(OVK==='shop')setTimeout(()=>{if(OVK==='shop')panel('shop')},0);const rd=ctl().filter(q=>S.ready[q.pid]).length;T=sh.n;Pl=`$${m.usd||0}`;
     h=chBtn('data-openshop','回到商店','看看商品、買東西、賣東西','','')+chBtn('data-shopdone',S.ready[MYPID]?'已經準備好，等其他人':'買好了，繼續',`${rd}／${ctl().length} 人準備好`,'','',!!S.ready[MYPID]);
     if(OVK==null&&!SHOPSHUT)setTimeout(()=>{if(G&&G.phase==='shop'&&OVK==null)panel('shop')},0)
-  }else if(G.phase==='gw'&&G.gw){const W=G.gw,rd=ctl().filter(q=>W.ready[q.pid]).length,hasGround=!!G.ground.length;T=hasGround?'地上還有東西':'準備往前走';Pl=MP()?'等大家':'行動';
-    h=chBtn('data-gwgo',W.ready[MYPID]?'已經準備好，等其他人':'繼續行動',MP()?`${rd}／${ctl().length} 人準備好`:'','','',!!W.ready[MYPID]||m.down||m.mad)+(hasGround?`<p class="note">地上有：${G.ground.map(groundName).join('、')}。</p>`:'');
+  }else if(G.phase==='gw'&&G.gw){const W=G.gw,rd=ctl().filter(q=>W.ready[q.pid]).length,hasGround=!!G.ground.length;T=W.fight?'準備好了再繼續':hasGround?'地上還有東西':'準備往前走';Pl=MP()?'等大家':'行動';
+    h=chBtn('data-gwgo',W.ready[MYPID]?'已經準備好，等其他人':W.fight?'繼續':'繼續行動',MP()?`${rd}／${ctl().length} 人準備好`:'','','',!!W.ready[MYPID]||m.down||m.mad)+(hasGround?`<p class="note">地上有：${G.ground.map(groundName).join('、')}。</p>`:'');
   }else{T='……';Pl='';h=''}
   if(OVK==='shop'&&!(G.phase==='shop'&&G.shop))closeOv();
   if(OVK==='bag'&&!$('#ov').hidden)setTimeout(()=>{if(OVK==='bag'&&!$('#ov').hidden)panel('bag')},0);if(DD)setTimeout(()=>{if(DD)drawDD()},0);$('#chTitle').innerHTML=T;$('#chPill').textContent=Pl;$('#choices').innerHTML=h;/* v0.21.0 朋友回饋：拿掉數字鍵與 Shift 告知隊友，一律點按鈕 */

@@ -788,7 +788,7 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 <div id="gate"><div class="in"><div class="mark" aria-hidden="true"><img src="img/opening-zero-mark.png" width="76" height="76" alt=""></div><span class="k">ZeroCase · Chapter One</span><h1>零號病例</h1><button class="btn go" id="gateGo"><b>進入遊戲</b></button><p class="note">會切換成橫向全螢幕並開啟音效。<br>若裝置不支援全螢幕，畫面仍會自動轉成橫向。</p><button class="ghost" id="gateNo">不要全螢幕，直接進入</button><div id="gacct" hidden></div></div></div>
 </div>
 <script>
-const ZC_VER={"v": "0.87.4", "b": 202, "t": "2026-12-11T15:56:36+08:00"};
+const ZC_VER={"v": "0.87.5", "b": 203, "t": "2026-12-11T16:03:02+08:00"};
 const ITEMS={
  // 醫療
  bandage:{n:'繃帶',t:'med',d:'止住流血，感染 −3，生命 +3。',stop:1,inf:3,hp:3,snd:'heal'},
@@ -7600,7 +7600,7 @@ async function applyRes(c,res,actor,bad){CURC=c;if(c.darGo)G.guided=1;
   if(stayHere&&!res.fight)return zStayHere(c);
   const target=res.go||(stayHere?G.node:nextId);
   // v0.14.0 win：打贏（不是逃跑）才給的獎勵，在 endFight 結算
-  if(res.fight){G.after=target;G.winR=res.win||null;await startFight(moreFoes(res.fight));return}
+  if(res.fight){await fightStart(moreFoes(res.fight),{after:target,winR:res.win||null});return}
   if(await groundWait(target,!!res.t))return;
   if(await alarmCheck(target))return;
   await enterNode(target);
@@ -7619,7 +7619,16 @@ async function groundWait(go,reading=false){if(!G||G.over||G.fight||!go||END[go]
   out(G.ground&&G.ground.length?'地上還有東西。要撿的打開背包撿起來，好了再按「繼續往前」。':'準備好了，再按「繼續往前」。','sys',true);push();draw();return true}
 async function groundGo(p){const W=G.gw;if(!W||G.phase!=='gw')return;W.ready[p.pid]=1;push();draw();
   if(!ctl().every(q=>W.ready[q.pid]))return;
+  if(W.fight){G.gw=null;Object.assign(G,W.resume);G.phase='busy';await fightBegin(W.fight);if(W.doze)await dozeCheck();return}
   G.gw=null;if(W.resume)Object.assign(G,W.resume);if(!W.reading||G.ground.length)G.gwOk=W.go;G.phase='busy';if(await alarmCheck(W.go))return;await enterNode(W.go);if(W.doze)await dozeCheck()}
+/* 開戰前先讀完文字（主人 2026-12-11）：結果文字、警戒引來敵人的那一段照常打完，出現「繼續」，按了才開戰；連線時全員都按了才開戰。
+   沿用「準備往前走」的等待（G.gw），多記 fight：{spec 敵人, after 打完去哪, winR 打贏的獎勵, ft 警戒波 1 小 2 大}。
+   reading:1 讓狀態變化的回報、打瞌睡檢查都延到按下去之後，順序和原本直接開戰時一樣；沒有人能按（全員倒地）就不等。 */
+async function fightBegin(F){G.after=F.after;if('winR' in F)G.winR=F.winR;if(F.ft)G.alarmFt=F.ft;await startFight(F.spec)}
+async function fightStart(spec,o){const F=Object.assign({spec},o);
+  if(!G||G.over||G.fight||!ctl().length)return fightBegin(F);
+  await flush();
+  G.gw={fight:F,ready:{},reading:1,resume:{votes:G.votes,rv:G.rv,pc:G.pc}};G.votes={};G.rv={};G.pc=null;G.phase='gw';stopCd();push();draw()}
 // 這是搜索點、選項結果留在原地用的，不是已刪除的區域系統，名稱是歷史遺留
 async function zStayHere(c){G.votes={};G.rv={};G.pc=null;if(await alarmCheck(null,true))return;makeHints();G.phase='node';startCd();autoSave()}
 async function alarmCheck(target,here){
@@ -7627,8 +7636,8 @@ async function alarmCheck(target,here){
   if(G.fight||G.over||G.guided)return false;const a=ALV(),f=zFac();
   // 戰鬥中升到 3 的預警，打完才說
   if(G.alarm>=3&&G.alarm<6&&!a.w3){a.w3=1;out(pick(ZWARN),'bad');snd('zstep',.5)}
-  if(G.alarm>=10&&!a.big){a.big=1;a.w6=1;a.w3=1;await flush();snd('zstep');snd('groan');out(ZBIG[f]||ZBIG.inf,'bad');G.after=target;G.alarmFt=2;await startFight(bigWave());return true}
-  if(G.alarm>=6&&!a.w6){a.w6=1;await flush();snd('zstep');snd('groan');out(ZSMALL[f]||ZSMALL.inf,'bad');G.after=target;G.alarmFt=1;await startFight(smallWave());return true}
+  if(G.alarm>=10&&!a.big){a.big=1;a.w6=1;a.w3=1;await flush();snd('zstep');snd('groan');out(ZBIG[f]||ZBIG.inf,'bad');await fightStart(bigWave(),{after:target,ft:2});return true}
+  if(G.alarm>=6&&!a.w6){a.w6=1;await flush();snd('zstep');snd('groan');out(ZSMALL[f]||ZSMALL.inf,'bad');await fightStart(smallWave(),{after:target,ft:1});return true}
   return false}
 function itemTag(t){return `<span class="pk">${t}</span>`}
 async function outcome(o,actor){
@@ -7997,7 +8006,7 @@ async function xpSplitResolve(){const cs=choices();const vs=voters().filter(p=>G
   XP_SOLO=1;try{for(const p of solo){const i=G.votes[p.pid],c=cs[i];reseed(G.stp||0,G.node,'',i,p.pid);out(`<span class="me">▸ ${c.l}</span><small class="who">　${esc(p.name)}</small>`,'act',true);
     const r=c.k?await check(p,c.k,c.d,c.l,0):null;let res=c.tb?pickRes(c,r?(r.crit?'crit':r.fumble?'fumble':r.ok?'ok':'fail'):null,i):r?(r.ok?c.ok:c.ng):c.ok;const bad=c.tb?res.g==='bad':r?!r.ok:false;
     if(!res)continue;resultAudio(res);if(res.t){out(res.t,bad?'bad':'');reading=true}await outcome(res,p);if(G.over)return;
-    if(res.fight){XP_SOLO=0;G.after=xpNext(c,res);G.winR=res.win||null;await startFight(moreFoes(res.fight));return}}}finally{XP_SOLO=0}
+    if(res.fight){XP_SOLO=0;await fightStart(moreFoes(res.fight),{after:xpNext(c,res),winR:res.win||null});return}}}finally{XP_SOLO=0}
   const g=Object.keys(grp).length?+tally(grp,[]):null;
   if(g!=null){const actor=vs.find(p=>grp[p.pid]===g)||ctl()[0];return doChoice(g,actor)}
   const nx=XPL[G.lv]?XPL[G.lv].mark:'AN';if(reading&&!G.ground.length&&await groundWait(nx,true))return;if(await alarmCheck(nx))return;return enterNode(nx)}
@@ -10589,8 +10598,8 @@ function draw(){
   }else if(G.phase==='shop'&&G.shop){const S=G.shop,sh=SHOPS[S.id];if(S.key!==SHOPKEY){SHOPKEY=S.key;SHOPSHUT=false;SHOPSEL=0;SHOPMODE='buy'}if(OVK==='shop')setTimeout(()=>{if(OVK==='shop')panel('shop')},0);const rd=ctl().filter(q=>S.ready[q.pid]).length;T=sh.n;Pl=`$${m.usd||0}`;
     h=chBtn('data-openshop','回到商店','看看商品、買東西、賣東西','','')+chBtn('data-shopdone',S.ready[MYPID]?'已經準備好，等其他人':'買好了，繼續',`${rd}／${ctl().length} 人準備好`,'','',!!S.ready[MYPID]);
     if(OVK==null&&!SHOPSHUT)setTimeout(()=>{if(G&&G.phase==='shop'&&OVK==null)panel('shop')},0)
-  }else if(G.phase==='gw'&&G.gw){const W=G.gw,rd=ctl().filter(q=>W.ready[q.pid]).length,hasGround=!!G.ground.length;T=hasGround?'地上還有東西':'準備往前走';Pl=MP()?'等大家':'行動';
-    h=chBtn('data-gwgo',W.ready[MYPID]?'已經準備好，等其他人':'繼續行動',MP()?`${rd}／${ctl().length} 人準備好`:'','','',!!W.ready[MYPID]||m.down||m.mad)+(hasGround?`<p class="note">地上有：${G.ground.map(groundName).join('、')}。</p>`:'');
+  }else if(G.phase==='gw'&&G.gw){const W=G.gw,rd=ctl().filter(q=>W.ready[q.pid]).length,hasGround=!!G.ground.length;T=W.fight?'準備好了再繼續':hasGround?'地上還有東西':'準備往前走';Pl=MP()?'等大家':'行動';
+    h=chBtn('data-gwgo',W.ready[MYPID]?'已經準備好，等其他人':W.fight?'繼續':'繼續行動',MP()?`${rd}／${ctl().length} 人準備好`:'','','',!!W.ready[MYPID]||m.down||m.mad)+(hasGround?`<p class="note">地上有：${G.ground.map(groundName).join('、')}。</p>`:'');
   }else{T='……';Pl='';h=''}
   if(OVK==='shop'&&!(G.phase==='shop'&&G.shop))closeOv();
   if(OVK==='bag'&&!$('#ov').hidden)setTimeout(()=>{if(OVK==='bag'&&!$('#ov').hidden)panel('bag')},0);if(DD)setTimeout(()=>{if(DD)drawDD()},0);$('#chTitle').innerHTML=T;$('#chPill').textContent=Pl;$('#choices').innerHTML=h;/* v0.21.0 朋友回饋：拿掉數字鍵與 Shift 告知隊友，一律點按鈕 */

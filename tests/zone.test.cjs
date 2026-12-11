@@ -98,9 +98,12 @@ test('深處（深度 2 以上）會出聲的動作警戒多 1；仔細搜查在
 test('三個階段（v0.55.0）：3 只提示、6 小波一區域一次、10 強敵最後一波；打完清 0',async()=>{const g=setup();
  g.run("G.lv='A';G.alarm=2;addAlarm(1,null)");assert.match(log(g),/有動靜/);assert.equal(await g.run('alarmCheck(null,true)'),false,'3 不打');
  g.run('addAlarm(3,null)');assert.equal(await g.run('alarmCheck(null,true)'),true);
+ /* v0.87.5（主人 2026-12-11）：警戒引來敵人的那一段文字先打完，出現「繼續」，按了才開戰；這裡只補按那一下（兩處），其餘檢查不變 */
+ assert.equal(g.run('G.phase'),'gw','小波：先等「繼續」');await g.run("(async()=>{for(const q of [...ctl()])await groundGo(q)})()");
  let s=JSON.parse(g.run('JSON.stringify(FT_LOG.at(-1))'));assert.ok(s.types.length>=1&&s.types.length<=2);assert.ok(!s.types.includes('devourer'),'小波不放菁英');
  g.run('G.fight=null;G.phase="node";G.alarmFt=0;G.alarm=4');g.run('addAlarm(3,null)');assert.equal(await g.run('alarmCheck(null,true)'),false,'同一個區域小波只來一次');
  g.run('addAlarm(4,null)');assert.equal(g.run('G.alarm'),10);assert.equal(await g.run('alarmCheck(null,true)'),true);
+ assert.equal(g.run('G.phase'),'gw','最後一波：先等「繼續」');await g.run("(async()=>{for(const q of [...ctl()])await groundGo(q)})()");
  s=JSON.parse(g.run('JSON.stringify(FT_LOG.at(-1))'));assert.equal(s.types[0],'devourer','旅館是感染者陣營：菁英是巨噬者');assert.equal(g.run('G.alarmFt'),2);
  g.run('addAlarm(-3,null)');assert.equal(g.run('G.alarm'),10,'打最後一波時警戒鎖在 10');
  g.run("G.fight={foes:[]};G.after=null;deathCheck=async()=>false;enterNode=async()=>{}");await g.run('endFight()');

@@ -41,6 +41,10 @@ function structure(ch){
  for(const c of RU){const d=rdRepo(c.差異);assert.equal(c.適用版本,'v0.82.1');assert.equal(d.適用版本,'v0.82.1');assert.equal(d.新版本,'v0.82.1');assert.equal(d.舊版本,'v0.82.0');assert.equal(d.延長分鐘,RAIN_EXT)}
  const w3=chain.filter(c=>c.種類==='window301');assert.ok(w3.length<=1,'window301 只能用一次（v0.78.0）');
  for(const c of w3){const d=rdRepo(c.差異);assert.equal(c.適用版本,'v0.78.0');assert.equal(d.適用版本,'v0.78.0');assert.equal(d.新版本,'v0.78.1');assert.equal(d.舊版本,'v0.77.0')}
+ // fight-reading 只適用 v0.87.5（開戰前先按「繼續」，主人 2026-12-11 定案）：全部只能有一段，綁定版本與舊成品的 SHA-256，以後不能沿用
+ const fr=chain.filter(c=>c.種類==='fight-reading');assert.ok(fr.length<=1,'fight-reading 只能用一次（v0.87.5）');
+ for(const c of fr){const d=rdRepo(c.差異);const FR=require('../../tools/fight-reading-diff.cjs');assert.equal(c.適用版本,'v'+FR.FR_NEW);assert.equal(d.適用版本,'v'+FR.FR_NEW);assert.equal(d.新版本,'v'+FR.FR_NEW);assert.equal(d.舊版本,'v'+FR.FR_OLD);
+  assert.equal(d.舊成品SHA256,FR.FR_OLD_SHA,'fight-reading 舊的一邊不是 v'+FR.FR_OLD+' 的成品');assert.equal(c.舊成品.sha256,FR.FR_OLD_SHA,'fight-reading 舊成品的紀錄不是 v'+FR.FR_OLD+' 的成品');assert.notEqual(d.新成品SHA256,d.舊成品SHA256)}
  // hotelcost 只適用 v0.84.0（旅館每個選擇都有代價，主人 2026-12-09 定案 D6 選 A）：全部只能有一段，綁定版本，以後不能沿用
  const hc=chain.filter(c=>c.種類==='hotelcost');assert.ok(hc.length<=1,'hotelcost 只能用一次（v0.84.0）');
  for(const c of hc){const d=rdRepo(c.差異);assert.equal(c.適用版本,'v0.84.0');assert.equal(d.適用版本,'v0.84.0');assert.equal(d.新版本,'v0.84.0');assert.equal(d.舊版本,'v0.83.0')}
@@ -107,6 +111,26 @@ function segment(c,J=J0,H=H0){
   assert.ok(o&&n,c.差異+' 第 '+r.id+' 組在基準裡找不到');
   assert.equal(r.刪除前總雜湊,o.all,c.差異+' 第 '+r.id+' 組接不上舊基準');assert.equal(r.刪除後總雜湊,n.all,c.差異+' 第 '+r.id+' 組接不上新基準');
   assert.ok(!('刪除前逐步雜湊' in r)&&!('刪除後逐步雜湊' in r),c.差異+' 沒有瘦身（tools/archive-slim.cjs）');
+  if(kind==='fight-reading'){
+   // v0.87.5（主人 2026-12-11）：新版只在舊版直接開戰的那一步後面多一個按「繼續」的步驟；每個舊步對到新的一步或兩步，狀態、選項、敘述、亂數兩邊相同（瘦身後只存一個值）。沒有文字放行，所以不准有提示數、標題數這類欄位。
+   const FR=require('../../tools/fight-reading-diff.cjs');
+   assert.equal(c.適用版本,'v'+FR.FR_NEW);assert.equal(d.適用版本,'v'+FR.FR_NEW);assert.equal(d.舊版本,'v'+FR.FR_OLD);assert.equal(d.新版本,'v'+FR.FR_NEW);
+   assert.equal(r.逐步證明.length,o.steps.length);let cursor=0,added=0;
+   for(const [i,s] of r.逐步證明.entries()){
+    assert.deepEqual(Object.keys(s).sort(),['亂數狀態','敘述雜湊','新步','狀態雜湊','舊步','選項雜湊','開戰確認'].sort(),`第 ${r.id} 組第 ${i} 步的欄位不對（不准多放行欄位）`);
+    assert.equal(s.舊步,i);assert.equal(s.新步[0],cursor);assert.equal(typeof s.開戰確認,'boolean');
+    assert.equal(s.新步[1]-s.新步[0],s.開戰確認?1:0);assert.ok(s.新步[1]<n.steps.length,`第 ${r.id} 組第 ${i} 步的新步超出新基準`);
+    for(const k of ['狀態雜湊','選項雜湊','敘述雜湊']){assert.ok(!Array.isArray(s[k]),`第 ${r.id} 組第 ${i} 步 ${k} 不同`);assert.match(s[k],/^[a-f0-9]{64}$/)}
+    assert.ok(!Array.isArray(s.亂數狀態)&&s.亂數狀態!==undefined,`第 ${r.id} 組第 ${i} 步 亂數狀態 不同`);
+    // 沒有多一步的地方，新舊那一步的逐步雜湊要一模一樣（步數編號在雜湊裡，所以只有第一個「繼續」之前的步驟比得到）
+    if(!added&&!s.開戰確認)assert.equal(n.steps[s.新步[0]],o.steps[i],`第 ${r.id} 組第 ${i} 步：還沒多出「繼續」之前，新舊逐步雜湊應該相同`);
+    if(s.開戰確認)added++;cursor=s.新步[1]+1;
+   }
+   assert.equal(added,r.開戰確認數);assert.equal(cursor,n.steps.length);assert.equal(n.steps.length,o.steps.length+added);
+   for(const [p,hash] of [[c.舊成品,d.舊成品SHA256],[c.新成品,d.新成品SHA256]])assert.equal(H(p),hash);
+   assert.equal(d.舊成品SHA256,FR.FR_OLD_SHA);
+   continue;
+  }
   if(kind==='reading-pace'){
    assert.equal(c.適用版本,'v0.76.2');assert.equal(d.適用版本,'v0.76.2');assert.equal(d.舊版本,'v0.76.1');assert.equal(d.新版本,'v0.76.2');
    assert.equal(r.逐步證明.length,o.steps.length);let cursor=0,added=0;

@@ -258,7 +258,7 @@ async function xpSplitResolve(){const cs=choices();const vs=voters().filter(p=>G
   XP_SOLO=1;try{for(const p of solo){const i=G.votes[p.pid],c=cs[i];reseed(G.stp||0,G.node,'',i,p.pid);out(`<span class="me">▸ ${c.l}</span><small class="who">　${esc(p.name)}</small>`,'act',true);
     const r=c.k?await check(p,c.k,c.d,c.l,0):null;let res=c.tb?pickRes(c,r?(r.crit?'crit':r.fumble?'fumble':r.ok?'ok':'fail'):null,i):r?(r.ok?c.ok:c.ng):c.ok;const bad=c.tb?res.g==='bad':r?!r.ok:false;
     if(!res)continue;resultAudio(res);if(res.t){out(res.t,bad?'bad':'');reading=true}await outcome(res,p);if(G.over)return;
-    if(res.fight){XP_SOLO=0;G.after=xpNext(c,res);G.winR=res.win||null;await startFight(moreFoes(res.fight));return}}}finally{XP_SOLO=0}
+    if(res.fight){XP_SOLO=0;await fightStart(moreFoes(res.fight),{after:xpNext(c,res),winR:res.win||null});return}}}finally{XP_SOLO=0}
   const g=Object.keys(grp).length?+tally(grp,[]):null;
   if(g!=null){const actor=vs.find(p=>grp[p.pid]===g)||ctl()[0];return doChoice(g,actor)}
   const nx=XPL[G.lv]?XPL[G.lv].mark:'AN';if(reading&&!G.ground.length&&await groundWait(nx,true))return;if(await alarmCheck(nx))return;return enterNode(nx)}
