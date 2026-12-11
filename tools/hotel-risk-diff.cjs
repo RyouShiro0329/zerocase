@@ -5,8 +5,11 @@
 //   1. 步數、結局相同；每一步的動作、節點、階段、畫面選項、亂數狀態都相同。
 //   2. 遊戲狀態 G：alarm 每一步只准「新＝舊」或「新＝舊＋1」；zal（各區的警戒紀錄）區域與鍵必須相同，
 //      只准 v 差 0 或 1、w3（警戒到 3 的預告已經出現過）舊 0 新 1，其他鍵（t、roused、big、rn、w6、qh……）必須相同；G 其他欄位完全相同。
+//      w3 只准在「新版提早預告的那一步」到「舊版出現預告的前一步」之間不同。
 //   3. 敘事紀錄（整份 LOG）逐行配對：相同；或 ED10.0 的舊字對新字；或兩邊都是「警戒 N／10」而且新的 N 剛好是舊的 N＋1；
-//      新版多出來的行只准「警戒 1／10」和警戒到 3 的那一句預告。
+//      新版多出來的行只准「警戒 1／10」。警戒到 3 的預告（三句隨機抽一句、一個區域一次）只准「提早」：新版先多出一句，
+//      之後舊版才出現的那一句新版不再出現，一對一，舊版多的那句前面一定要有新版提早的那句。
+//   3b. 亂數狀態：只有一邊出現預告的那一步可以不同，而且剛好差一次抽取（RSTATE 差 0x6D2B79F5，出現預告的那一邊多抽一次）；下一步必須恢復相同。
 //   4. 第一個不同的步驟必須是測試機器人選了 ED10.0 的那一步。
 //   5. 只有第 21 組可以不同，其他 29 組必須逐步相同。
 // 只適用 舊 v0.87.8（SHA-256 固定）→ 新 v0.87.9；以後改內容不能沿用，要另外跟主人定。
@@ -22,6 +25,7 @@ const HR_WARNS=['遠處傳來東西被撞倒的聲音，然後又安靜了。聲
 const isWarn=l=>Array.isArray(l)&&l.length===2&&l[1]==='bad'&&HR_WARNS.includes(l[0]);
 const HR_ADD=[['警戒 1／10','rule']];
 const ZAL_VARY=['v','w3'];
+const HR_DRAW=0x6D2B79F5;
 const sortKeys=(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(n=>[n,v[n]])):v;
 const sha=x=>crypto.createHash('sha256').update(typeof x==='string'||Buffer.isBuffer(x)?x:JSON.stringify(x,sortKeys)).digest('hex');
 const eq=(a,b)=>JSON.stringify(a,sortKeys)===JSON.stringify(b,sortKeys);
@@ -62,12 +66,20 @@ function explainStep(cs,i,old,cur){
  assert.deepEqual([cur.node,cur.phase,cur.action],[old.node,old.phase,old.action],`${where}決策改變`);
  const ow=old.logs.filter(l=>isWarn([l.h,l.c])).length,nw=cur.logs.filter(l=>isWarn([l.h,l.c])).length;
  /* 預告是三句隨機抽一句，抽的時候用掉一次亂數：只有「這一步只有一邊出現預告」時亂數狀態才准不同 */
- if(ow===nw)assert.equal(cur.rng,old.rng,`${where}亂數狀態不同`);else assert.ok(ow+nw===1,`${where}：一步裡只准一邊多一句預告`);
+ if(ow===nw)assert.equal(cur.rng,old.rng,`${where}亂數狀態不同`);
+ else{assert.ok(ow+nw===1,`${where}：一步裡只准一邊多一句預告`);
+  /* 出現預告的那一邊剛好多抽一次（亂數每抽一次，RSTATE 加 0x6D2B79F5） */
+  const [more,less,who]=nw?[cur.rng,old.rng,'新版']:[old.rng,cur.rng,'舊版'];
+  assert.equal(more>>>0,(less+HR_DRAW)>>>0,`${where}：亂數狀態只准差一次抽取，而且是出現預告的${who}多抽一次（舊 ${old.rng}、新 ${cur.rng}）`)}
  assert.deepEqual(cur.ch,old.ch,`${where}畫面選項不同`);
  assert.ok(eq(restOf(cur.G),restOf(old.G)),`${where}：alarm、zal 以外的遊戲狀態不同`);
  const oa=old.G.alarm,na=cur.G.alarm;assert.ok(na===oa||(typeof oa==='number'&&na===oa+1),`${where}：alarm 只准「新＝舊」或「新＝舊＋1」（舊 ${oa}、新 ${na}）`);
  const zal=zalDiff(old.G.zal,cur.G.zal,where);
  const L=pairLogs(JSON.parse(old.raw).LOG,JSON.parse(cur.raw).LOG,where);
+ /* w3（預告已經出現過）只准在「新版提早預告的那一步」到「舊版出現預告的前一步」之間是舊 0、新 1 */
+ const pending=L.early.length===L.late.length+1,w3z=Object.keys(zal).filter(z=>zal[z].w3);
+ if(pending)assert.equal(w3z.length,1,`${where}：新版提早預告之後、舊版出現預告之前，剛好一個區域的 w3 是舊 0 新 1`);
+ else assert.equal(w3z.length,0,`${where}：zal.${w3z[0]}.w3 不同（只准在新版提早預告到舊版出現預告之間）`);
  if(old.raw===cur.raw)return null;
  assert.ok(na!==oa||Object.keys(zal).length||L.swap||L.pairs.length||L.added.length||L.early.length,`${where}：紀錄不同卻找不到規則內的差異`);
  return {步:i,alarm:[oa,na],zal,換字:L.swap,警戒行:L.pairs,新增行:L.added,預告提早:L.early,舊版後來的預告:L.late,其餘狀態雜湊:sha(restOf(old.G)),選項雜湊:sha(old.ch),亂數狀態:old.rng===cur.rng?old.rng:[old.rng,cur.rng]};
@@ -76,6 +88,7 @@ function compareCase(cs,a,b){
  const A=a.rows,B=b.rows;assert.equal(B.length,A.length,`第 ${cs.id} 組步數不同（舊 ${A.length}、新 ${B.length}）`);
  assert.deepEqual([b.record.status,b.record.result,b.record.errors],[a.record.status,a.record.result,a.record.errors],`第 ${cs.id} 組結局或錯誤改變`);
  const steps=[];for(let i=0;i<A.length;i++){const s=explainStep(cs,i,A[i],B[i]);if(s)steps.push(s)}
+ for(const [n,s] of steps.entries())if(Array.isArray(s.亂數狀態)){const nx=steps[n+1];assert.ok(!nx||nx.步!==s.步+1||!Array.isArray(nx.亂數狀態),`第 ${cs.id} 組第 ${s.步+1} 步：亂數狀態不同之後，下一步必須恢復相同`)}
  const hashDiff=[];for(let i=0;i<A.length;i++)if(a.record.steps[i]!==b.record.steps[i])hashDiff.push(i);
  assert.deepEqual(steps.map(s=>s.步),hashDiff,`第 ${cs.id} 組：說明到的步驟和逐步雜湊不同的步驟不一致`);
  const out={id:cs.id,刪除前總雜湊:a.record.all,刪除後總雜湊:b.record.all,刪除前逐步雜湊:a.record.steps,刪除後逐步雜湊:b.record.steps,差異步驟:steps};
@@ -104,9 +117,9 @@ async function diff({oldHtml,newHtml,base,only}){
   const expected=oldBase.find(r=>r.id===cs.id);assert.ok(expected);assert.deepEqual(a.record,expected,'舊版與舊基準不符，不能接證明鏈');
   rows.push(compareCase(cs,a,b));records.push(b.record);
  }
- return {evidence:{說明:`tools/hotel-risk-diff.cjs 產生（T-019，主人 2026-12-11 定案並收緊，只適用 v${HR_NEW}）：只有第 ${HR_CASE} 組不同，其他 29 組逐步相同。第 ${HR_CASE} 組每一步的動作、節點、階段、畫面選項、亂數狀態相同；G 只差 alarm（新＝舊或舊＋1）與 zal 各區的 v（差 0 或 1）、w3（舊 0 新 1）；敘事紀錄逐行配對，只差 ${HR_ID} 的舊字新字、「警戒 N／10」剛好多 1、新版多出「警戒 1／10」和警戒到 3 的預告；第一個不同的步驟是選了 ${HR_ID} 的那一步。`,
+ return {evidence:{說明:`tools/hotel-risk-diff.cjs 產生（T-019，主人 2026-12-11 定案並收緊，只適用 v${HR_NEW}）：只有第 ${HR_CASE} 組不同，其他 29 組逐步相同。第 ${HR_CASE} 組每一步的動作、節點、階段、畫面選項、亂數狀態相同；G 只差 alarm（新＝舊或舊＋1）與 zal 各區的 v（差 0 或 1）、w3（舊 0 新 1）；敘事紀錄逐行配對，只差 ${HR_ID} 的舊字新字、「警戒 N／10」剛好多 1、新版多出「警戒 1／10」；警戒到 3 的預告只准提早（新版先出現一句、舊版後來那一句新版不再出現，一對一），那兩步的亂數狀態剛好差一次抽取、下一步恢復相同，w3 只在這段期間是舊 0 新 1；第一個不同的步驟是選了 ${HR_ID} 的那一步。`,
   種類:'hotel-risk',適用版本:'v'+nv,舊版本:'v'+ov,新版本:'v'+nv,舊成品SHA256:sha(fs.readFileSync(oldHtml)),新成品SHA256:sha(fs.readFileSync(newHtml)),
-  選項:HR_ID,舊字:HR_OLD_TEXT,新字:HR_NEW_TEXT,准許新增的行:HR_ADD.map(l=>l[0]),不同的組:[HR_CASE],組:rows,沒有解釋的差異:[]},records};
+  選項:HR_ID,舊字:HR_OLD_TEXT,新字:HR_NEW_TEXT,准許新增的行:HR_ADD.map(l=>l[0]),預告句:HR_WARNS,一次抽取:HR_DRAW,不同的組:[HR_CASE],組:rows,沒有解釋的差異:[]},records};
 }
 if(require.main===module){
  const args=process.argv.slice(2),arg=k=>args[args.indexOf(k)+1];
@@ -119,4 +132,4 @@ if(require.main===module){
   console.log(JSON.stringify({組數:records.length,不同的組:g.map(r=>r.id),每組:g.map(r=>({id:r.id,第一個差異步驟:r.第一個差異步驟,差異步數:r.差異步驟.length,alarm不同:r.差異步驟.filter(s=>s.alarm[0]!==s.alarm[1]).length,zal不同:r.差異步驟.filter(s=>Object.keys(s.zal).length).length})),沒有解釋的差異:evidence.沒有解釋的差異}));
  })().catch(e=>{console.error(e.stack.slice(0,3000));process.exitCode=1});
 }
-module.exports={compareCase,explainStep,pairLogs,zalDiff,alarmLine,diff,checkVersions,HR_OLD,HR_NEW,HR_OLD_SHA,HR_CASE,HR_ID,HR_OLD_TEXT,HR_NEW_TEXT,HR_WARN,HR_ADD};
+module.exports={compareCase,explainStep,pairLogs,zalDiff,alarmLine,diff,checkVersions,HR_OLD,HR_NEW,HR_OLD_SHA,HR_CASE,HR_ID,HR_OLD_TEXT,HR_NEW_TEXT,HR_WARN,HR_WARNS,HR_ADD,HR_DRAW};
