@@ -9,9 +9,10 @@
 | `PROPOSAL_INSTALL_APP.md` | 定案、還沒做（加入主畫面、全螢幕按鈕、強制載完素材） |
 | `PROPOSAL_HOTEL_TEXT.md` | 已做完（T-021：PR 1 三樓 v0.85.0、PR 2 二樓＋一樓 v0.86.1、PR 3 地下＋捷徑 v0.87.1）；定案在 `docs/DESIGN.md`「旅館文字」 |
 | `PROPOSAL_CORE_DIRECTION.md` | 討論中、未定案（HANDOFF D-007） |
+| `PROPOSAL_HOSPITAL_TEXT.md` | 方向已定（醫院改情境探索、層與層之間有撤出點；定案在 `docs/DESIGN.md`「醫院情境探索與撤出點」），細節第三節等主人決定（HANDOFF T-003） |
 | `REVIEW_CORE_GAMEPLAY.md` | 討論中、未定案（核心玩法審查報告） |
 | `PROPOSAL_EXPEDITION.md` | 討論中、未定案（出門搜刮與城市循環） |
 
-這些文件裡寫的 `zerocase/…` 路徑是 claude.ai 專案裡的位置；上面 7 份在倉庫裡請看本資料夾。
+這些文件裡寫的 `zerocase/…` 路徑是 claude.ai 專案裡的位置；上面 8 份在倉庫裡請看本資料夾。
 
 世界觀（WORLD_DESIGN、ENEMY_ROSTER、DATA_SHEET、三陣營設計）和其他舊提案還在 claude.ai 專案，Claude Code 讀不到；需要時請主人在專案對話請露涅希亞搬進來。
