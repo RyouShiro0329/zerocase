@@ -1,3 +1,21 @@
+零號病例 v0.87.10・Build208（Claude，醫院 PR 0：照層分檔＋量一趟的長度）
+Build時間：2026-12-13T03:14:38+08:00（Asia/Taipei）。上一版（正式站）v0.87.9・Build207；開工 main ba83ec9（PR #173），分支 claude/ryokan-text-maps-handoff-06y33s（合併仍等主人說「可以合併」）。
+- T-003 醫院的第一個 PR（主人 2026-12-12 選 A，提案 docs/proposals/PROPOSAL_HOSPITAL_TEXT.md）。玩家看到的內容完全沒變。
+- 分檔：src/story_hospital.js 約 76 KB，接近每檔 93 KB 的上限，照 N 的順序切成三個連續檔：story_hospital.js 急診（O）、story_hospital_4f.js 四樓（OF）、story_hospital_b1.js 地下室（OB）與救護車道 Orv。地點規則、敵人池、路線也跟著各層放進各自的檔；N、LV、LV_POOL、ROUTE 的表內順序都和原本一樣。src/manifest.json 三個檔相鄰；docs/MODULE_MAP.md 改成三列。
+- 證明內容沒變：tools/snapshot-classify.cjs 對分檔前的快照：函式原文不同 0 處、表內順序不同沒有、其他差異沒有；內容快照基準不用換（tools/content-snapshot.cjs：和基準一致）。重播、函式效果、固定種子戰鬥、畫面基準都沒有換。
+- 量測工具 tools/run-length.cjs（主人 Q3 選 A：長度用一趟的選擇次數和遊戲時間比）：測試機器人單人續命，各跑 20 個種子，記到第一次離開建築。
+  1. 旅館一趟：選擇 7／37／65 次（最少／中位數／最多），遊戲時間 88／717／1217 分鐘；三樓約 20 次，其他樓層 10～16 次。
+  2. 醫院一趟（去掉 10 個機器人在入口就走去別處的種子）：選擇 19／43／64 次，遊戲時間 387／630／1064 分鐘；急診、四樓約 20 次，地下室 10～22 次。
+  3. 結論：照這個算法醫院現在已經不輸旅館；PR 1～3 要做的是情境探索、撤出點和文字，長度維持現在的就夠。細節在提案第五節。
+  4. 沒有用重播基準量：從旅館、醫院開始的各只有 2 組，而且一半不續命會半路死掉；兩邊篩法不同（醫院去掉入口就走掉的，旅館的捷徑短趟照算）也寫在提案第五節。
+- 改到的既有測試：tests/content-snapshot.test.cjs 有一段用 show-node 查 OF2 的出處，原本寫死在 story_hospital.js；OF2 現在在 story_hospital_4f.js，四個比對只改檔名，要擋的東西不變（定義在哪一行、next／sr 的出處、401 選項的出處、沒有被 engine_c_explore 改）。
+- 新測試：tests/run-length.test.cjs 2 項（醫院三層都算得到選擇次數、統計行有數字；旅館三樓算得到、同樣的種子兩次結果一樣；兩組都檢查每個種子只出現那棟建築的地點、結束原因是離開、選擇次數只算劇情節點）。
+- 自我檢查：把工具的醫院地點拿掉 OB，測試失敗；把每層計數拿掉，2 項都失敗；獨立審查指出「計數條件反過來」「拿掉離開就停」原本擋不住，補檢查後這兩種改壞也都 2 項失敗；還原後通過，index.html 的 SHA-256 和改壞前相同（工具不進 index.html）。
+- 沒有新字（src/ 的非 ASCII 字都在 fonts/coverage.txt 裡），字型不用重做；這個環境沒有 fontTools，make_font_subset.py 沒跑，改用同樣的比對方法確認。
+- HANDOFF：T-003 改寫進度（原文封存）。
+- 測試：bash tests/run_all.sh fast 通過（Node 913 項：通過 910、暫緩 3；防弱化檢查、建置一致性通過）；重播 30 組逐步相同、函式效果相同（tests/replay.test.cjs）。瀏覽器類 FAST 不跑，由 GitHub 完整測試跑。
+- 未測試／待主人實機驗收：Android 實機（內容沒變，照舊進醫院走一趟即可）。
+
 零號病例 v0.87.9・Build207（Claude，旅館牌庫零風險選項加代價）
 Build時間：2026-12-11T23:03:32+08:00（Asia/Taipei）。上一版（正式站）v0.87.8・Build206；開工 main 9d68bb1（PR #168），分支 ccr-2e8f3930-4qtb00（合併仍等主人說「可以合併」）
 - 旅館收尾三項的 PR 3：T-019（主人 2026-12-11 逐項定案）。旅館牌庫裡零風險、但不是離開的選項量到 22 個，11 個加代價、11 個不改。新文字主人先看過、改了兩處才寫進程式。

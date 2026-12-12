@@ -3,10 +3,10 @@
 這份只寫現況，固定 5 段。每個 PR 是**改寫**這 5 段，不往後加；每版的經過寫在 `docs/VERSIONS.md` 和 `更新說明.txt`。寫法規則在 `docs/RULES.md` 第七節（`tests/handoff.test.cjs` 檢查）。2026-12-07 以前的舊內容原文在 `docs/archive/handoff/`；拿掉的編號記在 `docs/VERSIONS.md` 最後的結案紀錄。
 
 ## 1. 目前版本
-- 版本：v0.87.9
-- Build：207
-- index.html SHA-256：`27e9cc099c9fa1ec0428de9bbe6880ea2aab289006aa07d6109fcbadf05d3bff`
-- main commit：`97d89ec`（PR #172 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
+- 版本：v0.87.10
+- Build：208
+- index.html SHA-256：`f4b18041d3a41c2b8a71fb7a99e61d6880184bfb1ff6d5df748300dbd3d7bf9f`
+- main commit：`ba83ec9`（PR #173 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
 
 ## 2. 進行中的 PR
 - 目前沒有其他還開著的 PR。
@@ -23,7 +23,7 @@
 ## 4. 待辦
 - **T-001**：公開遊戲前查清 `ng`（Retro_Error_01）與 `fumble` 的作者、來源網址、授權；查不到就換成授權明確的素材（主人 2026-12-03 指定，見 `docs/audio/LICENSES_AND_ORIGINS.md`）。
 - **T-002**：核心玩法與地圖設計討論（技術債整理結束後的第一步，新內容已恢復開發）。
-- **T-003**：情境探索推廣：主人確認旅館節奏後，逐步加深其他城市地點（長度不少於旅館）。第一個是聖瑪莉醫院（主人 2026-12-12 定案，第三節 Q1～Q3 都選 A；定案在 `docs/DESIGN.md`「醫院情境探索與撤出點」）：三層改成情境探索、層和層之間有撤出點，提案與 PR 0～3 的拆法在 `docs/proposals/PROPOSAL_HOSPITAL_TEXT.md`。下一步是 PR 0（醫院照段落分三個檔、量旅館一趟的選擇次數與時間）。
+- **T-003**：情境探索推廣：主人確認旅館節奏後，逐步加深其他城市地點（長度不少於旅館）。第一個是聖瑪莉醫院（主人 2026-12-12 定案，第三節 Q1～Q3 都選 A；定案在 `docs/DESIGN.md`「醫院情境探索與撤出點」）：三層改成情境探索、層和層之間有撤出點，提案與 PR 0～3 的拆法在 `docs/proposals/PROPOSAL_HOSPITAL_TEXT.md`。PR 0（v0.87.10：醫院分成 `story_hospital.js`、`story_hospital_4f.js`、`story_hospital_b1.js` 三個檔，內容不變；量測工具 `tools/run-length.cjs`，結果在提案第五節：醫院一趟已經不輸旅館）已做；下一步是 PR 1（急診改情境探索＋第一個撤出點）。
 - **T-004**：輔助道具、優勢／劣勢等機制：三層角色體系實玩穩定後再和主人確認推進。
 - **T-005**：地下研究所後半＋Boss（雷摩斯・凱德中士）＋真結局（先和主人討論細節，`LV` 加 `boss:1`）。
 - **T-006**：第 12 天空襲終局（`goliath.mp3`／`goliath_loop.mp3` 蓋過所有背景音樂，重寫 `FIRE_END`）。
