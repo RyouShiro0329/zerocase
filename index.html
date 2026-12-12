@@ -789,7 +789,7 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 <div id="gate"><div class="in"><div class="mark" aria-hidden="true"><img src="img/opening-zero-mark.png" width="76" height="76" alt=""></div><span class="k">ZeroCase · Chapter One</span><h1>零號病例</h1><button class="btn go" id="gateGo"><b>進入遊戲</b></button><p class="note">會切換成橫向全螢幕並開啟音效。<br>若裝置不支援全螢幕，畫面仍會自動轉成橫向。</p><button class="ghost" id="gateNo">不要全螢幕，直接進入</button><div id="gacct" hidden></div></div></div>
 </div>
 <script>
-const ZC_VER={"v": "0.87.9", "b": 207, "t": "2026-12-11T23:03:32+08:00"};
+const ZC_VER={"v": "0.87.10", "b": 208, "t": "2026-12-13T03:14:38+08:00"};
 const ITEMS={
  // 醫療
  bandage:{n:'繃帶',t:'med',d:'止住流血，感染 −3，生命 +3。',stop:1,inf:3,hp:3,snd:'heal'},
@@ -4927,14 +4927,12 @@ Object.assign(END,{
 /* ================= 聖瑪莉醫院：O 急診、OF 四樓・4 West、OB 地下室 =================
    技術債整理第 3a 步（2026-12-01）：原本在 story4_hospital.js（和消防局、配電站放在一起，那兩個搬到 story_city.js）；
    四樓與地下室的地點規則、三層的路線（原 story4_zones.js）、急診往警察局的捷徑（原 story4_city.js）、
-   點滴架的危險檢定（原本是 QTE，story4_hotel_xpl.js 再改成檢定）都寫回這裡。 */
+   點滴架的危險檢定（原本是 QTE，story4_hotel_xpl.js 再改成檢定）都寫回這裡。
+   PR 0（2026-12-12，HANDOFF T-003）：照 N 的順序切成三個連續檔：story_hospital.js 急診（O）、story_hospital_4f.js 四樓（OF）、story_hospital_b1.js 地下室（OB）與救護車道 Orv；內容不變。 */
 Object.assign(LV,{
- O:{n:'急診',sub:'聖瑪莉醫院',en:'ST. MARY’S HOSPITAL',rule:'布簾後面躺著很多人，還在呼吸。你一出聲，最近的那張床就會動一下。',fx:{},ch:2,indoor:1},
- OF:{n:'四樓・4 West',sub:'ARC 臨床合作病房',en:'4 WEST',rule:'每張床都有約束帶。只要不走到床邊，綁著的人就碰不到你。',fx:{},ch:2,indoor:1},
- OB:{n:'地下室',sub:'聖瑪莉醫院',en:'BASEMENT',get rule(){return G&&!G.flags.blackout?'機房那頭有一點柴油味。太平間那邊飄過來一股消毒水蓋不住的甜味，吸久了喉嚨會黏。':(pwNow()||G.flags.acru?'柴油味很重，配電盤上的燈亮著。':'柴油味很重，空氣是悶的，通風扇沒有在轉。')+'太平間那頭飄過來一股甜甜的腐爛味，吸久了喉嚨會黏。'},fx:{toxic:3},ch:2,indoor:1}
+ O:{n:'急診',sub:'聖瑪莉醫院',en:'ST. MARY’S HOSPITAL',rule:'布簾後面躺著很多人，還在呼吸。你一出聲，最近的那張床就會動一下。',fx:{},ch:2,indoor:1}
 });
 Object.assign(LV_POOL,{O:['infected','incubator']});
-Object.assign(LV_POOL,{OF:['infected'],OB:['infected','incubator']});
 Object.assign(N,{
 /* ---------- 醫院（v0.56.0 深地圖範本：三層單向路線，PROPOSAL_HOSPITAL，主人 2026-11-23 定案） ----------
    第一層 急診「聲音」（ROUTE.O 警戒倍率 2）→ 第二層 四樓 4 West「伸手可及」→ 第三層 地下室「空氣」。
@@ -5170,7 +5168,25 @@ OE13:{L:'O',n:'急診・樓梯間的防火門',
   {t:'mv',l:'上四樓',ok:{t:`你們放開防火門，它在身後「喀」地扣上。你們踩著樓梯一層一層往上爬，二樓、三樓的門都關著，門後面很安靜。`,go:'O2'},id:'OE13.0'},
   {t:'q',l:'搭電梯上四樓',need:'hpw',ok:{t:`你按下按鈕。電梯從四樓慢慢降下來，「叮」的一聲，門開了，聲音在急診裡傳得很遠。你們走進去，按下 4。門關上之前，你聽見走道上有東西在跑。`,r:{flag:'ernoise'},p:{alarm:2},go:'O2'},id:'OE13.1'},
   {t:'mv',l:'下地下室',ok:{t:`你們放開防火門，往下走半層，推開那扇貼著「出口」的防火門。`,r:{flag:'hfront'},go:'O3'},id:'OE13.2'},
-  {t:'c',l:'放棄，從救護車道回街區',ok:{t:`你讓防火門慢慢關上，帶著大家退回急診，從救護車道出去。走出自動門的時候，身後的布簾一張一張在動。`,r:{flag:'hspout'},go:'Z0'},id:'OE13.3'}]},
+  {t:'c',l:'放棄，從救護車道回街區',ok:{t:`你讓防火門慢慢關上，帶著大家退回急診，從救護車道出去。走出自動門的時候，身後的布簾一張一張在動。`,r:{flag:'hspout'},go:'Z0'},id:'OE13.3'}]}
+});
+/* ================= v0.56.0 聖瑪莉醫院三層（PROPOSAL_HOSPITAL，主人 2026-11-23 定案；文本由 Claude 寫） =================
+   路線：急診（O）→ 四樓（OF）或地下室（OB）。上了四樓可以再下地下室；進了地下室就回不了樓上（防火門只開一個方向），從救護車後門出去。
+   規則：急診「聲音」＝警戒倍率 2（ROUTE.O.am）；四樓「伸手可及」＝床頭櫃要檢定，失敗被抓住（QTE）；
+   地下室「空氣」（主人 2026-11-23 14:54 選 B）：整層是污染區（fx.toxic 3，每 30 分鐘感染 +3，防毒面具加濾罐擋得住、濕布擋一半）；
+   另外發電機開著、排風機沒修時有廢氣（一氧化碳，面具擋不住），每 30 分鐘體質抵抗（hspAir，engine_c），發電機每響一小時警戒 +1。
+   第一層的選擇留到後面：急診吵了兩次以上（ernoise），地下室一開發電機，布簾後面的病人就往有光的地方走（OBw）。
+   影子期起四樓被搬空（ofempty）；A.C.R.U. 期急診正門進不去，從救護車後門進地下室，樓梯間的門被卡住，可以反過來上四樓。
+   離開醫院（hspout）之後再來只剩救護車後門（Orv），地下室沒去過才進得去。 */
+Object.assign(ROUTE,{
+ O:{loc:'聖瑪莉醫院',az:'hospital',d:1,am:2,seq:['O0','O1','OE1b','OE2','OE3','OE4','OE5','OE6','OE7','OE8','OE9','OE10','OE11','OE12','OE12n','OE13']}
+});
+/* ================= 聖瑪莉醫院（二）：OF 四樓・4 West（照 N 的順序從 story_hospital.js 切出來的連續段落；三層的說明在 story_hospital.js） ================= */
+Object.assign(LV,{
+ OF:{n:'四樓・4 West',sub:'ARC 臨床合作病房',en:'4 WEST',rule:'每張床都有約束帶。只要不走到床邊，綁著的人就碰不到你。',fx:{},ch:2,indoor:1}
+});
+Object.assign(LV_POOL,{OF:['infected']});
+Object.assign(N,{
 /* 第二層：四樓・臨床合作病房（4 West）「伸手可及」 */
 O2:{L:'OF',n:'四樓・4 West 門口',
  onEnter(){const F=G.flags;F.ofpre=!F.shadow&&!F.acru?1:0;F.ofempty=F.ofpre?0:1},
@@ -5342,7 +5358,17 @@ OF9:{L:'OF',n:'四樓・樓梯間',
 一樓急診那扇門，從樓梯間這一側是平的，沒有門把。再往下半層，地下室的防火門上有一根推桿，貼著「出口　往救護車後門」。`,
  c:[
   {t:'mv',l:'下地下室',ok:{t:`你們往下走，推開地下室的防火門。`,r:{flag:'hfront'},go:'O3'},id:'OF9.0'},
-  {t:'m',l:'從另一頭的逃生梯下樓，回街區',ok:{t:`你們推開 4 West 的門，從走廊另一頭的逃生梯一路往下，推開一樓的逃生門，出來是醫院側面的停車場。逃生門在身後關上了。`,r:{flag:'hspout'},go:'Z0'},id:'OF9.1'}]},
+  {t:'m',l:'從另一頭的逃生梯下樓，回街區',ok:{t:`你們推開 4 West 的門，從走廊另一頭的逃生梯一路往下，推開一樓的逃生門，出來是醫院側面的停車場。逃生門在身後關上了。`,r:{flag:'hspout'},go:'Z0'},id:'OF9.1'}]}
+});
+Object.assign(ROUTE,{
+ OF:{loc:'聖瑪莉醫院',az:'hospital',d:1,sn:2,seq:['O2','OF1','OF2','OFs','OF3','OF4','OF4b','OF5','OF6','OF7','OF8','OF9'],search:{OF2:['OF2a','OF2b','OF2c']}}
+});
+/* ================= 聖瑪莉醫院（三）：OB 地下室、Orv 救護車道（照 N 的順序從 story_hospital.js 切出來的連續段落；三層的說明在 story_hospital.js） ================= */
+Object.assign(LV,{
+ OB:{n:'地下室',sub:'聖瑪莉醫院',en:'BASEMENT',get rule(){return G&&!G.flags.blackout?'機房那頭有一點柴油味。太平間那邊飄過來一股消毒水蓋不住的甜味，吸久了喉嚨會黏。':(pwNow()||G.flags.acru?'柴油味很重，配電盤上的燈亮著。':'柴油味很重，空氣是悶的，通風扇沒有在轉。')+'太平間那頭飄過來一股甜甜的腐爛味，吸久了喉嚨會黏。'},fx:{toxic:3},ch:2,indoor:1}
+});
+Object.assign(LV_POOL,{OB:['infected','incubator']});
+Object.assign(N,{
 /* 第三層：地下室「空氣」 */
 O3:{L:'OB',n:'地下室・防火門',cond:'hfront',
  tx:()=>hspLit()?'天花板上的日光燈亮著，有幾根在閃。':'沒有燈。只有防火門上方的出口標示亮著一點綠光，照不到三步遠。',
@@ -5497,17 +5523,7 @@ Orv:{L:'O',n:'聖瑪莉醫院・救護車道',
   {t:'q',l:'走到隔壁的警察局',ok:{t:`你們穿過醫院的停車場，警察局就在對面。`,go:'L0'},id:'Orv.1'},
   {t:'c',l:'回街區',ok:{t:`你們退出救護車道。`,go:'Z0'},id:'Orv.2'}]},
 });
-/* ================= v0.56.0 聖瑪莉醫院三層（PROPOSAL_HOSPITAL，主人 2026-11-23 定案；文本由 Claude 寫） =================
-   路線：急診（O）→ 四樓（OF）或地下室（OB）。上了四樓可以再下地下室；進了地下室就回不了樓上（防火門只開一個方向），從救護車後門出去。
-   規則：急診「聲音」＝警戒倍率 2（ROUTE.O.am）；四樓「伸手可及」＝床頭櫃要檢定，失敗被抓住（QTE）；
-   地下室「空氣」（主人 2026-11-23 14:54 選 B）：整層是污染區（fx.toxic 3，每 30 分鐘感染 +3，防毒面具加濾罐擋得住、濕布擋一半）；
-   另外發電機開著、排風機沒修時有廢氣（一氧化碳，面具擋不住），每 30 分鐘體質抵抗（hspAir，engine_c），發電機每響一小時警戒 +1。
-   第一層的選擇留到後面：急診吵了兩次以上（ernoise），地下室一開發電機，布簾後面的病人就往有光的地方走（OBw）。
-   影子期起四樓被搬空（ofempty）；A.C.R.U. 期急診正門進不去，從救護車後門進地下室，樓梯間的門被卡住，可以反過來上四樓。
-   離開醫院（hspout）之後再來只剩救護車後門（Orv），地下室沒去過才進得去。 */
 Object.assign(ROUTE,{
- O:{loc:'聖瑪莉醫院',az:'hospital',d:1,am:2,seq:['O0','O1','OE1b','OE2','OE3','OE4','OE5','OE6','OE7','OE8','OE9','OE10','OE11','OE12','OE12n','OE13']},
- OF:{loc:'聖瑪莉醫院',az:'hospital',d:1,sn:2,seq:['O2','OF1','OF2','OFs','OF3','OF4','OF4b','OF5','OF6','OF7','OF8','OF9'],search:{OF2:['OF2a','OF2b','OF2c']}},
  OB:{loc:'聖瑪莉醫院',az:'hospital',d:2,seq:['O3','OBa','OBk','OB1','OB2','OBw','OB3','OB4','OB4b','OB5','OB6','OB7']}
 });
 /* ================= 城市：L 警察局、S 購物中心、N 武器店、T 消防局、W 配電站 =================

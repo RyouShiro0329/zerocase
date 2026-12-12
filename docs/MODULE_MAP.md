@@ -16,7 +16,7 @@
 > 原文搬自 `docs/HANDOFF.md`（2026-12-07，commit `67c5995`）。會過時的版本號、SHA-256、檔案大小與數量已改成查詢方法；原文與當時的數字在 `docs/archive/handoff/2026-12.md`。
 
 - **架構與角色體系現況（方案 B+、第二階段工程改善、QA-10 可信度結案與三層角色能力體系第一階段皆已完成）**：
-  - 唯一可編輯原始碼正本在 `src/`（`version.json`、`manifest.json`、`head.html` 與 **語法獨立完整的 `.js` 模組（清單以 `src/manifest.json` 為準），全專案單檔皆 ≤ 93 KB（各檔大小用 `wc -c src/*.js` 查）、零重複頂層宣告；城市、設施、中樞、醫院、事件、旅館都已是「一個地點一個檔案」（旅館三樓太大，照 `N` 順序的連續段落切成三個檔：骨架、牌庫、開場事件與情境探索），見 `docs/MODULE_MAP.md` 第三節**），素材雜湊改由建置時從 `assets-manifest.json` 自動注入。
+  - 唯一可編輯原始碼正本在 `src/`（`version.json`、`manifest.json`、`head.html` 與 **語法獨立完整的 `.js` 模組（清單以 `src/manifest.json` 為準），全專案單檔皆 ≤ 93 KB（各檔大小用 `wc -c src/*.js` 查）、零重複頂層宣告；城市、設施、中樞、醫院、事件、旅館都已是「一個地點一個檔案」（旅館三樓太大，照 `N` 順序的連續段落切成三個檔：骨架、牌庫、開場事件與情境探索；醫院照層切成急診、四樓、地下室三個連續檔），見 `docs/MODULE_MAP.md` 第三節**），素材雜湊改由建置時從 `assets-manifest.json` 自動注入。
   - 唯一建置指令：`node tools/build.cjs`（檢查一致性：`node tools/build.cjs --check`）；根目錄 `index.html`（版本查 `src/version.json`，SHA-256 用 `node tools/build.cjs --check` 或 `sha256sum index.html` 查）維持隨 PR 提交以直接服務 GitHub Pages 與既有瀏覽器測試。
   - 開發規則統一為 `docs/RULES.md` 與 `docs/MODULE_MAP.md`；相依與測試工具見 `tools/audit_deps.cjs`、`docs/ENGINE_DEPS.md`、`tests/data-schema.test.cjs`、`tests/talent-skill-three-layer.test.cjs` 與 `tests/balance.cjs`（`docs/QA10_RELIABILITY.md`）。
 
@@ -63,7 +63,9 @@
 | `src/story_events.js` | **全部隨機事件**（填進 `story_hotel.js` 宣告的 EVPOOL）：split_index.py 認檔用的「第一章：更多隨機事件」標題（第一章旅館的 36 張事件在技術債第 4 步刪除 PR（二）刪掉，封存在 `docs/archive/hotel-events-ch1.md`）、街區、流浪商人、天數事件（劫匪、影子、滅菌）、賣水、回訪旅館（yh1a～yh4c）、黑市傳聞、街道段專用牌。**順序會影響抽事件，新增一律加在最後**；事件用代號找，看內容用 `node tools/show-node.cjs EVPOOL.<代號>` | — |
 | `src/story_street.js` | **街區**：`CHAPTERS`、地點規則、路線、前街（含搜索點）、後巷、便利商店（含員工休息室）、封鎖線、地鐵站、十字路口 | `J`、`K`、`M`、`M2t`、`Q`、`U`、`V` |
 | `src/story_city_hub.js` | **街區中樞、北口檢查站、回訪的旅館**：`zTx`、睡覺選項 `sleepC`、旅館階段 `hotelStage`／`hotelTx`／`YD`／`hotelDecision`、各地點入口、檢查站、旅館大廳、決定牌、地下室鐵門、撤離結局 | `Z`、`X`、`Y`、`Z0`、`Y0` |
-| `src/story_hospital.js` | **聖瑪莉醫院**：地點規則、急診、四樓、地下室、救護車道、三層路線 | `O`、`OF`、`OB`、`Orv` |
+| `src/story_hospital.js` | **聖瑪莉醫院（一）急診**（2026-12-12 醫院 PR 0 照 N 的順序切成三個連續檔，內容不變）：三層的說明註解、急診的地點規則、急診、急診路線 | `O`、`LV.O`、`ROUTE.O`、`O0`、`OE13` |
+| `src/story_hospital_4f.js` | **聖瑪莉醫院（二）四樓・4 West**：地點規則、四樓、搜索點 401／403／405、四樓路線 | `OF`、`LV.OF`、`ROUTE.OF`、`O2`、`OF2`、`OF9` |
+| `src/story_hospital_b1.js` | **聖瑪莉醫院（三）地下室＋救護車道**：地點規則、地下室、救護車道（回訪時從後門進地下室）、地下室路線 | `OB`、`LV.OB`、`ROUTE.OB`、`O3`、`OB7`、`Orv` |
 | `src/story_city.js` | **城市**：`pwNow`、警察局、購物中心、武器店、消防局、配電站 | `L`、`L0`、`L1`、`L2`、`L3`、`S`、`N`、`T`、`W` |
 | `src/story_acru.js` | **A.C.R.U.**：`acruDisg`／`campFt`／`gateFt`、舊貨運場營地（盤問版偽裝選項直接寫在原本的偽裝選項後面）、陸軍後備中心、結局 | `CA`、`BA`、`END_heli` |
 | `src/story_infra.js` | **南岸電廠、東岸淨水廠**：`ppFt`、電廠、`wpGang`／`wpTap`、淨水廠 | `PP`、`WP` |
