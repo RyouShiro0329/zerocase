@@ -1,4 +1,4 @@
-# 《零號病例》共用開發規則（2026-11-29 主人定案：統一 `src/` 正本與跨 AI 流程；2026-12-02 改版：寫進技術債整理學到的規則；同日三之二第 3 條改成照 `N` 順序的連續段落切）
+# 《零號病例》共用開發規則（2026-11-29 主人定案：統一 `src/` 正本與跨 AI 流程；2026-12-02 改版：寫進技術債整理學到的規則；同日三之二第 3 條改成照 `N` 順序的連續段落切；2026-12-12 加上四之二：推送與 GitHub 結果）
 
 這是所有 AI（Claude、GPT、Gemini、Copilot 等）唯一要從頭讀完的規則。接著看 `docs/HANDOFF.md`（現況）與 `docs/MODULE_MAP.md`（模組位置）。主人的設計決定在 `docs/DESIGN.md`，**只用關鍵字搜尋這次要改的那一塊，不要整份讀**。
 
@@ -56,13 +56,23 @@
 - **雲端完整測試**：開 PR 後 GitHub Actions「完整測試」（`.github/workflows/test.yml`）自動跑瀏覽器冒煙、480 動作長路線、生存、QTE、真實音訊與自我驗收（主體、自我驗收兩個工作同時跑，最後由「總結」工作合併核對；2026-12 最近 26 次實測 15～19 分鐘，平均約 17 分鐘）；本機不重複跑，查 check-runs 即可，**以「總結」為準**。
 - **誠實回報**：報告裡 `SKIP`、`NOT_RUN`、`ERROR` 一律寫成「**未測試（原因）**」，絕不能寫通過。Android／手機實機一律寫「**待主人實機驗收**」；正式 Firebase 多人連線未實測就寫未測試。
 
+## 四之二、推送與 GitHub 結果（2026-12-12 主人定案：即時版 PR #25 在 GitHub 上失敗五輪的教訓）
+1. **開了 PR 之後只推一次**：程式、測試、文件（`更新說明.txt`、`docs/VERSIONS.md`、`docs/HANDOFF.md`）都準備好、本機測試跑完才推，不要分好幾次推小修正。開 PR 前就要推的那一包本來就要完整（第五節第 5 步）；開 PR 後要補的東西（`[完成 #PR號]` 標記、第八節第 11 條獨立審查要改的地方、跟上 main 的合併）等審查回來，全部集中成這唯一的一次推。PR 落後 main 要按 Update branch、主人另外要求修改時，不算違反這條，但一樣集中成一次。之後 GitHub 失敗還要改，照第 4 條一次修完再推。原因：每推一次，GitHub 會取消還在跑的那一輪完整測試（約 17 分鐘）從頭再跑。
+2. **看 GitHub 的結果只看 PR 最新那個 commit**。舊的那一輪會被新推送取消，取消也會顯示「總結」失敗，通知還可能晚到；通知上的 commit 不是 PR 最新的那個，就不算失敗、不用處理。查法：`gh api repos/RyouShiro0329/zerocase/pulls/<號碼>` 的 `head.sha` 是最新 commit，再查那個 commit 的 check-runs。
+3. **新寫或改過的瀏覽器測試（`tests/*-browser.cjs`、`browser-smoke.cjs`、`long-route.cjs`、`survival-route.cjs`、`qte-browser.cjs`、`ui-regression.cjs` 這類用 Playwright 開遊戲的）要經得起慢機器**：
+   - 要讀「那一刻」的結果（例如 QTE 格子剛出現、傷害數字剛跳出來、血量剛扣下去），就在網頁裡用 `const v=await (await page.waitForFunction(() => { 條件成立就回傳要的值，否則回傳 false })).jsonValue();` 在條件成立的那一張畫面馬上讀回來（`waitForFunction` 回傳的是 handle，要 `.jsonValue()` 才是值）；不要先 `waitForSelector` 再另外 `evaluate`、`$`、`textContent` 來回好幾趟，慢機器上中間的空檔畫面已經變了。
+   - 會一起影響結果的設定（例如種子、角色、血量、跳過動畫、開關選項）放在同一次 `page.evaluate` 裡做完，不要拆成好幾次呼叫，中間遊戲可能已經往下跑。
+   - 要等遊戲時間的動作（倒數、動畫、敵人回合、`setTimeout` 排程），`waitForFunction`／`waitForSelector` 的 `timeout` 要放寬到正常速度所需時間的 10 倍以上；固定的 `waitForTimeout` 毫秒數不要拿來當「一定已經發生」的保證。
+   - **推上去之前，在本機用降速 10 倍跑過**。文字版沒有共用的降速開關，做法：在那支測試建立分頁（`newPage()`）之後暫時加兩行 `const cdp=await p.context().newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:10});`（`p` 換成該檔的分頁變數；每個尺寸、每個分頁都要加），連 `localhost:8768` 的測試先 `python3 -m http.server 8768 --bind 127.0.0.1 &` 開本機伺服器（用 `qa.invalid` 假網址的不用），再單獨跑那支測試（例如 `node tests/qte-browser.cjs`），跑完 `kill %1` 關掉伺服器。通過後把那兩行拿掉，確認 `git diff` 沒有留下來，並在 PR 說明寫「本機降速 10 倍：通過／失敗」。雲端工作階段若 Playwright 找不到瀏覽器：該檔已讀 `CHROMIUM_EXECUTABLE_PATH` 的（例如 `exploration-reading-browser.cjs`、`window301-browser.cjs`），改用 `CHROMIUM_EXECUTABLE_PATH=/opt/pw-browsers/chromium node tests/…`，不用改檔；其他的在 `chromium.launch()` 暫時加 `{executablePath:'/opt/pw-browsers/chromium'}`，同樣跑完拿掉。
+4. **GitHub 上失敗時，先找出同一類的全部問題一次修完**：下載 `test-results`，把失敗的每一項都看過，找出共同原因，再用同樣原因去搜其他測試有沒有一樣的寫法，全部修完、本機用第 3 條的降速跑過，才照第 1 條推一次；不要報一項修一項。修不完或要改測試判斷時，先停下來回報主人原因和方案。
+
 ## 五、發布流程（照順序）
 1. 遊戲文字有新增中文字元才跑 `python3 tools/make_font_subset.py`（無新增缺字會自動略過，有更新會自動呼叫 `build_assets.cjs`）。
 2. 升版：`python3 tools/release.py patch|minor|major`（更新 `src/version.json`、同步素材雜湊並重建 `index.html`，印出新版本與 `index.html` SHA-256；不要手動改版本號，也不要再建已廢除的根目錄 `MANIFEST.json`）。
-3. 寫紀錄：`更新說明.txt` 最上面加一段（改了什麼、測試結果、未測試與原因、碰到哪些主人原本的規則；測試結果那幾行等第 4 步跑完再填）；`docs/VERSIONS.md` 表格最上面加一行（commit 欄寫「見 commit 訊息」）；`docs/HANDOFF.md` 照第七節改寫固定段落（每版都要，至少「目前版本」）。`[完成 #PR號]` 結案標記可以放在開 PR 後的下一個 commit，不算違反「同一個 commit」規則（主人 2026-12-07）；補推之後，還在跑的舊一輪完整測試會自動取消，只跑最新 commit 的那一輪（2026-12-12；舊 commit 上的「總結」會顯示失敗或取消，屬正常，合併只看最新 commit）。
+3. 寫紀錄：`更新說明.txt` 最上面加一段（改了什麼、測試結果、未測試與原因、碰到哪些主人原本的規則；測試結果那幾行等第 4 步跑完再填）；`docs/VERSIONS.md` 表格最上面加一行（commit 欄寫「見 commit 訊息」）；`docs/HANDOFF.md` 照第七節改寫固定段落（每版都要，至少「目前版本」）。`[完成 #PR號]` 結案標記可以放在開 PR 後的下一個 commit，不算違反「同一個 commit」規則（主人 2026-12-07）；補推之後，還在跑的舊一輪完整測試會自動取消，只跑最新 commit 的那一輪（2026-12-12；舊 commit 上的「總結」會顯示失敗或取消，屬正常，合併只看最新 commit）。開 PR 後只推這一次，見四之二。
 4. 跑 `bash tests/run_all.sh fast` 確認全數通過，把結果填進 `更新說明.txt`（2026-12-12 改到寫紀錄之後：`HANDOFF`、`VERSIONS` 改完才跑，`tests/handoff.test.cjs` 等文件檢查才會檢查到要推上去的內容；只填測試結果那幾行不用重跑）。
 5. 一個 commit（訊息用 `v版本：` 開頭），push，開 PR（說明簡短，細節指向 `更新說明.txt`）。
-6. 等 GitHub「完整測試」結果出爐後回報主人。**絕不自行合併 PR**。2026-12-07 起，main 已設定「總結」通過、分支跟上最新 main 才能合併；分支保護另外要求 `asset-loading`、`damage_float`、主體、自我驗收通過（2026-12-12 用 GitHub API 確認：五項都是必要檢查，沒有任何人在繞過名單裡，管理員也受限）。網站是推上 main 就立刻部署，所以這些檢查是上線前最後一道關卡：總結紅燈、還在跑或等待核准時不准合併，也不准要求主人關掉或繞過這條規則。PR 落後 main 時，先按 PR 頁的 Update branch 更新分支，重跑完整測試，等新的「總結」通過再回報。GitHub 當機等原因導致 PR 的完整測試沒有自動啟動時，手動啟動的結果不算進必要檢查；要把 PR 關掉再重新打開，讓 pull_request 事件重新觸發（2026-12-08 主人定案；#151 手動啟動全綠仍被擋「Required status check "總結" is expected.」，關掉再打開後才合併成功）。
+6. 等 GitHub「完整測試」結果出爐後回報主人（只看 PR 最新 commit 的結果；失敗時照四之二第 4 條處理）。**絕不自行合併 PR**。2026-12-07 起，main 已設定「總結」通過、分支跟上最新 main 才能合併；分支保護另外要求 `asset-loading`、`damage_float`、主體、自我驗收通過（2026-12-12 用 GitHub API 確認：五項都是必要檢查，沒有任何人在繞過名單裡，管理員也受限）。網站是推上 main 就立刻部署，所以這些檢查是上線前最後一道關卡：總結紅燈、還在跑或等待核准時不准合併，也不准要求主人關掉或繞過這條規則。PR 落後 main 時，先按 PR 頁的 Update branch 更新分支，重跑完整測試，等新的「總結」通過再回報。GitHub 當機等原因導致 PR 的完整測試沒有自動啟動時，手動啟動的結果不算進必要檢查；要把 PR 關掉再重新打開，讓 pull_request 事件重新觸發（2026-12-08 主人定案；#151 手動啟動全綠仍被擋「Required status check "總結" is expected.」，關掉再打開後才合併成功）。
 7. 主人明確說「可以合併」或「開始部署」後：用一般 merge（**不用 squash**）合併 PR → 等約 1 分鐘確認正式站 https://ryoushiro0329.github.io/zerocase/ 的 `ZC_VER` 與 SHA-256 已更新為新版（Claude 舊遊戲連結 artifact 不用同步）。
 
 ## 六、回報給主人的格式
