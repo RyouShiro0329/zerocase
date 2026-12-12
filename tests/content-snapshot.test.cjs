@@ -61,12 +61,12 @@ test('show-node 列出節點的定義與修改出處',()=>{
   assert.match(out,/沒有被其他檔案修改/);
   assert.match(out,/選項（c）：/);
   // 技術債第 3c-2 步起路線接線也直接寫在定義裡（跨檔案修改歸零）：
-  // OF2（四樓病房走廊）原本的 next、sr 和往 401／403／405 的選項都是 engine_c_explore.js 載入時加的，現在要逐一列出在 story_hospital.js
+  // OF2（四樓病房走廊）原本的 next、sr 和往 401／403／405 的選項都是 engine_c_explore.js 載入時加的，現在要逐一列出在定義它的檔案（2026-12-12 醫院 PR 0 照 N 的順序分檔後，四樓在 story_hospital_4f.js）
   const out2=execFileSync(process.execPath,[path.join(__dirname,'../tools/show-node.cjs'),'OF2','--brief'],{encoding:'utf8'});
-  assert.match(out2,/定義：src\/story_hospital\.js:\d+/);
+  assert.match(out2,/定義：src\/story_hospital_4f\.js:\d+/);
   assert.match(out2,/沒有被其他檔案修改/);
-  assert.match(out2,/next：定義 src\/story_hospital\.js\n/);
-  assert.match(out2,/sr：定義 src\/story_hospital\.js\n/);
-  assert.match(out2,/\[0\] 401：白板寫著「觀察第 9 日」：加入 src\/story_hospital\.js:\d+/);
+  assert.match(out2,/next：定義 src\/story_hospital_4f\.js\n/);
+  assert.match(out2,/sr：定義 src\/story_hospital_4f\.js\n/);
+  assert.match(out2,/\[0\] 401：白板寫著「觀察第 9 日」：加入 src\/story_hospital_4f\.js:\d+/);
   assert.doesNotMatch(out2,/engine_c_explore/);
 });
