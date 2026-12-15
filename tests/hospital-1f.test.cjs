@@ -89,7 +89,7 @@ test('負壓隔離室（白目有白目的後果）：本文先給線索、選�
  assert.equal(g.run('G.flags.erroam'),1);assert.ok(g.run('G.alarm')>=6,'警戒一口氣到被盯上');
  assert.deepEqual(J(g,"N.OEi.c[1].ok.win.r.items"),{gasmask:1,filter:2,antibiotic:1,sedative:1});
  // 遊蕩之後：撤出、回來、清樓梯的壞結果變重
- for(const [id,i] of [['OEx',0],['Ort',0],['OE13',1]]){const c=`N.${id}.c[${i}]`;g.run(`G.flags.erroam=0`);const w0=J(g,`tbW(${c})`);g.run(`G.flags.erroam=1`);const w1=J(g,`tbW(${c})`);
+ for(const [id,i] of [['OEx',0],['Ort',0],['OE13',1],['OE14',1]]){const c=`N.${id}.c[${i}]`;g.run(`G.flags.erroam=0`);const w0=J(g,`tbW(${c})`);g.run(`G.flags.erroam=1`);const w1=J(g,`tbW(${c})`);
   const bad=a=>a.reduce((s,w,k)=>s+(g.run(`${c}.tb[${k}].g`)==='bad'?w:0),0)/a.reduce((s,w)=>s+w,0);assert.ok(bad(w1)>bad(w0),id+' 遊蕩之後壞結果比較多')}
 });
 
