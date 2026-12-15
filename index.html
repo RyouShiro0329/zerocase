@@ -789,7 +789,7 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 <div id="gate"><div class="in"><div class="mark" aria-hidden="true"><img src="img/opening-zero-mark.png" width="76" height="76" alt=""></div><span class="k">ZeroCase · Chapter One</span><h1>零號病例</h1><button class="btn go" id="gateGo"><b>進入遊戲</b></button><p class="note">會切換成橫向全螢幕並開啟音效。<br>若裝置不支援全螢幕，畫面仍會自動轉成橫向。</p><button class="ghost" id="gateNo">不要全螢幕，直接進入</button><div id="gacct" hidden></div></div></div>
 </div>
 <script>
-const ZC_VER={"v": "0.88.0", "b": 209, "t": "2026-12-15T17:04:32+08:00"};
+const ZC_VER={"v": "0.89.0", "b": 210, "t": "2026-12-15T18:30:37+08:00"};
 const ITEMS={
  // 醫療
  bandage:{n:'繃帶',t:'med',d:'止住流血，感染 −3，生命 +3。',stop:1,inf:3,hp:3,snd:'heal'},
@@ -6199,8 +6199,8 @@ Orv:{L:'O',n:'聖瑪莉醫院・救護車道',
   {t:'m',l:'繞到後面，從救護車後門進地下室',hide:'hbsee',ok:{t:`你們繞過停車場，貼著醫院的外牆走到後面的卸貨區。`,r:{flag:'hback'},go:'OBa'},id:'Orv.0'},
   {t:'q',l:'走到隔壁的警察局',ok:{t:`你們穿過醫院的停車場，警察局就在對面。`,go:'L0'},id:'Orv.1'},
   {t:'q',l:'穿過急診，回樓梯間',need:'hrvup',ok:{t:`你們踩著碎玻璃，從自動門走進急診。檢傷站的櫃台還是你們離開時的樣子，筆和檢傷單散在地上，布簾後面傳來一陣一陣的呼吸聲。`,go:'Ort'},id:'Orv.3'},
-  {t:'m',l:'穿過急診和二樓，回管制站的樓梯間',need:'hrvup2',back:1,ok:{t:`你們踩著碎玻璃，從自動門走進急診。布簾後面傳來一陣一陣的呼吸聲，樓梯間的防火門還是你們離開時的樣子，往上就是二樓。`,go:'OSrt'},id:'Orv.4'},
-  {t:'c',l:'回街區',ok:{t:`你們退出救護車道。`,go:'Z0'},id:'Orv.2'}]},
+  {t:'c',l:'回街區',ok:{t:`你們退出救護車道。`,go:'Z0'},id:'Orv.2'},
+  {t:'m',l:'穿過急診和二樓，回管制站的樓梯間',need:'hrvup2',back:1,ok:{t:`你們踩著碎玻璃，從自動門走進急診。布簾後面傳來一陣一陣的呼吸聲，樓梯間的防火門還是你們離開時的樣子，往上就是二樓。`,go:'OSrt'},id:'Orv.4'}]},
 });
 Object.assign(ROUTE,{
  OB:{loc:'聖瑪莉醫院',az:'hospital',d:2,seq:['O3','OBa','OBk','OB1','OB2','OBw','OB3','OB4','OB4b','OB5','OB6','OB7']}
