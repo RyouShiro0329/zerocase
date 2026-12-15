@@ -26,12 +26,13 @@ const srMore=id=>((G.rs||{})[id]||{n:0}).n<srMax(id)&&srLeft(id)||srDeep(id);
 // 這張卡要不要跳過：沒有合適隨機事件的地方、條件不符合的卡、已經翻完的搜索點
 function rtSkip(id){const nd=N[id];if(!nd||!nd.next)return false;if(nd.ev)return !evCands(nd).length;if(nd.cond&&!flagOk(nd.cond))return true;return !!(nd.sr&&G.flags['v_'+id]&&!srMore(id))}
 // 單向路線的選項：走過的地點從出口消失；搜索點選過的消失，最後加「不再找了」
+// 醫院 PR 2（2026-12-15）：選項標 back:1（撤出後再回來，例：救護車道 Orv.4 回二樓）是刻意回到走過的地點，不從出口消失
 function rtView(cs){if(!G||G.ev!=null)return cs;const nd=N[G.node];if(!nd||!(RN[G.node]||XPL[nd.L]))return cs;/* v0.64.0 情境探索的地點：每一張卡都算在路線上 */
   const gone=new Set((G.route||[]).filter(L=>L!==nd.L)),dest=c=>c.go||(c.ok&&c.ok.go);
   const st=nd.sr?(G.rs||{})[G.node]||{n:0,u:{}}:null;
-  if(!st&&!cs.some(c=>{const d=dest(c);return d&&N[d]&&gone.has(N[d].L)}))return cs;
+  if(!st&&!cs.some(c=>{const d=dest(c);return d&&N[d]&&gone.has(N[d].L)&&!c.back}))return cs;
   const full=st&&st.n>=srMax(G.node);
-  const o=cs.map((c,i)=>{const b=c._searchBase!=null?c._searchBase:i,d=dest(c),x={...c,_searchBase:b};if((d&&N[d]&&gone.has(N[d].L))||(st&&st.u[chId(c)])||(full&&c._deepOf==null))x._hid=1;return x});
+  const o=cs.map((c,i)=>{const b=c._searchBase!=null?c._searchBase:i,d=dest(c),x={...c,_searchBase:b};if((d&&N[d]&&gone.has(N[d].L)&&!c.back)||(st&&st.u[chId(c)])||(full&&c._deepOf==null))x._hid=1;return x});
   if(st&&nd.next)o.push({l:'不再找了，往前走',go:nd.next,t:'mv',kind:'移動',_searchBase:900,srOut:1,id:'$out'});
   return o}
 // 這是單向路線的上鎖提示，不是已刪除的區域系統，名稱是歷史遺留（zWhy、zLockClick、choiceOk 會用到；現在沒有選項同時有 once 和 keep，實際一律是 false）

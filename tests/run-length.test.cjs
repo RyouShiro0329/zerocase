@@ -16,14 +16,14 @@ function core(out,allowed){
  assert.ok(rows.some(r=>r.o>0&&r.c>r.o),'選擇次數應該只算劇情節點：至少一個種子有其他動作（戰鬥、撿東西），而且選擇比其他動作多');
 }
 
-test('醫院：統計行有數字，三層（O、OF、OB）都有被算到選擇次數',()=>{
+test('醫院：統計行有數字，四層（O、OS、OF、OB）都有被算到選擇次數（醫院 PR 2 多了二樓 OS）',()=>{
  const out=run('--seeds','20','--only','hospital');
  assert.match(out,/== 聖瑪莉醫院（起點 O0，20 個種子/);
  assert.match(out,/選擇次數：最少 \d+、中位數 \d+、平均 [\d.]+、最多 \d+/);
  assert.match(out,/遊戲時間：最少 \d+、中位數 \d+、平均 [\d.]+、最多 \d+ 分鐘/);
- for(const L of ['O','OF','OB'])assert.match(out,new RegExp(`各地點的選擇 [^）]*\\b${L} [1-9]`),`醫院的 ${L} 沒有被算到`);
+ for(const L of ['O','OS','OF','OB'])assert.match(out,new RegExp(`各地點的選擇 [^）]*\\b${L} [1-9]`),`醫院的 ${L} 沒有被算到`);
  assert.doesNotMatch(out,/旅館/);
- core(out,['O','OF','OB']);
+ core(out,['O','OS','OF','OB']);
 });
 
 test('旅館：從 A1 開始，三樓 A 有被算到；同樣的種子跑兩次結果一樣',()=>{

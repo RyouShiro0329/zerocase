@@ -16,7 +16,7 @@ const {simulate}=require('../tests/helpers/deep-sim.cjs');
 
 const GROUPS={
  hotel:{name:'旅館',start:'A1',lv:['A','B','C','D','E','F','G','H','I','P','R']},
- hospital:{name:'聖瑪莉醫院',start:'O0',lv:['O','OF','OB']}
+ hospital:{name:'聖瑪莉醫院',start:'O0',lv:['O','OS','OF','OB']}/* 醫院 PR 2（2026-12-15）：多了二樓 OS */
 };
 const PARTY=[{kind:'maggie',pid:'p1',name:'甲'}];
 // 續命（同 tools/replay-compare.cjs 單數組的 KEEP）：每個完成的動作之後補滿隊伍、敵人壓到 1 血，
