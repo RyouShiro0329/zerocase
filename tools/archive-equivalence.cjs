@@ -80,6 +80,7 @@ const recalc=r=>{r.all=sha(r.steps.join(''))};
 const stepLists=g=>g.差異步驟||g.負血量步驟||g.白名單步驟||g.逐步證明||null;
 const hrS=o=>o.組.find(g=>g.id===21).差異步驟;/* hotel-risk：第 21 組的差異步驟 */
 const h1g=o=>o.組.find(g=>g.第一步);/* hospital-1f：第一個有差異的組 */
+const h2g=o=>o.組.find(g=>'第一個差異步驟' in g),h2u=o=>o.組.find(g=>g.往上的步驟);/* hospital-2f：第一個有差異的組、第一個往上走的組 */
 const CASES=[
  {id:'M01',說明:'舊基準某一組改一步（總雜湊照著重算）',role:'舊基準',f:(o)=>{const r=o.紀錄[0];r.steps[0]=ff;recalc(r)}},
  {id:'M02',說明:'新基準某一組改一步（總雜湊照著重算）',role:'新基準',f:(o)=>{const r=o.紀錄[1];r.steps[r.steps.length-1]=ff;recalc(r)}},
@@ -166,6 +167,22 @@ const CASES=[
  {id:'M88',說明:'hospital-1f：函式效果允許不同的函式多列一個',role:'函式效果差異',when:o=>o.種類==='hospital-1f',f:(o)=>{o.允許不同的函式=[...o.允許不同的函式,'O0.tx']}},
  {id:'M89',說明:'hospital-1f：函式效果多一個新增函式',role:'函式效果差異',when:o=>o.種類==='hospital-1f',f:(o)=>{o.函式['ZZ.tx']=structuredClone(o.函式['OD4.tx'])}},
  {id:'M90',說明:'hospital-1f：函式效果某個不准不同的函式多列一筆允許',role:'函式效果差異',when:o=>o.種類==='hospital-1f',f:(o)=>{const k=Object.keys(o.函式).find(k=>!o.允許不同的函式.includes(k)&&!o.函式[k].新增);o.函式[k].差異.push({組:1,允許不同:true})}},
+ /* v0.89.0 hospital-2f（醫院 PR 2，主人 2026-12-15 核准）：換字範圍、往上的步驟、換字步數都要從兩份基準核得上 */
+ {id:'M91',說明:'hospital-2f：差異檔「適用版本」被改',role:'差異',when:o=>o.種類==='hospital-2f',f:(o)=>{o.適用版本='v0.89.1'}},
+ {id:'M92',說明:'hospital-2f：換字白名單多一句（想塞放行）',role:'差異',when:o=>o.種類==='hospital-2f',f:(o)=>{o.換字.本文=[...o.換字.本文,'別的句子']}},
+ {id:'M93',說明:'hospital-2f：某一組多一個放行欄位',role:'差異',when:o=>o.種類==='hospital-2f',f:(o)=>{h2g(o).放行=['G.flags']}},
+ {id:'M94',說明:'hospital-2f：第一個差異步驟往後挪一步',role:'差異',when:o=>o.種類==='hospital-2f',f:(o)=>{h2g(o).第一個差異步驟++}},
+ {id:'M95',說明:'hospital-2f：沒往上的組換字步數少一',role:'差異',when:o=>o.種類==='hospital-2f',f:(o)=>{o.組.find(g=>g.往上的步驟===null).換字步數--}},
+ {id:'M96',說明:'hospital-2f：往上的步驟提早一步（想多放行一步）',role:'差異',when:o=>o.種類==='hospital-2f',f:(o)=>{h2u(o).往上的步驟.步--}},
+ {id:'M97',說明:'hospital-2f：往上的步驟地點不是一樓樓梯間或逃生梯',role:'差異',when:o=>o.種類==='hospital-2f',f:(o)=>{h2u(o).往上的步驟.地點='OE12'}},
+ {id:'M98',說明:'hospital-2f：往上的組改成沒往上（想放行到最後）',role:'差異',when:o=>o.種類==='hospital-2f',f:(o)=>{h2u(o).往上的步驟=null}},
+ {id:'M99',說明:'hospital-2f：沒用到樓梯間本文的換字',role:'差異',when:o=>o.種類==='hospital-2f',f:(o)=>{h2g(o).用到的換字.本文=0}},
+ {id:'M100',說明:'hospital-2f：相同的組硬塞第一個差異步驟',role:'差異',when:o=>o.種類==='hospital-2f',f:(o)=>{const g=o.組.find(g=>!('第一個差異步驟' in g));g.第一個差異步驟=0}},
+ {id:'M101',說明:'hospital-2f：舊成品 SHA-256 被換成別份',role:'差異',when:o=>o.種類==='hospital-2f',f:(o)=>{o.舊成品SHA256='0'.repeat(64)}},
+ {id:'M102',說明:'hospital-2f：往上的組少列一組',role:'差異',when:o=>o.種類==='hospital-2f',f:(o)=>{o.往上的組=o.往上的組.slice(1)}},
+ {id:'M103',說明:'hospital-2f：函式效果允許不同的函式多列一個',role:'函式效果差異',when:o=>o.種類==='hospital-2f',f:(o)=>{o.允許不同的函式=[...o.允許不同的函式,'OE13.tx']}},
+ {id:'M104',說明:'hospital-2f：函式效果多一個新增函式',role:'函式效果差異',when:o=>o.種類==='hospital-2f',f:(o)=>{o.函式['ZZ.tx']=structuredClone(o.函式['OS0.tx'])}},
+ {id:'M105',說明:'hospital-2f：函式效果某個舊函式多列一筆允許',role:'函式效果差異',when:o=>o.種類==='hospital-2f',f:(o)=>{const k=Object.keys(o.函式).find(k=>!o.函式[k].新增);o.函式[k].差異.push({組:1,允許不同:true})}},
  {id:'M15',說明:'舊成品內容改一個位元組',role:'舊成品',f:(o,fmt,store,k)=>{const b=Buffer.from(o);b[100]^=1;store[k]=b},buf:true},
  {id:'M16',說明:'新成品內容改一個位元組',role:'新成品',f:(o,fmt,store,k)=>{const b=Buffer.from(o);b[100]^=1;store[k]=b},buf:true},
  {id:'M17',說明:'函式效果舊基準某個函式改一筆結果',role:'函式效果舊基準',f:(o)=>{const r=Object.values(o.結果.函式)[0];r.結果[0]='x'}},
