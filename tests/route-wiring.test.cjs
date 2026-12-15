@@ -56,7 +56,7 @@ test('buildRoute 不改任何節點：只建 RN 對照表',()=>{
 
 test('檢查抓得到漏改：改掉一個 next、拿掉一個 sr、拿掉一個房間選項、拿掉一個鎖或鎖的欄位都會失敗',()=>{
  const cases=[
-  ["N.OE5.next='OE7'",/OE5：next/],
+  ["N.OF5.next='OF7'",/OF5：next/],/* 醫院 PR 1（2026-12-15）：急診改成情境探索，OE5 不在 ROUTE.seq 上了，改用四樓同樣是單向路線中間的一張 */
   ["delete N.J2s.sr",/J2s：搜索點沒有 sr/],
   ["N.OF2.c.pop()",/OF2：沒有往 OF2c/],
   ["N.OF2a.next='OF3'",/OF2a：房間的 next/],

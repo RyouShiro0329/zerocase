@@ -8,12 +8,14 @@ const log=g=>g.run("LOG.map(x=>x[0]).join('\\n')");
 async function pick(g,l,ok=true){g.run('G.alarm=0;G.ground=[]');const i=g.run(`choices().findIndex(c=>c.l===${JSON.stringify(l)}&&visible(c))`);assert.ok(i>=0,`${g.run('G.node')} 找不到選項：${l}（${labels(g).join('、')}）`);
  // 移動、繼續仔細翻、「不再找了」不算；搜索點挑房間算一次
  const mv=g.run(`(()=>{const c=choices()[${i}];const room=c.go&&N[c.go]&&N[c.go].next===G.node;return (c.t==='mv'&&!room)||c._searchMode==='careful'||!!c.srOut})()`);
- await g.run(`(async()=>{const c=choices()[${i}];await applyRes(c,${ok}?c.ok:c.ng,G.players[0],${!ok})})()`);if(g.run("G.phase==='gw'&&G.ground.length===0"))await g.run("groundGo(P('p1'))");return mv?0:1}
+ await g.run(`(async()=>{const c=choices()[${i}];await applyRes(c,c.tb?(c.tb.find(r=>r.g!=='bad'&&!r.need)||c.tb[0]):${ok}?c.ok:c.ng,G.players[0],${!ok})})()`);/* 醫院 PR 1：結果表（tb）照沒有壞結果的那一列 */if(g.run("G.phase==='gw'&&G.ground.length===0"))await g.run("groundGo(P('p1'))");return mv?0:1}
 async function walk(g,steps){let n=0;for(const s of steps){if(Array.isArray(s)){assert.equal(g.run('G.node'),s[0],'應該在 '+s[0]);continue}n+=await pick(g,s)}return n}
-const ER_NURSE=[['O0'],'踩著碎玻璃走進去',['O1'],'翻檢傷櫃台的抽屜','看病床配置白板','往裡面走',['OE1b'],'翻椅子上的包包','看看那道血跡','往裡面走',
- ['OE2'],'貼著牆，從推床旁邊擠過去',['OE3'],'從簾子的縫看進去',['OE4'],'翻交班本','只拉開藥車最上面那一格','往前走',['OE5'],'接起來',
- ['OE6'],'翻急救推車的抽屜','關上推門，在裡面等一陣子','往前走',['OE7'],'小聲回應',['OE8'],'用鑰匙開，慢慢推上去',['OE9'],'帶她一起走一段',
- ['OE10'],'撲過去接住',['OE12'],'把紙箱搬下來，慢慢拆開',['OE12n'],'讓瑞秋處理傷口','問她地下室的事','跟她道別',['OE13']];
+/* 醫院 PR 1（2026-12-15，主人 2026-12-12 定案）：急診改成情境探索，一張卡只做一件事，走到哪幾張隨機卡照種子。
+   固定的劇情卡照下面的表挑，牌庫抽到的卡挑第一個選項（都不是移動）；一路走到樓梯間 OE13。 */
+const ER_NURSE={O0:'踩著碎玻璃走進去',O1:'看病床配置白板',OE1b:'翻椅子上的包包',OE2:'貼著牆，從推床旁邊擠過去',OE3:'從簾子的縫看進去',OE4:'翻交班本',OE5:'接起來',
+ OE6:'翻急救推車的抽屜',OE7:'小聲回應',OE8:'用鑰匙開，慢慢推上去',OE9:'帶她一起走一段',OE10:'撲過去接住',OEi:'拖一張推床來，把門頂牢',OE12:'把紙箱搬下來，慢慢拆開',OE12n:'讓瑞秋處理傷口'};
+async function walkER(g,want){let n=0;const seen=[];for(let k=0;k<60&&g.run('G.node')!=='OE13';k++){const id=g.run('G.node');seen.push(id);g.run('G.players[0].items={}');/* 只量路線：背包滿了東西會留在地上卡住，每一步先清空 */n+=await pick(g,want[id]||labels(g)[0])}
+ assert.equal(g.run('G.node'),'OE13','走得到樓梯間：'+seen.join('→'));return {n,seen}}
 const FOURTH=[['O2'],'先從門上的玻璃看一陣子',['OF1'],'翻椅子底下的背包','聽走廊上的動靜','往病房走',['OF2'],'401：白板寫著「觀察第 9 日」','拿床頭櫃上的藥袋',
  ['OF2'],'403：白板是空白的','翻床頭櫃的抽屜','回走廊',['OF3'],'問他這裡發生了什麼事','解開他的約束帶',['OF4'],'翻病歷','輸入管制藥品櫃的密碼','往前走',['OF4b'],'回護理站把呼叫系統關掉',
  ['OF5'],'翻架子最上層','往前走',['OF6'],'從旁邊的病房繞過去',['OF7'],'按那顆沒有數字的按鈕',['OF8'],'躲進旁邊的病房，等她走開',['OF9']];
@@ -28,16 +30,17 @@ test('醫院是三層單向路線，共用一個警戒區域；急診吵的動�
  for(const L of ['O','OF','OB'])assert.ok(g.run(`!!LV.${L}.rule`),L+' 進場有環境提示');
 });
 test('一般路線：每一層至少 15 次選擇（移動、繼續仔細翻不算），走得到出口',async()=>{const g=setup();g.run("G.flags.blackout=1;G.clock=3*1440+600");
- await g.run("enterNode('O0')");
- const a=await walk(g,ER_NURSE);assert.ok(a>=15,'急診（帶護理師）只有 '+a+' 次');
- await pick(g,'上四樓');const b=await walk(g,FOURTH);assert.ok(b>=15,'四樓只有 '+b+' 次');
+ g.run("G.sd=7;G.flags.hst1=1;G.flags.hsa1o=1");await g.run("enterNode('O0')");
+ const er=await walkER(g,ER_NURSE),a=er.n;assert.ok(a>=15,'急診（帶護理師）只有 '+a+' 次');
+ for(const id of ['O0','O1','OE3','OE7','OE8','OE9','OEi','OE12','OE12n'])assert.ok(er.seen.includes(id),'固定的卡 '+id+'：'+er.seen.join('→'));
+ assert.ok(er.seen.filter(id=>/^OD/.test(id)).length>=4,'牌庫至少抽 4 張：'+er.seen.join('→'));
+  await pick(g,'上四樓');const b=await walk(g,FOURTH);assert.ok(b>=15,'四樓只有 '+b+' 次');
  await pick(g,'下地下室');const c=await walk(g,BASE);assert.ok(c>=15,'地下室只有 '+c+' 次');
  assert.equal(g.run('G.flags.gotfuse'),1);assert.equal(g.run('G.flags.arcfile'),1);assert.equal(g.run('G.flags.erlog'),1);
  await pick(g,'用赫克特的鑰匙開邊門');assert.equal(g.run('G.node'),'Z0');assert.equal(g.run('G.flags.hspout'),1);
  assert.deepEqual(JSON.parse(g.run('JSON.stringify(G.route)')),['O','OF','OB']);
- const g2=setup();g2.run("G.clock=600");await g2.run("enterNode('O0')");
- const quiet=[...ER_NURSE.slice(0,ER_NURSE.indexOf('小聲回應')),'不出聲，繼續走',['OE10'],'撲過去接住',['OE12'],'把紙箱搬下來，慢慢拆開',['OE13']];
- const d=await walk(g2,quiet);assert.ok(d>=15,'急診（不理護理師）只有 '+d+' 次');
+ const g2=setup();g2.run("G.clock=600;G.sd=11");await g2.run("enterNode('O0')");
+ const q=await walkER(g2,{...ER_NURSE,OE7:'不出聲，繼續走'}),d=q.n;assert.ok(!q.seen.some(id=>['OE8','OE9','OE12n'].includes(id)),'不理護理師就不會遇到她');assert.ok(d>=15,'急診（不理護理師）只有 '+d+' 次');
  console.log('一般路線的選擇次數',JSON.stringify({急診帶護理師:a,急診不理護理師:d,四樓:b,地下室:c}));
 });
 test('回不了頭：進了地下室，防火門從這一側打不開；四樓下得了地下室，地下室上不了四樓',async()=>{const g=setup();g.run("G.route=['O','OF'];G.flags.hfront=1");
@@ -46,11 +49,13 @@ test('回不了頭：進了地下室，防火門從這一側打不開；四樓�
  for(const [l,go,need] of exits)assert.ok(go==='Z0'||(go==='O2'&&need==='acru'),l+' → '+go);
  g.run("G.node='OB7';G.lv='OB'");assert.ok(!labels(g).includes('從樓梯上四樓'),'平常沒有上樓的路');
  g.run("G.node='OF9';G.lv='OF';G.route=['O','OF','OB']");assert.deepEqual(labels(g),['從另一頭的逃生梯下樓，回街區'],'去過地下室就不再出現');
- g.run("G.node='OE13';G.lv='O';G.route=['O'];G.flags.hpw=0");assert.deepEqual(labels(g),['上四樓','下地下室','放棄，從救護車道回街區'],'沒電：沒有電梯');
+ g.run("G.node='OE13';G.lv='O';G.route=['O'];G.flags.hpw=0;G.flags.hst1=1;G.flags.hsa1o=1");assert.deepEqual(labels(g),['上四樓','下地下室','撤出醫院'],'沒電：沒有電梯（醫院 PR 1：撤出改成撤出點 OEx，主人 Q2 選 A）');
 });
 test('第一層的選擇留到後面：急診吵了兩次以上，被吵醒的病人起來；地下室一開發電機，它們往有光的地方走',async()=>{const g=setup();
- g.run("G.flags.ernoise=1");assert.equal(g.run("rtSkip('OE11')"),true,'吵一次還不會');
- g.run("G.flags.ernoise=2");assert.equal(g.run("rtSkip('OE11')"),false);
+ /* 醫院 PR 1：急診改成情境探索，條件卡由 xpGen 照 N.OE11.cond 判斷（路線表上是 '?OE11'），不再走 rtSkip */
+ assert.ok(g.run("XPL.O.plan(()=>.5,{}).includes('?OE11')"));
+ g.run("G.flags.ernoise=1");assert.equal(g.run("flagOk(N.OE11.cond)"),false,'吵一次還不會');
+ g.run("G.flags.ernoise=2");assert.equal(g.run("flagOk(N.OE11.cond)"),true);
  g.run("G.flags.blackout=1;G.flags.hfront=1;G.route=['O']");await g.run("enterNode('OB2')");await pick(g,'重設緊急停止，把發電機開起來');assert.equal(g.run('G.node'),'OB2','開完還在機房');await pick(g,'往前走');
  assert.equal(g.run('G.node'),'OBw');assert.equal(g.run('G.flags.hgen'),1);
  const g2=setup();g2.run("G.flags.blackout=1;G.flags.ernoise=1");await g2.run("enterNode('OB2')");await pick(g2,'重設緊急停止，把發電機開起來');await pick(g2,'往前走');assert.equal(g2.run('G.node'),'OB3','沒吵醒就沒有');
@@ -86,7 +91,8 @@ test('B-124：解開他，之後在地下室遇到他；不解開不扣善惡值
  assert.match(g2.run('N.OF3.t'),/B-124/,'主人 2026-11-23：研究所的 B-118 是另一個人，醫院這位是 B-124');
 });
 test('護理師瑞秋：只有敲門有回應才會遇到；沒救她時才有「引到藥局」，扣 2（主人 2026-11-23）',async()=>{const g=setup();
- assert.equal(g.run("rtSkip('OE8')"),true);g.run("G.flags.ernurse=1");assert.equal(g.run("rtSkip('OE8')"),false);
+ assert.ok(g.run("XPL.O.plan(()=>.5,{}).includes('?OE8')"));/* 醫院 PR 1：條件卡由 xpGen 照 N.OE8.cond 判斷 */
+ assert.equal(g.run("flagOk(N.OE8.cond)"),false);g.run("G.flags.ernurse=1");assert.equal(g.run("flagOk(N.OE8.cond)"),true);
  g.run("G.flags.ernoise=2;G.node='OE11';G.lv='O'");assert.ok(!labels(g).includes('敲藥局的鐵捲門，把它們引過去'));
  g.run("G.flags.nursestay=1");assert.ok(labels(g).includes('敲藥局的鐵捲門，把它們引過去'));const k0=g.run('G.players[0].karma||0');
  await pick(g,'敲藥局的鐵捲門，把它們引過去');assert.equal(g.run('G.players[0].karma'),k0-2);assert.equal(g.run('G.flags.nurselured'),1);
