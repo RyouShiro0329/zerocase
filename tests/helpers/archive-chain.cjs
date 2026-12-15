@@ -53,6 +53,10 @@ function structure(ch){
  const h1=chain.filter(c=>c.種類==='hospital-1f');assert.ok(h1.length<=1,'hospital-1f 只能用一次（v0.88.0）');
  for(const c of h1){const d=rdRepo(c.差異);const H1=require('../../tools/hospital-1f-diff.cjs');assert.equal(c.適用版本,'v'+H1.H1_NEW);assert.equal(d.適用版本,'v'+H1.H1_NEW);assert.equal(d.新版本,'v'+H1.H1_NEW);assert.equal(d.舊版本,'v'+H1.H1_OLD);
   assert.equal(d.舊成品SHA256,H1.H1_OLD_SHA,'hospital-1f 舊的一邊不是 v'+H1.H1_OLD+' 的成品');assert.equal(c.舊成品.sha256,H1.H1_OLD_SHA,'hospital-1f 舊成品的紀錄不是 v'+H1.H1_OLD+' 的成品');assert.notEqual(d.新成品SHA256,d.舊成品SHA256)}
+ // hospital-2f 只適用 v0.89.0（醫院 PR 2 二樓，主人 2026-12-15 核准）：全部只能有一段，綁定版本與舊成品的 SHA-256，以後不能沿用
+ const h2=chain.filter(c=>c.種類==='hospital-2f');assert.ok(h2.length<=1,'hospital-2f 只能用一次（v0.89.0）');
+ for(const c of h2){const d=rdRepo(c.差異);const H2=require('../../tools/hospital-2f-diff.cjs');assert.equal(c.適用版本,'v'+H2.H2_NEW);assert.equal(d.適用版本,'v'+H2.H2_NEW);assert.equal(d.新版本,'v'+H2.H2_NEW);assert.equal(d.舊版本,'v'+H2.H2_OLD);
+  assert.equal(d.舊成品SHA256,H2.H2_OLD_SHA,'hospital-2f 舊的一邊不是 v'+H2.H2_OLD+' 的成品');assert.equal(c.舊成品.sha256,H2.H2_OLD_SHA,'hospital-2f 舊成品的紀錄不是 v'+H2.H2_OLD+' 的成品');assert.notEqual(d.新成品SHA256,d.舊成品SHA256)}
  // hotelcost 只適用 v0.84.0（旅館每個選擇都有代價，主人 2026-12-09 定案 D6 選 A）：全部只能有一段，綁定版本，以後不能沿用
  const hc=chain.filter(c=>c.種類==='hotelcost');assert.ok(hc.length<=1,'hotelcost 只能用一次（v0.84.0）');
  for(const c of hc){const d=rdRepo(c.差異);assert.equal(c.適用版本,'v0.84.0');assert.equal(d.適用版本,'v0.84.0');assert.equal(d.新版本,'v0.84.0');assert.equal(d.舊版本,'v0.83.0')}
@@ -160,6 +164,30 @@ function hospital1fGroup(c,d,r,o,n,H){
  assert.ok(typeof f.亂數狀態==='number',w+' 第一步亂數狀態兩邊不同');
  assert.deepEqual(f.新版xp,{L:H1.H1_L,seen:[H1.H1_NODE]},w+'：新版的 xp 必須是急診的、只走過 '+H1.H1_NODE);
 }
+// hospital-2f（只適用 v0.89.0，主人 2026-12-15 核准，比 hospital-1f 嚴）：第一個不同的步驟之前逐步相同；從那一步起到往上走之前，舊紀錄只照白名單換字（工具裡逐步證明換完雜湊相同），
+// 這裡從兩份基準核對：不同的步驟都落在「第一個差異步驟」到「往上的步驟」之間，數量等於換字步數；沒有往上走的組步數相同、不同的步驟全部是換字步。
+function hospital2fGroup(c,d,r,o,n,H){
+ const H2=require('../../tools/hospital-2f-diff.cjs'),w=`${c.差異} 第 ${r.id} 組`;
+ assert.equal(c.適用版本,'v'+H2.H2_NEW);assert.equal(d.適用版本,'v'+H2.H2_NEW);assert.equal(d.舊版本,'v'+H2.H2_OLD);assert.equal(d.新版本,'v'+H2.H2_NEW);
+ for(const [p,hash] of [[c.舊成品,d.舊成品SHA256],[c.新成品,d.新成品SHA256]])assert.equal(H(p),hash);
+ assert.equal(d.舊成品SHA256,H2.H2_OLD_SHA);
+ assert.equal(d.樓梯間,H2.H2_STAIR);assert.deepEqual(d.換字,{本文:H2.H2_TEXT,選項:H2.H2_LABELS,地圖:[H2.H2_OLD_UP,H2.H2_NEW_UP],隱藏選項:H2.H2_HIDDEN},c.差異+' 的換字白名單和工具不一致');
+ const ds=diffSteps(o.steps,n.steps);
+ if(!ds.length){assert.equal(r.刪除前總雜湊,r.刪除後總雜湊);assert.deepEqual(Object.keys(r).sort(),['id','刪除前總雜湊','刪除後總雜湊'].sort(),w+' 沒有差異卻列了別的欄位');assert.ok(d.相同的組.includes(r.id)&&!d.不同的組.includes(r.id)&&!d.往上的組.includes(r.id),w+' 應該列在相同的組');return}
+ assert.ok(d.不同的組.includes(r.id)&&!d.相同的組.includes(r.id),w+' 應該列在不同的組');
+ assert.deepEqual(Object.keys(r).sort(),['id','刪除前總雜湊','刪除後總雜湊','第一個差異步驟','換字步數','用到的換字','往上的步驟'].sort(),w+' 的欄位不對（不准多放行欄位）');
+ const k=r.第一個差異步驟;assert.equal(k,ds[0],w+' 列的第一個差異步驟和兩份基準實際第一個不同的步驟不一致');
+ assert.deepEqual(Object.keys(r.用到的換字).sort(),['本文','選項','地圖','隱藏選項'].sort());assert.ok(r.用到的換字.本文>0,w+'：沒有用到樓梯間本文的換字');
+ const u=r.往上的步驟;
+ if(u===null){assert.equal(o.steps.length,n.steps.length,w+'：沒有往上走，步數必須相同');assert.equal(ds.length,r.換字步數,w+'：沒有往上走，不同的步驟必須全部是換字步');assert.ok(!d.往上的組.includes(r.id));return}
+ assert.ok(d.往上的組.includes(r.id),w+' 應該列在往上的組');
+ assert.deepEqual(Object.keys(u).sort(),['步','地點','動作','舊去處','新去處','開打'].sort(),w+' 往上的步驟欄位不對');
+ assert.ok(Number.isInteger(u.步)&&u.步>=k&&u.步<Math.min(o.steps.length,n.steps.length),w+' 往上的步驟超出範圍');
+ assert.ok(H2.H2_FROM.includes(u.地點),w+'：往上的步驟不在一樓樓梯間或逃生梯');
+ assert.notEqual(o.steps[u.步],n.steps[u.步],w+'：往上的那一步兩邊應該不同');
+ assert.equal(ds.filter(i=>i<u.步).length,r.換字步數,w+'：往上之前不同的步驟數和換字步數不一致');
+ assert.ok((u.舊去處===H2.H2_OLD_UP&&u.新去處===H2.H2_NEW_UP)||(u.舊去處===u.地點&&u.新去處===u.地點)||u.開打,w+'：往上的去處不對');
+}
 // 從兩份逐步雜湊算出哪些步驟不同（位置對齊；長度不同時多出來的也算）
 const diffSteps=(a,b)=>{const out=[];for(let i=0;i<Math.max(a.length,b.length);i++)if(a[i]!==b[i])out.push(i);return out};
 
@@ -177,6 +205,7 @@ function segment(c,J=J0,H=H0){
   assert.ok(!('刪除前逐步雜湊' in r)&&!('刪除後逐步雜湊' in r),c.差異+' 沒有瘦身（tools/archive-slim.cjs）');
   if(kind==='hotel-risk'){hotelRiskGroup(c,d,r,o,n,H);continue}
   if(kind==='hospital-1f'){hospital1fGroup(c,d,r,o,n,H);continue}
+  if(kind==='hospital-2f'){hospital2fGroup(c,d,r,o,n,H);continue}
   if(kind==='fight-reading'){
    // v0.87.5（主人 2026-12-11）：新版只在舊版直接開戰的那一步後面多一個按「繼續」的步驟；每個舊步對到新的一步或兩步，狀態、選項、敘述、亂數兩邊相同（瘦身後只存一個值）。沒有文字放行，所以不准有提示數、標題數這類欄位。
    const FR=require('../../tools/fight-reading-diff.cjs');
@@ -348,12 +377,14 @@ function segment(c,J=J0,H=H0){
 function fnSegment(c,J=J0){
  const old=J(c.函式效果舊基準).結果,nu=J(c.函式效果新基準).結果,d=J(c.函式效果差異);
  assert.deepEqual(d.沒有解釋的差異,[],c.函式效果差異+' 有沒有解釋的差異');assert.deepEqual(nu.旗標,old.旗標,'旗標清單要沿用舊基準');
- if(c.種類==='hospital-1f'){
+ if(c.種類==='hospital-1f'||c.種類==='hospital-2f'){
   // v0.88.0 醫院 PR 1（主人 2026-12-15 允許重記）：只准 3 個舊函式不同、新函式只准 6 個，其他每個函式的每一組狀態逐字相同
-  const CH3=['OE13.onEnter','OE13.tx','Orv.onEnter'],ADD=['OD4.tx','OE14.onEnter','OE14.tx','OEx.tx','Ort.onEnter','Ort.tx'];
-  assert.equal(d.種類,'hospital-1f');assert.equal(d.適用版本,'v0.88.0');assert.deepEqual(d.允許不同的函式,CH3);assert.deepEqual(d.允許新增的函式,ADD);assert.deepEqual(d.允許拿掉的欄位,[]);
+  // v0.89.0 醫院 PR 2（主人 2026-12-15 允許重記）：舊函式一個都不准不同，新函式只准二樓新卡的 14 個
+  const H2F=c.種類==='hospital-2f';
+  const CH3=H2F?[]:['OE13.onEnter','OE13.tx','Orv.onEnter'],ADD=H2F?['OS0.tx','OS1.tx','OS3.tx','OS4.tx','OS5.tx','OS6.tx','OSC.onEnter','OSC.tx','OSD6.tx','OSS.onEnter','OSS.tx','OSrt.onEnter','OSrt.tx','OSx.tx']:['OD4.tx','OE14.onEnter','OE14.tx','OEx.tx','Ort.onEnter','Ort.tx'];
+  assert.equal(d.種類,c.種類);assert.equal(d.適用版本,H2F?'v0.89.0':'v0.88.0');assert.deepEqual(d.允許不同的函式,CH3);assert.deepEqual(d.允許新增的函式,ADD);assert.deepEqual(d.允許拿掉的欄位,[]);
   const ok=Object.keys(old.函式).sort(),nk=Object.keys(nu.函式).sort();
-  assert.deepEqual(Object.keys(d.函式).sort(),nk);assert.deepEqual(nk.filter(k=>!ok.includes(k)),[...ADD].sort(),'新增的函式只准這 6 個');assert.ok(ok.every(k=>nk.includes(k)),'舊函式不准少');
+  assert.deepEqual(Object.keys(d.函式).sort(),nk);assert.deepEqual(nk.filter(k=>!ok.includes(k)),[...ADD].sort(),'新增的函式只准這 '+ADD.length+' 個');assert.ok(ok.every(k=>nk.includes(k)),'舊函式不准少');
   for(const [k,r] of Object.entries(d.函式)){
    assert.ok(!('刪除前' in r)&&!('刪除後' in r),c.函式效果差異+' 沒有瘦身（tools/archive-slim.cjs）');
    const b=nu.函式[k].結果;assert.equal(r.刪除後總雜湊,sha(JSON.stringify(b)),k+' 接不上函式效果新基準');

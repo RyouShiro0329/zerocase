@@ -21,7 +21,8 @@ const DECKS={
   'D':['DD1','DD2','DD3','DD4','DD5'],
   'R':['RD1','RD2'],
   /* 醫院 PR 1（2026-12-15）：急診的牌庫，新加的一個牌庫 */
-  'O':['OD1','OD2','OD3','OD4','OD5','OD6','OD7','OD8','OD9']
+  'O':['OD1','OD2','OD3','OD4','OD5','OD6','OD7','OD8','OD9'],
+  'OS':['OSD1','OSD2','OSD3','OSD4','OSD5','OSD6','OSD7','OSD8','OSD9','OSD10','OSD11','OSD12']/* 醫院 PR 2（2026-12-15）：二樓牌庫 */
 };
 // 技術債第 4 步刪除 PR（二）（主人 2026-12-01 定案）：因為刪掉第一章 36 張旅館事件（lights～roomservice、c_*、d_*、f_*、h_*、g_*、p_*）才改這份清單，
 // 只拿掉那 36 個，剩下 48 個的先後順序和原本一模一樣（原本 84 個的順序見 git 歷史、docs/archive/hotel-events-ch1.md）。

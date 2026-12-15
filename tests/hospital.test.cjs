@@ -16,6 +16,11 @@ const ER_NURSE={O0:'踩著碎玻璃走進去',O1:'看病床配置白板',OE1b:'�
  OE6:'翻急救推車的抽屜',OE7:'小聲回應',OE8:'用鑰匙開，慢慢推上去',OE9:'帶她一起走一段',OE10:'撲過去接住',OEi:'拖一張推床來，把門頂牢',OE12:'把紙箱搬下來，慢慢拆開',OE12n:'讓瑞秋處理傷口'};
 async function walkER(g,want){let n=0;const seen=[];for(let k=0;k<60&&g.run('G.node')!=='OE13';k++){const id=g.run('G.node');seen.push(id);g.run('G.players[0].items={}');/* 只量路線：背包滿了東西會留在地上卡住，每一步先清空 */n+=await pick(g,want[id]||labels(g)[0])}
  assert.equal(g.run('G.node'),'OE13','走得到樓梯間：'+seen.join('→'));return {n,seen}}
+/* 醫院 PR 2（2026-12-15，主人 2026-12-12 定案五個樓層）：急診的樓梯往上先到二樓 OS（情境探索），走法同急診：固定卡照下面的表挑（不挑移動），牌庫抽到的挑第一個 */
+const OS_PICK={OS0:'看電梯旁的樓層指引',OS1:'翻沙發上的外套和包包',OS2:'翻空床旁邊的術前推車',OS3:'從水槽裡撈能用的器械',OSi:'推一張推床過來，把門頂牢',OS8:'翻控制台的抽屜',
+ OS4:'翻恢復室的藥櫃',OS5:'把自動門扳開',OS6:'翻交班本',OSw:'躲進最近的玻璃隔間，拉上簾子',OS7:'看看椅子上的護理師'};
+async function walkOS(g){let n=0;const seen=[];for(let k=0;k<60&&g.run('G.node')!=='OSS';k++){const id=g.run('G.node');seen.push(id);g.run('G.players[0].items={}');n+=await pick(g,OS_PICK[id]||labels(g)[0])}
+ assert.equal(g.run('G.node'),'OSS','走得到二樓的主樓梯間：'+seen.join('→'));return {n,seen}}
 const FOURTH=[['O2'],'先從門上的玻璃看一陣子',['OF1'],'翻椅子底下的背包','聽走廊上的動靜','往病房走',['OF2'],'401：白板寫著「觀察第 9 日」','拿床頭櫃上的藥袋',
  ['OF2'],'403：白板是空白的','翻床頭櫃的抽屜','回走廊',['OF3'],'問他這裡發生了什麼事','解開他的約束帶',['OF4'],'翻病歷','輸入管制藥品櫃的密碼','往前走',['OF4b'],'回護理站把呼叫系統關掉',
  ['OF5'],'翻架子最上層','往前走',['OF6'],'從旁邊的病房繞過去',['OF7'],'按那顆沒有數字的按鈕',['OF8'],'躲進旁邊的病房，等她走開',['OF9']];
@@ -34,14 +39,16 @@ test('一般路線：每一層至少 15 次選擇（移動、繼續仔細翻不�
  const er=await walkER(g,ER_NURSE),a=er.n;assert.ok(a>=15,'急診（帶護理師）只有 '+a+' 次');
  for(const id of ['O0','O1','OE3','OE7','OE8','OE9','OEi','OE12','OE12n'])assert.ok(er.seen.includes(id),'固定的卡 '+id+'：'+er.seen.join('→'));
  assert.ok(er.seen.filter(id=>/^OD/.test(id)).length>=4,'牌庫至少抽 4 張：'+er.seen.join('→'));
-  await pick(g,'上四樓');const b=await walk(g,FOURTH);assert.ok(b>=15,'四樓只有 '+b+' 次');
+  await pick(g,'上二樓');g.run('G.flags.hst2=1;G.flags.hsa2o=1');const os=await walkOS(g),e=os.n;assert.ok(e>=15,'二樓只有 '+e+' 次：'+os.seen.join('→'));
+ for(const id of ['OS0','OS1','OS2','OS3','OSi','OS8','OS4','OS5','OS6','OS7'])assert.ok(os.seen.includes(id),'二樓固定的卡 '+id+'：'+os.seen.join('→'));
+ await pick(g,'上四樓');const b=await walk(g,FOURTH);assert.ok(b>=15,'四樓只有 '+b+' 次');
  await pick(g,'下地下室');const c=await walk(g,BASE);assert.ok(c>=15,'地下室只有 '+c+' 次');
  assert.equal(g.run('G.flags.gotfuse'),1);assert.equal(g.run('G.flags.arcfile'),1);assert.equal(g.run('G.flags.erlog'),1);
  await pick(g,'用赫克特的鑰匙開邊門');assert.equal(g.run('G.node'),'Z0');assert.equal(g.run('G.flags.hspout'),1);
- assert.deepEqual(JSON.parse(g.run('JSON.stringify(G.route)')),['O','OF','OB']);
+ assert.deepEqual(JSON.parse(g.run('JSON.stringify(G.route)')),['O','OS','OF','OB']);
  const g2=setup();g2.run("G.clock=600;G.sd=11");await g2.run("enterNode('O0')");
  const q=await walkER(g2,{...ER_NURSE,OE7:'不出聲，繼續走'}),d=q.n;assert.ok(!q.seen.some(id=>['OE8','OE9','OE12n'].includes(id)),'不理護理師就不會遇到她');assert.ok(d>=15,'急診（不理護理師）只有 '+d+' 次');
- console.log('一般路線的選擇次數',JSON.stringify({急診帶護理師:a,急診不理護理師:d,四樓:b,地下室:c}));
+ console.log('一般路線的選擇次數',JSON.stringify({急診帶護理師:a,急診不理護理師:d,二樓:e,四樓:b,地下室:c}));
 });
 test('回不了頭：進了地下室，防火門從這一側打不開；四樓下得了地下室，地下室上不了四樓',async()=>{const g=setup();g.run("G.route=['O','OF'];G.flags.hfront=1");
  await g.run("enterNode('O3')");assert.equal(g.run("N.O3.L"),'OB');
@@ -49,7 +56,7 @@ test('回不了頭：進了地下室，防火門從這一側打不開；四樓�
  for(const [l,go,need] of exits)assert.ok(go==='Z0'||(go==='O2'&&need==='acru'),l+' → '+go);
  g.run("G.node='OB7';G.lv='OB'");assert.ok(!labels(g).includes('從樓梯上四樓'),'平常沒有上樓的路');
  g.run("G.node='OF9';G.lv='OF';G.route=['O','OF','OB']");assert.deepEqual(labels(g),['從另一頭的逃生梯下樓，回街區'],'去過地下室就不再出現');
- g.run("G.node='OE13';G.lv='O';G.route=['O'];G.flags.hpw=0;G.flags.hst1=1;G.flags.hsa1o=1");assert.deepEqual(labels(g),['上四樓','下地下室','撤出醫院'],'沒電：沒有電梯（醫院 PR 1：撤出改成撤出點 OEx，主人 Q2 選 A）');
+ g.run("G.node='OE13';G.lv='O';G.route=['O'];G.flags.hpw=0;G.flags.hst1=1;G.flags.hsa1o=1");assert.deepEqual(labels(g),['上二樓','下地下室','撤出醫院'],'沒電：沒有電梯（醫院 PR 1：撤出改成撤出點 OEx，主人 Q2 選 A；PR 2：往上先到二樓）');
 });
 test('第一層的選擇留到後面：急診吵了兩次以上，被吵醒的病人起來；地下室一開發電機，它們往有光的地方走',async()=>{const g=setup();
  /* 醫院 PR 1：急診改成情境探索，條件卡由 xpGen 照 N.OE11.cond 判斷（路線表上是 '?OE11'），不再走 rtSkip */
