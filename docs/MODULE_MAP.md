@@ -63,7 +63,7 @@
 | `src/story_events.js` | **全部隨機事件**（填進 `story_hotel.js` 宣告的 EVPOOL）：split_index.py 認檔用的「第一章：更多隨機事件」標題（第一章旅館的 36 張事件在技術債第 4 步刪除 PR（二）刪掉，封存在 `docs/archive/hotel-events-ch1.md`）、街區、流浪商人、天數事件（劫匪、影子、滅菌）、賣水、回訪旅館（yh1a～yh4c）、黑市傳聞、街道段專用牌。**順序會影響抽事件，新增一律加在最後**；事件用代號找，看內容用 `node tools/show-node.cjs EVPOOL.<代號>` | — |
 | `src/story_street.js` | **街區**：`CHAPTERS`、地點規則、路線、前街（含搜索點）、後巷、便利商店（含員工休息室）、封鎖線、地鐵站、十字路口 | `J`、`K`、`M`、`M2t`、`Q`、`U`、`V` |
 | `src/story_city_hub.js` | **街區中樞、北口檢查站、回訪的旅館**：`zTx`、睡覺選項 `sleepC`、旅館階段 `hotelStage`／`hotelTx`／`YD`／`hotelDecision`、各地點入口、檢查站、旅館大廳、決定牌、地下室鐵門、撤離結局 | `Z`、`X`、`Y`、`Z0`、`Y0` |
-| `src/story_hospital.js` | **聖瑪莉醫院（一）急診**（2026-12-12 醫院 PR 0 照 N 的順序切成三個連續檔，內容不變）：三層的說明註解、急診的地點規則、急診、急診路線 | `O`、`LV.O`、`ROUTE.O`、`O0`、`OE13` |
+| `src/story_hospital.js` | **聖瑪莉醫院（一）一樓・急診**（2026-12-12 醫院 PR 0 照 N 的順序切成三個連續檔，內容不變；2026-12-15 PR 1 改成情境探索）：三層的說明註解、急診的地點規則、急診、樓梯間撤出點、負壓隔離室、員工走廊的逃生梯、撤出後回來穿過急診的卡、急診牌庫、急診路線、情境探索設定、樓梯路況 `hStair1` | `O`、`LV.O`、`ROUTE.O`、`O0`、`OE13`、`OXN`、`OEi`、`OEx`、`OE14`、`Ort`、`OD*`、`XPL.O` |
 | `src/story_hospital_4f.js` | **聖瑪莉醫院（二）四樓・4 West**：地點規則、四樓、搜索點 401／403／405、四樓路線 | `OF`、`LV.OF`、`ROUTE.OF`、`O2`、`OF2`、`OF9` |
 | `src/story_hospital_b1.js` | **聖瑪莉醫院（三）地下室＋救護車道**：地點規則、地下室、救護車道（回訪時從後門進地下室）、地下室路線 | `OB`、`LV.OB`、`ROUTE.OB`、`O3`、`OB7`、`Orv` |
 | `src/story_city.js` | **城市**：`pwNow`、警察局、購物中心、武器店、消防局、配電站 | `L`、`L0`、`L1`、`L2`、`L3`、`S`、`N`、`T`、`W` |

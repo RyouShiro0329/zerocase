@@ -79,6 +79,7 @@ const ff='f'.repeat(20);
 const recalc=r=>{r.all=sha(r.steps.join(''))};
 const stepLists=g=>g.差異步驟||g.負血量步驟||g.白名單步驟||g.逐步證明||null;
 const hrS=o=>o.組.find(g=>g.id===21).差異步驟;/* hotel-risk：第 21 組的差異步驟 */
+const h1g=o=>o.組.find(g=>g.第一步);/* hospital-1f：第一個有差異的組 */
 const CASES=[
  {id:'M01',說明:'舊基準某一組改一步（總雜湊照著重算）',role:'舊基準',f:(o)=>{const r=o.紀錄[0];r.steps[0]=ff;recalc(r)}},
  {id:'M02',說明:'新基準某一組改一步（總雜湊照著重算）',role:'新基準',f:(o)=>{const r=o.紀錄[1];r.steps[r.steps.length-1]=ff;recalc(r)}},
@@ -150,6 +151,21 @@ const CASES=[
  {id:'M74',說明:'hotel-risk：第一個差異步驟被改',role:'差異',when:o=>o.種類==='hotel-risk',f:(o)=>{o.組.find(g=>g.id===21).第一個差異步驟++}},
  {id:'M75',說明:'hotel-risk：預告期間 w3 被拿掉',role:'差異',when:o=>o.種類==='hotel-risk',f:(o)=>{const s=hrS(o).find(s=>Object.values(s.zal).some(z=>z.w3));for(const z of Object.values(s.zal))delete z.w3}},
  {id:'M76',說明:'hotel-risk：允許不同的組多列一組',role:'差異',when:o=>o.種類==='hotel-risk',f:(o)=>{o.不同的組.push(1)}},
+ /* v0.88.0 hospital-1f（醫院 PR 1，主人 2026-12-15 核准）：第一個不同的步驟只准停在急診入口、只差 G.xp */
+ {id:'M77',說明:'hospital-1f：差異檔「適用版本」被改',role:'差異',when:o=>o.種類==='hospital-1f',f:(o)=>{o.適用版本='v0.88.1'}},
+ {id:'M78',說明:'hospital-1f：第一步多了別的欄位（想塞放行）',role:'差異',when:o=>o.種類==='hospital-1f',f:(o)=>{h1g(o).第一步.放行=['G.flags']}},
+ {id:'M79',說明:'hospital-1f：第一步的節點不是急診入口',role:'差異',when:o=>o.種類==='hospital-1f',f:(o)=>{h1g(o).第一步.節點='O1'}},
+ {id:'M80',說明:'hospital-1f：第一步拿掉 xp 後狀態雜湊兩邊不同',role:'差異',when:o=>o.種類==='hospital-1f',f:(o)=>{const f=h1g(o).第一步;f.拿掉xp後狀態雜湊=[f.拿掉xp後狀態雜湊,'0'.repeat(64)]}},
+ {id:'M81',說明:'hospital-1f：第一步亂數狀態兩邊不同',role:'差異',when:o=>o.種類==='hospital-1f',f:(o)=>{const f=h1g(o).第一步;f.亂數狀態=[f.亂數狀態,f.亂數狀態+1]}},
+ {id:'M82',說明:'hospital-1f：新版 xp 多走過一張卡',role:'差異',when:o=>o.種類==='hospital-1f',f:(o)=>{h1g(o).第一步.新版xp.seen.push('O1')}},
+ {id:'M83',說明:'hospital-1f：第一個差異步驟往後挪一步',role:'差異',when:o=>o.種類==='hospital-1f',f:(o)=>{h1g(o).第一個差異步驟++}},
+ {id:'M84',說明:'hospital-1f：相同的組硬塞第一個差異步驟',role:'差異',when:o=>o.種類==='hospital-1f',f:(o)=>{const g=o.組.find(g=>!g.第一步);g.第一個差異步驟=0;g.第一步=structuredClone(h1g(o).第一步)}},
+ {id:'M85',說明:'hospital-1f：舊成品 SHA-256 被換成別份',role:'差異',when:o=>o.種類==='hospital-1f',f:(o)=>{o.舊成品SHA256='0'.repeat(64)}},
+ {id:'M86',說明:'hospital-1f：規則參數（欄位）被改成 flags',role:'差異',when:o=>o.種類==='hospital-1f',f:(o)=>{o.欄位='flags'}},
+ {id:'M87',說明:'hospital-1f：不同的組少列一組',role:'差異',when:o=>o.種類==='hospital-1f',f:(o)=>{o.不同的組=o.不同的組.slice(1)}},
+ {id:'M88',說明:'hospital-1f：函式效果允許不同的函式多列一個',role:'函式效果差異',when:o=>o.種類==='hospital-1f',f:(o)=>{o.允許不同的函式=[...o.允許不同的函式,'O0.tx']}},
+ {id:'M89',說明:'hospital-1f：函式效果多一個新增函式',role:'函式效果差異',when:o=>o.種類==='hospital-1f',f:(o)=>{o.函式['ZZ.tx']=structuredClone(o.函式['OD4.tx'])}},
+ {id:'M90',說明:'hospital-1f：函式效果某個不准不同的函式多列一筆允許',role:'函式效果差異',when:o=>o.種類==='hospital-1f',f:(o)=>{const k=Object.keys(o.函式).find(k=>!o.允許不同的函式.includes(k)&&!o.函式[k].新增);o.函式[k].差異.push({組:1,允許不同:true})}},
  {id:'M15',說明:'舊成品內容改一個位元組',role:'舊成品',f:(o,fmt,store,k)=>{const b=Buffer.from(o);b[100]^=1;store[k]=b},buf:true},
  {id:'M16',說明:'新成品內容改一個位元組',role:'新成品',f:(o,fmt,store,k)=>{const b=Buffer.from(o);b[100]^=1;store[k]=b},buf:true},
  {id:'M17',說明:'函式效果舊基準某個函式改一筆結果',role:'函式效果舊基準',f:(o)=>{const r=Object.values(o.結果.函式)[0];r.結果[0]='x'}},
