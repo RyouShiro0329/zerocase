@@ -3,10 +3,10 @@
 這份只寫現況，固定 5 段。每個 PR 是**改寫**這 5 段，不往後加；每版的經過寫在 `docs/VERSIONS.md` 和 `更新說明.txt`。寫法規則在 `docs/RULES.md` 第七節（`tests/handoff.test.cjs` 檢查）。2026-12-07 以前的舊內容原文在 `docs/archive/handoff/`；拿掉的編號記在 `docs/VERSIONS.md` 最後的結案紀錄。
 
 ## 1. 目前版本
-- 版本：v0.87.10
-- Build：208
-- index.html SHA-256：`f4b18041d3a41c2b8a71fb7a99e61d6880184bfb1ff6d5df748300dbd3d7bf9f`
-- main commit：`13a53b9`（PR #175 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
+- 版本：v0.88.0
+- Build：209
+- index.html SHA-256：`ee057c095756b6120dd784b478ce21831700e5be116a4239111f3637a1c312fe`
+- main commit：`024a84f`（PR #176 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
 
 ## 2. 進行中的 PR
 - 目前沒有其他還開著的 PR。
