@@ -22,7 +22,9 @@
   "v0.87.4/index.html",
   "v0.87.5/index.html",
   "v0.87.8/index.html",
-  "v0.87.9/index.html"
+  "v0.87.9/index.html",
+  "v0.87.10/index.html",
+  "v0.88.0/index.html"
  ],
  "紀錄": [
   {
@@ -248,7 +250,12 @@
     "路徑": "tests/baselines/replay/archive/v0.78.0-window301-fn-diff.json",
     "sha256": "e7d11b514448b3bb1da58f3fb2575ddb94002e0b84cdf797ed0c3189e106350e"
    },
-   "函式效果新基準": "fn-effects.json"
+   "函式效果新基準": {
+    "名稱": "v0.78.1/fn-effects.json",
+    "commit": "d2c5253e9f838850e907be5942cbfe67def1f2c4",
+    "路徑": "tests/baselines/replay/fn-effects.json",
+    "sha256": "2df80ad5491c27cd33ca49940f9c8466f1e0d24688eaec3aaf5e00f57295cbb1"
+   }
   },
   {
    "原因": "v0.82.1 雨聲與天氣延續（主人 2026-12-07 定案，Claude 專案 zerocase/PROPOSAL_RAIN_WEATHER.md，D-A 事件雨 6 小時）：事件雨 beginRainAudio 從 90 分鐘改成 360 分鐘，存檔 G.weatherOverride.until 晚 270 分鐘結束；自然天氣改成乾段、雨段輪流，但天氣不寫進存檔（暫存副本把自然天氣全改成下雨，30 組逐步相同）。舊版 v0.82.0 對新版 v0.82.1 各跑一次 30 組重播（tools/replay-diff.cjs --kind rain-until）：24 組完全相同；第 13、14、21、23、24、25 組步數相同，共 1390 步只差事件雨的 until 晚 270 分鐘（加 270 後雜湊完全相同），動作、其他遊戲狀態、全部敘事文字、畫面選項都相同。函式效果基準沒有變。差異完整版放在本 PR 較早的 commit（主人 D-B：引用的 commit 必須是目前測試版本的祖先，每週驗證照舊要求是 main 的祖先）。",
@@ -663,7 +670,12 @@
     "路徑": "tests/baselines/replay/archive/v0.87.9-hotel-risk-diff.json",
     "sha256": "77f2af99ca7b9fb894c24e8860899057ed02bf83e9dbdb62e688af16e4fef065"
    },
-   "新基準": "replay.json",
+   "新基準": {
+    "名稱": "v0.87.9/replay.json",
+    "commit": "b591b4a915d7026a7e7e74792e693b0b4bc4d50d",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "3dd9418748f1ea0aa60b8397f869318518ce6587e0bde02863e5d9309eef46d3"
+   },
    "舊成品": {
     "名稱": "v0.87.8/index.html",
     "commit": "0e6084cd4e1043a6c7f9704fded2a1405e6f01c1",
@@ -676,6 +688,51 @@
     "路徑": "index.html",
     "sha256": "27e9cc099c9fa1ec0428de9bbe6880ea2aab289006aa07d6109fcbadf05d3bff"
    }
+  },
+  {
+   "原因": "v0.88.0 醫院 PR 1：一樓・急診改成情境探索（XPL.O）、樓梯間改成撤出點（HANDOFF T-003；主人 2026-12-15 核准換內容快照、重播與函式效果基準，重播選「新增只適用這一版的嚴格說明」；做法見 docs/BASELINES.md 第十五節）。v0.87.10 對 v0.87.9 的重播 30 組完全相同（PR 0 只分檔），所以舊基準就是 v0.87.9 的紀錄。v0.87.10 對 v0.88.0 各跑一次 30 組重播（tools/hospital-1f-diff.cjs，只適用這一版、舊的一邊綁 v0.87.10 成品的 SHA-256）：第 28 組（沒有走進醫院）逐步相同；其他 29 組在第一個不同的步驟之前逐步相同，那一步做完兩邊都停在急診入口 O0，動作、階段、亂數狀態、畫面選項、敘事紀錄相同，遊戲狀態只差 G.xp（新版是急診的情境探索紀錄、只走過 O0），之後因為急診的內容改了而不同。函式效果（tools/fn-effects-diff.cjs --kind hospital-1f）：119 個函式只有 OE13.onEnter、OE13.tx、Orv.onEnter 不同，新增 OD4.tx、OE14.onEnter、OE14.tx、OEx.tx、Ort.onEnter、Ort.tx，其他每一組狀態逐字相同。差異完整版、新基準、新成品放在本 PR 較早的 commit。",
+   "種類": "hospital-1f",
+   "適用版本": "v0.88.0",
+   "舊基準": {
+    "名稱": "v0.87.9/replay.json",
+    "commit": "b591b4a915d7026a7e7e74792e693b0b4bc4d50d",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "3dd9418748f1ea0aa60b8397f869318518ce6587e0bde02863e5d9309eef46d3"
+   },
+   "差異": "archive/v0.88.0-hospital-1f-diff.json",
+   "差異完整版": {
+    "名稱": "完整版/v0.88.0-hospital-1f-diff.json",
+    "commit": "d17b169add71637b08e8e7ee5c9e985b3fc0c630",
+    "路徑": "tests/baselines/replay/archive/v0.88.0-hospital-1f-diff.json",
+    "sha256": "1c7a17cec73a462a771c38171c91c947c78d3dac647b2e357d0d96b336cae3ef"
+   },
+   "新基準": "replay.json",
+   "舊成品": {
+    "名稱": "v0.87.10/index.html",
+    "commit": "024a84fd8eb4eb88e8e99420f956c901cab9c695",
+    "路徑": "index.html",
+    "sha256": "f4b18041d3a41c2b8a71fb7a99e61d6880184bfb1ff6d5df748300dbd3d7bf9f"
+   },
+   "新成品": {
+    "名稱": "v0.88.0/index.html",
+    "commit": "d17b169add71637b08e8e7ee5c9e985b3fc0c630",
+    "路徑": "index.html",
+    "sha256": "ee057c095756b6120dd784b478ce21831700e5be116a4239111f3637a1c312fe"
+   },
+   "函式效果舊基準": {
+    "名稱": "v0.78.1/fn-effects.json",
+    "commit": "d2c5253e9f838850e907be5942cbfe67def1f2c4",
+    "路徑": "tests/baselines/replay/fn-effects.json",
+    "sha256": "2df80ad5491c27cd33ca49940f9c8466f1e0d24688eaec3aaf5e00f57295cbb1"
+   },
+   "函式效果差異": "archive/v0.88.0-hospital-1f-fn-diff.json",
+   "函式效果差異完整版": {
+    "名稱": "完整版/v0.88.0-hospital-1f-fn-diff.json",
+    "commit": "d17b169add71637b08e8e7ee5c9e985b3fc0c630",
+    "路徑": "tests/baselines/replay/archive/v0.88.0-hospital-1f-fn-diff.json",
+    "sha256": "3d6ee138b3d27dc7aab5db5147710b444c4fde0db7009703000ba155dfb13138"
+   },
+   "函式效果新基準": "fn-effects.json"
   }
  ],
  "其他封存檔": {
