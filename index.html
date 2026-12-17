@@ -789,7 +789,7 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 <div id="gate"><div class="in"><div class="mark" aria-hidden="true"><img src="img/opening-zero-mark.png" width="76" height="76" alt=""></div><span class="k">ZeroCase · Chapter One</span><h1>零號病例</h1><button class="btn go" id="gateGo"><b>進入遊戲</b></button><p class="note">會切換成橫向全螢幕並開啟音效。<br>若裝置不支援全螢幕，畫面仍會自動轉成橫向。</p><button class="ghost" id="gateNo">不要全螢幕，直接進入</button><div id="gacct" hidden></div></div></div>
 </div>
 <script>
-const ZC_VER={"v": "0.89.0", "b": 210, "t": "2026-12-15T18:30:37+08:00"};
+const ZC_VER={"v": "0.90.0", "b": 211, "t": "2026-12-17T13:48:38+08:00"};
 const ITEMS={
  // 醫療
  bandage:{n:'繃帶',t:'med',d:'止住流血，感染 −3，生命 +3。',stop:1,inf:3,hp:3,snd:'heal'},
@@ -6626,7 +6626,7 @@ OB7:{L:'OB',n:'地下室・救護車後門',
    醫院 PR 2（2026-12-15）：從二樓的主樓梯間撤出（hwd2），還沒上四樓、沒下地下室的，回來時穿過急診和二樓（OSrt）直接到二樓的主樓梯間；上過二樓的不再走一樓那條。
    醫院 PR 3（2026-12-17）：從三樓的西側樓梯間撤出（hwd3），還沒上四樓、沒下地下室的，回來時穿過急診、二樓和三樓（OTrt）直接到三樓的西側樓梯間；上過三樓的不再走二樓那條 */
 Orv:{L:'O',n:'聖瑪莉醫院・救護車道',
- onEnter(){const r=G.route||[];G.flags.hbsee=r.includes('OB')?1:0;G.flags.hrvup=G.flags.hwd1&&!G.flags.acru&&!r.includes('OS')&&!r.includes('OF')&&!r.includes('OB')?1:0;if(G.flags.hwd3&&!G.flags.acru&&!r.includes('OF')&&!r.includes('OB'))G.flags.hrvup3=1;else delete G.flags.hrvup3;if(G.flags.hwd2&&!G.flags.hrvup3&&!G.flags.acru&&!r.includes('OT')&&!r.includes('OF')&&!r.includes('OB'))G.flags.hrvup2=1;else delete G.flags.hrvup2},
+ onEnter(){const r=G.route||[];G.flags.hbsee=r.includes('OB')?1:0;G.flags.hrvup=G.flags.hwd1&&!G.flags.acru&&!r.includes('OS')&&!r.includes('OF')&&!r.includes('OB')?1:0;if(G.flags.hwd3&&!G.flags.acru&&!r.includes('OF')&&!r.includes('OB'))G.flags.hrvup3=1;else delete G.flags.hrvup3;if(G.flags.hwd2&&!G.flags.acru&&!r.includes('OT')&&!r.includes('OF')&&!r.includes('OB'))G.flags.hrvup2=1;else delete G.flags.hrvup2},
  tx:()=>G.flags.acru?'救護車道上停滿了沒有標示的黑色車輛，急診的燈全亮著。門口站著兩個穿全套防護衣的人。':'',
  get t(){return `你們又回到聖瑪莉醫院的救護車道。急診的自動門還是碎的，門口的玻璃被很多雙腳踩成了碎屑。
 

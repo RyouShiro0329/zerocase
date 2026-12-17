@@ -151,7 +151,7 @@ OB7:{L:'OB',n:'地下室・救護車後門',
    醫院 PR 2（2026-12-15）：從二樓的主樓梯間撤出（hwd2），還沒上四樓、沒下地下室的，回來時穿過急診和二樓（OSrt）直接到二樓的主樓梯間；上過二樓的不再走一樓那條。
    醫院 PR 3（2026-12-17）：從三樓的西側樓梯間撤出（hwd3），還沒上四樓、沒下地下室的，回來時穿過急診、二樓和三樓（OTrt）直接到三樓的西側樓梯間；上過三樓的不再走二樓那條 */
 Orv:{L:'O',n:'聖瑪莉醫院・救護車道',
- onEnter(){const r=G.route||[];G.flags.hbsee=r.includes('OB')?1:0;G.flags.hrvup=G.flags.hwd1&&!G.flags.acru&&!r.includes('OS')&&!r.includes('OF')&&!r.includes('OB')?1:0;if(G.flags.hwd3&&!G.flags.acru&&!r.includes('OF')&&!r.includes('OB'))G.flags.hrvup3=1;else delete G.flags.hrvup3;if(G.flags.hwd2&&!G.flags.hrvup3&&!G.flags.acru&&!r.includes('OT')&&!r.includes('OF')&&!r.includes('OB'))G.flags.hrvup2=1;else delete G.flags.hrvup2},
+ onEnter(){const r=G.route||[];G.flags.hbsee=r.includes('OB')?1:0;G.flags.hrvup=G.flags.hwd1&&!G.flags.acru&&!r.includes('OS')&&!r.includes('OF')&&!r.includes('OB')?1:0;if(G.flags.hwd3&&!G.flags.acru&&!r.includes('OF')&&!r.includes('OB'))G.flags.hrvup3=1;else delete G.flags.hrvup3;if(G.flags.hwd2&&!G.flags.acru&&!r.includes('OT')&&!r.includes('OF')&&!r.includes('OB'))G.flags.hrvup2=1;else delete G.flags.hrvup2},
  tx:()=>G.flags.acru?'救護車道上停滿了沒有標示的黑色車輛，急診的燈全亮著。門口站著兩個穿全套防護衣的人。':'',
  get t(){return `你們又回到聖瑪莉醫院的救護車道。急診的自動門還是碎的，門口的玻璃被很多雙腳踩成了碎屑。
 
