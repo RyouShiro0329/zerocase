@@ -17,7 +17,7 @@ test('舊存檔補地點：地點、旅館樓層照固定清單排',()=>{
  const r=run(load(),BACKFILL);
  assert.deepEqual(r.groups.map(x=>x[0]),AREAS);
  assert.deepEqual(r.groups.find(x=>x[0]==='旅館')[1],HOTEL);
- assert.deepEqual(r.groups.find(x=>x[0]==='聖瑪莉醫院')[1],['一樓・急診','二樓・手術部與加護病房','四樓','地下室']);/* 醫院 PR 2（主人 2026-12-12 定案五個樓層）：多了二樓 */
+ assert.deepEqual(r.groups.find(x=>x[0]==='聖瑪莉醫院')[1],['一樓・急診','二樓・手術部與加護病房','三樓・一般內科病房','四樓','地下室']);/* 醫院 PR 2（主人 2026-12-12 定案五個樓層）：多了二樓；PR 3（2026-12-17）：多了三樓 */
  assert.deepEqual(r.groups.find(x=>x[0]==='地下研究所')[1],['S1・除汙閘門','S2・研究層','S3・收容層']);
  // 同一層照節點代號，數字照大小（OE2 在 OE10 前面）
  const er=r.ids.filter(id=>/^OE\d+$/.test(id));

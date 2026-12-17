@@ -148,19 +148,21 @@ OB7:{L:'OB',n:'地下室・救護車後門',
   {t:'q',l:'撞開邊門',hide:'obdoorkey',k:'STR',d:14,s:'力量檢定',ok:{t:`你們用肩膀撞了三下，門鎖的螺絲終於崩開了。`,r:{flag:'hspout'},p:{alarm:2},go:'Z0'},ng:{t:`門撞不開，你的肩膀先痛了起來。你們只好改去拉鏈條，花了很久才把鐵捲門拉起一個縫，爬了出去。`,r:{flag:'hspout'},p:{hp:-2,alarm:2},go:'Z0',hs:'thud'},id:'OB7.4'},
   {t:'m',l:'從樓梯上四樓',need:'acru',ok:{t:`樓梯間的防火門都被人用橡膠門擋卡住了，大概是為了搬東西方便。你們沿著樓梯一路往上，到了四樓。`,go:'O2'},id:'OB7.5'}]},
 /* 醫院 PR 1（2026-12-15，主人 Q1 選 A）：從急診的樓梯間撤出（hwd1），還沒上樓、沒下地下室的，回來時穿過急診（Ort）直接到樓梯間；A.C.R.U. 期正門進不去。
-   醫院 PR 2（2026-12-15）：從二樓的主樓梯間撤出（hwd2），還沒上四樓、沒下地下室的，回來時穿過急診和二樓（OSrt）直接到二樓的主樓梯間；上過二樓的不再走一樓那條 */
+   醫院 PR 2（2026-12-15）：從二樓的主樓梯間撤出（hwd2），還沒上四樓、沒下地下室的，回來時穿過急診和二樓（OSrt）直接到二樓的主樓梯間；上過二樓的不再走一樓那條。
+   醫院 PR 3（2026-12-17）：從三樓的西側樓梯間撤出（hwd3），還沒上四樓、沒下地下室的，回來時穿過急診、二樓和三樓（OTrt）直接到三樓的西側樓梯間；上過三樓的不再走二樓那條 */
 Orv:{L:'O',n:'聖瑪莉醫院・救護車道',
- onEnter(){const r=G.route||[];G.flags.hbsee=r.includes('OB')?1:0;G.flags.hrvup=G.flags.hwd1&&!G.flags.acru&&!r.includes('OS')&&!r.includes('OF')&&!r.includes('OB')?1:0;if(G.flags.hwd2&&!G.flags.acru&&!r.includes('OF')&&!r.includes('OB'))G.flags.hrvup2=1;else delete G.flags.hrvup2},
+ onEnter(){const r=G.route||[];G.flags.hbsee=r.includes('OB')?1:0;G.flags.hrvup=G.flags.hwd1&&!G.flags.acru&&!r.includes('OS')&&!r.includes('OF')&&!r.includes('OB')?1:0;if(G.flags.hwd3&&!G.flags.acru&&!r.includes('OF')&&!r.includes('OB'))G.flags.hrvup3=1;else delete G.flags.hrvup3;if(G.flags.hwd2&&!G.flags.acru&&!r.includes('OT')&&!r.includes('OF')&&!r.includes('OB'))G.flags.hrvup2=1;else delete G.flags.hrvup2},
  tx:()=>G.flags.acru?'救護車道上停滿了沒有標示的黑色車輛，急診的燈全亮著。門口站著兩個穿全套防護衣的人。':'',
  get t(){return `你們又回到聖瑪莉醫院的救護車道。急診的自動門還是碎的，門口的玻璃被很多雙腳踩成了碎屑。
 
-`+(typeof G!=="undefined"&&G&&G.flags&&G.flags.hrvup2?`自動門裡面還是那條布簾走道，跟你們離開的時候一樣。從這裡穿過急診、爬上二樓，再穿過手術部和加護病房，就是上次那個管制站後面的樓梯間。`:typeof G!=="undefined"&&G&&G.flags&&G.flags.hrvup?`自動門裡面還是那條布簾走道，跟你們離開的時候一樣。從這裡穿過急診，就是上次那個樓梯間。`:`自動門後面被人用推床和輪椅堵死了，堵的人是從裡面堵的。布簾後面傳來床欄的聲音。`)},
+`+(typeof G!=="undefined"&&G&&G.flags&&G.flags.hrvup3?`自動門裡面還是那條布簾走道，跟你們離開的時候一樣。從這裡穿過急診、爬上二樓、再穿過整個三樓的病房區，就是上次那個西側的樓梯間。`:typeof G!=="undefined"&&G&&G.flags&&G.flags.hrvup2?`自動門裡面還是那條布簾走道，跟你們離開的時候一樣。從這裡穿過急診、爬上二樓，再穿過手術部和加護病房，就是上次那個管制站後面的樓梯間。`:typeof G!=="undefined"&&G&&G.flags&&G.flags.hrvup?`自動門裡面還是那條布簾走道，跟你們離開的時候一樣。從這裡穿過急診，就是上次那個樓梯間。`:`自動門後面被人用推床和輪椅堵死了，堵的人是從裡面堵的。布簾後面傳來床欄的聲音。`)},
  c:[
   {t:'m',l:'繞到後面，從救護車後門進地下室',hide:'hbsee',ok:{t:`你們繞過停車場，貼著醫院的外牆走到後面的卸貨區。`,r:{flag:'hback'},go:'OBa'},id:'Orv.0'},
   {t:'q',l:'走到隔壁的警察局',ok:{t:`你們穿過醫院的停車場，警察局就在對面。`,go:'L0'},id:'Orv.1'},
   {t:'q',l:'穿過急診，回樓梯間',need:'hrvup',ok:{t:`你們踩著碎玻璃，從自動門走進急診。檢傷站的櫃台還是你們離開時的樣子，筆和檢傷單散在地上，布簾後面傳來一陣一陣的呼吸聲。`,go:'Ort'},id:'Orv.3'},
   {t:'c',l:'回街區',ok:{t:`你們退出救護車道。`,go:'Z0'},id:'Orv.2'},
-  {t:'m',l:'穿過急診和二樓，回管制站的樓梯間',need:'hrvup2',back:1,ok:{t:`你們踩著碎玻璃，從自動門走進急診。布簾後面傳來一陣一陣的呼吸聲，樓梯間的防火門還是你們離開時的樣子，往上就是二樓。`,go:'OSrt'},id:'Orv.4'}]},
+  {t:'m',l:'穿過急診和二樓，回管制站的樓梯間',need:'hrvup2',back:1,ok:{t:`你們踩著碎玻璃，從自動門走進急診。布簾後面傳來一陣一陣的呼吸聲，樓梯間的防火門還是你們離開時的樣子，往上就是二樓。`,go:'OSrt'},id:'Orv.4'},
+  {t:'m',l:'穿過急診、二樓和三樓，回西側的樓梯間',need:'hrvup3',back:1,ok:{t:`你們踩著碎玻璃，從自動門走進急診。布簾後面傳來一陣一陣的呼吸聲，你們一路走到樓梯間，往上要再穿過二樓，才到得了三樓。`,go:'OTrt'},id:'Orv.5'}]},
 });
 Object.assign(ROUTE,{
  OB:{loc:'聖瑪莉醫院',az:'hospital',d:2,seq:['O3','OBa','OBk','OB1','OB2','OBw','OB3','OB4','OB4b','OB5','OB6','OB7']}

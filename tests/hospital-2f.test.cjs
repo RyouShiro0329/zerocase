@@ -1,5 +1,6 @@
 // 醫院 PR 2（Claude 2026-12-15，HANDOFF T-003）：二樓・手術部與加護病房（新寫）＋主樓梯間撤出點
 // 主人定案：docs/DESIGN.md「醫院情境探索與撤出點」（2026-12-12）；二樓的白目點＝3 號手術室、二樓一定要穿過（三樓以上封樓，2026-12-15）。
+// 醫院 PR 3（2026-12-17）：三樓做好了，主樓梯、C 梯、電梯往上改接三樓 OT0（PR 2 寫明「往上暫時接四樓」）；這裡的「上四樓」改成「上三樓」、去處 O2 改成 OT0，要擋的東西不變。
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {game}=require('./helpers/audio-game.cjs');
 function setup(){const g=game();g.run("newRun([{kind:'custom',pid:'p1',name:'甲',st:{STR:2,AGI:2,CON:2,PER:2,INT:2,CHA:2},load:{}}],{diff:'normal'},'solo');G.node='Z0';G.lv='Z';G.ev=null;LOG=[];globalThis.FT_LOG=[];startFight=async s=>{FT_LOG.push(s);G.fight={foes:[]};G.phase='fight'};card=async()=>{};chapterCard=async()=>{};hazard=async()=>false;startCd=()=>{};reportEffects=()=>{};reportGround=()=>{};deathCheck=async()=>false;tickAll=async()=>true;qte=async()=>true;check=async()=>({ok:true});FAST=1");return g}
@@ -54,17 +55,17 @@ test('樓梯路況（二樓往上）：照種子決定、跟一樓那一段各�
  g.run("G.sd=1;G.flags={hst2:1,hsa2b:1,hsa2o:1}");g.run('hStair2()');assert.deepEqual(J(g,'G.flags'),{hst2:1,hsa2b:1,hsa2o:1});
 });
 
-test('主樓梯間 OSS（撤出點）：通暢就上樓；堵住要花時間清開，清開後記住；堵死只能繞去 C 梯或搭電梯；可以下地下室、撤出（三樓還沒做，往上暫時接四樓）',async()=>{
+test('主樓梯間 OSS（撤出點）：通暢就上樓；堵住要花時間清開，清開後記住；堵死只能繞去 C 梯或搭電梯；可以下地下室、撤出（醫院 PR 3：往上改接三樓 OT0，原本暫時接四樓）',async()=>{
  const at=(f)=>{const g=setup();g.run(`G.node='OSS';G.lv='OS';G.route=['O','OS'];G.flags=Object.assign({hst2:1,hpw:0},${JSON.stringify(f)})`);return g};
- assert.deepEqual(labels(at({hsa2o:1})),['上四樓','下地下室','撤出醫院']);
- assert.deepEqual(labels(at({hsa2b:1,hpw:1})),['把轉角的輪椅和機器搬開','從加護病房後面繞到逃生梯','搭電梯上四樓','下地下室','撤出醫院'],'有電、樓梯堵住：5 個選項');
+ assert.deepEqual(labels(at({hsa2o:1})),['上三樓','下地下室','撤出醫院']);
+ assert.deepEqual(labels(at({hsa2b:1,hpw:1})),['把轉角的輪椅和機器搬開','從加護病房後面繞到逃生梯','搭電梯上三樓','下地下室','撤出醫院'],'有電、樓梯堵住：5 個選項');
  assert.deepEqual(labels(at({hsa2d:1})),['從加護病房後面繞到逃生梯','下地下室','撤出醫院'],'堵死');
- let g=at({hsa2b:1});await pick(g,'把轉角的輪椅和機器搬開',0);assert.equal(g.run('G.node'),'O2');assert.equal(g.run('G.flags.hsa2o'),1,'清開記住');assert.equal(g.run("N.OSS.c.find(c=>c.id==='OSS.4').t"),'m','清開要一陣子');
- g=at({hsa2o:1});await pick(g,'上四樓');assert.equal(g.run('G.node'),'O2');
+ let g=at({hsa2b:1});await pick(g,'把轉角的輪椅和機器搬開',0);assert.equal(g.run('G.node'),'OT0');assert.equal(g.run('G.flags.hsa2o'),1,'清開記住');assert.equal(g.run("N.OSS.c.find(c=>c.id==='OSS.4').t"),'m','清開要一陣子');
+ g=at({hsa2o:1});await pick(g,'上三樓');assert.equal(g.run('G.node'),'OT0');
  g=at({hsa2o:1});await pick(g,'下地下室');assert.equal(g.run('G.node'),'O3');assert.equal(g.run('G.flags.hfront'),1,'地下室的防火門要 hfront');
  g=at({hsa2d:1,hsb2b:1});await pick(g,'從加護病房後面繞到逃生梯');assert.equal(g.run('G.node'),'OSC');assert.deepEqual(labels(g),['把卡住的被服車和污衣袋清開','回主樓梯間','撤出醫院']);
- await pick(g,'把卡住的被服車和污衣袋清開',1);assert.equal(g.run('G.node'),'O2');assert.equal(g.run('G.flags.hsb2o'),1);assert.ok(g.run('G.flags.osnoise')>=1,'清的時候出聲');
- g=at({hsa2b:1,hsb2o:1});await pick(g,'從加護病房後面繞到逃生梯');assert.deepEqual(labels(g),['從 C 梯上樓','回主樓梯間','撤出醫院']);await pick(g,'從 C 梯上樓');assert.equal(g.run('G.node'),'O2');
+ await pick(g,'把卡住的被服車和污衣袋清開',1);assert.equal(g.run('G.node'),'OT0');assert.equal(g.run('G.flags.hsb2o'),1);assert.ok(g.run('G.flags.osnoise')>=1,'清的時候出聲');
+ g=at({hsa2b:1,hsb2o:1});await pick(g,'從加護病房後面繞到逃生梯');assert.deepEqual(labels(g),['從 C 梯上樓','回主樓梯間','撤出醫院']);await pick(g,'從 C 梯上樓');assert.equal(g.run('G.node'),'OT0');
  g=at({hsa2b:1,hsb2d:1});await pick(g,'從加護病房後面繞到逃生梯');assert.deepEqual(labels(g),['回主樓梯間','撤出醫院'],'C 梯也堵死時只剩回去');
  g=at({hsa2d:1,hsa2x:1});assert.match(g.run('N.OSS.tx()'),/風管/);g=at({hsa2d:1});assert.match(g.run('N.OSS.tx()'),/鐵鏈/);g=at({hsa2b:1});assert.match(g.run('N.OSS.tx()'),/輪椅/);
  g=at({hsb2d:1,hsb2x:1});assert.match(g.run('N.OSC.tx()'),/塌了/);g=at({hsb2b:1});assert.match(g.run('N.OSC.tx()'),/被服車/);
@@ -81,7 +82,7 @@ test('二樓的撤出點：三條路各有條件和代價，都回街區、都�
  // 回來：救護車道多一條穿過急診和二樓的路（一樓那條不出現）
  await pick(g,'回聖瑪莉醫院');assert.equal(g.run('G.node'),'Orv');assert.ok(labels(g).includes('穿過急診和二樓，回管制站的樓梯間'));assert.ok(!labels(g).includes('穿過急診，回樓梯間'),'上過二樓的不走一樓那條');assert.match(g.run('N.Orv.t'),/管制站後面的樓梯間/);
  await pick(g,'穿過急診和二樓，回管制站的樓梯間');assert.equal(g.run('G.node'),'OSrt');assert.deepEqual(labels(g),['貼著牆，照上次的路走','壓低身子，一路小跑到管制站','退回救護車道，回街區']);
- await pick(g,'貼著牆，照上次的路走',0);assert.equal(g.run('G.node'),'OSS');assert.ok(labels(g).includes('上四樓'),'清開或通暢的樓梯，回來還是通的');
+ await pick(g,'貼著牆，照上次的路走',0);assert.equal(g.run('G.node'),'OSS');assert.ok(labels(g).includes('上三樓'),'清開或通暢的樓梯，回來還是通的');
  // 上過四樓、下過地下室、A.C.R.U. 期：沒有這條路
  for(const pre of ["G.route=['O','OS','OF']","G.route=['O','OS','OB']","G.route=['O','OS'];G.flags.acru=1"]){const g2=setup();g2.run(`G.flags.hspout=1;G.flags.hwd1=1;G.flags.hwd2=1;${pre}`);await g2.run("enterNode('Orv')");
   assert.ok(!labels(g2).includes('穿過急診和二樓，回管制站的樓梯間'),pre);assert.ok(!labels(g2).includes('穿過急診，回樓梯間'),pre);assert.doesNotMatch(g2.run('N.Orv.t'),/上次那個/,pre)}

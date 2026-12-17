@@ -25,7 +25,8 @@
   "v0.87.9/index.html",
   "v0.87.10/index.html",
   "v0.88.0/index.html",
-  "v0.89.0/index.html"
+  "v0.89.0/index.html",
+  "v0.90.0/index.html"
  ],
  "紀錄": [
   {
@@ -762,7 +763,12 @@
     "路徑": "tests/baselines/replay/archive/v0.89.0-hospital-2f-diff.json",
     "sha256": "0570986014b40287ac9393846841b023f2803c1acbb899d4f33e9a1692f01546"
    },
-   "新基準": "replay.json",
+   "新基準": {
+    "名稱": "v0.89.0/replay.json",
+    "commit": "ca3227241b898798568f83eb0a232a42ab6eaf3c",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "bb71aea213fefc51abdc8d4d4208d43ad1d235952309a045299b7890982a4942"
+   },
    "舊成品": {
     "名稱": "v0.88.0/index.html",
     "commit": "f4c4a2f3d42f19e0000191a72bc5c9b1e1cd82ec",
@@ -787,6 +793,56 @@
     "commit": "bdd82555a3e1fa10b17b8619f4d29c67402c9167",
     "路徑": "tests/baselines/replay/archive/v0.89.0-hospital-2f-fn-diff.json",
     "sha256": "29dfa255bf73043b4e3a889c067aff8ecacb4649a15f6bf9f90e2fa341db874e"
+   },
+   "函式效果新基準": {
+    "名稱": "v0.89.0/fn-effects.json",
+    "commit": "ca3227241b898798568f83eb0a232a42ab6eaf3c",
+    "路徑": "tests/baselines/replay/fn-effects.json",
+    "sha256": "acb98784999815041c253fd579968f76fa4197761e300d0369596b0b7380934d"
+   }
+  },
+  {
+   "原因": "v0.90.0 醫院 PR 3：三樓・一般內科病房（新寫，情境探索）＋西側樓梯間撤出點；二樓的主樓梯、C 梯、電梯往上改接三樓（HANDOFF T-003；主人 2026-12-17 核准換內容快照、重播與函式效果基準，重播比照 PR 2「新增只適用這一版的嚴格說明」；做法見 docs/BASELINES.md 第十七節）。v0.89.0 對 v0.90.0 各跑一次 30 組重播（tools/hospital-3f-diff.cjs，只適用這一版、舊的一邊綁 v0.89.0 成品的 SHA-256）：14 組逐步相同；16 組在第一個不同的步驟之前逐步相同，那一步做完停在救護車道 Orv 或二樓的主樓梯間 OSS，從那一步起舊紀錄只換三種寫法（OSS.0／OSS.1 的選項文字「上四樓→上三樓」、地圖紀錄從 OSS／OSC 看到的出口 O2→OT0、救護車道最後多一格看不到的 Orv.5），換完逐步雜湊完全等於新紀錄：其中 15 組一路相同到最後，第 22 組到測試機器人從二樓往上走的那一步（舊版到四樓、新版到三樓）之後才不同。函式效果（tools/fn-effects-diff.cjs --kind hospital-3f）：139 個舊函式每一組狀態逐字相同，只新增三樓新卡的 15 個函式。差異完整版、新基準、新成品放在本 PR 較早的 commit。",
+   "種類": "hospital-3f",
+   "適用版本": "v0.90.0",
+   "舊基準": {
+    "名稱": "v0.89.0/replay.json",
+    "commit": "ca3227241b898798568f83eb0a232a42ab6eaf3c",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "bb71aea213fefc51abdc8d4d4208d43ad1d235952309a045299b7890982a4942"
+   },
+   "差異": "archive/v0.90.0-hospital-3f-diff.json",
+   "差異完整版": {
+    "名稱": "完整版/v0.90.0-hospital-3f-diff.json",
+    "commit": "06ba321eb90edd36d19ae6149bde6b664e8e7541",
+    "路徑": "tests/baselines/replay/archive/v0.90.0-hospital-3f-diff.json",
+    "sha256": "9bef0ce86944dff8d95426f84eb9d4c809416aca623fe3ec020d4f4d15bdf34e"
+   },
+   "新基準": "replay.json",
+   "舊成品": {
+    "名稱": "v0.89.0/index.html",
+    "commit": "bdd82555a3e1fa10b17b8619f4d29c67402c9167",
+    "路徑": "index.html",
+    "sha256": "3bb93e46f2a7e7db2cea54c475d83cf3d37f4aac74a8cce54d8cdc5f22c74881"
+   },
+   "新成品": {
+    "名稱": "v0.90.0/index.html",
+    "commit": "06ba321eb90edd36d19ae6149bde6b664e8e7541",
+    "路徑": "index.html",
+    "sha256": "f4a6bc23802d96804b1509f23426d25a8e684cfc9b752b2408d7c445d015c89a"
+   },
+   "函式效果舊基準": {
+    "名稱": "v0.89.0/fn-effects.json",
+    "commit": "ca3227241b898798568f83eb0a232a42ab6eaf3c",
+    "路徑": "tests/baselines/replay/fn-effects.json",
+    "sha256": "acb98784999815041c253fd579968f76fa4197761e300d0369596b0b7380934d"
+   },
+   "函式效果差異": "archive/v0.90.0-hospital-3f-fn-diff.json",
+   "函式效果差異完整版": {
+    "名稱": "完整版/v0.90.0-hospital-3f-fn-diff.json",
+    "commit": "06ba321eb90edd36d19ae6149bde6b664e8e7541",
+    "路徑": "tests/baselines/replay/archive/v0.90.0-hospital-3f-fn-diff.json",
+    "sha256": "7263403b940d71dd2bebf00d3340e0ab72bf8ccf4eae564815f4bdb0bfc9ab01"
    },
    "函式效果新基準": "fn-effects.json"
   }

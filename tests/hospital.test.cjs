@@ -19,6 +19,11 @@ async function walkER(g,want){let n=0;const seen=[];for(let k=0;k<60&&g.run('G.n
 /* 醫院 PR 2（2026-12-15，主人 2026-12-12 定案五個樓層）：急診的樓梯往上先到二樓 OS（情境探索），走法同急診：固定卡照下面的表挑（不挑移動），牌庫抽到的挑第一個 */
 const OS_PICK={OS0:'看電梯旁的樓層指引',OS1:'翻沙發上的外套和包包',OS2:'翻空床旁邊的術前推車',OS3:'從水槽裡撈能用的器械',OSi:'推一張推床過來，把門頂牢',OS8:'翻控制台的抽屜',
  OS4:'翻恢復室的藥櫃',OS5:'把自動門扳開',OS6:'翻交班本',OSw:'躲進最近的玻璃隔間，拉上簾子',OS7:'看看椅子上的護理師'};
+/* 醫院 PR 3（2026-12-17）：二樓往上改到三樓 OT（情境探索），走法同二樓 */
+const OT_PICK={OT0:'看鐵柵門上的牌子',OT1:'翻門口的隔離衣推車',OT2:'翻櫃台的抽屜',OT3:'看螢幕旁邊的便條',OT4:'從送餐車裡拿還能吃的東西',OTi:'再拿一條約束帶把病床綁緊',
+ OT5:'翻沙發和圓桌底下',OTw:'躲進最近的病房，關上門',OT7:'從消防栓箱裡拿東西',OT6:'翻登記簿'};
+async function walkOT(g){let n=0;const seen=[];for(let k=0;k<60&&g.run('G.node')!=='OTS';k++){const id=g.run('G.node');seen.push(id);g.run('G.players[0].items={}');n+=await pick(g,OT_PICK[id]||labels(g)[0])}
+ assert.equal(g.run('G.node'),'OTS','走得到三樓的西側樓梯間：'+seen.join('→'));return {n,seen}}
 async function walkOS(g){let n=0;const seen=[];for(let k=0;k<60&&g.run('G.node')!=='OSS';k++){const id=g.run('G.node');seen.push(id);g.run('G.players[0].items={}');n+=await pick(g,OS_PICK[id]||labels(g)[0])}
  assert.equal(g.run('G.node'),'OSS','走得到二樓的主樓梯間：'+seen.join('→'));return {n,seen}}
 const FOURTH=[['O2'],'先從門上的玻璃看一陣子',['OF1'],'翻椅子底下的背包','聽走廊上的動靜','往病房走',['OF2'],'401：白板寫著「觀察第 9 日」','拿床頭櫃上的藥袋',
@@ -34,21 +39,23 @@ test('醫院是三層單向路線，共用一個警戒區域；急診吵的動�
  g.run("G.lv='OF';G.alarm=0;addAlarm(1,null)");assert.equal(g.run('G.alarm'),1,'四樓照常');
  for(const L of ['O','OF','OB'])assert.ok(g.run(`!!LV.${L}.rule`),L+' 進場有環境提示');
 });
-test('一般路線：每一層至少 15 次選擇（移動、繼續仔細翻不算），走得到出口',async()=>{const g=setup();g.run("G.flags.blackout=1;G.clock=3*1440+600");
+test('一般路線：每一層至少 15 次選擇（移動、繼續仔細翻不算），走得到出口',async()=>{/* 醫院 PR 3（2026-12-17）：二樓往上先到三樓，路線多了 OT */const g=setup();g.run("G.flags.blackout=1;G.clock=3*1440+600");
  g.run("G.sd=7;G.flags.hst1=1;G.flags.hsa1o=1");await g.run("enterNode('O0')");
  const er=await walkER(g,ER_NURSE),a=er.n;assert.ok(a>=15,'急診（帶護理師）只有 '+a+' 次');
  for(const id of ['O0','O1','OE3','OE7','OE8','OE9','OEi','OE12','OE12n'])assert.ok(er.seen.includes(id),'固定的卡 '+id+'：'+er.seen.join('→'));
  assert.ok(er.seen.filter(id=>/^OD/.test(id)).length>=4,'牌庫至少抽 4 張：'+er.seen.join('→'));
   await pick(g,'上二樓');g.run('G.flags.hst2=1;G.flags.hsa2o=1');const os=await walkOS(g),e=os.n;assert.ok(e>=15,'二樓只有 '+e+' 次：'+os.seen.join('→'));
  for(const id of ['OS0','OS1','OS2','OS3','OSi','OS8','OS4','OS5','OS6','OS7'])assert.ok(os.seen.includes(id),'二樓固定的卡 '+id+'：'+os.seen.join('→'));
+ await pick(g,'上三樓');g.run('G.flags.hst3=1;G.flags.hsa3o=1');const ot=await walkOT(g),t3=ot.n;assert.ok(t3>=15,'三樓只有 '+t3+' 次：'+ot.seen.join('→'));
+ for(const id of ['OT0','OT1','OT2','OT3','OT4','OTi','OT5','OT7','OT6'])assert.ok(ot.seen.includes(id),'三樓固定的卡 '+id+'：'+ot.seen.join('→'));
  await pick(g,'上四樓');const b=await walk(g,FOURTH);assert.ok(b>=15,'四樓只有 '+b+' 次');
  await pick(g,'下地下室');const c=await walk(g,BASE);assert.ok(c>=15,'地下室只有 '+c+' 次');
  assert.equal(g.run('G.flags.gotfuse'),1);assert.equal(g.run('G.flags.arcfile'),1);assert.equal(g.run('G.flags.erlog'),1);
  await pick(g,'用赫克特的鑰匙開邊門');assert.equal(g.run('G.node'),'Z0');assert.equal(g.run('G.flags.hspout'),1);
- assert.deepEqual(JSON.parse(g.run('JSON.stringify(G.route)')),['O','OS','OF','OB']);
+ assert.deepEqual(JSON.parse(g.run('JSON.stringify(G.route)')),['O','OS','OT','OF','OB']);
  const g2=setup();g2.run("G.clock=600;G.sd=11");await g2.run("enterNode('O0')");
  const q=await walkER(g2,{...ER_NURSE,OE7:'不出聲，繼續走'}),d=q.n;assert.ok(!q.seen.some(id=>['OE8','OE9','OE12n'].includes(id)),'不理護理師就不會遇到她');assert.ok(d>=15,'急診（不理護理師）只有 '+d+' 次');
- console.log('一般路線的選擇次數',JSON.stringify({急診帶護理師:a,急診不理護理師:d,二樓:e,四樓:b,地下室:c}));
+ console.log('一般路線的選擇次數',JSON.stringify({急診帶護理師:a,急診不理護理師:d,二樓:e,三樓:t3,四樓:b,地下室:c}));
 });
 test('回不了頭：進了地下室，防火門從這一側打不開；四樓下得了地下室，地下室上不了四樓',async()=>{const g=setup();g.run("G.route=['O','OF'];G.flags.hfront=1");
  await g.run("enterNode('O3')");assert.equal(g.run("N.O3.L"),'OB');
