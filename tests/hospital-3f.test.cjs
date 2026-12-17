@@ -43,7 +43,7 @@ test('三樓一定要穿過：二樓的主樓梯、C 梯、電梯往上都先到
  for(const x of leave)assert.match(x,/^(OTS|OTC|OTx|OTrt)→(O2|O3|Z0)$/,x);
 });
 
-test('牌庫與新卡：每張 3～5 個選項、都有固定代號；牌庫每個選項都有代價；選項小字只寫需要什麼、檢定能力',()=>{const g=setup();
+test('牌庫與新卡：每張 3～6 個選項、都有固定代號；牌庫每個選項都有代價；選項小字只寫需要什麼、檢定能力',()=>{const g=setup();
  for(const id of J(g,"dkList('OT')").concat(NEW())){const cs=J(g,`N['${id}'].c.map(c=>({id:c.id,s:c.s||'',l:c.l,tb:c.tb?c.tb.map(r=>r.g):null,k:c.k||null,ng:!!c.ng}))`);
   assert.ok(cs.length>=3&&cs.length<=6,id+' 有 '+cs.length+' 個選項');
   for(const c of cs){assert.match(c.id,new RegExp('^'+id+'\\.\\d+$'),id+' 的代號');assert.ok(!c.s||/^(需要|敏捷|感知|力量|智力)/.test(c.s),c.id+' 的小字：'+c.s);assert.doesNotMatch(c.l,/危險|苦戰|大戰/,c.id);
