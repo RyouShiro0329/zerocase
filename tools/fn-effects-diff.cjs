@@ -17,15 +17,20 @@
 // --kind hospital-2f（只適用 v0.89.0 醫院 PR 2，主人 2026-12-15 允許重記；舊的一邊必須是 v0.88.0 那一份成品、新的一邊必須是 v0.89.0，其他版本拒絕）：
 //   舊函式一個都不准不同；新函式只准二樓新卡的 14 個（H2_ADDED）；其他每個函式的每一組狀態都必須逐字相同。
 //   用法：node tools/fn-effects-diff.cjs --kind hospital-2f --old v0.88.0.html --new v0.89.0.html --base 舊基準.json [--out 結果.json] [--save-new 新基準.json]
+// --kind hospital-3f（只適用 v0.90.0 醫院 PR 3，主人 2026-12-17 允許重記；舊的一邊必須是 v0.89.0 那一份成品、新的一邊必須是 v0.90.0，其他版本拒絕）：
+//   舊函式一個都不准不同；新函式只准三樓新卡的 15 個（H3_ADDED）；其他每個函式的每一組狀態都必須逐字相同。
+//   用法：node tools/fn-effects-diff.cjs --kind hospital-3f --old v0.89.0.html --new v0.90.0.html --base 舊基準.json [--out 結果.json] [--save-new 新基準.json]
 const fs=require('node:fs'),path=require('node:path');
 const FE=require('../tests/helpers/fn-equivalence.cjs');
 const args=process.argv.slice(2),val=k=>{const i=args.indexOf(k);return i<0?undefined:args[i+1]};
 const oldHtml=val('--old'),newHtml=val('--new'),baseP=val('--base'),fields=(val('--drop-field')||'').split(',').filter(Boolean),outP=val('--out'),saveNew=val('--save-new');
 const kind=val('--kind')||'drop-field';
-if(!['drop-field','window301','hospital-1f','hospital-2f'].includes(kind)){console.error('--kind 只能是 drop-field、window301、hospital-1f 或 hospital-2f');process.exit(2)}
+if(!['drop-field','window301','hospital-1f','hospital-2f','hospital-3f'].includes(kind)){console.error('--kind 只能是 drop-field、window301、hospital-1f、hospital-2f 或 hospital-3f');process.exit(2)}
 const H2_ADDED=['OS0.tx','OS1.tx','OS3.tx','OS4.tx','OS5.tx','OS6.tx','OSC.onEnter','OSC.tx','OSD6.tx','OSS.onEnter','OSS.tx','OSrt.onEnter','OSrt.tx','OSx.tx'];
-const HK={'hospital-1f':{tool:'./hospital-1f-diff.cjs',ch:['OE13.onEnter','OE13.tx','Orv.onEnter'],add:['OD4.tx','OE14.onEnter','OE14.tx','OEx.tx','Ort.onEnter','Ort.tx'],ver:'v0.88.0',old:'v0.87.10',pr:'醫院 PR 1'},
- 'hospital-2f':{tool:'./hospital-2f-diff.cjs',ch:[],add:H2_ADDED,ver:'v0.89.0',old:'v0.88.0',pr:'醫院 PR 2'}}[kind];
+const H3_ADDED=['OT0.tx','OT1.tx','OT2.tx','OT5.tx','OTC.onEnter','OTC.tx','OTD1.tx','OTD10.tx','OTD5.tx','OTD8.tx','OTS.onEnter','OTS.tx','OTrt.onEnter','OTrt.tx','OTx.tx'];
+const HK={'hospital-1f':{tool:'./hospital-1f-diff.cjs',ch:['OE13.onEnter','OE13.tx','Orv.onEnter'],add:['OD4.tx','OE14.onEnter','OE14.tx','OEx.tx','Ort.onEnter','Ort.tx'],ver:'v0.88.0',old:'v0.87.10',pr:'醫院 PR 1',day:'2026-12-15'},
+ 'hospital-2f':{tool:'./hospital-2f-diff.cjs',ch:[],add:H2_ADDED,ver:'v0.89.0',old:'v0.88.0',pr:'醫院 PR 2',day:'2026-12-15'},
+ 'hospital-3f':{tool:'./hospital-3f-diff.cjs',ch:[],add:H3_ADDED,ver:'v0.90.0',old:'v0.89.0',pr:'醫院 PR 3',day:'2026-12-17'}}[kind];
 const H1=HK?require(HK.tool):null,H1_CHANGED=HK?HK.ch:[],H1_ADDED=HK?HK.add:[];
 if(H1){if(fields.length){console.error('--kind '+kind+' 不能和 --drop-field 一起用');process.exit(2)}
  if(!oldHtml||!newHtml||!baseP){console.error('用法：node tools/fn-effects-diff.cjs --kind '+kind+' --old '+HK.old+'.html --new '+HK.ver+'.html --base 舊基準.json [--out 結果.json] [--save-new 新基準.json]');process.exit(2)}
@@ -67,13 +72,13 @@ for(const key of Object.keys(base.函式)){
 }
 for(const key of Object.keys(B))if(!base.函式[key]){if(H1&&H1_ADDED.includes(key)){rows[key]={刪除前:null,刪除後:B[key].map(FE.sha),新增:true,差異:[]};continue}bad.push(key+'：舊基準沒有這個函式')}
 if(H1){for(const k of H1_ADDED)if(!rows[k])bad.push(k+'：新成品沒有這個新函式');for(const k of H1_CHANGED)if(!rows[k]||!rows[k].差異.length)bad.push(k+'：列為允許不同，結果卻沒有不同')}
-const res=H1?{說明:'tools/fn-effects-diff.cjs --kind '+kind+' 產生（只適用 '+HK.ver+' '+HK.pr+'，主人 2026-12-15 允許重記）：同一份旗標清單（舊基準的），'+HK.old+'／'+HK.ver+' 各執行一次每個節點的 onEnter／tx。'+HK.old+' 的結果必須等於舊基準；只允許 '+(H1_CHANGED.join('、')||'（沒有）')+' 不同，新函式只准 '+H1_ADDED.join('、')+'，其他函式每一組狀態逐字相同。',
+const res=H1?{說明:'tools/fn-effects-diff.cjs --kind '+kind+' 產生（只適用 '+HK.ver+' '+HK.pr+'，主人 '+HK.day+' 允許重記）：同一份旗標清單（舊基準的），'+HK.old+'／'+HK.ver+' 各執行一次每個節點的 onEnter／tx。'+HK.old+' 的結果必須等於舊基準；只允許 '+(H1_CHANGED.join('、')||'（沒有）')+' 不同，新函式只准 '+H1_ADDED.join('、')+'，其他函式每一組狀態逐字相同。',
  種類:kind,適用版本:HK.ver,允許不同的函式:H1_CHANGED,允許新增的函式:H1_ADDED,允許拿掉的欄位:[],函式數:Object.keys(base.函式).length,新函式數:H1_ADDED.length,每個函式的狀態數:FE.STATES,相同:same,不同:diff,沒有解釋的差異:bad,函式:rows}:W301?{說明:'tools/fn-effects-diff.cjs --kind window301 產生（只適用 v0.78.0 的 301 窗戶捷徑，主人 2026-12-06 選 A）：同一份旗標清單（舊基準的），v0.77.0／v0.78.1 各執行一次每個節點的 onEnter／tx。v0.77.0 的結果必須等於舊基準；只允許 A6.onEnter 不同，每一筆只接受 A6 規則提示換句（舊版那句連同它寫的 G.flags.rdn_rwin、新版那句），拿掉後整筆紀錄必須逐字相同。',
  種類:'window301',適用版本:'v0.78.0',允許不同的函式:W301_FN,允許拿掉的欄位:[],舊版規則提示:W301.W301_RULE_OLD,新版規則提示:W301.W301_RULE_NEW,函式數:Object.keys(base.函式).length,每個函式的狀態數:FE.STATES,相同:same,不同:diff,沒有解釋的差異:bad,函式:rows}:{說明:'tools/fn-effects-diff.cjs 產生：同一份旗標清單（舊基準的），刪除前／刪除後各執行一次每個節點的 onEnter／tx。刪除前的結果必須等於舊基準；每一組狀態只接受「刪除前的 G 多了 --drop-field 列出的欄位」，拿掉後整筆紀錄必須和刪除後逐字相同。',
  允許拿掉的欄位:fields,函式數:Object.keys(base.函式).length,每個函式的狀態數:FE.STATES,相同:same,不同:diff,沒有解釋的差異:bad,函式:rows};
 if(outP){fs.mkdirSync(path.dirname(path.resolve(outP)),{recursive:true});fs.writeFileSync(outP,JSON.stringify(res,null,1)+'\n')}
 if(saveNew&&!bad.length){const fx={};for(const [k,r] of Object.entries(rows))fx[k]={結果:r.刪除後};
- fs.writeFileSync(saveNew,JSON.stringify({說明:'函式效果基準：tools/replay-compare.cjs --record 產生，請勿手改。每個節點的 onEnter／tx 在固定狀態下執行後的結果雜湊。'+(H1?'（'+HK.ver+' '+HK.pr+' 由 tools/fn-effects-diff.cjs --kind '+kind+' --save-new 重記，主人 2026-12-15 允許，旗標清單沿用舊基準）':W301?'（v0.78.0 301 窗戶捷徑由 tools/fn-effects-diff.cjs --kind window301 --save-new 重記，旗標清單沿用舊基準）':'（技術債第 4 步刪除 PR（三）由 tools/fn-effects-diff.cjs --save-new 重記，旗標清單沿用舊基準）'),結果:{旗標:base.旗標,函式:fx}},null,1)+'\n')}
+ fs.writeFileSync(saveNew,JSON.stringify({說明:'函式效果基準：tools/replay-compare.cjs --record 產生，請勿手改。每個節點的 onEnter／tx 在固定狀態下執行後的結果雜湊。'+(H1?'（'+HK.ver+' '+HK.pr+' 由 tools/fn-effects-diff.cjs --kind '+kind+' --save-new 重記，主人 '+HK.day+' 允許，旗標清單沿用舊基準）':W301?'（v0.78.0 301 窗戶捷徑由 tools/fn-effects-diff.cjs --kind window301 --save-new 重記，旗標清單沿用舊基準）':'（技術債第 4 步刪除 PR（三）由 tools/fn-effects-diff.cjs --save-new 重記，旗標清單沿用舊基準）'),結果:{旗標:base.旗標,函式:fx}},null,1)+'\n')}
 console.log(`${Object.keys(base.函式).length} 個函式 × ${FE.STATES} 組狀態：相同 ${same}、不同 ${diff}`);
 if(bad.length){console.error('沒有解釋的差異：\n  '+bad.slice(0,30).join('\n  '));process.exit(1)}
 console.log((H1?'其他差異：沒有（只有 '+(H1_CHANGED.join('、')||'（沒有舊函式）')+' 不同，新函式只有 '+H1_ADDED.join('、')+'）':W301?'其他差異：沒有（只有 A6.onEnter 不同，每一筆拿掉 A6 規則提示之後都逐字相同）':`其他差異：沒有（每一筆不同的紀錄，刪除前的 G 拿掉 ${fields.join('、')} 之後都和刪除後逐字相同）`)+(saveNew?'；已寫出新基準 '+saveNew:''));

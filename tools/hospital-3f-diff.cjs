@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// v0.90.0 專用對照（醫院 PR 3，HANDOFF T-003；比照 PR 2 的 tools/hospital-2f-diff.cjs，主人核准後才用來換基準）：
+// v0.90.0 專用對照（醫院 PR 3，HANDOFF T-003；比照 PR 2 的 tools/hospital-2f-diff.cjs；主人 2026-12-17 核准換內容快照、重播與函式效果基準）：
 // 三樓・一般內科病房做好了，二樓的主樓梯、C 梯、電梯往上改接三樓 OT0（原本暫時接四樓 O2）。
 // 新、舊兩份成品用相同種子、相同決策逐步對照，只接受下面這些，其他一律算沒有解釋：
 //   1. 每一組在「第一個不同的步驟」之前逐步相同（逐步雜湊一樣）。
@@ -83,7 +83,7 @@ async function diff({oldHtml,newHtml,base,only}){
   rows.push(compareCase(cs,a,b));records.push(b.record);
  }
  const dif=rows.filter(r=>'第一個差異步驟' in r).map(r=>r.id),same=rows.filter(r=>!('第一個差異步驟' in r)).map(r=>r.id),up=rows.filter(r=>r.往上的步驟).map(r=>r.id);
- return {evidence:{說明:`tools/hospital-3f-diff.cjs 產生（醫院 PR 3，只適用 v${H3_NEW}）：每一組在第一個不同的步驟之前逐步相同；第一個不同的步驟做完停在救護車道 Orv、二樓的主樓梯間 OSS 或 C 梯 OSC。從那一步起到測試機器人從二樓往上走之前，舊紀錄只換三種寫法（OSS.0／OSS.1 的選項文字、地圖紀錄從 OSS／OSC 看到的出口 O2→OT0、救護車道多一格看不到的 Orv.5），換完逐步雜湊完全等於新紀錄；往上走的那一步舊版到四樓、新版到三樓（或兩邊都開打），之後因為三樓是新內容而不同。沒有往上走的組換字後一路相同到最後。`,
+ return {evidence:{說明:`tools/hospital-3f-diff.cjs 產生（醫院 PR 3，主人 2026-12-17 核准，只適用 v${H3_NEW}）：每一組在第一個不同的步驟之前逐步相同；第一個不同的步驟做完停在救護車道 Orv、二樓的主樓梯間 OSS 或 C 梯 OSC。從那一步起到測試機器人從二樓往上走之前，舊紀錄只換三種寫法（OSS.0／OSS.1 的選項文字、地圖紀錄從 OSS／OSC 看到的出口 O2→OT0、救護車道多一格看不到的 Orv.5），換完逐步雜湊完全等於新紀錄；往上走的那一步舊版到四樓、新版到三樓（或兩邊都開打），之後因為三樓是新內容而不同。沒有往上走的組換字後一路相同到最後。`,
   種類:'hospital-3f',適用版本:'v'+nv,舊版本:'v'+ov,新版本:'v'+nv,舊成品SHA256:sha(fs.readFileSync(oldHtml)),新成品SHA256:sha(fs.readFileSync(newHtml)),
   換字的地點:H3_AT,換字:{選項:H3_LABELS,地圖:[H3_OLD_UP,H3_NEW_UP],隱藏選項:H3_HIDDEN},不同的組:dif,相同的組:same,往上的組:up,組:rows,沒有解釋的差異:[]},records};
 }
@@ -92,7 +92,7 @@ if(require.main===module){
  (async()=>{
   assert.ok(args.includes('--old')&&args.includes('--new')&&args.includes('--base'),'必須指定 --old、--new、--base');
   const {evidence,records}=await diff({oldHtml:path.resolve(arg('--old')),newHtml:path.resolve(arg('--new')),base:path.resolve(arg('--base')),only:args.includes('--only')?[+arg('--only')]:undefined});
-  if(args.includes('--save-new')){assert.equal(records.length,30,'只有完整 30 組證明通過才能建立新版基準');fs.writeFileSync(arg('--save-new'),JSON.stringify({說明:evidence.新版本+'：主人核准逐步對照（醫院 PR 3：二樓樓梯往上改接三樓，往上走之後不同），由 tools/hospital-3f-diff.cjs 建立。',組數:30,紀錄:records},null,1)+'\n')}
+  if(args.includes('--save-new')){assert.equal(records.length,30,'只有完整 30 組證明通過才能建立新版基準');fs.writeFileSync(arg('--save-new'),JSON.stringify({說明:evidence.新版本+'：主人 2026-12-17 核准逐步對照（醫院 PR 3：二樓樓梯往上改接三樓，往上走之後不同），由 tools/hospital-3f-diff.cjs 建立。',組數:30,紀錄:records},null,1)+'\n')}
   if(args.includes('--out'))fs.writeFileSync(arg('--out'),JSON.stringify(evidence,null,1)+'\n');
   console.log(JSON.stringify({組數:records.length,不同的組:evidence.不同的組,相同的組:evidence.相同的組,往上的組:evidence.往上的組,各組:Object.fromEntries(evidence.組.filter(r=>'第一個差異步驟' in r).map(r=>[r.id,[r.第一個差異步驟,r.換字步數,r.往上的步驟&&r.往上的步驟.步,r.用到的換字]])),沒有解釋的差異:evidence.沒有解釋的差異}));
  })().catch(e=>{console.error(e.stack.slice(0,3000));process.exitCode=1});
