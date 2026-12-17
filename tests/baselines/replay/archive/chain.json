@@ -814,9 +814,9 @@
    "差異": "archive/v0.90.0-hospital-3f-diff.json",
    "差異完整版": {
     "名稱": "完整版/v0.90.0-hospital-3f-diff.json",
-    "commit": "02f6dba9e6b3d451e67b3ef3ebadd2c948fd6004",
+    "commit": "06ba321eb90edd36d19ae6149bde6b664e8e7541",
     "路徑": "tests/baselines/replay/archive/v0.90.0-hospital-3f-diff.json",
-    "sha256": "7cd0ebcabed2802c2863caa5bf89f2117f0ed89962c5bd874d596850bec12c70"
+    "sha256": "9bef0ce86944dff8d95426f84eb9d4c809416aca623fe3ec020d4f4d15bdf34e"
    },
    "新基準": "replay.json",
    "舊成品": {
@@ -827,9 +827,9 @@
    },
    "新成品": {
     "名稱": "v0.90.0/index.html",
-    "commit": "02f6dba9e6b3d451e67b3ef3ebadd2c948fd6004",
+    "commit": "06ba321eb90edd36d19ae6149bde6b664e8e7541",
     "路徑": "index.html",
-    "sha256": "87acfbd2bfb0c5ee4fb391748a09da0cef2c3b6f18854220087b0f5b5e34c72f"
+    "sha256": "f4a6bc23802d96804b1509f23426d25a8e684cfc9b752b2408d7c445d015c89a"
    },
    "函式效果舊基準": {
     "名稱": "v0.89.0/fn-effects.json",
@@ -840,7 +840,7 @@
    "函式效果差異": "archive/v0.90.0-hospital-3f-fn-diff.json",
    "函式效果差異完整版": {
     "名稱": "完整版/v0.90.0-hospital-3f-fn-diff.json",
-    "commit": "02f6dba9e6b3d451e67b3ef3ebadd2c948fd6004",
+    "commit": "06ba321eb90edd36d19ae6149bde6b664e8e7541",
     "路徑": "tests/baselines/replay/archive/v0.90.0-hospital-3f-fn-diff.json",
     "sha256": "7263403b940d71dd2bebf00d3340e0ab72bf8ccf4eae564815f4bdb0bfc9ab01"
    },
