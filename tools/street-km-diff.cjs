@@ -9,6 +9,7 @@
 //   4. 起點就在 K1、M1 的組（第 4、5、24、25 組）：第一步就在新內容裡，只檢查第一步做的動作相同。
 //   5. 沒有走進後巷、便利商店的組：照第 1 項一路相同到最後，步數、結局、錯誤都相同。
 // 這兩段本身的行為由 tests/street-km.test.cjs 檢查，不是靠重播。
+// 主人 2026-12-25 核准換重播、函式效果基準。
 // 只適用 舊 v0.93.0（SHA-256 固定）→ 新 v0.94.0；以後改內容不能沿用。
 // 用法：node tools/street-km-diff.cjs --old v0.93.0.html --new v0.94.0.html --base v0.93.0的replay.json [--out 差異.json] [--save-new 新replay.json] [--only 組號]
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
@@ -99,9 +100,9 @@ async function diff({oldHtml,newHtml,base,only}){
   rows.push(compareCase(cs,a,b));records.push(b.record);
  }
  const dif=rows.filter(r=>'第一個差異步驟' in r).map(r=>r.id),same=rows.filter(r=>!('第一個差異步驟' in r)).map(r=>r.id);
- return {evidence:{說明:`tools/street-km-diff.cjs 產生（街區 PR 2，只適用 v${KM_NEW}）：每一組在走進後巷 K1 或便利商店 M1 之前，把換掉的句子換回去、拿掉岔路 J5 多的一段線索與地圖上十字路口多登記的三個方向之後，逐步相同；走進去的那一步亂數相同，遊戲狀態只差情境探索紀錄 xp，敘事只差本文，畫面只多一個看不到的停電選項；之後是新內容，不再逐步比對。沒有走進去的組一路到最後都照同樣的規則相同。`,
+ return {evidence:{說明:`tools/street-km-diff.cjs 產生（街區 PR 2，主人 2026-12-25 核准，只適用 v${KM_NEW}）：每一組在走進後巷 K1 或便利商店 M1 之前，把換掉的句子換回去、拿掉岔路 J5 多的一段線索與地圖上十字路口多登記的三個方向之後，逐步相同；走進去的那一步亂數相同，遊戲狀態只差情境探索紀錄 xp，敘事只差本文，畫面只多一個看不到的停電選項；之後是新內容，不再逐步比對。沒有走進去的組一路到最後都照同樣的規則相同。`,
   種類:'street-km',適用版本:'v'+nv,舊版本:'v'+ov,新版本:'v'+nv,舊成品SHA256:sha(fs.readFileSync(oldHtml)),新成品SHA256:sha(fs.readFileSync(newHtml)),
-  不同的組:dif,相同的組:same,起點就在裡面的組:KM_START,換掉的句子:KM_TEXT,岔路多的線索:KM_J5,組:rows,沒有解釋的差異:[]},records};
+  不同的組:dif,相同的組:same,起點就在裡面的組:KM_START,換掉的句子:KM_TEXT,岔路多的線索:KM_J5,地圖多的方向:KM_PLACES,組:rows,沒有解釋的差異:[]},records};
 }
 if(require.main===module){
  const args=process.argv.slice(2),arg=k=>args[args.indexOf(k)+1];
@@ -109,7 +110,7 @@ if(require.main===module){
   assert.ok(args.includes('--old')&&args.includes('--new')&&args.includes('--base'),'必須指定 --old、--new、--base');
   const {evidence,records}=await diff({oldHtml:path.resolve(arg('--old')),newHtml:path.resolve(arg('--new')),base:path.resolve(arg('--base')),only:args.includes('--only')?arg('--only').split(',').map(Number):undefined});
   if(args.includes('--save-new')||args.includes('--out'))assert.equal(records.length,30,'只有完整 30 組證明通過才能寫差異檔或新版基準');
-  if(args.includes('--save-new'))fs.writeFileSync(arg('--save-new'),JSON.stringify({說明:evidence.新版本+'：主人核准逐步對照（街區 PR 2：後巷、便利商店改成情境探索，走進去之後不同；另外換掉幾句文字、岔路多一段線索），由 tools/street-km-diff.cjs 建立。',組數:30,紀錄:records},null,1)+'\n');
+  if(args.includes('--save-new'))fs.writeFileSync(arg('--save-new'),JSON.stringify({說明:evidence.新版本+'：主人 2026-12-25 核准逐步對照（街區 PR 2：後巷、便利商店改成情境探索，走進去之後不同；另外換掉幾句文字、岔路多一段線索），由 tools/street-km-diff.cjs 建立。',組數:30,紀錄:records},null,1)+'\n');
   if(args.includes('--out'))fs.writeFileSync(arg('--out'),JSON.stringify(evidence,null,1)+'\n');
   console.log(JSON.stringify({組數:records.length,不同的組:evidence.不同的組,相同的組:evidence.相同的組,各組:Object.fromEntries(evidence.組.filter(r=>'第一個差異步驟' in r).map(r=>[r.id,[r.第一個差異步驟,r.走進去的步驟?[r.走進去的步驟.步,r.走進去的步驟.走法,r.走進去的步驟.去處||r.走進去的步驟.做之前]:'沒有走進去',r.放行.length]]))}));
  })().catch(e=>{console.error(e.stack.slice(0,3000));process.exitCode=1});

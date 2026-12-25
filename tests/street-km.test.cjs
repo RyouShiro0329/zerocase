@@ -119,3 +119,10 @@ test('文字長度照標準：本文 100～165 字、選項結果 40～85 字（
   for(const c of nd.c){assert.match(c.s,/^(|需要[^，。→]*|..檢定)$/,c.id);if(!['K2.0','M2.0','M2.3','M2t.5'].includes(c.id))assert.ok(!/karma/.test(c.j),c.id+' 動到善惡值');for(const t of c.r)if(!LONG.has(c.id))assert.ok(han(t)>=38&&han(t)<=85,`${c.id} 結果 ${han(t)} 字：${t}`)}}}
  assert.doesNotMatch(J(g,"N.K1.c.map(c=>JSON.stringify(c)).join('')").replace(/牠倒在垃圾子車旁邊|蹲在牠旁邊/g,''),/牠/);
 });
+
+test('從旅館停車場車道出去的那段話跟著電走：停電時不再寫紅綠燈在換顏色，有電照舊（#183 獨立審查找到的，主人 2026-12-25 核准）',()=>{const g=setup();
+ g.run('delete G.flags.blackout');const lit=g.run('END.END_ramp.t');assert.ok(lit.endsWith('那裡什麼人都沒有，只有紅綠燈還在換顏色。'));assert.match(g.run('N.J1.t'),/紅綠燈還在運作/);
+ g.run('G.flags.blackout=1');const dark=g.run('END.END_ramp.t');assert.ok(dark.endsWith('那裡什麼人都沒有，路燈和招牌全都沒亮。'));assert.match(g.run('N.J1.t'),/紅綠燈全黑了/);assert.doesNotMatch(dark,/紅綠燈/);
+ g.run('G.flags.streetpower=1');assert.equal(g.run('END.END_ramp.t'),lit,'街上的電接回來就回到原本那句');
+ assert.equal(J(g,'(()=>{const x=G;G=null;const t=END.END_ramp.t;G=x;return t})()'),lit,'沒有開局時讀這段不會出錯');
+ assert.deepEqual(J(g,'[END.END_ramp.next,END.END_ramp.shards]'),['J1',28])});

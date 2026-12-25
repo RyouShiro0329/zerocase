@@ -789,7 +789,7 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 <div id="gate"><div class="in"><div class="mark" aria-hidden="true"><img src="img/opening-zero-mark.png" width="76" height="76" alt=""></div><span class="k">ZeroCase · Chapter One</span><h1>零號病例</h1><button class="btn go" id="gateGo"><b>進入遊戲</b></button><p class="note">會切換成橫向全螢幕並開啟音效。<br>若裝置不支援全螢幕，畫面仍會自動轉成橫向。</p><button class="ghost" id="gateNo">不要全螢幕，直接進入</button><div id="gacct" hidden></div></div></div>
 </div>
 <script>
-const ZC_VER={"v": "0.93.0", "b": 215, "t": "2026-12-25T18:20:49+08:00"};
+const ZC_VER={"v": "0.94.0", "b": 216, "t": "2026-12-25T19:26:36+08:00"};
 const ITEMS={
  // 醫療
  bandage:{n:'繃帶',t:'med',d:'止住流血，感染 −3，生命 +3。',stop:1,inf:3,hp:3,snd:'heal'},
@@ -1376,9 +1376,9 @@ const END={END_main:{n:'南門',shards:30,
 然後引擎蓋開始冒煙。儀表板上的燈一個一個亮起來，最後全部熄滅。車子滑行了一段，停在一個公車站前面。
 
 你下車。旅館已經看不見了。你還活著。`},END_ramp:{n:'車道出口',shards:28,next:'J1',
-  t:`你從停車場的車道爬上地面。冷風打在臉上，你才發現自己滿身是汗。
+  get t(){return `你從停車場的車道爬上地面。冷風打在臉上，你才發現自己滿身是汗。
 
-你繞過旅館的轉角，回到正門前面的大街。那裡什麼人都沒有，只有紅綠燈還在換顏色。`},END_roof:{n:'隔壁屋頂',shards:34,next:'K2',
+你繞過旅館的轉角，回到正門前面的大街。那裡什麼人都沒有，${typeof G!=='undefined'&&G&&!pwNow()?'路燈和招牌全都沒亮。':'只有紅綠燈還在換顏色。'}`}},END_roof:{n:'隔壁屋頂',shards:34,next:'K2',
   t:`你走過木板，踩上隔壁大樓的屋頂。那盞亮著的燈掛在樓梯間的小屋門口，門開著，裡面沒有人。
 
 你從那棟大樓的樓梯一路走下去，走進一條掛滿防火梯的後巷。身後的旅館頂樓，水塔上的繩子還在輕輕晃動。`}};
