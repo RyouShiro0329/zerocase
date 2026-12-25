@@ -46,7 +46,8 @@ test('路線的 next、搜索點、上鎖選項都直接寫在節點裡，和 RO
  const n=JSON.parse(g.run(`JSON.stringify({r:Object.keys(ROUTE).length,s:Object.values(ROUTE).flatMap(R=>Object.keys(R.search||{})).sort(),k:Object.values(N).reduce((a,nd)=>{let cs=[];try{cs=nd.c||[]}catch(e){}return a+(Array.isArray(cs)?cs.filter(c=>c&&c.lock).length:0)},0)})`));
  assert.ok(n.r>=10&&n.k>=6,'路線或鎖的數量不對：'+JSON.stringify(n));
  /* 街區 PR 1（2026-12-25）：前街 J2s、十字路口 V1s 改成牌庫的卡，搜索點剩 4 個，原本的「至少 6 個」不成立了；改成逐一列出來比對（少一個、多一個、換一個都會失敗，比只看數量嚴格） */
- assert.deepEqual(n.s,['K1s','M3s','Q2s','U2s'],'搜索點的清單變了');
+ /* 街區 PR 2：後巷 K1s、加油站 M3s 也不是搜索點了，剩封鎖線、地鐵站兩個 */
+ assert.deepEqual(n.s,['Q2s','U2s'],'搜索點的清單變了');
 });
 
 test('buildRoute 不改任何節點：只建 RN 對照表',()=>{
@@ -60,11 +61,11 @@ test('buildRoute 不改任何節點：只建 RN 對照表',()=>{
 
 test('檢查抓得到漏改：改掉一個 next、拿掉一個 sr、拿掉一個房間選項、拿掉一個鎖或鎖的欄位都會失敗',()=>{
  const cases=[
-  ["N.K3.next='K5'",/K3：next/],/* 醫院 PR 1、PR 4、PR 5（2026-12-25）：醫院整棟都改成情境探索，中間的卡不在 ROUTE.seq 上了，改用後巷同樣是單向路線中間的一張 */
-  ["delete N.K1s.sr",/K1s：搜索點沒有 sr/],/* 街區 PR 1（2026-12-25）：報攤 J2s 不再是搜索點，改用後巷的 K1s（披薩店後門） */
-  /* 醫院 PR 4（2026-12-25）：最後一個有房間的搜索點 OF2 改成抉擇卡，現在沒有搜索點帶房間；改成先替 K1s（原本用 J2s）加一間房間，再漏掉選項、漏掉 next，檢查照樣要抓得到 */
-  ["ROUTE.K.search.K1s=['KXr'];N.KXr={L:'K',n:'測試房間',t:'',c:[],next:'K1s'}",/K1s：沒有往 KXr/],
-  ["ROUTE.K.search.K1s=['KXr'];N.KXr={L:'K',n:'測試房間',t:'',c:[],next:'K3'}",/KXr：房間的 next/],
+  ["N.Q3.next='Q5'",/Q3：next/],/* 醫院 PR 1、PR 4、PR 5、街區 PR 2（2026-12-25）：醫院整棟、後巷都改成情境探索，中間的卡不在 ROUTE.seq 上了，改用封鎖線同樣是單向路線中間的一張 */
+  ["delete N.Q2s.sr",/Q2s：搜索點沒有 sr/],/* 街區 PR 1、PR 2（2026-12-25）：報攤 J2s、披薩店後門 K1s 不再是搜索點，改用封鎖線的 Q2s（補給棧板） */
+  /* 醫院 PR 4（2026-12-25）：最後一個有房間的搜索點 OF2 改成抉擇卡，現在沒有搜索點帶房間；改成先替 Q2s（原本用 J2s、K1s）加一間房間，再漏掉選項、漏掉 next，檢查照樣要抓得到 */
+  ["ROUTE.Q.search.Q2s=['QXr'];N.QXr={L:'Q',n:'測試房間',t:'',c:[],next:'Q2s'}",/Q2s：沒有往 QXr/],
+  ["ROUTE.Q.search.Q2s=['QXr'];N.QXr={L:'Q',n:'測試房間',t:'',c:[],next:'Q3'}",/QXr：房間的 next/],
   ["delete N.A4.c[0].lockT",/A4\|A4\.0：上鎖選項沒有 lockT/],
   ["N.G4.c[1].nomemo=0",/G4\|G4\.1：nomemo 只能是 1/],
   ["N.H1.c[1].door=0",/H1\|H1\.1：上鎖選項沒有 door:1/],

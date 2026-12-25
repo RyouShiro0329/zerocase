@@ -212,6 +212,7 @@ function xpSt(L){L=L||G.lv;const C=XPL[L];if(!C)return G.xp;
 // 剛走進這一層，或是讀進舊存檔（v0.63.1 以前停在二樓以下）：路線表上已經走過的卡（v_ 旗標）算看過，接在最後走過的那一張後面
 function xpResume(X){let p=-1;X.q.forEach((t,i)=>{const id=t[0]==='?'?t.slice(1):t;if(N[id]&&G.flags['v_'+id]){p=i;if(!X.seen.includes(id))X.seen.push(id)}});
   if(p>=0){X.k=p+1;for(let i=p;i>=0;i--)if(X.q[i][0]==='@'){X.seg=X.q[i].slice(1);break}}
+  for(const id of XPL[X.L||'A'].was||[])if(G.flags['v_'+id]&&!X.seen.includes(id))X.seen.push(id);/* was＝改版前是固定卡、現在進了牌庫的卡（街區的報攤、餐車、披薩店後門）：舊存檔搜過的不再抽到，東西不會拿兩次 */
   return X}
 function xpPlan(X){const L=X.L||'A';return XPL[L].plan(subRng(seedKey(G.sd||0,'xplan',L)),X)}
 function xpCond(id){const X=G.xp,C=XPL[X.L||'A'];const rg=subRng(seedKey(G.sd||0,'xpc',id));
