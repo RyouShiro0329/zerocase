@@ -1,5 +1,5 @@
 {
- "說明": "函式效果基準：tools/replay-compare.cjs --record 產生，請勿手改。每個節點的 onEnter／tx 在固定狀態下執行後的結果雜湊。（v0.92.0 醫院 PR 5 由 tools/fn-effects-diff.cjs --kind hospital-b1 --save-new 重記，主人 2026-12-25 允許，旗標清單沿用舊基準）",
+ "說明": "函式效果基準：tools/replay-compare.cjs --record 產生，請勿手改。每個節點的 onEnter／tx 在固定狀態下執行後的結果雜湊。（v0.93.0 街區 PR 1 由 tools/fn-effects-diff.cjs --kind street-jv --save-new 重記，主人 2026-12-25 允許，旗標清單沿用舊基準）",
  "結果": {
   "旗標": [
    "P",
@@ -4941,6 +4941,34 @@
      "67eb5f473248275d52a683d1",
      "9b2b24e85739e74fab3e4cc8",
      "f22503bcbd2d4aee4c00feef"
+    ]
+   },
+   "V3.tx": {
+    "結果": [
+     "dfb52dad4f2ef9a3efb99933",
+     "71091c1d9303d96cbb211329",
+     "67e59fe7c241db19c83235fe",
+     "c9802a98342290c793c1ea2a",
+     "da5ef1173bc19a1f05024fe3",
+     "2aba1879f9a6198b134c8a09",
+     "afb2f3a08c7cd5014db2a190",
+     "b25cd3ef09bda95a6d5dead2",
+     "f2ed0cb8d956cc66b1880667",
+     "74e431d88a4637df3cf3760c",
+     "19f320f72084dea739d8161e",
+     "b0f3b0ce2fdbf6af91ba6e5d",
+     "e66f589f473c001ea5c682bd",
+     "8ea2ead9a6e37c1c3fddcb31",
+     "a0d32d1a9adafe28a582e9ff",
+     "cc5d9c4f57cc9d8a73b934be",
+     "c19fe1ea3b1fb1530e9b3204",
+     "dde03057260fdca93b532009",
+     "9a8ecebd3d86fbcaebcf13b6",
+     "5f0d2d94307500d5570f0b0c",
+     "2572c164a5a0f339cb7b6122",
+     "b24a933c8d00d15bb28f53df",
+     "1cf6e0039f9cbee641a65544",
+     "a22198b198e104217f8f616a"
     ]
    }
   }

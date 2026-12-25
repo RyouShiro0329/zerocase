@@ -28,19 +28,23 @@
 //   只允許 O3.tx、OB2.tx、OB6.tx、OBa.tx 不同，而且只准差在回傳的文字（ret）：遊戲狀態、輸出、錯誤必須逐字相同；
 //   只准少一個舊函式 OB7.tx（併進本文），新函式只准 7 個（tools/hospital-b1-diff.cjs 的 B1_ADDED）；其他每個函式的每一組狀態都必須逐字相同。
 //   用法：node tools/fn-effects-diff.cjs --kind hospital-b1 --old v0.91.0.html --new v0.92.0.html --base 舊基準.json [--out 結果.json] [--save-new 新基準.json]
+// --kind street-jv（只適用 v0.93.0 街區 PR 1，主人 2026-12-25 核准重記；舊的一邊必須是 v0.92.1 那一份成品、新的一邊必須是 v0.93.0，其他版本拒絕）：
+//   舊函式一個都不准不同；新函式只准 V3.tx（tools/street-jv-diff.cjs 的 JV_ADDED）；其他每個函式的每一組狀態都必須逐字相同。
+//   用法：node tools/fn-effects-diff.cjs --kind street-jv --old v0.92.1.html --new v0.93.0.html --base 舊基準.json [--out 結果.json] [--save-new 新基準.json]
 const fs=require('node:fs'),path=require('node:path');
 const FE=require('../tests/helpers/fn-equivalence.cjs');
 const args=process.argv.slice(2),val=k=>{const i=args.indexOf(k);return i<0?undefined:args[i+1]};
 const oldHtml=val('--old'),newHtml=val('--new'),baseP=val('--base'),fields=(val('--drop-field')||'').split(',').filter(Boolean),outP=val('--out'),saveNew=val('--save-new');
 const kind=val('--kind')||'drop-field';
-if(!['drop-field','window301','hospital-1f','hospital-2f','hospital-3f','hospital-4f','hospital-b1'].includes(kind)){console.error('--kind 只能是 drop-field、window301、hospital-1f、hospital-2f、hospital-3f、hospital-4f 或 hospital-b1');process.exit(2)}
+if(!['drop-field','window301','hospital-1f','hospital-2f','hospital-3f','hospital-4f','hospital-b1','street-jv'].includes(kind)){console.error('--kind 只能是 drop-field、window301、hospital-1f、hospital-2f、hospital-3f、hospital-4f、hospital-b1 或 street-jv');process.exit(2)}
 const H2_ADDED=['OS0.tx','OS1.tx','OS3.tx','OS4.tx','OS5.tx','OS6.tx','OSC.onEnter','OSC.tx','OSD6.tx','OSS.onEnter','OSS.tx','OSrt.onEnter','OSrt.tx','OSx.tx'];
 const H3_ADDED=['OT0.tx','OT1.tx','OT2.tx','OT5.tx','OTC.onEnter','OTC.tx','OTD1.tx','OTD10.tx','OTD5.tx','OTD8.tx','OTS.onEnter','OTS.tx','OTrt.onEnter','OTrt.tx','OTx.tx'];
 const HK={'hospital-1f':{tool:'./hospital-1f-diff.cjs',ch:['OE13.onEnter','OE13.tx','Orv.onEnter'],add:['OD4.tx','OE14.onEnter','OE14.tx','OEx.tx','Ort.onEnter','Ort.tx'],ver:'v0.88.0',old:'v0.87.10',pr:'醫院 PR 1',day:'2026-12-15'},
  'hospital-2f':{tool:'./hospital-2f-diff.cjs',ch:[],add:H2_ADDED,ver:'v0.89.0',old:'v0.88.0',pr:'醫院 PR 2',day:'2026-12-15'},
  'hospital-3f':{tool:'./hospital-3f-diff.cjs',ch:[],add:H3_ADDED,ver:'v0.90.0',old:'v0.89.0',pr:'醫院 PR 3',day:'2026-12-17'},
  'hospital-4f':{tool:'./hospital-4f-diff.cjs',ch:['O2.tx','OF9.tx'],add:['OF1.tx','OFx.onEnter','OFx.tx'],del:['OF4.tx'],ver:'v0.91.0',old:'v0.90.0',pr:'醫院 PR 4',day:'2026-12-25'},
- 'hospital-b1':{tool:'./hospital-b1-diff.cjs',ch:['O3.tx','OB2.tx','OB6.tx','OBa.tx'],add:['O3.onEnter','OB1.tx','OB4.tx','OB5.tx','OBa.onEnter','OBl.tx','OBy.tx'],del:['OB7.tx'],txOnly:true,ver:'v0.92.0',old:'v0.91.0',pr:'醫院 PR 5',day:'2026-12-25'}}[kind];
+ 'hospital-b1':{tool:'./hospital-b1-diff.cjs',ch:['O3.tx','OB2.tx','OB6.tx','OBa.tx'],add:['O3.onEnter','OB1.tx','OB4.tx','OB5.tx','OBa.onEnter','OBl.tx','OBy.tx'],del:['OB7.tx'],txOnly:true,ver:'v0.92.0',old:'v0.91.0',pr:'醫院 PR 5',day:'2026-12-25'},
+ 'street-jv':{tool:'./street-jv-diff.cjs',ch:[],add:['V3.tx'],ver:'v0.93.0',old:'v0.92.1',pr:'街區 PR 1',day:'2026-12-25'}}[kind];
 const H1=HK?require(HK.tool):null,H1_CHANGED=HK?HK.ch:[],H1_ADDED=HK?HK.add:[],H1_REMOVED=HK&&HK.del||[],H4_TX=kind==='hospital-4f'?H1.H4_TX:null;/* hospital-4f：允許不同的函式只准換這幾句 */
 // 把一筆紀錄裡的句子照表換掉（紀錄是 JSON 字串，句子裡沒有需要跳脫的字）
 const swapTx=(key,s)=>(H4_TX[key]||[]).reduce((t,[a,b])=>t.split(a).join(b),s);
