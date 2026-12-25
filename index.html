@@ -5185,7 +5185,7 @@ QXN:{L:'Q',n:'封鎖線',t:'',c:[],xpm:1,next:'Q5'},
 U1:{L:'U',n:'地鐵站大廳',next:'UXN',
  get t(){return `樓梯底下積了水，淹到小腿。水很冷，混著油汙，表面浮著一層彩色的膜。
 
-${pwNow()?'售票機的螢幕還亮著：「本站暫停營運，請改搭其他交通工具」。十字轉門全被拆開了，天花板的燈只剩最裡面那一根，照著水面一閃一閃。':'售票機的螢幕全黑了，十字轉門全被拆開了，站在樓梯底下，只看得清楚前面幾公尺的水面。'}
+${pwNow()?'售票機的螢幕還亮著：「本站暫停營運，請改搭其他交通工具」。十字轉門全被拆開了，天花板的燈只剩最裡面那一根，照著水面一閃一閃。':'售票機的螢幕全黑了，十字轉門全被拆開了。你等眼睛適應了一陣子，也只看得清楚前面幾公尺的水面。'}
 
 月台的方向一片漆黑。水面上有東西在漂，有時候是一個紙杯，有時候是一隻手。`},
  tx:()=>stWorse('QU')==='U'?'樓梯上的濕鞋印在水邊就不見了，全部是往下走的。大廳中間亮著好幾盞露營燈，燈的周圍站著一圈人，水淹到大腿，全都面對著牆壁。':'',
@@ -9192,7 +9192,7 @@ function newRun(builds,opts,mode){
     lv:null,ch:1,bank:{},node:null,ev:null,alarm:0,flags:{},evSeen:[],known:[...START_KNOWN],players:[],phase:'busy',votes:{},rv:{},pc:null,cd:null,
     fight:null,after:null,uid:0,levels:0,kills:0,over:null,busy:1,pendingBurn:0,seq:0,ground:[],know:{},tactUsed:{},used:{},hint:{},hazCd:2,clock:0};
   builds.slice(0,MAXP).forEach((b,i)=>makePlayer(b,i));
-  G.t0=T0N;G.sch=makeSched();G.fired={};G.xpDay=1;G.lvSeen=[];G.zal={};G.route=[];G.rs={};/* G.rs：舊搜索點的紀錄，v0.95.1 起沒有程式在用；留著空的，等 HANDOFF T-020 拆「繼續仔細翻」時連同 G.sq 一起拿掉（現在拿掉，重播 30 組每一步的存檔都會不同） */
+  G.t0=T0N;G.sch=makeSched();G.fired={};G.xpDay=1;G.lvSeen=[];G.zal={};G.route=[];G.rs={};/* G.rs：舊搜索點的紀錄，v0.95.1 起遊戲不再用它，只剩讀檔的 migrateG（engine_d_combat.js）會清舊格式、補空的；等 HANDOFF T-020 拆「繼續仔細翻」時，這裡和 migrateG 兩處連同 G.sq 一起拿掉（現在拿掉，重播 30 組每一步的存檔都會不同） */
   G.sd=newSeed();G.stp=0;reseed(0,'start');G.dk={on:{},seen:[],cc:{},ret:null};
   LOG=[];
 }
@@ -10122,7 +10122,7 @@ function searchChoices(n){
   const result=cs.concat(extra);SEARCH_CACHE.set(n.c,result);return result;
 }
 // 快速翻：拿一樣明顯的東西，記下拿了什麼，繼續仔細翻的時候扣掉
-/* 技術債整理第 2 步（主人 2026-12-01 定案）：「做過了」、快速翻拿了什麼、搜索點選過的，一律記選項代號（id），不再記選項排第幾個。
+/* 技術債整理第 2 步（主人 2026-12-01 定案）：「做過了」、快速翻拿了什麼，一律記選項代號（id），不再記選項排第幾個。
    隨機事件記事件代號（EVPOOL 的 id）。舊格式（結尾是數字）的紀錄由 migrateG 直接清掉。 */
 const chId=c=>c.id!=null?String(c.id):'?'+c.l;
 const evTag=()=>G.ev!=null?'~'+G.ev:'';
@@ -10425,7 +10425,7 @@ async function fightStart(spec,o){const F=Object.assign({spec},o);
   if(!G||G.over||G.fight||!ctl().length)return fightBegin(F);
   await flush();
   G.gw={fight:F,ready:{},reading:1,resume:{votes:G.votes,rv:G.rv,pc:G.pc}};G.votes={};G.rv={};G.pc=null;G.phase='gw';stopCd();push();draw()}
-// 這是搜索點、選項結果留在原地用的，不是已刪除的區域系統，名稱是歷史遺留
+// 這是快速翻、選項結果留在原地用的，不是已刪除的區域系統，名稱是歷史遺留
 async function zStayHere(c){G.votes={};G.rv={};G.pc=null;if(await alarmCheck(null,true))return;makeHints();G.phase='node';startCd();autoSave()}
 async function alarmCheck(target,here){
   if(here)target=null;

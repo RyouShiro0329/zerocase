@@ -331,7 +331,7 @@ function searchChoices(n){
   const result=cs.concat(extra);SEARCH_CACHE.set(n.c,result);return result;
 }
 // 快速翻：拿一樣明顯的東西，記下拿了什麼，繼續仔細翻的時候扣掉
-/* 技術債整理第 2 步（主人 2026-12-01 定案）：「做過了」、快速翻拿了什麼、搜索點選過的，一律記選項代號（id），不再記選項排第幾個。
+/* 技術債整理第 2 步（主人 2026-12-01 定案）：「做過了」、快速翻拿了什麼，一律記選項代號（id），不再記選項排第幾個。
    隨機事件記事件代號（EVPOOL 的 id）。舊格式（結尾是數字）的紀錄由 migrateG 直接清掉。 */
 const chId=c=>c.id!=null?String(c.id):'?'+c.l;
 const evTag=()=>G.ev!=null?'~'+G.ev:'';
@@ -634,7 +634,7 @@ async function fightStart(spec,o){const F=Object.assign({spec},o);
   if(!G||G.over||G.fight||!ctl().length)return fightBegin(F);
   await flush();
   G.gw={fight:F,ready:{},reading:1,resume:{votes:G.votes,rv:G.rv,pc:G.pc}};G.votes={};G.rv={};G.pc=null;G.phase='gw';stopCd();push();draw()}
-// 這是搜索點、選項結果留在原地用的，不是已刪除的區域系統，名稱是歷史遺留
+// 這是快速翻、選項結果留在原地用的，不是已刪除的區域系統，名稱是歷史遺留
 async function zStayHere(c){G.votes={};G.rv={};G.pc=null;if(await alarmCheck(null,true))return;makeHints();G.phase='node';startCd();autoSave()}
 async function alarmCheck(target,here){
   if(here)target=null;

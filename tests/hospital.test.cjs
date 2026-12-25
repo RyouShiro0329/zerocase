@@ -6,8 +6,8 @@ const labels=g=>JSON.parse(g.run('JSON.stringify(choices().filter(visible).map(c
 const log=g=>g.run("LOG.map(x=>x[0]).join('\\n')");
 // 照劇情結果直接套用（不擲骰）；每一步先把警戒歸零，免得測路線時被警戒打斷
 async function pick(g,l,ok=true){g.run('G.alarm=0;G.ground=[]');const i=g.run(`choices().findIndex(c=>c.l===${JSON.stringify(l)}&&visible(c))`);assert.ok(i>=0,`${g.run('G.node')} 找不到選項：${l}（${labels(g).join('、')}）`);
- // 移動、繼續仔細翻、「不再找了」不算；搜索點挑房間算一次
- const mv=g.run(`(()=>{const c=choices()[${i}];const room=c.go&&N[c.go]&&N[c.go].next===G.node;return (c.t==='mv'&&!room)||c._searchMode==='careful'||!!c.srOut})()`);
+ // 移動、繼續仔細翻不算；走廊挑房間算一次
+ const mv=g.run(`(()=>{const c=choices()[${i}];const room=c.go&&N[c.go]&&N[c.go].next===G.node;return (c.t==='mv'&&!room)||c._searchMode==='careful'})()`);
  await g.run(`(async()=>{const c=choices()[${i}];await applyRes(c,c.tb?(c.tb.find(r=>r.g!=='bad'&&!r.need)||c.tb[0]):${ok}?c.ok:c.ng,G.players[0],${!ok})})()`);/* 醫院 PR 1：結果表（tb）照沒有壞結果的那一列 */if(g.run("G.phase==='gw'&&G.ground.length===0"))await g.run("groundGo(P('p1'))");return mv?0:1}
 async function walk(g,steps){let n=0;for(const s of steps){if(Array.isArray(s)){assert.equal(g.run('G.node'),s[0],'應該在 '+s[0]);continue}n+=await pick(g,s)}return n}
 /* 醫院 PR 1（2026-12-15，主人 2026-12-12 定案）：急診改成情境探索，一張卡只做一件事，走到哪幾張隨機卡照種子。

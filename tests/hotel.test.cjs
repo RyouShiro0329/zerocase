@@ -7,8 +7,8 @@ function setup(){const g=game();g.run("newRun([{kind:'custom',pid:'p1',name:'甲
 const labels=g=>JSON.parse(g.run('JSON.stringify(choices().filter(visible).map(c=>c.l))'));
 // 照劇情結果直接套用（不擲骰）；每一步先把警戒歸零，免得測路線時被警戒打斷
 async function pick(g,l,ok=true){g.run('G.alarm=0;G.ground=[]');const i=g.run(`choices().findIndex(c=>c.l===${JSON.stringify(l)}&&visible(c))`);assert.ok(i>=0,`${g.run('G.node')} 找不到選項：${l}（${labels(g).join('、')}）`);
- // 移動、繼續仔細翻、「不再找了」不算；搜索點挑房間算一次
- const mv=g.run(`(()=>{const c=choices()[${i}];const room=c.go&&N[c.go]&&N[c.go].next===G.node;return (c.t==='mv'&&!room)||c._searchMode==='careful'||!!c.srOut})()`);
+ // 移動、繼續仔細翻不算；走廊挑房間算一次
+ const mv=g.run(`(()=>{const c=choices()[${i}];const room=c.go&&N[c.go]&&N[c.go].next===G.node;return (c.t==='mv'&&!room)||c._searchMode==='careful'})()`);
  await g.run(`(async()=>{const c=choices()[${i}];const res=c.tb?(c.tb.find(r=>r.g===(${ok}?'good':'bad'))||c.tb[0]):${ok}?c.ok:c.ng;await applyRes(c,res,G.players[0],${!ok});if(G.phase==='gw'&&G.gw&&G.gw.fight)for(const q of [...ctl()])await groundGo(q)})()`);return mv?0:1}
 // 陣列＝確認現在在哪一張卡；{fight:'下一張'}＝這一步會開打（戰鬥在測試裡略過），打完接到下一張卡
 async function walk(g,steps){let n=0;for(const s of steps){if(Array.isArray(s)){assert.equal(g.run('G.node'),s[0],'應該在 '+s[0]);continue}
@@ -19,7 +19,7 @@ async function walk(g,steps){let n=0;for(const s of steps){if(Array.isArray(s)){
 async function walk3F(seed,rd,exit){const g=setup();g.run(`G.sd=${seed};G.dk={on:{},seen:[],cc:{},ret:null};Object.assign(G.flags,${JSON.stringify(rd)});G.players[0].gear.push(newGear('crowbar'))`);
  await g.run("enterNode('A1')");let n=0,seen=[];
  for(let k=0;k<70&&g.run("G.lv")==='A';k++){const id=g.run('G.node');seen.push(id);g.run('G.alarm=0;G.ground=[]');
-  const i=g.run(`(()=>{const cs=choices();const ok=cs.map((c,i)=>i).filter(i=>visible(cs[i])&&choiceOk(cs[i])&&!cs[i].srOut);
+  const i=g.run(`(()=>{const cs=choices();const ok=cs.map((c,i)=>i).filter(i=>visible(cs[i])&&choiceOk(cs[i]));
    const res=c=>c.tb?c.tb[0]:c.ok||{};const dest=c=>c.go||res(c).go;
    if(G.node==='A1'){const m=ok.find(i=>cs[i].l===(${JSON.stringify(exit)}==='win'?'掀開窗簾往外看':'摸黑走到門邊'));if(m!=null)return m}/* v0.63.1：301 改成情境，到門邊看逃生路線圖、再出門 */
    if(G.node==='A1d'){const m=ok.find(i=>/逃生路線圖/.test(cs[i].l));if(m!=null)return m}

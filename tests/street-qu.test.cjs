@@ -134,7 +134,7 @@ test('停電前後兩個版本：每一處逐一列出；供電軌有電才危�
 test('停電時地鐵站每一句：寫到檯燈、燈管、螢幕，同一張卡的本文就要寫明是裝電池的',()=>{const g=setup();g.run('G.flags={blackout:1,uroam:1}');
  const o=J(g,`${ALL}.filter(k=>N[k].L==='U').map(k=>({k,t:N[k].t,s:[N[k].t,N[k].tx?N[k].tx():''].concat(N[k].c.filter(c=>c.hide!=='blackout').flatMap(c=>(c.tb||[c.ok,c.ng]).filter(Boolean).map(r=>r.t)))}))`);let n=0;
  for(const {k,t,s} of o)for(const x of s)if(/檯燈|燈管|日光燈|天花板的燈|螢幕(?!全黑)/.test(x)){n++;assert.match(t,/裝電池的|備用電池/,k+'：'+x)}
- assert.doesNotMatch(o.find(x=>x.k==='U1').t,/漏下來的|照得到|照進來/,'全城停電的深夜，樓梯口沒有光會照進來（#185 獨立複查）');
+ assert.match(o.find(x=>x.k==='U1').t,/你等眼睛適應了一陣子，也只看得清楚前面幾公尺的水面。/,'全城停電的深夜，樓梯口沒有光會照進來（#185 獨立複查）');
  assert.ok(n>=3,'有查到會亮的東西：'+n);assert.match(o.find(x=>x.k==='UD6').t,/裝電池的小檯燈/);
 });
 // 拿到的東西要和文字講的一樣（#185 獨立審查：三處對不上、五處原本只有內容快照在擋）

@@ -1,5 +1,5 @@
 // 選項固定代號（Claude 2026-12-01，技術債整理第 2 步，主人定案 zerocase/PROPOSAL_TECH_DEBT.md）
-// 「做過了」、快速翻拿了什麼、搜索點選過的、多人投票送出的，一律記選項代號 id，不再記選項排第幾個。
+// 「做過了」、快速翻拿了什麼、多人投票送出的，一律記選項代號 id，不再記選項排第幾個。
 // 1. 每個選項都要有代號，同一個節點（含執行時才多出來的選項）不能重複。
 // 2. 在節點中間插一個新選項，已經做過的紀錄還是對到原本那個選項。
 // 3. 舊格式（用位置記的）紀錄，讀檔時直接清掉（主人定案：遊戲還沒公開，不做轉換）。
@@ -44,7 +44,7 @@ test('快速翻、繼續仔細翻的代號：仔細翻是原代號加「+」，�
  assert.deepEqual(r,[['T2S.0',null,'quick'],['T2S.0+','T2S.0','careful']]);
 });
 
-test('在節點中間插入新選項：做過了、快速翻、搜索點的紀錄還是對到原本的選項',async()=>{const g=setup();
+test('在節點中間插入新選項：做過了、快速翻的紀錄還是對到原本的選項',async()=>{const g=setup();
  const pick=async l=>{const i=g.run(`choices().findIndex(c=>c.l===${JSON.stringify(l)}&&visible(c))`);assert.ok(i>=0,'找不到選項：'+l);
   await g.run(`(async()=>{const c=choices()[${i}];await applyRes(c,c.ok,G.players[0],false)})()`)};
  const vis=()=>J(g,'return choices().filter(visible).map(c=>c.l)');
