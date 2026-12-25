@@ -169,11 +169,17 @@ test('結構反向案例：舊檔寫回路徑、名稱兩種紀錄、子種子�
  assert.throws(()=>CH.structure(bad(c=>{const x=c.紀錄[h4i(c)],p=c.紀錄[h3i(c)];x.舊成品={...x.舊成品,sha256:'0'.repeat(64)};p.新成品={...p.新成品,sha256:'0'.repeat(64)}})),/hospital-4f 舊成品的紀錄不是/);
  assert.throws(()=>CH.structure(bad(c=>{const i=h4i(c),x=structuredClone(c.紀錄[i]);c.紀錄[i].新基準=x.舊基準;c.紀錄.splice(i+1,0,x)})),/hospital-4f 只能用一次/);
  /* v0.92.0 hospital-b1（醫院 PR 5）：只能一段、綁版本與舊成品 */
- assert.equal(ch.紀錄.at(-1).種類,'hospital-b1');
- assert.throws(()=>CH.structure(bad(c=>{c.紀錄.at(-1).適用版本='v0.92.1'})),/'v0\.92\.1' == 'v0\.92\.0'/);
+ /* v0.93.0：最後一段現在是 street-jv，這四條原本用 c.紀錄.at(-1) 指 hospital-b1 那一段，改成明確找那一段；要擋下的訊息不變（「只能用一次」那條同樣改成插在那一段後面） */
+ const hbi=c=>c.紀錄.findIndex(x=>x.種類==='hospital-b1');assert.ok(hbi(ch)>=0,'證明鏈裡要有 hospital-b1 那一段');
+ assert.throws(()=>CH.structure(bad(c=>{c.紀錄[hbi(c)].適用版本='v0.92.1'})),/'v0\.92\.1' == 'v0\.92\.0'/);
  /* 舊成品 v0.91.0/index.html 也是前一段（hospital-4f）的新成品，兩段一起改 */
- assert.throws(()=>CH.structure(bad(c=>{const x=c.紀錄.at(-1),p=c.紀錄[h4i(c)];x.舊成品={...x.舊成品,sha256:'0'.repeat(64)};p.新成品={...p.新成品,sha256:'0'.repeat(64)}})),/hospital-b1 舊成品的紀錄不是/);
- assert.throws(()=>CH.structure(bad(c=>{const x=structuredClone(c.紀錄.at(-1));c.紀錄.at(-1).新基準=structuredClone(x.舊基準);c.紀錄.push(x)})),/hospital-b1 只能用一次/);
+ assert.throws(()=>CH.structure(bad(c=>{const x=c.紀錄[hbi(c)],p=c.紀錄[h4i(c)];x.舊成品={...x.舊成品,sha256:'0'.repeat(64)};p.新成品={...p.新成品,sha256:'0'.repeat(64)}})),/hospital-b1 舊成品的紀錄不是/);
+ assert.throws(()=>CH.structure(bad(c=>{const i=hbi(c),x=structuredClone(c.紀錄[i]);c.紀錄[i].新基準=x.舊基準;c.紀錄.splice(i+1,0,x)})),/hospital-b1 只能用一次/);
+ /* v0.93.0 street-jv（街區 PR 1）：只能一段、綁版本與舊成品 */
+ assert.equal(ch.紀錄.at(-1).種類,'street-jv');
+ assert.throws(()=>CH.structure(bad(c=>{c.紀錄.at(-1).適用版本='v0.93.1'})),/'v0\.93\.1' == 'v0\.93\.0'/);
+ assert.throws(()=>CH.structure(bad(c=>{const x=c.紀錄.at(-1);x.舊成品={...x.舊成品,sha256:'0'.repeat(64)}})),/street-jv 舊成品的紀錄不是/);
+ assert.throws(()=>CH.structure(bad(c=>{const x=structuredClone(c.紀錄.at(-1));c.紀錄.at(-1).新基準=structuredClone(x.舊基準);c.紀錄.push(x)})),/street-jv 只能用一次/);
  /* v0.86.1：v0.86.0 已經在 HT_PAIRS 裡（改成 v0.86.0 會先撞到「同一組版本只能用一次」），這一條改用不存在的版本；另外補一條撞版本的 */
   /* v0.87.1：最後一段現在是 hotelchoice（PR 3 第二段），這兩條原本用 c.紀錄.at(-1) 指最後一段 hoteltext，改成明確找最後一段 hoteltext；檢查內容不變 */
  assert.throws(()=>CH.structure(bad(c=>{c.紀錄.findLast(x=>x.種類==='hoteltext').適用版本='v0.99.0'})),/不在 HT_PAIRS/);

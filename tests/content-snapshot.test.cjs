@@ -61,15 +61,15 @@ test('show-node 列出節點的定義與修改出處',()=>{
   assert.match(out,/沒有被其他檔案修改/);
   assert.match(out,/選項（c）：/);
   // 技術債第 3c-2 步起路線接線也直接寫在定義裡（跨檔案修改歸零）：
-  // 原本用 OF2（四樓病房走廊）的 next、sr、往房間的選項；醫院 PR 4（2026-12-25）四樓改成情境探索後 OF2 不再是搜索點，改用同一批接線的 J2s（街角的報攤，搜索點）和 OF2 往 401／403／405 的選項
+  // 原本用 OF2（四樓病房走廊）的 next、sr、往房間的選項；醫院 PR 4（2026-12-25）四樓改成情境探索後 OF2 不再是搜索點，改用同一批接線的 J2s（街角的報攤，搜索點）和 OF2 往 401／403／405 的選項；街區 PR 1（2026-12-25）報攤改成牌庫的卡，搜索點再改用後巷的 K1s（披薩店後門）
   const out2=execFileSync(process.execPath,[path.join(__dirname,'../tools/show-node.cjs'),'OF2','--brief'],{encoding:'utf8'});
   assert.match(out2,/定義：src\/story_hospital_4f\.js:\d+/);
   assert.match(out2,/沒有被其他檔案修改/);
-  const out3=execFileSync(process.execPath,[path.join(__dirname,'../tools/show-node.cjs'),'J2s','--brief'],{encoding:'utf8'});
-  assert.match(out3,/定義：src\/story_street\.js:\d+/);
+  const out3=execFileSync(process.execPath,[path.join(__dirname,'../tools/show-node.cjs'),'K1s','--brief'],{encoding:'utf8'});
+  assert.match(out3,/定義：src\/story_street_mid\.js:\d+/);
   assert.match(out3,/沒有被其他檔案修改/);
-  assert.match(out3,/next：定義 src\/story_street\.js\n/);
-  assert.match(out3,/sr：定義 src\/story_street\.js\n/);
+  assert.match(out3,/next：定義 src\/story_street_mid\.js\n/);
+  assert.match(out3,/sr：定義 src\/story_street_mid\.js\n/);
   assert.doesNotMatch(out3,/engine_c_explore/);
   assert.match(out2,/\[0\] 401：白板寫著「觀察第 9 日」：加入 src\/story_hospital_4f\.js:\d+/);
   assert.doesNotMatch(out2,/engine_c_explore/);

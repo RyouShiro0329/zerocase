@@ -17,6 +17,7 @@ const {inspectLayout}=require(ROOT+'/tests/helpers/ui-contract.cjs');
    BOOTED=true;UI.snd=0;UI.bgm=0;UI.spd=1;$('#gate').hidden=true;
    ROLE='solo';MYPID='p1';newRun([{kind:'custom',pid:'p1',name:'了白',st:{STR:2,AGI:2,CON:2,PER:2,INT:2,CHA:2},load:{}}],{diff:'normal'},'solo');
    G.sd=777;G.node='J1';G.lv='J';G.ev=null;LOG=[];hazard=async()=>false;alarmCheck=async()=>false;showGame();layout();
+   XPL.J.plan=()=>['J1','J2','J2s','J4','J5'];/* 街區 PR 1（2026-12-25）：前街改成情境探索，把路線表固定成藥局的下一張是報攤（和原本一樣），要驗的閱讀停點、版面不變 */
    await run(()=>enterNode('J2'));
   });
   await p.locator('#choices [data-ch]').filter({hasText:'不要靠近'}).click();
