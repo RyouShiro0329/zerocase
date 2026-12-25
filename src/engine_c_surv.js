@@ -212,8 +212,8 @@ async function chlorineExposure(min){if(G.node!=='WP3'||G.flags.wpcl)return;
    廢氣主要是一氧化碳，防毒面具的濾毒罐擋不住（主人 2026-11-23 14:54 選 B：地下室另外是污染區，面具擋的是那個）。
    每 30 分鐘一階段：每個人擲體質抵抗，成功減半；生命最低留 1，同加氯室。發電機每響一小時，警戒 +1。 */
 const HSP_AIR=['頭開始痛了，太陽穴一跳一跳的。','胃裡一陣一陣地噁心，手指尖有點麻。','眼前的東西開始晃，腳步踩不太穩。','嘴唇發麻，一直想睡。'];
-const hspGen=()=>!!(G&&G.flags.hgen&&!G.flags.hgenoff&&!pwNow()&&!G.flags.acru);
-const hspLit=()=>!!(G&&(pwNow()||G.flags.acru||hspGen()));
+const hspGen=()=>!!(G&&G.flags.hgen&&!G.flags.hgenoff&&!pwNow()&&!obAcru());
+const hspLit=()=>!!(G&&(pwNow()||obAcru()||hspGen()));/* 醫院 PR 5：地下室是哪個版本進門時決定（obAcru，story_hospital_b1.js），人在裡面時跨日不變 */
 async function hspAir(min){if(!G||G.lv!=='OB'||!min||!hspGen())return;
   G.hgA=(G.hgA||0)+min;while(G.hgA>=60){G.hgA-=60;out('發電機一直在響，整個地下室都聽得見。','rule',true);addAlarm(1,null)}
   if(G.flags.hvent){G.hgT=0;return}

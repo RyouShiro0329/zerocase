@@ -50,14 +50,15 @@ test('路線的 next、搜索點、上鎖選項都直接寫在節點裡，和 RO
 test('buildRoute 不改任何節點：只建 RN 對照表',()=>{
  const g=load();
  const r=JSON.parse(g.run(`JSON.stringify((()=>{const before=JSON.stringify(N);for(const k of Object.keys(RN))delete RN[k];buildRoute();
-  return {same:JSON.stringify(N)===before,rn:Object.keys(RN).length}})())`));
+  return {same:JSON.stringify(N)===before,rn:Object.keys(RN).sort(),want:[...new Set(Object.values(ROUTE).flatMap(R=>[...R.seq,...Object.values(R.search||{}).flat()]))].sort()}})())`));
  assert.ok(r.same,'buildRoute 改了節點');
- assert.ok(r.rn>80,'RN 沒有建起來');
+ /* 醫院 PR 5（2026-12-25）：地下室的 seq 從 12 張變 3 張，總數 82 變 73，原本的「大於 80」不成立了；改成逐一比對 ROUTE 列的每一張（比只看總數嚴格），另外留一個不會是空表的下限 */
+ assert.deepEqual(r.rn,r.want,'RN 和 ROUTE 列的不一樣');assert.ok(r.rn.length>60,'RN 沒有建起來：'+r.rn.length);
 });
 
 test('檢查抓得到漏改：改掉一個 next、拿掉一個 sr、拿掉一個房間選項、拿掉一個鎖或鎖的欄位都會失敗',()=>{
  const cases=[
-  ["N.OB5.next='OB7'",/OB5：next/],/* 醫院 PR 1（2026-12-15）、PR 4（2026-12-25）：急診、四樓改成情境探索，中間的卡不在 ROUTE.seq 上了，改用地下室同樣是單向路線中間的一張 */
+  ["N.K3.next='K5'",/K3：next/],/* 醫院 PR 1、PR 4、PR 5（2026-12-25）：醫院整棟都改成情境探索，中間的卡不在 ROUTE.seq 上了，改用後巷同樣是單向路線中間的一張 */
   ["delete N.J2s.sr",/J2s：搜索點沒有 sr/],
   /* 醫院 PR 4（2026-12-25）：最後一個有房間的搜索點 OF2 改成抉擇卡，現在沒有搜索點帶房間；改成先替 J2s 加一間房間，再漏掉選項、漏掉 next，檢查照樣要抓得到 */
   ["ROUTE.J.search.J2s=['JXr'];N.JXr={L:'J',n:'測試房間',t:'',c:[],next:'J2s'}",/J2s：沒有往 JXr/],

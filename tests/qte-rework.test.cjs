@@ -80,6 +80,7 @@ test('探索：被抓住、抓鋼索改力量檢定，氯氣改體質（戴面�
  const list=JSON.parse(g.run(`JSON.stringify((()=>{const o={qte:[],hz:[]};const seen=new Set();const walk=(x,p)=>{if(!x||typeof x!=='object'||seen.has(x))return;seen.add(x);if(x.qte&&typeof x.qte==='object')o.qte.push(p);if(x.hz)o.hz.push(p+':'+x.hz.st+x.hz.dc);for(const k of Object.keys(x)){if(k==='qte'||k==='hz')continue;let v;try{v=x[k]}catch(e){continue}walk(v,p+'.'+k)}};walk(N,'N');walk(EVPOOL,'E');return o})())`));
  assert.deepEqual(list.hz.sort(),['N.C2.c.1.ok:STR12','N.OF2a.c.1.ng:STR12','N.OF2a.c.2.ng:STR12','N.OF4b.c.0.ng:STR12','N.OF6.c.0.ng:STR12','N.WP3.c.0.ok:CON12',
   'N.OFD8.c.0.ng:STR12','N.OFD9.c.0.ng:STR12','N.OFD10.c.0.ng:STR12','N.OFD11.c.0.ng:STR12',/* 醫院 PR 4（2026-12-25）：四樓新的牌，床邊的東西沒拿到就被抓住，照「伸手可及」的規則用力量掙脫 */
+  'N.OBl.c.0.ng:STR12','N.OBD12.c.0.ng:STR12','N.OBD13.c.0.ng:STR11',/* 醫院 PR 5（2026-12-25）：地下室的輪床、解剖室的菌絲、屍袋裡的手，沒過就被抓住，同樣用力量掙脫 */
   'N.AD1.c.0.tb.1:AGI12','N.B1w.c.0.ng:AGI13','N.B1w.c.2.ok:AGI13','N.B2w.c.0.ng:AGI13','N.B2w.c.2.ng:AGI13','N.BD1.c.1.ng:AGI13','N.BD2.c.1.tb.1:AGI13','N.BD6.c.1.ng:AGI13','N.J2.c.0.ok:AGI12','N.OE10.c.0.ok:AGI12','N.PP5.c.1.ok:AGI13'].sort());
  assert.deepEqual(list.qte,[],'v0.66.0（主人 2026-11-25 第 4.1 節）：劇情 QTE 全部改成檢定');
  // 被抓住：力量成功＝原本 QTE 成功的結果，失敗＝原本失敗的結果；由實際做的人擲
