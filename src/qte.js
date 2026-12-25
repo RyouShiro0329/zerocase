@@ -110,7 +110,7 @@ const HZN={
  P1:['tube'],P2:['tube'],P4:['tube'],P1k:['tube'],P2b:['tube'],PD1:['tube'],PD2:['tube'],PD3:['tube'],PD4:['tube'],P2c:['tube','vent'],G2:['tube'],G2g:['tube'],G1c:['tube'],GD4:['tube'],GXQ:[],
  CXQ:[],DXQ:[],RXQ:[],K4:['crow'],
  M1:['tube','window'],M4:['crow'],M3s:['tube','crow'],M5:['sign','truck','crow'],
- J2:['tube'],T2:['crow'],O0:['crow'],Orv:['crow'],OE6:['tube'],OB2:['tube','vent'],L0:['crow'],S0:['cart'],S1:['tube','cart','window'],S3:['tube','vent'],
+ J2:['tube'],T2:['crow'],O0:['crow'],Orv:['crow'],OBy:['crow'],OE6:['tube'],OB2:['tube','vent'],L0:['crow'],S0:['cart'],S1:['tube','cart','window'],S3:['tube','vent'],
  BA2:['tube'],BA3:['tube'],BA4:['tube'],PP0:['crow'],PP5:['crow'],PP5t:['crow'],PP5w:['crow'],PP6:['crow'],WP3:['tube'],WP4:['tube'],WP5:['tube'],WP5b:['tube'],
  CA3:[],CA4:[],CA5:[],Q2:[],Q4:['crow']};
 const hzBanned=id=>HZBAN.includes(id);
