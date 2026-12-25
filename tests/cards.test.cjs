@@ -75,8 +75,8 @@ test('路況：302 的門沒關好不用房卡；電梯門卡死只能撬；301 
 });
 /* v0.64.0（主人 2026-11-24 20:52 改了決定：整座旅館都改成情境探索）：二樓以下不再照舊，旅館每一層都是選擇卡地點 */
 test('選擇卡地點（v2）：沒有停留選項、沒有繼續仔細翻；純運氣每層最多 2 個、不放重的壞結果；v0.64.0 起整座旅館都是',()=>{const g=setup();
- for(const L of ['A','B','E','G','C','D','R','O'])assert.equal(g.run(`isV2('${L}')`),true,L);assert.equal(g.run("isV2('OF')"),false,'還沒重做的醫院四樓照舊');/* 醫院 PR 1（主人 2026-12-12 定案）：急診 O 也改成選擇卡地點 */
- const bad=JSON.parse(g.run("JSON.stringify(Object.keys(N).filter(id=>['A','B','E','G','C','D','R','O'].includes(N[id].L)).flatMap(id=>{let cs=[];try{cs=N[id].c||[]}catch(e){}return cs.filter(c=>!c._hid&&(c.stay||(c.ok&&c.ok.stay))).map(c=>id+'|'+c.l)}))"));
+ for(const L of ['A','B','E','G','C','D','R','O'])assert.equal(g.run(`isV2('${L}')`),true,L);assert.equal(g.run("isV2('OF')"),true,'醫院 PR 4（2026-12-25）：四樓也改成選擇卡地點');assert.equal(g.run("isV2('OB')"),false,'還沒重做的醫院地下室照舊');/* 醫院 PR 1（主人 2026-12-12 定案）：急診 O 也改成選擇卡地點 */
+ const bad=JSON.parse(g.run("JSON.stringify(Object.keys(N).filter(id=>['A','B','E','G','C','D','R','O','OF'].includes(N[id].L)).flatMap(id=>{let cs=[];try{cs=N[id].c||[]}catch(e){}return cs.filter(c=>!c._hid&&(c.stay||(c.ok&&c.ok.stay))).map(c=>id+'|'+c.l)}))"));
  assert.deepEqual(bad,[],'v2 地點不能有 stay');
  for(const id of ['A4b','A4c','A3c','AD6']){g.run(`G.lv='A';G.node='${id}';G.players[0].items={cloth:1,flashlight:1,tableleg:1}`);assert.ok(!labels(g).some(l=>/^繼續仔細翻/.test(l)),id);assert.ok(!g.run("choices().some(c=>c._searchMode)"),id)}
  // 搜索點：v0.84.0 起搜一次就搜完，沒有快速翻（主人 2026-12-09 定案，PROPOSAL_HOTEL_COST）

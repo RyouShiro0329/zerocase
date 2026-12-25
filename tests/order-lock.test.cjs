@@ -23,7 +23,8 @@ const DECKS={
   /* 醫院 PR 1（2026-12-15）：急診的牌庫，新加的一個牌庫 */
   'O':['OD1','OD2','OD3','OD4','OD5','OD6','OD7','OD8','OD9'],
   'OS':['OSD1','OSD2','OSD3','OSD4','OSD5','OSD6','OSD7','OSD8','OSD9','OSD10','OSD11','OSD12'],/* 醫院 PR 2（2026-12-15）：二樓牌庫 */
-  'OT':['OTD1','OTD2','OTD3','OTD4','OTD5','OTD6','OTD7','OTD8','OTD9','OTD10','OTD11','OTD12']/* 醫院 PR 3（2026-12-17）：三樓牌庫 */
+  'OT':['OTD1','OTD2','OTD3','OTD4','OTD5','OTD6','OTD7','OTD8','OTD9','OTD10','OTD11','OTD12'],/* 醫院 PR 3（2026-12-17）：三樓牌庫 */
+  'OF':['OFD1','OFD2','OFD3','OFD4','OFD5','OFD6','OFD7','OFD8','OFD9','OFD10','OFD11','OFD12','OFD13','OFD14','OFD15','OFD16','OFD17','OFD18','OFD19','OFD20','OFD21','OFD22']/* 醫院 PR 4（2026-12-25）：四樓牌庫（1～7 共用、8～14 有病人時、15～22 搬空後） */
 };
 // 技術債第 4 步刪除 PR（二）（主人 2026-12-01 定案）：因為刪掉第一章 36 張旅館事件（lights～roomservice、c_*、d_*、f_*、h_*、g_*、p_*）才改這份清單，
 // 只拿掉那 36 個，剩下 48 個的先後順序和原本一模一樣（原本 84 個的順序見 git 歷史、docs/archive/hotel-events-ch1.md）。

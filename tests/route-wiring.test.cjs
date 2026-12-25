@@ -10,7 +10,8 @@ const test=require('node:test'),assert=require('node:assert');
 const {load}=require('./helpers/game-vm.cjs');
 
 // 原本 ROUTE.lock 的 6 筆（三樓 302、303 的房門、洗衣房布巾架、地下室鐵門、B2-17 的轎車、醫院四樓管制藥品櫃）
-const LOCKED=['A4.0','A4d.0','H1.1','G4.1','P4.0','OF4.2'];
+// 醫院 PR 4（2026-12-25）：管制藥品櫃從護理站（OF4.2）搬到自己的一張卡，代號改成 OFk.0，還是同一個鎖
+const LOCKED=['A4.0','A4d.0','H1.1','G4.1','P4.0','OFk.0'];
 const CHECK=`(()=>{const bad=[];const dest=c=>c&&(c.go||(c.ok&&c.ok.go));const listed=new Set();
  for(const [L,R] of Object.entries(ROUTE)){
   R.seq.forEach((id,i)=>{const nd=N[id];if(!nd){bad.push(L+'：找不到節點 '+id);return}
@@ -43,7 +44,7 @@ test('路線的 next、搜索點、上鎖選項都直接寫在節點裡，和 RO
  assert.deepEqual(bad,[]);
  // 確實有東西可查（路線、搜索點、鎖都不是空的）
  const n=JSON.parse(g.run(`JSON.stringify({r:Object.keys(ROUTE).length,s:Object.values(ROUTE).reduce((a,R)=>a+Object.keys(R.search||{}).length,0),k:Object.values(N).reduce((a,nd)=>{let cs=[];try{cs=nd.c||[]}catch(e){}return a+(Array.isArray(cs)?cs.filter(c=>c&&c.lock).length:0)},0)})`));
- assert.ok(n.r>=10&&n.s>=7&&n.k>=6,'路線、搜索點或鎖的數量不對：'+JSON.stringify(n));
+ assert.ok(n.r>=10&&n.s>=6&&n.k>=6,/* 醫院 PR 4（2026-12-25）：四樓的病房走廊改成抉擇卡，不再是搜索點，剩街區的 6 個 */'路線、搜索點或鎖的數量不對：'+JSON.stringify(n));
 });
 
 test('buildRoute 不改任何節點：只建 RN 對照表',()=>{
@@ -56,15 +57,16 @@ test('buildRoute 不改任何節點：只建 RN 對照表',()=>{
 
 test('檢查抓得到漏改：改掉一個 next、拿掉一個 sr、拿掉一個房間選項、拿掉一個鎖或鎖的欄位都會失敗',()=>{
  const cases=[
-  ["N.OF5.next='OF7'",/OF5：next/],/* 醫院 PR 1（2026-12-15）：急診改成情境探索，OE5 不在 ROUTE.seq 上了，改用四樓同樣是單向路線中間的一張 */
+  ["N.OB5.next='OB7'",/OB5：next/],/* 醫院 PR 1（2026-12-15）、PR 4（2026-12-25）：急診、四樓改成情境探索，中間的卡不在 ROUTE.seq 上了，改用地下室同樣是單向路線中間的一張 */
   ["delete N.J2s.sr",/J2s：搜索點沒有 sr/],
-  ["N.OF2.c.pop()",/OF2：沒有往 OF2c/],
-  ["N.OF2a.next='OF3'",/OF2a：房間的 next/],
+  /* 醫院 PR 4（2026-12-25）：最後一個有房間的搜索點 OF2 改成抉擇卡，現在沒有搜索點帶房間；改成先替 J2s 加一間房間，再漏掉選項、漏掉 next，檢查照樣要抓得到 */
+  ["ROUTE.J.search.J2s=['JXr'];N.JXr={L:'J',n:'測試房間',t:'',c:[],next:'J2s'}",/J2s：沒有往 JXr/],
+  ["ROUTE.J.search.J2s=['JXr'];N.JXr={L:'J',n:'測試房間',t:'',c:[],next:'J3'}",/JXr：房間的 next/],
   ["delete N.A4.c[0].lockT",/A4\|A4\.0：上鎖選項沒有 lockT/],
   ["N.G4.c[1].nomemo=0",/G4\|G4\.1：nomemo 只能是 1/],
   ["N.H1.c[1].door=0",/H1\|H1\.1：上鎖選項沒有 door:1/],
   ["delete N.P4.c[0].lock",/P4\|P4\.0：上鎖選項沒有 lock 說明/],
-  ["for(const k of ['lock','lockT','door','nomemo'])delete N.OF4.c[2][k]",/OF4\.2：原本上鎖的選項沒有鎖了/],
+  ["for(const k of ['lock','lockT','door','nomemo'])delete N.OFk.c[0][k]",/OFk\.0：原本上鎖的選項沒有鎖了/],
   ["N.B2.sr=1",/B2：有 sr 但沒有列/]
  ];
  for(const [code,re] of cases){
