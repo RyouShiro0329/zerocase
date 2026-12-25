@@ -72,12 +72,12 @@ test('首次旅館的每一層樓算同一個區域：換樓層警戒不會清�
  g.run("addAlarm(1,null);zSwap('B','E');G.lv='E'");assert.equal(g.run('G.alarm'),5);
  g.run("zSwap('E','V');G.lv='V'");assert.equal(g.run('G.alarm'),0);
 });
-// 街區 PR 3（2026-12-26）：最後兩個搜索點（封鎖線 Q2s、地鐵站 U2s）也改成搜一次就搜完，遊戲裡沒有搜索點了。
+// 街區 PR 3（2026-12-25）：最後兩個搜索點（封鎖線 Q2s、地鐵站 U2s）也改成搜一次就搜完，遊戲裡沒有搜索點了。
 // 搜索點的引擎（翻一件、可以再仔細翻、地上的東西先停下來）還在，所以在測試裡放一個只給測試用的搜索點，檢查的內容不變。
 const TESTSR=`ROUTE.Q={loc:'街區',az:'street',d:1,seq:['Q1','QT1','QT2'],search:{QT1:[]}};delete XPL.Q;N.Q1.next='QT1';N.QT1={L:'Q',n:'測試搜索點',t:'測試',sr:1,next:'QT2',c:[{t:'sd',l:'翻紙箱',ok:{t:'翻到繃帶。',r:{items:{bandage:2}}},id:'QT1.0'},{t:'sd',l:'翻鐵箱',ok:{t:'翻到子彈。',r:{items:{ammo9:2}}},id:'QT1.1'}]};N.QT2={L:'Q',n:'測試終點',t:'測試',c:[{t:'sd',l:'翻抽屜',ok:{t:'翻到布。',r:{items:{cloth:2}}},id:'QT2.0'},{t:'q',l:'走',ok:{t:'走。',go:'V1'},id:'QT2.1'}]};for(const k of ['Q1','QT1','QT2'])RN[k]='Q'`;
 test('翻找有聲音：快速翻 +1、繼續仔細翻 +2，選項上不寫數字（v0.55.0 搜索逐步深入）',async()=>{
  /* v0.64.0：旅館整座改成選擇卡（沒有逐步深入），改挑沒有警戒加成的地點來測同一條規則 */
- /* 街區 PR 3（2026-12-26）：翻找加警戒只在單向路線的地點算，單向路線現在全部改成搜一次就搜完了，改用測試用的路線（QT2 是一般的卡，不是搜索點）測同一條規則 */
+ /* 街區 PR 3（2026-12-25）：翻找加警戒只在單向路線的地點算，單向路線現在全部改成搜一次就搜完了，改用測試用的路線（QT2 是一般的卡，不是搜索點）測同一條規則 */
  const g=setup();g.run(TESTSR);g.run("G.node='QT2';G.lv='Q';G.alarm=0;G.zal={}");const d=g.run('zDepth()')>=2?1:0;
  assert.ok(!g.run("choices().some(c=>c._searchMode==='careful'&&visible(c))"),'快速翻之前看不到繼續仔細翻');
  const q=JSON.parse(g.run(`JSON.stringify(choices().find(c=>c._searchMode==='quick'))`));assert.doesNotMatch(q.s||'',/警戒/);assert.ok(!q.k,'快速翻不檢定');

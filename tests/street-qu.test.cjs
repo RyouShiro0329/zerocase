@@ -1,4 +1,4 @@
-// 街區 PR 3（Claude 2026-12-26，HANDOFF T-003）：封鎖線 Q、地鐵站 U 改成情境探索，街區到這裡全部改完
+// 街區 PR 3（Claude 2026-12-25，HANDOFF T-003）：封鎖線 Q、地鐵站 U 改成情境探索，街區到這裡全部改完
 // 主人定案：docs/DESIGN.md「街區情境探索」（2026-12-25）；規劃在 docs/proposals/PROPOSAL_STREET_TEXT.md。
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {game}=require('./helpers/audio-game.cjs');
@@ -56,7 +56,7 @@ test('第一節車廂：線索和誘因都寫在本文，選項與小字不提�
  const t=g.run('N.U2c.t');for(const w of [/全是手印/,/擠滿了人/,/撞車門/,/燃料/,/槍/])assert.match(t,w);
  for(const c of J(g,'N.U2c.c.map(c=>[c.l,c.s||""])')){assert.match(c[1],/^(|..檢定)$/);assert.doesNotMatch(c[0],/危險|小心|很多|苦戰|不要/)}
  await g.run("enterNode('U2c')");g.run('G.alarm=0');await pick(g,'拉下紅色把手，把車門扳開');
- const f=J(g,'FT_LOG')[0];assert.equal(f.mode,'ambush');assert.equal(f.types.length,1);assert.ok(['predator','devourer','harvester'].includes(f.types[0]));assert.equal(f.names.length+f.types.length,f.n);assert.ok(f.n>=4);
+ const f=J(g,'FT_LOG')[0];assert.equal(f.mode,'ambush');assert.deepEqual(f.types,['devourer'],'主人 2026-12-25 選定巨噬者');assert.equal(f.names.length+f.types.length,f.n);assert.equal(f.n,4,'帶頭的加上三個，共 4 隻');
  assert.equal(g.run('G.flags.uroam'),1);assert.ok(g.run('G.alarm')>=6);assert.equal(g.run('ALV().n'),g.run("(()=>{const a=G.alarm;G.alarm=6;const n=ALV().n;G.alarm=a;return n})()"));
  assert.equal(g.run('G.players[0].items.fuel||0'),0,'還沒打贏拿不到');const w=J(g,"N.U2c.c.find(c=>c.id==='U2c.1').ok.win.r");assert.equal(w.items.fuel,1,'燃料燒得掉腐殖核心');assert.equal(w.gear,'beretta');assert.ok(w.items.ammo9>0);
  for(const id of ['U2c.0','U2c.2','U2c.3'])assert.ok(!J(g,`(c=>(c.tb||[c.ok,c.ng]).filter(Boolean).some(r=>r.r&&r.r.flag||r.fight))(N.U2c.c.find(c=>c.id==='${id}'))`),id+' 不會把門打開');
@@ -122,7 +122,22 @@ test('停電前後兩個版本：每一處逐一列出；供電軌有電才危�
  for(const bl of [0,1]){g.run(`G.flags=${bl?'{blackout:1}':'{}'};G.node='UD2';G.lv='U'`);const l=labels(g);assert.equal(l.includes('找鐵盒裡的斷電開關'),!bl);assert.equal(l.includes('跳下軌道，把工具包拖過來'),!!bl)}
 });
 
-test('文字長度照標準：本文 100～165 字、選項結果 40～85 字（檢疫站原本就有的長對話除外）；選項小字只寫需要什麼或哪種檢定；沒有動到善惡值',()=>{const g=setup();const OPEN=new Set(['Q2.1','U4.1']);/* 原本就沒寫哪種檢定的兩個選項 */
+// #185 獨立審查：停電時售票亭的檯燈還亮著，上面那一項只查有兩個版本的地方，所以沒抓到；這裡把停電時地鐵站的每一句都查過，會亮的東西要寫明自己的電
+test('停電時地鐵站每一句：寫到檯燈、燈管、螢幕，同一張卡的本文就要寫明是裝電池的',()=>{const g=setup();g.run('G.flags={blackout:1,uroam:1}');
+ const o=J(g,`${ALL}.filter(k=>N[k].L==='U').map(k=>({k,t:N[k].t,s:[N[k].t,N[k].tx?N[k].tx():''].concat(N[k].c.filter(c=>c.hide!=='blackout').flatMap(c=>(c.tb||[c.ok,c.ng]).filter(Boolean).map(r=>r.t)))}))`);let n=0;
+ for(const {k,t,s} of o)for(const x of s)if(/檯燈|燈管|日光燈|天花板的燈|螢幕(?!全黑)/.test(x)){n++;assert.match(t,/裝電池的|備用電池/,k+'：'+x)}
+ assert.ok(n>=3,'有查到會亮的東西：'+n);assert.match(o.find(x=>x.k==='UD6').t,/裝電池的小檯燈/);
+});
+// 拿到的東西要和文字講的一樣（#185 獨立審查：三處對不上、五處原本只有內容快照在擋）
+test('東西和文字對得上：避難處、工具間、售票亭、除汙帳篷',()=>{const g=setup();
+ const C=id=>J(g,`N['${id.split('.')[0]}'].c.find(c=>c.id==='${id}')`),W={water:/水/,bar:/能量棒/,coffee:/咖啡/,antibiotic:/抗生素/,bandage:/繃帶/,coin:/硬幣/};
+ const a=C('UB.0');assert.ok(Object.keys(a.ok.r.items).length>=5);for(const k in a.ok.r.items)assert.match(a.ok.t,W[k],'UB.0 '+k);assert.equal(a.ng.fight.n,2);
+ assert.match(C('UD6.0').ok.t,W.coin);assert.equal(C('UD6.0').ok.r.items.coin,1);assert.equal(C('UD6.1').ok.r.use,'$req','食物要真的給她');assert.equal(C('UD6.1').ok.r.flag,'metromap');
+ for(const w of [/抹布/,/膠帶/,/電池/,/手電筒/])assert.match(g.run('N.UD5.t'),w);assert.deepEqual(C('UD5.0').ok.r.items,{flashlight:1,tape:1,cloth:2,battery:2});assert.equal(C('UD5.1').tb[1].fight.n,1,'霧散了，那個人會站起來');
+ const q=C('QD1.0').tb[0];assert.match(q.t,/打火機/);assert.match(q.t,/止痛藥/);assert.deepEqual(q.r.items,{lighter:1,painkiller:1});assert.deepEqual(C('QD1.1').ok.r.items,{sbandage:2});
+});
+
+test('文字長度：標準是本文 100～165 字（檢查放寬到 95～170）、選項結果 40～85 字（檢疫站原本就有的長對話除外）；選項小字只寫需要什麼或哪種檢定；沒有動到善惡值',()=>{const g=setup();const OPEN=new Set(['Q2.1','U4.1']);/* 原本就沒寫哪種檢定的兩個選項 */
  for(const f of ['{}','{blackout:1}','{dronedown:1}']){g.run('G.flags='+f);for(const id of J(g,ALL)){const nd=J(g,`(()=>{const nd=N['${id}'];return {t:nd.t,c:nd.c.map(c=>({l:c.l,s:c.s||'',k:c.k||'',id:c.id,z:!!(c.req||c.need),j:JSON.stringify(c),r:(c.tb||[c.ok,c.ng].filter(Boolean)).map(r=>r.t)}))}})()`);
   assert.ok(han(nd.t)>=95&&han(nd.t)<=170,`${id} 本文 ${han(nd.t)} 字`);if(!['Q5','U5'].includes(id))assert.ok(nd.c.filter(c=>!c.z).length>=2,id+' 至少兩個不需要條件的選項');
   const S={STR:'力量',AGI:'敏捷',CON:'體質',PER:'感知',INT:'智力',CHA:'統帥'};

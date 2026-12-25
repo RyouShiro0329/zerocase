@@ -277,6 +277,6 @@ v0.87.2 沒有單獨上線：同一個 PR 的第一段（commit `7ecda24`，只�
 4. **固定種子戰鬥**沒有變，`GOLDEN` 沒有動。
 5. 證明鏈加第 27 段 street-qu；前一段（street-km）的新基準改成指向它的 git 紀錄 `f39b5e5`。差異完整版、新基準、新成品放在本 PR 較早的 commit（`16ba2d3`）。
 - 畫面基準沒有換（由 GitHub 的基準截圖檢查確認）。
-- 改到的既有測試（遊戲內容那幾支，都是因為主人改了封鎖線、地鐵站，要擋的東西沒有變少）：遊戲裡已經沒有搜索點（`sr`）了，但是搜索點的引擎還在，所以 `tests/zone.test.cjs`、`tests/route-wiring.test.cjs` 改用只在測試裡加的搜索點與路線，檢查的規則不變；`tests/order-lock.test.cjs`（加封鎖線、地鐵站的牌庫順序）、`tests/hotel-xp.test.cjs`（情境探索設定清單多 `Q`、`U`）、`tests/content-snapshot.test.cjs`（`show-node` 的例子改用 `U2s`）、`tests/street-jv.test.cjs`、`tests/street-km.test.cjs`（留在原地的清單多 `U2s`、`U4`；停電清單多 `MB`；新增停電線索、「他」逐一列出兩項）、`tests/combat-characterization.test.cjs`（只改註解的錯字）。
+- 改到的既有測試（遊戲內容那幾支，都是因為主人改了封鎖線、地鐵站，要擋的東西沒有變少）：遊戲裡已經沒有搜索點（`sr`）了，但是搜索點的引擎還在，所以 `tests/zone.test.cjs`、`tests/route-wiring.test.cjs` 改用只在測試裡加的搜索點與路線；`route-wiring` 另外把路線卡總數的下限從「大於 60」改成「至少 50」（兩段的固定順序各從 6 張變 3 張，總數 62 → 56；逐一比對每一張的檢查照舊）；`tests/order-lock.test.cjs`（加封鎖線、地鐵站的牌庫順序）、`tests/hotel-xp.test.cjs`（情境探索設定清單多 `Q`、`U`）、`tests/content-snapshot.test.cjs`（`show-node` 的例子改用 `U2s`）、`tests/street-jv.test.cjs`、`tests/street-km.test.cjs`（留在原地的清單多 `U2s`、`U4`；停電清單多 `MB`；新增停電線索、「他」逐一列出兩項）、`tests/combat-characterization.test.cjs`（只改註解的錯字）。
 - 改到的既有測試（證明鏈）：`tests/archive-chain.test.cjs`（三條 street-km 案例從「最後一段」改成明確找那一段，要擋下的訊息不變；加三條 street-qu 結構反向案例）。
 - 反向測試：`tests/street-qu-diff.test.cjs`（51 個竄改案例都擋下；版本與成品綁定）；`tests/helpers/archive-chain.cjs` 的 `streetQuGroup` 與 `fnSegment` 的 street-qu 分支；`tools/archive-equivalence.cjs` 加 M187～M209。
