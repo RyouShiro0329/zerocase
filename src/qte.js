@@ -112,7 +112,7 @@ const HZN={
  M1:['tube','window'],M4:['crow'],MD3:['crow'],MD4:['crow'],MD5:['crow'],/* 街區 PR 2：便利商店外面的三張牌在戶外，不會掉燈管 */M3s:['tube','crow'],M5:['sign','truck','crow'],
  J2:['tube'],T2:['crow'],O0:['crow'],Orv:['crow'],OBy:['crow'],OE6:['tube'],OB2:['tube','vent'],L0:['crow'],S0:['cart'],S1:['tube','cart','window'],S3:['tube','vent'],
  BA2:['tube'],BA3:['tube'],BA4:['tube'],PP0:['crow'],PP5:['crow'],PP5t:['crow'],PP5w:['crow'],PP6:['crow'],WP3:['tube'],WP4:['tube'],WP5:['tube'],WP5b:['tube'],
- CA3:[],CA4:[],CA5:[],Q2:[],Q4:['crow']};
+ CA3:[],CA4:[],CA5:[],Q2:[],Q4:['crow'],QD1:[],QD3:['crow'],QD4:['crow'],/* 街區 PR 3：帳篷裡沒有鷹架；通風井、工具間沒有燈管 */UD3:['vent'],UD5:['vent']};
 const hzBanned=id=>HZBAN.includes(id);
 function hzEnvOf(id,L){return HZN[id]||HZL[L]||[]}
 function hzCands(id,L){const env=hzEnvOf(id,L),done=(G.hzDone&&G.hzDone[id])||[];return [...HAZ[1],...HAZ[2]].filter(h=>env.includes(h.env)&&!done.includes(h.id))}

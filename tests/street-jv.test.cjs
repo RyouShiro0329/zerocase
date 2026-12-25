@@ -62,7 +62,7 @@ test('搜一次就搜完（HANDOFF T-020）：前街、十字路口和這兩段�
   for(const c of cs){assert.ok(!/快速翻|仔細翻/.test(c.l),id+'：'+c.l);assert.ok(!c.dl,id+'：'+c.l)}
   assert.ok(!cs.some(c=>c.l==='不再找了，往前走'),id)}
  assert.ok(sd>=12,'有查到搜索選項：'+sd);
- g.run("G.ev=null;G.node='Q2s';G.lv='Q'");assert.ok(J(g,'choices().map(c=>c.l)').includes('不再找了，往前走'),'反向：還沒改的封鎖線照舊');/* 街區 PR 2：後巷也改了，反向例子換成封鎖線 */
+ g.run("ROUTE.Q={loc:'街區',az:'street',d:1,seq:['Q1','QT1'],search:{QT1:[]}};delete XPL.Q;N.QT1={L:'Q',n:'測試搜索點',t:'測試',sr:1,next:'Q1',c:[{t:'sd',l:'翻紙箱',ok:{t:'翻到繃帶。',r:{items:{bandage:2}}},id:'QT1.0'}]};RN.QT1='Q';G.ev=null;G.node='QT1';G.lv='Q'");assert.ok(J(g,'choices().map(c=>c.l)').includes('不再找了，往前走'),'反向：真的有搜索點時，這個檢查看得出來');/* 街區 PR 3：封鎖線、地鐵站也改了，遊戲裡沒有搜索點了，反向例子改用只給測試用的搜索點 */
 });
 
 test('十字路口可以直接去三個地點，也可以先在街區落腳；前面看到的線索會接上',async()=>{
