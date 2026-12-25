@@ -27,7 +27,7 @@ test('四樓是選擇卡地點：兩個版本各有自己的路線表，照地�
   assert.ok(kinds.size>=8,'每局的路線表不一樣：'+kinds.size)}
 });
 
-test('四樓的牌庫：22 張，1～7 兩個版本都有、8～14 有病人時、15～22 搬空後；兩個版本每一段都抽得滿，只抽自己那一段、自己那個版本的卡',()=>{const g=setup();
+test('四樓的牌庫：22 張，1～7 兩個版本都有、8～14 有病人時、15～22 搬空後；每一段能抽的卡都比最多會抽的張數多，只抽自己那一段、自己那個版本的卡',()=>{const g=setup();
  const deck=J(g,"dkList('OF').map(id=>[id,[].concat(N[id].seg),N[id].dcond||{}])");assert.equal(deck.length,22);
  deck.forEach(([id,seg,d],i)=>{assert.equal(id,'OFD'+(i+1));for(const x of seg)assert.ok('abnce'.includes(x),id+' 的段落 '+x);
   assert.deepEqual(d,i<7?{}:i<14?{hide:'ofempty'}:{need:'ofempty'},id+' 的版本')});
@@ -47,6 +47,21 @@ test('進門時決定版本：前 7 天有病人；影子期、A.C.R.U. 期被�
  await enter('{shadow:1,acru:1}');assert.equal(g.run('ofGone()'),1);assert.match(g.run('N.O2.tx()'),/膠帶/);
  // 搬空之後，沒有病人的東西不能再寫有病人在動
  g.run("G.flags={ofempty:1}");for(const id of ['O2','OF1','OF4','OF5','OF7','OF9']){const t=J(g,`[N['${id}'].t,...N['${id}'].c.filter(visible).flatMap(c=>(c.tb||[c.ok,c.ng].filter(Boolean)).filter(r=>(!r.hide||!flagOk(r.hide))&&(!r.need||flagOk(r.need))).map(r=>r.t))]`).join('');assert.doesNotMatch(t,/床欄(跟著)?響|(?<!沒有)床欄的聲音|床欄一間/,id+' 搬空後還有床欄在響')}
+});
+
+test('搬空的四樓，每一張看得到的卡、選項、過場都不會寫病人在動（床欄響、約束帶繃緊、別的病房有人）；反向：有病人的版本寫得到',()=>{const g=setup();
+ const ALIVE=/床欄[^。，]{0,8}(響|晃|聲音)|約束帶[^。，]{0,4}(繃|扯)|(隔壁|兩邊|別的)[^。]{0,6}病房[^。]{0,10}(響|叫|喊)/g,NO=/沒有[^。]{0,12}$|不[^。]{0,6}$/;
+ const texts=fl=>{g.run('G.flags='+fl);const no=/ofempty/.test(fl)?'hide':'need',cond=no==='hide'?['OF2','OF2a','OF2b','OF2c','OF3','OF3b','OFk','OF4b','OF6','OFw','OF8','OFN']:['OFs','OFt','OFm','OFv','OFc','OFN'];
+  const ids=J(g,`Object.keys(N).filter(k=>N[k].L==='OF'&&!(N[k].dcond||{}).${no})`).filter(k=>!cond.includes(k));
+  const out=ids.map(id=>[id,J(g,`(()=>{const nd=N['${id}'],on=r=>(!r.hide||!flagOk(r.hide))&&(!r.need||flagOk(r.need)),o=[nd.tx?nd.tx():'',nd.t];for(const c of nd.c.filter(on)){o.push(c.l);for(const x of (c.tb||[c.ok,c.ng].filter(Boolean)).filter(on)){o.push(x.t);if(x.hz)o.push(x.hz.t,x.hz.ok.t,x.hz.ng.t);if(x.win)o.push(x.win.t)}}return o})()`)]);
+  out.push(['過場',J(g,"['@b','@n','@c','@e'].map(t=>XPL.OF.segIn({},t))")],['規則',[g.run('LV.OF.rule')]]);return out};
+ const hits=fl=>texts(fl).flatMap(([id,a])=>a.flatMap(t=>[...t.matchAll(ALIVE)].filter(m=>!NO.test(t.slice(0,m.index))).map(m=>id+'：'+t.slice(Math.max(0,m.index-12),m.index+16))));
+ assert.ok(texts('{ofempty:1}').length>=24,'搬空版要掃到全部的卡');assert.deepEqual(hits('{ofempty:1}'),[]);assert.deepEqual(hits('{ofempty:1,shadow:1,acru:1}'),[]);assert.ok(hits('{ofpre:1}').length>=8,'同一個規則在有病人的版本要抓得到：'+hits('{ofpre:1}').length);
+});
+
+test('實際照引擎抽牌：有病人每局 5～8 張、搬空 8～11 張（前面的段落先抽走共用的卡，後面偶爾會少一兩張），不重複、每一張都抽得到',()=>{const g=setup();
+ for(const [fl,min,max,n] of [['{ofpre:1}',5,8,14],['{ofempty:1}',8,11,15]]){const r=J(g,`(()=>{const o={},all={};let dup=0;for(let s=1;s<=600;s++){G.flags=${fl};G.sd=s;G.lv='OF';G.xp=null;const X=xpSt('OF');X.seen=[];let seg='',c=0,k=0;const got=[];for(const t of XPL.OF.plan(subRng(seedKey(s,'xplan','OF')),{})){if(t[0]==='@')seg=t.slice(1);else if(t==='R'){X.k=k++;const id=xpDraw(seg);if(id){c++;got.push(id);all[id]=1}}}if(new Set(got).size!==got.length)dup++;o[c]=(o[c]||0)+1}return {o,n:Object.keys(all).length,dup}})()`);
+  const ks=Object.keys(r.o).map(Number);assert.ok(Math.min(...ks)>=min&&Math.max(...ks)<=max,`${fl} 抽到 ${JSON.stringify(r.o)}`);assert.equal(r.dup,0);assert.equal(r.n,n,fl+' 抽得到的卡')}
 });
 
 test('每張卡 3～6 個選項、都有固定代號；牌庫每個選項都有代價；選項小字只寫需要什麼、檢定能力；四樓沒有白目點（主人 2026-12-25）',()=>{const g=setup();
@@ -92,10 +107,12 @@ test('四樓的撤出點：三條路各有條件和代價，都回街區、都�
  const rs=J(g,"N.OFx.c.slice(0,3).flatMap(c=>(c.tb||[c.ok,c.ng].filter(Boolean)).map(r=>[c.id,[].concat((r.r||{}).flag||[]),r.go||c.go]))");assert.ok(rs.length>=8);
  for(const [id,f,go] of rs){assert.ok(f.includes('hspout'),id+' 沒記撤出：'+f);assert.equal(go,'Z0',id)}
  assert.deepEqual(J(g,"['ok','ng'].map(k=>N.OTx.c.find(c=>c.id==='OTx.2')[k].r.flag.includes('hbask'))"),[true,true],'三樓搭吊籃下去要記 hbask');
- // 從地下室上來的（A.C.R.U. 期）：原路是走回地下室，不會寫到三樓、二樓
- g=await at({ofpre:0,ofempty:1,shadow:1,acru:1},['OB','OF']);assert.equal(g.run('G.flags.ofup||0'),0);
- const seen=(ff)=>{g.run('G.flags.ofup='+ff);return J(g,"N.OFx.c[0].tb.filter(r=>(!r.need||flagOk(r.need))&&(!r.hide||!flagOk(r.hide))).map(r=>r.t)").join('')};
- assert.match(seen(0),/地下室/);assert.doesNotMatch(seen(0),/三樓|二樓/);assert.match(seen(1),/三樓|二樓|急診/);
+ // 原路照這次的來路寫：從地下室上來的走回地下室，不會寫到三樓、二樓；去過三樓、後來從地下室上來的也一樣（PR #180 審查抓到）；三樓醒來的病人只擋從三樓上來的人
+ const seen=g=>J(g,"N.OFx.c[0].tb.filter(r=>(!r.need||flagOk(r.need))&&(!r.hide||!flagOk(r.hide))).map(r=>r.t)").join('')+g.run('N.OFx.tx()'),gone={ofpre:0,ofempty:1,shadow:1,acru:1,otroam:2};
+ for(const rt of [['OB','OF'],['O','OS','OT','OB','OF']]){g=await at(gone,rt);const t=seen(g);assert.match(t,/地下室/,rt.join());assert.doesNotMatch(t,/下到三樓|二樓|急診|三樓醒來|三樓的交誼廳/,rt.join());assert.ok(J(g,"N.OFx.c[0].tb.filter(r=>r.g==='mid'&&(!r.need||flagOk(r.need))&&(!r.hide||!flagOk(r.hide)))").length===1,'剛好一個平安的結果：'+rt.join())}
+ g=await at({otroam:1});assert.match(seen(g),/下到三樓/);assert.match(seen(g),/三樓醒來的那些/);assert.match(seen(g),/看到救護車道上的燈/);assert.doesNotMatch(seen(g),/地下室|黑色制服/);
+ g=await at({});assert.doesNotMatch(seen(g),/三樓醒來的那些/,'沒吵醒 315 就不會有');
+ g=await at(gone);assert.match(seen(g),/下到三樓/);assert.match(seen(g),/兩個穿黑色制服的人/,'A.C.R.U. 期急診門口有人站著（和 Orv.tx 對得上）');assert.doesNotMatch(seen(g),/看到救護車道上的燈/);
  // 撤出後再回來：從救護車後門進地下室
  g=await at();await pick(g,'原路走回去',0);await g.run("enterNode('Orv')");assert.ok(labels(g).includes('繞到後面，從救護車後門進地下室'));for(const l of labels(g))assert.doesNotMatch(l,/^穿過急診/,'上過四樓就不走樓上那條');
 });
