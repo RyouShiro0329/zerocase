@@ -43,6 +43,8 @@ const QU_TEXT=[
 const QU_EXIT=['探照燈掃過拒馬後面的空地，你看到一排一排的摺疊椅，每一張都坐著人，沒有一個抬手遮眼睛。地鐵站那邊只聽得到水聲。','地鐵站的樓梯上全是濕的鞋印，一個疊一個，全部往下，沒有一個往上。封鎖線那邊只有無人機在飛，看不到半個人。'];
 // 比較糟的那一局，門口的本文多的那一段（Q1 原本就有影子期、A.C.R.U. 期的文字時，接在後面）
 const QU_DOOR={Q1:'拒馬後面的空地上擺著四排摺疊椅，每一張都坐著人。白光從他們臉上掃過去，沒有一個人抬手遮眼睛。',U1:'樓梯上的濕鞋印在水邊就不見了，全部是往下走的。大廳中間亮著好幾盞露營燈，燈的周圍站著一圈人，水淹到大腿，全都面對著牆壁。'};
+// 函式效果（tools/fn-effects-diff.cjs --kind street-qu 與 tests/helpers/archive-chain.cjs 共用）：這三個只准差在回傳的文字，另外多這六個
+const QU_CHANGED=['J5.tx','M1.tx','Q1.tx'],QU_ADDED=['K5.tx','M5.tx','U1.tx','U2.tx','U4.tx','U5.tx'];
 const sortKeys=(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(n=>[n,v[n]])):v;
 const sha=x=>crypto.createHash('sha256').update(typeof x==='string'||Buffer.isBuffer(x)?x:JSON.stringify(x,sortKeys)).digest('hex');
 const inQU=r=>QU_LV.includes(r.G.lv);
@@ -125,4 +127,4 @@ if(require.main===module){
   console.log(JSON.stringify({組數:records.length,不同的組:evidence.不同的組,相同的組:evidence.相同的組,各組:Object.fromEntries(evidence.組.filter(r=>'第一個差異步驟' in r).map(r=>[r.id,[r.第一個差異步驟,r.走進去的步驟?[r.走進去的步驟.步,r.走進去的步驟.走法,r.走進去的步驟.去處||r.走進去的步驟.做之前]:'沒有走進去',r.放行.length]]))}));
  })().catch(e=>{console.error(e.stack.slice(0,3000));process.exitCode=1});
 }
-module.exports={compareCase,diff,checkVersions,QU_OLD,QU_NEW,QU_OLD_SHA,QU_LV,QU_IN,QU_START,QU_TEXT,QU_EXIT,QU_DOOR,QU_Q1,QU_U1};
+module.exports={compareCase,diff,checkVersions,QU_OLD,QU_NEW,QU_OLD_SHA,QU_LV,QU_IN,QU_START,QU_TEXT,QU_EXIT,QU_DOOR,QU_Q1,QU_U1,QU_CHANGED,QU_ADDED};

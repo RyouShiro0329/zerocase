@@ -31,7 +31,8 @@
   "v0.92.0/index.html",
   "v0.92.1/index.html",
   "v0.93.0/index.html",
-  "v0.94.0/index.html"
+  "v0.94.0/index.html",
+  "v0.95.0/index.html"
  ],
  "紀錄": [
   {
@@ -1043,7 +1044,12 @@
     "路徑": "tests/baselines/replay/archive/v0.94.0-street-km-diff.json",
     "sha256": "674fe09fee1f4a64c11104b19d763fadeaf6c693f23598e5d5a045d850ddd429"
    },
-   "新基準": "replay.json",
+   "新基準": {
+    "名稱": "v0.94.0/replay.json",
+    "commit": "f39b5e55a1c15ec5cf8b76964a655f1fc837d1de",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "26f219f20c366e8c264d0294c945addf1130d352b020d61c8bad0d8ba6a53164"
+   },
    "舊成品": {
     "名稱": "v0.93.0/index.html",
     "commit": "8f12aad29cf6101b586d38db6bf5fc76e9bf5ea4",
@@ -1068,6 +1074,56 @@
     "commit": "4ba4650b383390910e55b3311348b28c91eb15f3",
     "路徑": "tests/baselines/replay/archive/v0.94.0-street-km-fn-diff.json",
     "sha256": "71287101e4b101505df46a2352571ce1024c54f19abc54d59c5cd21a5ed2b223"
+   },
+   "函式效果新基準": {
+    "名稱": "v0.94.0/fn-effects.json",
+    "commit": "f39b5e55a1c15ec5cf8b76964a655f1fc837d1de",
+    "路徑": "tests/baselines/replay/fn-effects.json",
+    "sha256": "565f74e098d1798510c364e8fefa2c353d618620805199a7bbca8fd679b152e6"
+   }
+  },
+  {
+   "原因": "v0.95.0 街區 PR 3：封鎖線 Q、地鐵站 U 改成情境探索，後巷與便利商店的出口 K5、M5 多一段線索，#184 獨立審查的幾句文字修正（HANDOFF T-003；主人 2026-12-25 核准換內容快照、重播、函式效果；做法見 docs/BASELINES.md 第二十二節）。v0.94.0 對 v0.95.0 各跑一次 30 組重播（tools/street-qu-diff.cjs，只適用這一版、舊的一邊綁 v0.94.0 成品的 SHA-256）：18 組逐步相同；8 組（第 3、4、21、23、24、25 組封鎖線，第 1、5 組地鐵站）在走進去之前只差出口 K5、M5 多的一段線索與換掉的句子，走進去的那一步亂數相同，遊戲狀態只差情境探索紀錄 xp，敘事只差本文（與比較糟時門口多的那一段），畫面只差封鎖線多一個聽過廣播才看得到的選項 Q1.2、地鐵站的站務亭 U1.1 改成搜一次就搜完；4 組（第 6、7、26、27 組）起點就在 Q1、U1，第一步就是新內容。之後因為這兩段是新內容才不同。函式效果（tools/fn-effects-diff.cjs --kind street-qu）：舊函式只有 J5.tx、M1.tx（停電時的句子）、Q1.tx（比較糟時多一段）不同，而且只差回傳的文字，新增 K5.tx、M5.tx、U1.tx、U2.tx、U4.tx、U5.tx，其他逐字相同。差異完整版、新成品放在本 PR 較早的 commit。",
+   "種類": "street-qu",
+   "適用版本": "v0.95.0",
+   "舊基準": {
+    "名稱": "v0.94.0/replay.json",
+    "commit": "f39b5e55a1c15ec5cf8b76964a655f1fc837d1de",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "26f219f20c366e8c264d0294c945addf1130d352b020d61c8bad0d8ba6a53164"
+   },
+   "差異": "archive/v0.95.0-street-qu-diff.json",
+   "差異完整版": {
+    "名稱": "完整版/v0.95.0-street-qu-diff.json",
+    "commit": "16ba2d3cf63266c897a34940f721a1861b810296",
+    "路徑": "tests/baselines/replay/archive/v0.95.0-street-qu-diff.json",
+    "sha256": "e27323a9660836771ecb64a0cb16c99aaa735b8010bfe90d147ab66333e8455e"
+   },
+   "新基準": "replay.json",
+   "舊成品": {
+    "名稱": "v0.94.0/index.html",
+    "commit": "4ba4650b383390910e55b3311348b28c91eb15f3",
+    "路徑": "index.html",
+    "sha256": "3a903bc6c3669064a7003f93d9dcd0e6dbb679e9157cbf634f66126a2f93bb65"
+   },
+   "新成品": {
+    "名稱": "v0.95.0/index.html",
+    "commit": "16ba2d3cf63266c897a34940f721a1861b810296",
+    "路徑": "index.html",
+    "sha256": "ded709f644b2c7ea9e7eb0f41bc822f61f3e777fcc29f587b71f92383ee026ab"
+   },
+   "函式效果舊基準": {
+    "名稱": "v0.94.0/fn-effects.json",
+    "commit": "f39b5e55a1c15ec5cf8b76964a655f1fc837d1de",
+    "路徑": "tests/baselines/replay/fn-effects.json",
+    "sha256": "565f74e098d1798510c364e8fefa2c353d618620805199a7bbca8fd679b152e6"
+   },
+   "函式效果差異": "archive/v0.95.0-street-qu-fn-diff.json",
+   "函式效果差異完整版": {
+    "名稱": "完整版/v0.95.0-street-qu-fn-diff.json",
+    "commit": "16ba2d3cf63266c897a34940f721a1861b810296",
+    "路徑": "tests/baselines/replay/archive/v0.95.0-street-qu-fn-diff.json",
+    "sha256": "764d0ce9358a87961ff077b684dd96eb95fd04bf66967bb382691780549d3aea"
    },
    "函式效果新基準": "fn-effects.json"
   }

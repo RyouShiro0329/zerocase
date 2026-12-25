@@ -54,6 +54,9 @@ test('反向檢查：規則以外的任何差異都必須失敗',async()=>{
  bad(8,'步數不同',(x,y)=>{y.rows.pop();y.record.steps.pop()},/步數卻不同/);
  bad(8,'結局不同',(x,y)=>{y.record.result='別的結局'},/結局或錯誤改變/);
  bad(8,'多一個錯誤',(x,y)=>{y.record.errors=['壞了']},/結局或錯誤改變/);
+ // #184 獨立審查找到兩條檢查沒有反向案例，補上（v0.95.0）
+ bad(8,'地圖：舊版已經去過，新版卻寫還沒去',(x,y)=>{raw(x,20,o=>{o.G.codex.places.T0={ch:'V3.1',from:'Z0',visited:true}});raw(y,20,o=>{o.G.codex.places.T0={ch:'V3.1',from:'V3',visited:false}})},/舊版已經去過 T0/);
+ bad(3,'比較糟時多的那一段不是敘事',(x,y)=>raw(y,K,o=>{o.LOG[o.LOG.findLastIndex(l=>l[1]==='hd')+2][1]='bad'}),/本文以外的敘事紀錄不同/);
  // 起點就在裡面的組、完全相同的組
  bad(24,'第一步的動作不同',(x,y)=>{y.rows[0].action='選項 9 別的'},/決策改變/);
  bad(24,'起點不在這兩段',(x,y)=>{x.rows[0].node=y.rows[0].node='Q1'},/起點應該就在/);
