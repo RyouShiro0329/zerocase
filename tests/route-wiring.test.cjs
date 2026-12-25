@@ -47,7 +47,8 @@ test('路線的 next、搜索點、上鎖選項都直接寫在節點裡，和 RO
  assert.ok(n.r>=10&&n.k>=6,'路線或鎖的數量不對：'+JSON.stringify(n));
  /* 街區 PR 1（2026-12-25）：前街 J2s、十字路口 V1s 改成牌庫的卡，搜索點剩 4 個，原本的「至少 6 個」不成立了；改成逐一列出來比對（少一個、多一個、換一個都會失敗，比只看數量嚴格） */
  /* 街區 PR 2：後巷 K1s、加油站 M3s 也不是搜索點了，剩封鎖線、地鐵站兩個 */
- assert.deepEqual(n.s,['Q2s','U2s'],'搜索點的清單變了');
+ /* 街區 PR 3：封鎖線 Q2s、地鐵站 U2s 也改成搜一次就搜完，遊戲裡一個搜索點都沒有了 */
+ assert.deepEqual(n.s,[],'搜索點的清單變了');
 });
 
 test('buildRoute 不改任何節點：只建 RN 對照表',()=>{
@@ -56,16 +57,20 @@ test('buildRoute 不改任何節點：只建 RN 對照表',()=>{
   return {same:JSON.stringify(N)===before,rn:Object.keys(RN).sort(),want:[...new Set(Object.values(ROUTE).flatMap(R=>[...R.seq,...Object.values(R.search||{}).flat()]))].sort()}})())`));
  assert.ok(r.same,'buildRoute 改了節點');
  /* 醫院 PR 5（2026-12-25）：地下室的 seq 從 12 張變 3 張，總數 82 變 73，原本的「大於 80」不成立了；改成逐一比對 ROUTE 列的每一張（比只看總數嚴格），另外留一個不會是空表的下限 */
- assert.deepEqual(r.rn,r.want,'RN 和 ROUTE 列的不一樣');assert.ok(r.rn.length>60,'RN 沒有建起來：'+r.rn.length);
+ assert.deepEqual(r.rn,r.want,'RN 和 ROUTE 列的不一樣');/* 街區 PR 3：封鎖線、地鐵站的 seq 各從 6 張變 3 張，總數 62 變 56，下限跟著改（逐一比對照舊） */assert.ok(r.rn.length>=50,'RN 沒有建起來：'+r.rn.length);
 });
 
 test('檢查抓得到漏改：改掉一個 next、拿掉一個 sr、拿掉一個房間選項、拿掉一個鎖或鎖的欄位都會失敗',()=>{
+ /* 街區 PR 3：封鎖線、地鐵站也改成情境探索，遊戲裡沒有搜索點了；先放一條只給測試用的單向路線（QT1 搜索點），再改壞，檢查照樣要抓得到 */
+ const SR="ROUTE.Q={loc:'街區',az:'street',d:1,seq:['Q1','QT1','QT2'],search:{QT1:[]}};N.Q1.next='QT1';N.QT1={L:'Q',n:'測試搜索點',t:'',sr:1,next:'QT2',c:[]};N.QT2={L:'Q',n:'測試終點',t:'',c:[]};for(const k of ['QXN','Q5'])delete RN[k];for(const k of ['Q1','QT1','QT2'])RN[k]='Q';";
+ {const g=load();g.run(SR);assert.deepEqual(JSON.parse(g.run(`JSON.stringify(${CHECK})`)),[],'測試用的路線本身沒有問題')}
  const cases=[
-  ["N.Q3.next='Q5'",/Q3：next/],/* 醫院 PR 1、PR 4、PR 5、街區 PR 2（2026-12-25）：醫院整棟、後巷都改成情境探索，中間的卡不在 ROUTE.seq 上了，改用封鎖線同樣是單向路線中間的一張 */
-  ["delete N.Q2s.sr",/Q2s：搜索點沒有 sr/],/* 街區 PR 1、PR 2（2026-12-25）：報攤 J2s、披薩店後門 K1s 不再是搜索點，改用封鎖線的 Q2s（補給棧板） */
+  ["N.J1.next='J5'",/J1：next/],
+  [SR+"N.Q1.next='QT2'",/Q1：next/],/* 醫院 PR 1、PR 4、PR 5、街區 PR 2（2026-12-25）：醫院整棟、後巷都改成情境探索，中間的卡不在 ROUTE.seq 上了，改用封鎖線同樣是單向路線中間的一張 */
+  [SR+"delete N.QT1.sr",/QT1：搜索點沒有 sr/],/* 街區 PR 1、PR 2（2026-12-25）：報攤 J2s、披薩店後門 K1s 不再是搜索點，改用封鎖線的 Q2s（補給棧板） */
   /* 醫院 PR 4（2026-12-25）：最後一個有房間的搜索點 OF2 改成抉擇卡，現在沒有搜索點帶房間；改成先替 Q2s（原本用 J2s、K1s）加一間房間，再漏掉選項、漏掉 next，檢查照樣要抓得到 */
-  ["ROUTE.Q.search.Q2s=['QXr'];N.QXr={L:'Q',n:'測試房間',t:'',c:[],next:'Q2s'}",/Q2s：沒有往 QXr/],
-  ["ROUTE.Q.search.Q2s=['QXr'];N.QXr={L:'Q',n:'測試房間',t:'',c:[],next:'Q3'}",/QXr：房間的 next/],
+  [SR+"ROUTE.Q.search.QT1=['QXr'];N.QXr={L:'Q',n:'測試房間',t:'',c:[],next:'QT1'}",/QT1：沒有往 QXr/],
+  [SR+"ROUTE.Q.search.QT1=['QXr'];N.QXr={L:'Q',n:'測試房間',t:'',c:[],next:'QT2'}",/QXr：房間的 next/],
   ["delete N.A4.c[0].lockT",/A4\|A4\.0：上鎖選項沒有 lockT/],
   ["N.G4.c[1].nomemo=0",/G4\|G4\.1：nomemo 只能是 1/],
   ["N.H1.c[1].door=0",/H1\|H1\.1：上鎖選項沒有 door:1/],

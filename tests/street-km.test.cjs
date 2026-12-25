@@ -62,7 +62,7 @@ test('傑西的休息室、倉庫、紅磚公寓：交易、買東西、睡覺�
  assert.ok(!labels(g).includes('拿兩根能量棒換抗生素'),'只能換一次的換過就收掉');assert.equal(g.run('G.players[0].items.sbandage'),2);assert.equal(g.run('G.players[0].items.antibiotic'),1);
  await pick(g,'告別，繼續往前');assert.notEqual(g.run('G.node'),'M2t');assert.equal(g.run('G.lv'),'M');
  const k=setup();await k.run("enterNode('K2')");await pick(k,'小睡一下');assert.equal(k.run('G.node'),'K2');await pick(k,'離開這棟樓');assert.notEqual(k.run('G.node'),'K2');
- assert.deepEqual(J(g,"Object.keys(N).filter(k=>N[k].hold).sort()"),['K2','M2','M2t']);
+ assert.deepEqual(J(g,"Object.keys(N).filter(k=>N[k].hold).sort()"),['K2','M2','M2t','U2s','U4']);/* 街區 PR 3：多了失物招領 U2s（躲完可以再翻）、轉乘通道 U4（撿完背包還在原地） */
  // 沒標 hold 的選擇卡地點照舊：選項寫了 stay 也不會留在原地
  const h=setup();h.run("N.K4.c[1].stay=1");await h.run("enterNode('K4')");await pick(h,'拿走生活用品');assert.notEqual(h.run('G.node'),'K4');
 });
@@ -103,7 +103,11 @@ test('搜一次就搜完（HANDOFF T-020）：後巷、便利商店和這兩段�
 });
 
 // 有電、沒電各一個版本的文字：逐一列出來。漏改一處（兩版變成一樣）或多一處都會失敗（#183 獨立審查：只靠關鍵字抓不到全部）
-const PW={K:['K1s','K2','K2.2#0','KD1.2#1','KG'],M:['M1','M2t','M2t.6#0','M3s','MD1','MD2','MD2.3#0'],J:['J1','J2','J2.2#0','J4','J4.2#0','J5','J5.1#0','JD1','JD3','JD3.0#0','JD4','JD4.1#0','JD4.1#1','JD4.2#0'],V:['V1','V3','VD3']};/* 「#0」「#1」＝這個選項的第幾個結果 */
+const PW={K:['K1s','K2','K2.2#0','KD1.2#1','KG'],M:['M1','M2t','M2t.6#0','M3s','MB','MD1','MD2','MD2.3#0'],J:['J1','J2','J2.2#0','J4','J4.2#0','J5','J5.1#0','JD1','JD3','JD3.0#0','JD4','JD4.1#0','JD4.1#1','JD4.2#0'],V:['V1','V3','VD3']};/* 「#0」「#1」＝這個選項的第幾個結果 */
+test('岔路與門口的線索停電時改成聽得到、摸得到的（#184 獨立審查找到的）：店裡全黑，看不到最裡面的走道',()=>{const g=setup();seedOf(g,'M');
+ for(const f of ['{}','{blackout:1}'])for(const id of ['J5','M1']){g.run('G.flags='+f);const t=g.run(`N.${id}.tx()`);assert.match(t,/購物籃/);assert.equal(/鞋在地上慢慢地磨/.test(t),f!=='{}',id+f);assert.equal(/動也不動|面向同一排貨架/.test(t),f==='{}',id+f)}
+ g.run('G.flags={blackout:1}');assert.doesNotMatch(g.run('N.MB.t'),/標價牌/);
+});
 test('停電前後兩個版本：每一處逐一列出；停電後沒有一句還寫著市電亮著',()=>{const g=setup();
  const grab=f=>J(g,`(()=>{G.flags=${f};const o={};for(const id of Object.keys(N)){const nd=N[id];if(!'JKMV'.includes(nd.L)||nd.ev||nd.xpm)continue;o[id]=nd.t;for(const c of nd.c)(c.tb||[c.ok,c.ng].filter(Boolean)).forEach((r,i)=>{o[(c.id==='H2.5'?id+'~':'')+c.id+'#'+i]=r.t})}return o})()`);
  const a=grab('{}'),b=grab('{blackout:1}'),diff=Object.keys(a).filter(k=>a[k]!==b[k]);
@@ -120,6 +124,10 @@ test('文字長度照標準：本文 100～165 字、選項結果 40～85 字（
  assert.doesNotMatch(J(g,"N.K1.c.map(c=>JSON.stringify(c)).join('')").replace(/牠倒在垃圾子車旁邊|蹲在牠旁邊/g,''),/牠/);
 });
 
+test('打起來的結果裡，寫「他」的句子逐一列出：只能是還沒揭曉之前，或是活人；揭曉之後一律寫「它」（#184 獨立審查：原本只查一張卡）',()=>{const g=setup();
+ const o=J(g,`Object.keys(N).filter(k=>'KM'.includes(N[k].L)&&!N[k].xpm&&!N[k].ev).flatMap(k=>N[k].c.flatMap(c=>(c.tb||[c.ok,c.ng]).filter(Boolean).flatMap((r,i)=>(r.fight?[[c.id+'#'+i,r.t]]:[]).concat(r.win&&r.win.t?[[c.id+'#'+i+' 打贏',r.win.t]]:[]))))`);
+ assert.ok(o.length>=15,'有查到會打起來的結果：'+o.length);assert.deepEqual(o.filter(([,t])=>/[他她]/.test(t.replace(/其他/g,''))).map(([id])=>id).sort(),['K2.1#1','M4.1#1','M4.2#1','MD1.1#1']/* M4 是三個活人 */);
+});
 test('從旅館停車場車道出去的那段話跟著電走：停電時不再寫紅綠燈在換顏色，有電照舊（#183 獨立審查找到的，主人 2026-12-25 核准）',()=>{const g=setup();
  g.run('delete G.flags.blackout');const lit=g.run('END.END_ramp.t');assert.ok(lit.endsWith('那裡什麼人都沒有，只有紅綠燈還在換顏色。'));assert.match(g.run('N.J1.t'),/紅綠燈還在運作/);
  g.run('G.flags.blackout=1');const dark=g.run('END.END_ramp.t');assert.ok(dark.endsWith('那裡什麼人都沒有，路燈和招牌全都沒亮。'));assert.match(g.run('N.J1.t'),/紅綠燈全黑了/);assert.doesNotMatch(dark,/紅綠燈/);
