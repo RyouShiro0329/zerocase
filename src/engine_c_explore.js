@@ -1,39 +1,28 @@
 /* ================= 單向路線的檢視、上鎖提示、警戒 =================
    停用的區域系統（v0.24.0～v0.38，區域畫面＋點位）在技術債第 4 步刪除 PR（三）刪掉了（主人 2026-12-02 定案）。
-   這個檔裡還有一些 z 開頭的名稱（上鎖提示、警戒、搜索點留在原地），都是現在在用的，名稱是歷史遺留，不要誤刪；清單見 docs/HANDOFF.md。 */
+   這個檔裡還有一些 z 開頭的名稱（上鎖提示、警戒、做完留在原地），都是現在在用的，名稱是歷史遺留，不要誤刪；清單見 docs/HANDOFF.md。 */
 /* 路線對照表 RN[節點]＝路線的地點代號（rtView、ui.js 用來判斷這張卡在不在單向路線上）。
    技術債整理第 3c-2 步（2026-12-01）起，路線接線都直接寫在各地點檔的節點裡，這裡不改任何節點：
    - ROUTE.seq 的先後＝每個節點自己的 next（最後一張沒有）；
-   - ROUTE.search 的搜索點寫 sr:1，搜索點的房間寫 next:搜索點，搜索點的 c 最後面有往各房間的選項（代號 '>房間'）；
    - 上鎖的選項直接寫 lock（說明）、lockT（備忘錄標題）、door:1、nomemo（不記進備忘錄）。
    原本只留紀錄的 ROUTE.lock 在技術債第 4 步拿掉了（主人 2026-12-01 定案）；鎖只寫在選項上。
-   seq／search 和各節點的 next、sr、房間選項是否一致，以及每個上鎖選項都有 lockT、door:1，由 tests/route-wiring.test.cjs 檢查。 */
+   原本的搜索點（ROUTE.search、節點的 sr，走廊只能挑一件、「不再找了」）全部改成搜一次就搜完，引擎在 v0.95.1 拆掉了（主人 2026-12-25 定案）。
+   seq 和各節點的 next 是否一致、有沒有人又寫 search／sr，以及每個上鎖選項都有 lockT、door:1，由 tests/route-wiring.test.cjs 檢查。 */
 const RN={};
 function buildRoute(){
   for(const [L,R] of Object.entries(ROUTE)){
     for(const id of R.seq)RN[id]=L;
-    for(const rooms of Object.values(R.search||{}))for(const r of rooms)RN[r]=L;
   }
 }
 buildRoute();
-// 旅館走廊只能挑一件事做（主人 2026-11-20：拿了消防斧就不能再進房間）
-const srMax=id=>((ROUTE[(N[id]||{}).L]||{}).sn)||1;
-const srSt=id=>{G.rs=G.rs||{};return G.rs[id]||(G.rs[id]={n:0,u:{}})};
-// 搜索點還有沒有能做的事（次數還沒用完，而且有沒選過、現在選得了的選項）
-function srLeft(id){const st=(G.rs||{})[id]||{n:0,u:{}};return searchChoices(N[id]).some(c=>c._deepOf==null&&!st.u[chId(c)]&&visible(c)&&choiceOk(c))}
-const srDeep=id=>{const st=(G.rs||{})[id];if(!st)return false;return searchChoices(N[id]).some(c=>c._deepOf!=null&&st.u[c._deepId]&&!st.u[chId(c)]&&choiceOk(c))};
-const srMore=id=>((G.rs||{})[id]||{n:0}).n<srMax(id)&&srLeft(id)||srDeep(id);
-// 這張卡要不要跳過：沒有合適隨機事件的地方、條件不符合的卡、已經翻完的搜索點
-function rtSkip(id){const nd=N[id];if(!nd||!nd.next)return false;if(nd.ev)return !evCands(nd).length;if(nd.cond&&!flagOk(nd.cond))return true;return !!(nd.sr&&G.flags['v_'+id]&&!srMore(id))}
-// 單向路線的選項：走過的地點從出口消失；搜索點選過的消失，最後加「不再找了」
+// 這張卡要不要跳過：沒有合適隨機事件的地方、條件不符合的卡
+function rtSkip(id){const nd=N[id];if(!nd||!nd.next)return false;if(nd.ev)return !evCands(nd).length;return !!(nd.cond&&!flagOk(nd.cond))}
+// 單向路線的選項：走過的地點從出口消失
 // 醫院 PR 2（2026-12-15）：選項標 back:1（撤出後再回來，例：救護車道 Orv.4 回二樓）是刻意回到走過的地點，不從出口消失
 function rtView(cs){if(!G||G.ev!=null)return cs;const nd=N[G.node];if(!nd||!(RN[G.node]||XPL[nd.L]))return cs;/* v0.64.0 情境探索的地點：每一張卡都算在路線上 */
   const gone=new Set((G.route||[]).filter(L=>L!==nd.L)),dest=c=>c.go||(c.ok&&c.ok.go);
-  const st=nd.sr?(G.rs||{})[G.node]||{n:0,u:{}}:null;
-  if(!st&&!cs.some(c=>{const d=dest(c);return d&&N[d]&&gone.has(N[d].L)&&!c.back}))return cs;
-  const full=st&&st.n>=srMax(G.node);
-  const o=cs.map((c,i)=>{const b=c._searchBase!=null?c._searchBase:i,d=dest(c),x={...c,_searchBase:b};if((d&&N[d]&&gone.has(N[d].L)&&!c.back)||(st&&st.u[chId(c)])||(full&&c._deepOf==null))x._hid=1;return x});
-  if(st&&nd.next)o.push({l:'不再找了，往前走',go:nd.next,t:'mv',kind:'移動',_searchBase:900,srOut:1,id:'$out'});
+  if(!cs.some(c=>{const d=dest(c);return d&&N[d]&&gone.has(N[d].L)&&!c.back}))return cs;
+  const o=cs.map((c,i)=>{const b=c._searchBase!=null?c._searchBase:i,d=dest(c),x={...c,_searchBase:b};if(d&&N[d]&&gone.has(N[d].L)&&!c.back)x._hid=1;return x});
   return o}
 // 這是單向路線的上鎖提示，不是已刪除的區域系統，名稱是歷史遺留（zWhy、zLockClick、choiceOk 會用到；現在沒有選項同時有 once 和 keep，實際一律是 false）
 const zUsed=c=>!!(c.once&&c.keep&&G.used&&G.used[usedKey(c)]);

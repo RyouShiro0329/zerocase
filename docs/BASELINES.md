@@ -281,3 +281,9 @@ v0.87.2 沒有單獨上線：同一個 PR 的第一段（commit `7ecda24`，只�
 - 改到的既有測試（遊戲內容那幾支，都是因為主人改了封鎖線、地鐵站，要擋的東西沒有變少）：遊戲裡已經沒有搜索點（`sr`）了，但是搜索點的引擎還在，所以 `tests/zone.test.cjs`、`tests/route-wiring.test.cjs` 改用只在測試裡加的搜索點與路線；`route-wiring` 另外把路線卡總數的下限從「大於 60」改成「至少 50」（兩段的固定順序各從 6 張變 3 張，總數 62 → 56；逐一比對每一張的檢查照舊）；`tests/order-lock.test.cjs`（加封鎖線、地鐵站的牌庫順序）、`tests/hotel-xp.test.cjs`（情境探索設定清單多 `Q`、`U`）、`tests/content-snapshot.test.cjs`（`show-node` 的例子改用 `U2s`）、`tests/street-jv.test.cjs`、`tests/street-km.test.cjs`（留在原地的清單多 `U2s`、`U4`；停電清單多 `MB`；新增停電線索、「他」逐一列出兩項）、`tests/combat-characterization.test.cjs`（只改註解的錯字）。
 - 改到的既有測試（證明鏈）：`tests/archive-chain.test.cjs`（三條 street-km 案例從「最後一段」改成明確找那一段，要擋下的訊息不變；加三條 street-qu 結構反向案例）。
 - 反向測試：`tests/street-qu-diff.test.cjs`（51 個竄改案例都擋下；版本與成品綁定）；`tests/helpers/archive-chain.cjs` 的 `streetQuGroup` 與 `fnSegment` 的 street-qu 分支；`tools/archive-equivalence.cjs` 加 M187～M209。
+
+## 二十三、v0.95.1 #185 複查留下的小修、拆掉搜索點引擎（主人 2026-12-25 核准內容快照一項）
+1. **內容快照**：換之前用完整比對確認只有 6 筆、5 處不同，都是主人核准的：`N.UD4.c[0].ok.t`（對講機先讓人報站名再報路）、`N.UD6.c[2].tb[0].t`（垃圾桶的瓶子不再排得很整齊）、`EVPOOL[1].hide`（隨機事件 `drone` 加 `hide:'dronedown'`）、`N.Q1.tm`（律師那一句「今天晚上」改「現在」）、`N.U1.t`（停電的地鐵站大廳，深夜樓梯口沒有光；getter 的函式原文和停電版的值各算一筆）。拆搜索點引擎不影響快照（遊戲裡已經沒有節點寫 `sr`）。
+2. **重播、函式效果、固定種子戰鬥都沒有變**，證明鏈沒有加新的一段。存檔的空欄位 `G.rs` 留著：拿掉的話 30 組每一步的存檔都會不同。`UD5.1` 改字會讓第 5 組不同，這次不改（見 HANDOFF）。
+- 刪掉的測試（主人 2026-12-25 選「這次就拆」，測的都是被刪的搜索點引擎）：`tests/zone.test.cjs`「搜索點只能挑一件，挑完往前走」的走法；`tests/choice-ids.test.cjs`「搜索點選過的記代號」兩行（`srSt`）；`tests/street-jv.test.cjs` 用測試搜索點做的反向例子一行；`tests/route-wiring.test.cjs` 的 `ROUTE.search` 房間檢查與三個竄改案例（拿掉 `sr`、漏掉往房間的選項、漏掉房間的 `next`）。
+- 改寫後留下的檢查：`route-wiring`、`zone` 改成「再寫 `sr`、`search`、`sn` 就失敗」，另外確認五支引擎函式都不在、每個節點在走過所有地點的狀態下也不會出現「不再找了，往前走」；「地上還有東西先停下來」改用條件不符合被跳過的卡測；「快速翻完留在原地、仔細翻完才往前」獨立成一項；`route-wiring` 加一個路線中間卡的竄改案例（`QXN`）。

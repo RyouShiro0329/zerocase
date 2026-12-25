@@ -7,10 +7,10 @@ const log=g=>g.run("LOG.map(x=>x[0]).join('\\n')");
 async function pick(g,l,ok=true,forward=true){const i=g.run(`choices().findIndex(c=>c.l===${JSON.stringify(l)}&&visible(c))`);assert.ok(i>=0,'找不到選項：'+l+'（'+labels(g).join('、')+'）');
  await g.run(`(async()=>{const c=choices()[${i}];await applyRes(c,${ok}?c.ok:c.ng,G.players[0],${!ok})})()`);if(forward&&g.run("G.phase==='gw'&&G.ground.length===0"))await g.run("groundGo(P('p1'))")}
 
-test('單向路線：每個地點的卡都存在、照順序接下去；最後一張是出口；搜索點的房間看完回到搜索點；沒有區域畫面',()=>{const g=setup();
+test('單向路線：每個地點的卡都存在、照順序接下去；最後一張是出口；沒有區域畫面',()=>{const g=setup();
  const bad=JSON.parse(g.run(`JSON.stringify((()=>{const bad=[];for(const [L,R] of Object.entries(ROUTE)){R.seq.forEach((id,i)=>{const nd=N[id];if(!nd||nd.L!==L)bad.push(id);else if(i<R.seq.length-1&&nd.next!==R.seq[i+1])bad.push(id+'.next');});
    const last=N[R.seq.at(-1)];if(!(last.c||[]).every(c=>c.go||(c.ok&&c.ok.go)))bad.push(L+' 出口有不移動的選項');
-   for(const [s,rooms] of Object.entries(R.search||{})){if(!N[s].sr)bad.push(s);for(const r of rooms){if(N[r].next!==s)bad.push(r+'→'+N[r].next);if(!N[s].c.some(c=>(c.go||(c.ok&&c.ok.go))===r))bad.push(s+' 沒有去 '+r+' 的選項')}}}
+   if(R.search)bad.push(L+' 還有搜索點 search')}
   for(const h of ['Ah','Bh','Eh','Gh'])if(N[h])bad.push(h);return bad})())`));
  assert.deepEqual(bad,[]);
 });
@@ -72,13 +72,13 @@ test('首次旅館的每一層樓算同一個區域：換樓層警戒不會清�
  g.run("addAlarm(1,null);zSwap('B','E');G.lv='E'");assert.equal(g.run('G.alarm'),5);
  g.run("zSwap('E','V');G.lv='V'");assert.equal(g.run('G.alarm'),0);
 });
-// 街區 PR 3（2026-12-25）：最後兩個搜索點（封鎖線 Q2s、地鐵站 U2s）也改成搜一次就搜完，遊戲裡沒有搜索點了。
-// 搜索點的引擎（翻一件、可以再仔細翻、地上的東西先停下來）還在，所以在測試裡放一個只給測試用的搜索點，檢查的內容不變。
-const TESTSR=`ROUTE.Q={loc:'街區',az:'street',d:1,seq:['Q1','QT1','QT2'],search:{QT1:[]}};delete XPL.Q;N.Q1.next='QT1';N.QT1={L:'Q',n:'測試搜索點',t:'測試',sr:1,next:'QT2',c:[{t:'sd',l:'翻紙箱',ok:{t:'翻到繃帶。',r:{items:{bandage:2}}},id:'QT1.0'},{t:'sd',l:'翻鐵箱',ok:{t:'翻到子彈。',r:{items:{ammo9:2}}},id:'QT1.1'}]};N.QT2={L:'Q',n:'測試終點',t:'測試',c:[{t:'sd',l:'翻抽屜',ok:{t:'翻到布。',r:{items:{cloth:2}}},id:'QT2.0'},{t:'q',l:'走',ok:{t:'走。',go:'V1'},id:'QT2.1'}]};for(const k of ['Q1','QT1','QT2'])RN[k]='Q'`;
+// 街區 PR 3（2026-12-25）：最後兩個搜索點（封鎖線 Q2s、地鐵站 U2s）也改成搜一次就搜完；v0.95.1 搜索點的引擎拆掉了（主人 2026-12-25）。
+// 遊戲裡的單向路線已經沒有「快速翻／繼續仔細翻」，但這條規則還在（HANDOFF T-020），用一條只給測試用的路線（QT2）測。
+const TESTRT=`ROUTE.Q={loc:'街區',az:'street',d:1,seq:['Q1','QT1','QT2']};delete XPL.Q;N.Q1.next='QT1';N.QT1={L:'Q',n:'測試條件卡',t:'測試',cond:'qtok',next:'QT2',c:[{t:'q',l:'看一眼',ok:{t:'看。'},id:'QT1.0'},{t:'sd',l:'翻紙箱',ok:{t:'翻到繃帶。',r:{items:{bandage:2}}},id:'QT1.1'}]};N.QT2={L:'Q',n:'測試終點',t:'測試',c:[{t:'sd',l:'翻抽屜',ok:{t:'翻到布。',r:{items:{cloth:2}}},id:'QT2.0'},{t:'q',l:'走',ok:{t:'走。',go:'V1'},id:'QT2.1'}]};for(const k of ['Q1','QT1','QT2'])RN[k]='Q'`;
 test('翻找有聲音：快速翻 +1、繼續仔細翻 +2，選項上不寫數字（v0.55.0 搜索逐步深入）',async()=>{
  /* v0.64.0：旅館整座改成選擇卡（沒有逐步深入），改挑沒有警戒加成的地點來測同一條規則 */
- /* 街區 PR 3（2026-12-25）：翻找加警戒只在單向路線的地點算，單向路線現在全部改成搜一次就搜完了，改用測試用的路線（QT2 是一般的卡，不是搜索點）測同一條規則 */
- const g=setup();g.run(TESTSR);g.run("G.node='QT2';G.lv='Q';G.alarm=0;G.zal={}");const d=g.run('zDepth()')>=2?1:0;
+ /* 街區 PR 3（2026-12-25）：翻找加警戒只在單向路線的地點算，單向路線現在全部改成搜一次就搜完了，改用測試用的路線（QT2）測同一條規則 */
+ const g=setup();g.run(TESTRT);g.run("G.node='QT2';G.lv='Q';G.alarm=0;G.zal={}");const d=g.run('zDepth()')>=2?1:0;
  assert.ok(!g.run("choices().some(c=>c._searchMode==='careful'&&visible(c))"),'快速翻之前看不到繼續仔細翻');
  const q=JSON.parse(g.run(`JSON.stringify(choices().find(c=>c._searchMode==='quick'))`));assert.doesNotMatch(q.s||'',/警戒/);assert.ok(!q.k,'快速翻不檢定');
  await pick(g,q.l);assert.equal(g.run('G.alarm'),1+d,'quick');
@@ -86,6 +86,12 @@ test('翻找有聲音：快速翻 +1、繼續仔細翻 +2，選項上不寫數�
  assert.ok(g.run(`choices().some(c=>c.l===${JSON.stringify(c.l)}&&visible(c))`),'快速翻完才出現繼續仔細翻');
  await pick(g,c.l);assert.equal(g.run('G.alarm'),1+d+2+d,'careful');
  assert.ok(!g.run("Object.values(N).some(n=>ROUTE[n.L]&&(n.c||[]).some(c=>/警戒/.test(c.s||'')))"),'旅館選項不寫警戒數字');
+});
+test('快速翻完留在原地，才能決定要不要繼續仔細翻；仔細翻完才往下一張（原本由搜索點的走法檢查一起測，v0.95.1 搜索點拆掉後獨立出來）',async()=>{const g=setup();
+ g.run(TESTRT);g.run('G.flags.qtok=1');await g.run("enterNode('QT1')");
+ await pick(g,'翻紙箱');assert.equal(g.run('G.node'),'QT1','快速翻完還在原地');assert.deepEqual(labels(g).sort(),['看一眼','繼續仔細翻紙箱'].sort(),'翻過的那一項換成繼續仔細翻，其他選項還在');
+ const items0=g.run('JSON.stringify(G.players[0].items)');await pick(g,'繼續仔細翻紙箱');
+ assert.equal(g.run('G.node'),'QT2','仔細翻完往前');assert.notEqual(g.run('JSON.stringify(G.players[0].items)'),items0,'仔細翻有拿到東西');
 });
 test('繼續仔細翻拿的是快速翻之外的東西：兩次加起來等於原本的全部',async()=>{const g=setup();
  /* v0.59.0 三樓（A）改成選擇卡、沒有繼續仔細翻（主人 2026-11-24）；v0.64.0 整座旅館都轉換了，改用還沒轉換的地點測（街區 PR 2 後巷也轉換了，換成購物中心 S） */g.run("N.T55S={L:'S',n:'測試',t:'測試',c:[{l:'翻測試櫃',t:'sd',ok:{t:'x',r:{items:{water:1,bandage:2}}}}]};G.node='T55S';G.lv='S';G.players[0].items={}");
@@ -197,15 +203,13 @@ test('地鐵站的腐殖核心：不燒掉過不去，可以退回地面改走�
 });
 
 // v0.43.1 街道段（二）（OUTSIDE_MAP_SPEC 第 3.1、3.4 節）
-test('街道段都沒有搜索點了；搜索點只能挑一件，挑完往前走',async()=>{const g=setup();
- /* 街區 PR 1（2026-12-25，HANDOFF T-020）：前街、十字路口改成情境探索，搜一次就搜完，沒有搜索點，報攤 J2s、熱狗餐車 V1s 是牌庫的卡（檢查在 tests/street-jv.test.cjs）；街區 PR 2：後巷、便利商店也一樣（tests/street-km.test.cjs）；街區 PR 3：封鎖線、地鐵站也一樣（tests/street-qu.test.cjs），走法檢查改用測試用的搜索點 QT1 */
- for(const L of ['J','V','K','M','Q','U'])assert.deepEqual(JSON.parse(g.run(`JSON.stringify(ROUTE.${L}.search||{})`)),{},L);
- assert.deepEqual(JSON.parse(g.run("JSON.stringify(Object.keys(N).filter(k=>N[k].sr))")),[],'遊戲裡沒有搜索點了');
- g.run(TESTSR);assert.equal(g.run("srMax('QT1')"),1);
- await g.run("enterNode('QT1')");assert.ok(labels(g).includes('不再找了，往前走'));const n0=labels(g).length;await pick(g,'翻紙箱');
- assert.equal(g.run('G.node'),'QT1','快速翻完還可以繼續仔細翻');assert.deepEqual(labels(g).sort(),['不再找了，往前走','繼續仔細翻紙箱'].sort(),'其他搜索點收掉');assert.ok(n0>=3);
- const items0=g.run('JSON.stringify(G.players[0].items)');await pick(g,'繼續仔細翻紙箱');
- assert.notEqual(g.run('G.node'),'QT1','翻完往前');assert.notEqual(g.run('JSON.stringify(G.players[0].items)'),items0,'仔細翻有拿到東西');
+test('搜索點（sr）整套拆掉了：沒有節點寫 sr、沒有路線寫 search、引擎的函式都不在、走過的路線不會出現「不再找了」',()=>{const g=setup();
+ /* 街區 PR 1～3（2026-12-25，HANDOFF T-020）把最後 6 個搜索點都改成搜一次就搜完；v0.95.1 拆掉引擎（主人 2026-12-25 選「這次就拆」）。搜索點只能挑一件的走法檢查跟著引擎一起刪掉 */
+ assert.deepEqual(JSON.parse(g.run("JSON.stringify(Object.keys(N).filter(k=>N[k]&&N[k].sr))")),[]);
+ assert.deepEqual(JSON.parse(g.run("JSON.stringify(Object.keys(ROUTE).filter(k=>ROUTE[k].search||ROUTE[k].sn))")),[]);
+ assert.deepEqual(JSON.parse(g.run("JSON.stringify([typeof srMax,typeof srSt,typeof srLeft,typeof srDeep,typeof srMore])")),Array(5).fill('undefined'));
+ const r=JSON.parse(g.run(`JSON.stringify((()=>{const bad=[],err=[];let n=0;for(const rt of [[],Object.keys(ROUTE)])for(const id of Object.keys(N)){G.node=id;G.lv=N[id].L;G.ev=null;G.route=[...rt];try{const cs=choices();n+=cs.some(c=>c._hid);if(cs.some(c=>c.l==='不再找了，往前走'||c.id==='$out'))bad.push(id)}catch(e){err.push(id)}}return {bad,n,err}})())`));
+ assert.deepEqual(r.bad,[]);assert.deepEqual(r.err,[],'每一個節點都查得到選項');assert.ok(r.n>=5,'真的有走到「走過的地點從出口消失」那一段：'+r.n);
 });
 test('街道段的隨機牌：每段有自己的牌；地鐵站抽不到戶外的牌，街區中段照樣抽得到',()=>{const g=setup();
  const ids=L=>JSON.parse(g.run(`JSON.stringify(evCands({L:'${L}'}).map(i=>evById(i).id))`));
@@ -234,13 +238,13 @@ test('連線：每個人都按了「繼續往前」才走',async()=>{const g=set
  await g.run("groundGo(P('p1'))");assert.equal(g.run('G.node'),'J2','只有一個人按');
  await g.run("groundGo(P('p2'))");assert.equal(g.run('G.node'),'J2s');
 });
-// v0.43.3 主人：搜索點翻完、被「時間不多了」直接帶往下一段時，地上的東西也要先停下來
-test('搜索點次數用完要被跳過時，地上還有東西也先停下來',async()=>{const g=setup();
- g.run(TESTSR);/* 街區 PR 3：遊戲裡沒有搜索點了，改用測試用的搜索點 QT1 */
- await g.run("enterNode('QT1')");g.run("G.ground.push({k:'gunoil',q:1});srSt('QT1').n=srMax('QT1')");
+// v0.43.3 主人：卡被自動跳過、直接帶往下一段時，地上的東西也要先停下來（原本用搜索點翻完測；v0.95.1 搜索點拆掉後，改用條件不符合被跳過的卡測同一條規則）
+test('站著的這張卡條件不符合、要被跳過時，地上還有東西也先停下來',async()=>{const g=setup();
+ g.run(TESTRT);g.run('G.flags.qtok=1');
+ await g.run("enterNode('QT1')");assert.equal(g.run('G.node'),'QT1','條件符合時照常停在這張卡');g.run("G.ground.push({k:'gunoil',q:1});delete G.flags.qtok");
  assert.equal(await g.run("enterNode('QT1')"),undefined);
  assert.equal(g.run('G.phase'),'gw');assert.equal(g.run('G.node'),'QT1','還沒走');
- await g.run("groundGo(G.players[0])");assert.notEqual(g.run('G.node'),'QT1','按了繼續才往前');
+ await g.run("groundGo(G.players[0])");assert.equal(g.run('G.node'),'QT2','按了繼續才往前');
 });
 // v0.43.3 主人：檢定失敗不能一直重骰。不是必經的失敗一次就消失；必經的不再檢定
 test('電廠堵門失敗一次就消失；必經的關卡不再檢定',async()=>{const g=setup();

@@ -61,9 +61,6 @@ test('在節點中間插入新選項：做過了、快速翻、搜索點的紀�
  g.run("N.T2B.c=[{id:'T2B.1',l:'先看看門口',t:'q',stay:1,ok:{t:'z'}}].concat(N.T2B.c)");
  await pick('繼續仔細翻測試櫃');
  assert.equal(g.run('G.players[0].items.water||0'),1);assert.equal(g.run('G.players[0].items.bandage||0'),2,'兩次加起來剛好是全部，沒有多拿');
- // 搜索點（單向路線）：選過的記代號
- g.run("G.rs={};G.node='T2B';const st=srSt('T2B');st.u['T2B.0']=1");
- assert.equal(g.run("searchChoices(N.T2B).filter(c=>c._deepOf==null&&!G.rs.T2B.u[chId(c)]).map(c=>c.l).join()"),'先看看門口');
 });
 
 test('讀舊存檔：用位置記的紀錄直接清掉（不轉換），新格式的保留',()=>{const g=setup();
