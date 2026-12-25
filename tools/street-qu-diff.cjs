@@ -33,6 +33,8 @@ const QU_TEXT=[
  ['店裡有人走過來，臉貼在玻璃上','有人被聲音引到店裡來，臉貼在玻璃上'],
  ['看著店裡的影子走來走去，等它們都轉到另一邊，','聽著店裡拖在地上的腳步聲，等它走到另一邊，'],
  ['他趴在方向盤上，你一靠近，他就抬起了頭，','他趴在方向盤上，你一靠近，那個頭就抬了起來，'],
+ ['火從車底往兩邊噴，像好幾支噴燈同時點著。','火從車底往兩邊噴，像噴燈一樣。停車場那一頭有人吹了一聲口哨。'],
+ ['然後是很大的一聲，一股熱氣推在你的背上。','然後是很大的一聲，一股熱氣推在你的背上。停車場那一頭的笑聲停了一下，又繼續。'],
  ['店裡不只那個店員。最裡面的走道站著好幾個客人，手上還拎著購物籃，全都面向同一排貨架。那幾排貨架還是滿的，沒有人敢過去拿。','店裡不只那個店員。最裡面的走道黑漆漆的，好幾雙鞋在地上慢慢地磨，購物籃一下一下碰在一起。藉著門口的光，看得到最靠外面的那排貨架還是滿的。'],
  ['最裡面的兩排貨架還是滿的：罐頭、成藥、電池，整排整排的水，標價牌一張都沒有歪。沒有人來搶過，因為走道中間站著五個客人。\n\n它們手上還拎著購物籃，有的籃子裝滿了，有的只放了一條巧克力。五個都面向同一個方向，肩膀慢慢地左右晃，像在排隊等結帳。','越往裡面越暗，你用手摸著貨架往前走。罐頭、成藥、電池，整排整排的水，全都還在，沒有人來搶過。\n\n走到一半，你的手背碰到一個塑膠籃子。籃子掛在一隻手上，那隻手沒有動。你站著等眼睛適應，才慢慢看出走道中間有五個人影，都面向同一個方向，肩膀左右晃著，像在排隊等結帳。'],
  ['你往便利商店裡多看了一眼：好幾個人影拎著購物籃，站在最裡面的走道上，動也不動，他們旁邊的貨架還是滿的。後巷那邊倒是只有風吹過防火梯的聲音。','你往便利商店裡多聽了一會兒：最裡面的走道有好幾雙鞋在地上慢慢地磨，購物籃一下一下碰在一起，沒有人說話。後巷那邊倒是只有風吹過防火梯的聲音。']
@@ -108,7 +110,7 @@ async function diff({oldHtml,newHtml,base,only}){
   rows.push(compareCase(cs,a,b));records.push(b.record);
  }
  const dif=rows.filter(r=>'第一個差異步驟' in r).map(r=>r.id),same=rows.filter(r=>!('第一個差異步驟' in r)).map(r=>r.id);
- return {evidence:{說明:`tools/street-qu-diff.cjs 產生（街區 PR 3，基準更換待主人核准，只適用 v${QU_NEW}）：每一組在走進封鎖線 Q1 或地鐵站 U1 之前，把換掉的句子換回去、拿掉出口 K5、M5 多的一段線索之後，逐步相同；走進去的那一步亂數相同，遊戲狀態只差情境探索紀錄 xp，敘事只差本文，畫面只多一個聽過廣播才看得到的選項、站務亭改成搜一次就搜完；之後是新內容，不再逐步比對。沒有走進去的組一路到最後都照同樣的規則相同。`,
+ return {evidence:{說明:`tools/street-qu-diff.cjs 產生（街區 PR 3，主人 2026-12-25 核准，只適用 v${QU_NEW}）：每一組在走進封鎖線 Q1 或地鐵站 U1 之前，把換掉的句子換回去、拿掉出口 K5、M5 多的一段線索之後，逐步相同；走進去的那一步亂數相同，遊戲狀態只差情境探索紀錄 xp，敘事只差本文，畫面只多一個聽過廣播才看得到的選項、站務亭改成搜一次就搜完；之後是新內容，不再逐步比對。沒有走進去的組一路到最後都照同樣的規則相同。`,
   種類:'street-qu',適用版本:'v'+nv,舊版本:'v'+ov,新版本:'v'+nv,舊成品SHA256:sha(fs.readFileSync(oldHtml)),新成品SHA256:sha(fs.readFileSync(newHtml)),
   不同的組:dif,相同的組:same,起點就在裡面的組:QU_START,換掉的句子:QU_TEXT,出口多的線索:QU_EXIT,門口多的線索:QU_DOOR,組:rows,沒有解釋的差異:[]},records};
 }
@@ -118,7 +120,7 @@ if(require.main===module){
   assert.ok(args.includes('--old')&&args.includes('--new')&&args.includes('--base'),'必須指定 --old、--new、--base');
   const {evidence,records}=await diff({oldHtml:path.resolve(arg('--old')),newHtml:path.resolve(arg('--new')),base:path.resolve(arg('--base')),only:args.includes('--only')?arg('--only').split(',').map(Number):undefined});
   if(args.includes('--save-new')||args.includes('--out'))assert.equal(records.length,30,'只有完整 30 組證明通過才能寫差異檔或新版基準');
-  if(args.includes('--save-new'))fs.writeFileSync(arg('--save-new'),JSON.stringify({說明:evidence.新版本+'：基準更換待主人核准逐步對照（街區 PR 3：封鎖線、地鐵站改成情境探索，走進去之後不同；另外換掉幾句文字、出口多一段線索），由 tools/street-qu-diff.cjs 建立。',組數:30,紀錄:records},null,1)+'\n');
+  if(args.includes('--save-new'))fs.writeFileSync(arg('--save-new'),JSON.stringify({說明:evidence.新版本+'：主人 2026-12-25 核准逐步對照（街區 PR 3：封鎖線、地鐵站改成情境探索，走進去之後不同；另外換掉幾句文字、出口多一段線索），由 tools/street-qu-diff.cjs 建立。',組數:30,紀錄:records},null,1)+'\n');
   if(args.includes('--out'))fs.writeFileSync(arg('--out'),JSON.stringify(evidence,null,1)+'\n');
   console.log(JSON.stringify({組數:records.length,不同的組:evidence.不同的組,相同的組:evidence.相同的組,各組:Object.fromEntries(evidence.組.filter(r=>'第一個差異步驟' in r).map(r=>[r.id,[r.第一個差異步驟,r.走進去的步驟?[r.走進去的步驟.步,r.走進去的步驟.走法,r.走進去的步驟.去處||r.走進去的步驟.做之前]:'沒有走進去',r.放行.length]]))}));
  })().catch(e=>{console.error(e.stack.slice(0,3000));process.exitCode=1});

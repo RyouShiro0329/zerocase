@@ -128,3 +128,8 @@ test('文字長度照標準：本文 100～165 字、選項結果 40～85 字（
   const S={STR:'力量',AGI:'敏捷',CON:'體質',PER:'感知',INT:'智力',CHA:'統帥'};
   for(const c of nd.c){assert.match(c.s,/^(|需要[^，。→]*|..檢定)$/,c.id);if(c.k&&!OPEN.has(c.id))assert.equal(c.s,S[c.k]+'檢定',c.id);assert.ok(!/karma/.test(c.j),c.id+' 動到善惡值');for(const t of c.r)if(c.id!=='Q4.1')assert.ok(han(t)>=38&&han(t)<=85,`${c.id} 結果 ${han(t)} 字：${t}`)}}}
 });
+
+test('打起來的結果裡，寫「他」的句子逐一列出：只能是還沒揭曉之前，或是活人；揭曉之後一律寫「它」（#184 獨立審查：原本只查一張卡）',()=>{const g=setup();
+ const o=J(g,`Object.keys(N).filter(k=>'QU'.includes(N[k].L)&&!N[k].xpm&&!N[k].ev).flatMap(k=>N[k].c.flatMap(c=>(c.tb||[c.ok,c.ng]).filter(Boolean).flatMap((r,i)=>(r.fight?[[c.id+'#'+i,r.t]]:[]).concat(r.win&&r.win.t?[[c.id+'#'+i+' 打贏',r.win.t]]:[]))))`);
+ assert.ok(o.length>=15,'有查到會打起來的結果：'+o.length);assert.deepEqual(o.filter(([,t])=>/[他她]/.test(t.replace(/其他/g,''))).map(([id])=>id).sort(),['Q2.1#1','Q4.0#1','QD4.1#1','U2.1#1']);
+});

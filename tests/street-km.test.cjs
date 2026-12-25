@@ -124,6 +124,10 @@ test('文字長度照標準：本文 100～165 字、選項結果 40～85 字（
  assert.doesNotMatch(J(g,"N.K1.c.map(c=>JSON.stringify(c)).join('')").replace(/牠倒在垃圾子車旁邊|蹲在牠旁邊/g,''),/牠/);
 });
 
+test('打起來的結果裡，寫「他」的句子逐一列出：只能是還沒揭曉之前，或是活人；揭曉之後一律寫「它」（#184 獨立審查：原本只查一張卡）',()=>{const g=setup();
+ const o=J(g,`Object.keys(N).filter(k=>'KM'.includes(N[k].L)&&!N[k].xpm&&!N[k].ev).flatMap(k=>N[k].c.flatMap(c=>(c.tb||[c.ok,c.ng]).filter(Boolean).flatMap((r,i)=>(r.fight?[[c.id+'#'+i,r.t]]:[]).concat(r.win&&r.win.t?[[c.id+'#'+i+' 打贏',r.win.t]]:[]))))`);
+ assert.ok(o.length>=15,'有查到會打起來的結果：'+o.length);assert.deepEqual(o.filter(([,t])=>/[他她]/.test(t.replace(/其他/g,''))).map(([id])=>id).sort(),['K2.1#1','M4.1#1','M4.2#1','MD1.1#1']/* M4 是三個活人 */);
+});
 test('從旅館停車場車道出去的那段話跟著電走：停電時不再寫紅綠燈在換顏色，有電照舊（#183 獨立審查找到的，主人 2026-12-25 核准）',()=>{const g=setup();
  g.run('delete G.flags.blackout');const lit=g.run('END.END_ramp.t');assert.ok(lit.endsWith('那裡什麼人都沒有，只有紅綠燈還在換顏色。'));assert.match(g.run('N.J1.t'),/紅綠燈還在運作/);
  g.run('G.flags.blackout=1');const dark=g.run('END.END_ramp.t');assert.ok(dark.endsWith('那裡什麼人都沒有，路燈和招牌全都沒亮。'));assert.match(g.run('N.J1.t'),/紅綠燈全黑了/);assert.doesNotMatch(dark,/紅綠燈/);

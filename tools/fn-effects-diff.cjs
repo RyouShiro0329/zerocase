@@ -54,7 +54,7 @@ const HK={'hospital-1f':{tool:'./hospital-1f-diff.cjs',ch:['OE13.onEnter','OE13.
  'hospital-b1':{tool:'./hospital-b1-diff.cjs',ch:['O3.tx','OB2.tx','OB6.tx','OBa.tx'],add:['O3.onEnter','OB1.tx','OB4.tx','OB5.tx','OBa.onEnter','OBl.tx','OBy.tx'],del:['OB7.tx'],txOnly:true,ver:'v0.92.0',old:'v0.91.0',pr:'醫院 PR 5',day:'2026-12-25'},
  'street-jv':{tool:'./street-jv-diff.cjs',ch:[],add:['V3.tx'],ver:'v0.93.0',old:'v0.92.1',pr:'街區 PR 1',day:'2026-12-25'},
  'street-km':{tool:'./street-km-diff.cjs',ch:['V3.tx'],add:['J5.tx','K1.tx','M1.tx'],ver:'v0.94.0',old:'v0.93.0',pr:'街區 PR 2',day:'2026-12-25'},
- 'street-qu':{tool:'./street-qu-diff.cjs',ch:['J5.tx','M1.tx','Q1.tx'],add:['K5.tx','M5.tx','U1.tx','U2.tx','U4.tx','U5.tx'],txOnly:true,ver:'v0.95.0',old:'v0.94.0',pr:'街區 PR 3',day:'（待核准）'}}[kind];
+ 'street-qu':{tool:'./street-qu-diff.cjs',ch:['J5.tx','M1.tx','Q1.tx'],add:['K5.tx','M5.tx','U1.tx','U2.tx','U4.tx','U5.tx'],txOnly:true,ver:'v0.95.0',old:'v0.94.0',pr:'街區 PR 3',day:'2026-12-25'}}[kind];
 const H1=HK?require(HK.tool):null,H1_CHANGED=HK?HK.ch:[],H1_ADDED=HK?HK.add:[],H1_REMOVED=HK&&HK.del||[],H4_TX=kind==='hospital-4f'?H1.H4_TX:kind==='street-km'?H1.KM_TX:null;/* hospital-4f：允許不同的函式只准換這幾句 */
 // 把一筆紀錄裡的句子照表換掉（紀錄是 JSON 字串，句子裡沒有需要跳脫的字）
 const swapTx=(key,s)=>(H4_TX[key]||[]).reduce((t,[a,b])=>t.split(a).join(b),s);
