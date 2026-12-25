@@ -63,6 +63,9 @@ test('兩個版本的文字不會混在一起：A.C.R.U. 期燈全亮、有人�
  for(const f of [acru,back])assert.deepEqual(hits(f,DARK),[],f);for(const f of [pre,day1,pre.replace('}',',v_OBa:1}'),'{obpre:1,obacru:0,blackout:1,hgen:1}'])assert.deepEqual(hits(f,SOLDIER),[],f);
  assert.ok(hits(pre,DARK).length>=5,'同一個規則在停電後抓得到：'+hits(pre,DARK).length);assert.ok(hits(acru,SOLDIER).length>=20,'同一個規則在 A.C.R.U. 期抓得到：'+hits(acru,SOLDIER).length);
  assert.ok(texts(g,acru).length>=26&&texts(g,pre).length>=26,'要掃到全部的卡');
+ // 獨立審查（2026-12-25）抓到的矛盾：停電當晚才留下的東西，停電前看不到；過場不能和後面抽到的牌打架
+ const SICK=/嘔吐物/g;assert.deepEqual(hits(day1,SICK),[],'赫克特是停電當晚才吐的');assert.ok(hits(pre,SICK).length>=1);
+ const seg=(f,k)=>{g.run('G.flags='+f);return g.run(`XPL.OB.segIn({},'${k}')`)};assert.doesNotMatch(seg(back,'@s'),/沒有了|很安靜/,'後面還抽得到接電纜的牌（OBD15）');assert.doesNotMatch(seg(pre,'@u'),/濕/,'走窄道、鋪棧板過去的鞋子沒有濕');
  // 停電前（第 1 天）：機房、進氣井、太平間都還有電
  g.run('G.flags='+day1);assert.match(g.run('N.OB2.t'),/自動待機/);assert.match(g.run("N.OBz.c.find(c=>c.id==='OBz.2').ok.t"),/本來就開著一半/);assert.equal(g.run("N.OBz.c.find(c=>c.id==='OBz.2').d"),10);
  g.run('G.flags='+pre);assert.match(g.run("N.OBz.c.find(c=>c.id==='OBz.2').ok.t"),/關得很死/);assert.equal(g.run("N.OBz.c.find(c=>c.id==='OBz.2').d"),13);
@@ -106,17 +109,29 @@ test('發電機：停電後才有這張卡；先修排風機就沒有廢氣，�
 test('兩個出口：從樓梯下來的在救護車後門出去；從後門進來的走到防火門，折回去離開；A.C.R.U. 期可以上四樓；離開都記撤出、都有代價或條件',async()=>{const g=setup();
  const see=(id,fl)=>{g.run(`G.flags=${fl};G.lv='OB';G.node='${id}';G.route=['O','OB'];G.players[0].items={};if(N.${id}.onEnter)N.${id}.onEnter()`);return labels(g)};
  assert.deepEqual(see('OB7',WAYS[0].fl),['拉手動鏈條','撞開邊門','發動救護車，撞開鐵捲門']);assert.deepEqual(see('OB7','{obpre:1,obacru:0,blackout:1,hgen:1,obdoorkey:1}'),['按按鈕把鐵捲門打開','拉手動鏈條','用赫克特的鑰匙開邊門','發動救護車，撞開鐵捲門']);
- assert.deepEqual(see('OB7',WAYS[2].fl),['趁他們推輪床上車，從鐵捲門底下溜出去','躲在走廊，等他們裝完這一車','丟東西到廂型車另一邊']);
+ assert.deepEqual(see('OB7',WAYS[2].fl),['趁他們推輪床上車，從鐵捲門底下溜出去','躲在走廊，等他們裝完這一車','丟東西到廂型車另一邊','折回樓梯間，上四樓']);
  assert.deepEqual(see('OBz',WAYS[1].fl),['照原路走回卸貨區','從機房的進氣井爬上去','一口氣跑回卸貨區']);assert.deepEqual(see('OBz',WAYS[3].fl.replace('}',',obdoorkey:1}')),['從樓梯上四樓','照原路走回卸貨區','走回去，用赫克特的鑰匙開邊門','推一張空輪床，低著頭走出去']);
- const rs=J(g,"['OB7','OBz'].flatMap(id=>N[id].c.flatMap(c=>(c.tb||[c.ok,c.ng].filter(Boolean)).map(r=>[c.id,[].concat((r.r||{}).flag||[]),r.go||c.go])))");assert.ok(rs.length>=18);
- for(const [id,f,go] of rs){if(id==='OBz.0'){assert.equal(go,'O2');assert.ok(!f.includes('hspout'),'上四樓還沒離開醫院')}else{assert.ok(f.includes('hspout'),id+' 沒記撤出');assert.equal(go,'Z0',id)}}
+ const rs=J(g,"['OB7','OBz'].flatMap(id=>N[id].c.flatMap(c=>(c.tb||[c.ok,c.ng].filter(Boolean)).map(r=>[c.id,[].concat((r.r||{}).flag||[]),r.go||c.go])))");assert.ok(rs.length>=19);
+ for(const [id,f,go] of rs){if(id==='OBz.0'||id==='OB7.10'){assert.equal(go,'O2');assert.ok(!f.includes('hspout'),'上四樓還沒離開醫院')}else{assert.ok(f.includes('hspout'),id+' 沒記撤出');assert.equal(go,'Z0',id)}}
  // 原路走回去：兩個版本都剛好一個平安、一個遇到人
  for(const w of [WAYS[1],WAYS[3]]){g.run('G.flags='+w.fl);const t=J(g,"N.OBz.c.find(c=>c.id==='OBz.1').tb.filter(r=>(!r.need||flagOk(r.need))&&(!r.hide||!flagOk(r.hide))).map(r=>[r.g,!!r.fight,(r.fight||{names:['']}).names[0]])");assert.deepEqual(t.map(x=>x.slice(0,2)),[['mid',false],['bad',true]],w.n);assert.equal(t[1][2]==='A.C.R.U. 隊員',w===WAYS[3])}
  // 從樓梯上四樓
  const h=setup();h.run(`G.flags=${WAYS[3].fl};G.route=['O','OB'];G.lv='OB';G.node='OBz'`);await pick(h,'從樓梯上四樓');assert.equal(h.run('G.node'),'O2');assert.equal(h.run('G.flags.ofempty'),1);
- const k=setup();k.run("G.flags={hfront:1,blackout:1,shadow:1,acru:1};G.route=['O'];G.lv='O';G.node='OE13'");await k.run("enterNode('O3')");await pick(k,'不進去，從樓梯上四樓');assert.equal(k.run('G.node'),'O2');
+ const k=setup();k.run(`G.flags=${WAYS[2].fl};G.route=['O','OB'];G.lv='OB';G.node='OB7'`);await pick(k,'折回樓梯間，上四樓');assert.equal(k.run('G.node'),'O2');assert.equal(k.run('G.flags.ofempty'),1);
  // 從四樓下來的已經去過四樓，防火門開著也不會再出現
- const m=setup();m.run("G.flags={hfront:1,blackout:1,shadow:1,acru:1};G.route=['O','OS','OT','OF'];G.lv='OF';G.node='OF9'");await m.run("enterNode('O3')");assert.ok(!labels(m).includes('不進去，從樓梯上四樓'));
+ const m=setup();m.run("G.flags={hfront:1,blackout:1,shadow:1,acru:1};G.route=['O','OS','OT','OF'];G.lv='OF';G.node='OF9'");await m.run("enterNode('O3')");m.run("G.node='OB7'");assert.ok(!labels(m).includes('折回樓梯間，上四樓'));m.run("G.node='OBz'");assert.ok(!labels(m).includes('從樓梯上四樓'));
+});
+
+/* 獨立審查（2026-12-25）抓到：入口原本有「不進去，從樓梯上四樓」，選了就不進地下室，後面的四樓撤出、救護車道卻都當作走過。改成走到兩頭才上得去 */
+test('A.C.R.U. 期上四樓的路只在走完整層的兩頭：沒走過地下室不能抄近路，後面的文字和路才對得上',async()=>{const g=setup();
+ assert.deepEqual(J(g,"Object.keys(N).filter(k=>N[k].L==='OB').flatMap(k=>N[k].c.filter(c=>(c.go||(c.ok||{}).go)==='O2').map(c=>c.id))").sort(),['OB7.10','OBz.0'],'上四樓的選項');
+ g.run("G.flags={hfront:1,blackout:1,shadow:1,acru:1};G.route=['O','OS','OT'];G.lv='OT';G.node='OTS';G.sd=5");await g.run("enterNode('O3')");assert.deepEqual(labels(g),['聽走廊深處的聲音','往前走','看門底下那個門擋']);
+ const seen=['O3'];for(let k=0;k<30&&g.run('G.node')!=='OB7';k++){if(g.run('G.phase')==='fight'){g.run("G.fight=null;G.phase='node'");await g.run("enterNode(G.after||N[G.node].next||'OBN')");seen.push(g.run('G.node'));continue}
+  g.run('G.players[0].items={}');await pick(g,labels(g).at(-1));if(g.run('G.phase')!=='fight')seen.push(g.run('G.node'))}
+ assert.equal(g.run('G.node'),'OB7',seen.join('→'));assert.ok(seen.length>=15,'走了 '+seen.length+' 張：'+seen.join('→'));
+ await pick(g,'折回樓梯間，上四樓');assert.deepEqual(J(g,'G.route'),['O','OS','OT','OB','OF']);
+ g.run("G.node='OF9'");assert.deepEqual(labels(g),['撤出醫院'],'地下室走過了');await pick(g,'撤出醫院');assert.equal(g.run('G.node'),'OFx');assert.match(g.run('N.OFx.tx()'),/走回地下室/);
+ await g.run("enterNode('Orv')");assert.ok(!labels(g).includes('繞到後面，從救護車後門進地下室'));assert.match(g.run('N.Orv.t'),/已經走過一趟了/);
 });
 
 test('救護車道回訪：先穿過後面的停車場（OBy），退回去不算進過地下室；進去過的，救護車道不再有這條路，本文會寫；A.C.R.U. 期從正門旁邊也走這條',async()=>{

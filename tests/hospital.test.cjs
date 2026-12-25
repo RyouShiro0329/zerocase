@@ -69,9 +69,9 @@ test('一般路線：每一層至少 15 次選擇（移動、繼續仔細翻不�
 test('回不了頭：進了地下室，防火門從這一側打不開；四樓下得了地下室，地下室上不了四樓',async()=>{const g=setup();g.run("G.route=['O','OF'];G.flags.hfront=1");
  await g.run("enterNode('O3')");assert.equal(g.run("N.O3.L"),'OB');
  const exits=JSON.parse(g.run("JSON.stringify(N.OB7.c.map(c=>[c.l,c.go||(c.ok&&c.ok.go),c.need||'']))"));
- for(const [l,go] of exits)assert.equal(go,'Z0',l);assert.ok(exits.length>=7);
- /* 醫院 PR 5（2026-12-25）：上四樓的路移到兩頭的樓梯間（O3.3、OBz.0），只有 A.C.R.U. 期防火門被門擋卡住才有 */
- for(const [id,l] of [['O3','不進去，從樓梯上四樓'],['OBz','從樓梯上四樓']]){g.run(`G.node='${id}';G.lv='OB';G.route=['O','OB'];G.flags.obpre=1;G.flags.obacru=0`);assert.ok(!labels(g).includes(l),id+' 平常沒有上樓的路');
+ for(const [l,go,need] of exits)if(l==='折回樓梯間，上四樓'){assert.equal(go,'O2');assert.equal(need,'obacru')}else assert.equal(go,'Z0',l);assert.ok(exits.length>=8);
+ /* 醫院 PR 5（2026-12-25）：上四樓的路在走完整層的兩頭（OB7.10、OBz.0），只有 A.C.R.U. 期防火門被門擋卡住才有 */
+ for(const [id,l] of [['OB7','折回樓梯間，上四樓'],['OBz','從樓梯上四樓']]){g.run(`G.node='${id}';G.lv='OB';G.route=['O','OB'];G.flags.obpre=1;G.flags.obacru=0`);assert.ok(!labels(g).includes(l),id+' 平常沒有上樓的路');
   g.run('G.flags.obpre=0;G.flags.obacru=1');assert.ok(labels(g).includes(l),id+' A.C.R.U. 期上得去')}
  g.run("G.node='OF9';G.lv='OF';G.route=['O','OF','OB']");assert.deepEqual(labels(g),['撤出醫院'],'去過地下室就不再出現（醫院 PR 4：四樓的樓梯間改成撤出點 OFx）');
  g.run("G.node='OE13';G.lv='O';G.route=['O'];G.flags.hpw=0;G.flags.hst1=1;G.flags.hsa1o=1");assert.deepEqual(labels(g),['上二樓','下地下室','撤出醫院'],'沒電：沒有電梯（醫院 PR 1：撤出改成撤出點 OEx，主人 Q2 選 A；PR 2：往上先到二樓）');
@@ -139,7 +139,7 @@ test('A.C.R.U. 期：急診正門進不去，從救護車後門進地下室，�
  await g.run("enterNode('O0')");assert.deepEqual(labels(g),['繞到後面，從救護車後門進地下室','走到隔壁的警察局','回街區']);
  await pick(g,'繞到後面，從救護車後門進地下室');await pick(g,'一台車一台車慢慢摸過去');assert.equal(g.run('G.node'),'OBa');
  /* 醫院 PR 5（2026-12-25）：A.C.R.U. 期的地下室也是完整一層；從後門進來的走到樓梯間那一頭 */
- g.run('G.sd=7');const ob=await walkOB(g,OB_ACRU);assert.equal(g.run('G.node'),'OBz');assert.ok(ob.n>=14,'A.C.R.U. 期的地下室只有 '+ob.n+' 次：'+ob.seen.join('→'));
+ g.run('G.sd=7');const ob=await walkOB(g,OB_ACRU);assert.equal(g.run('G.node'),'OBz');assert.ok(ob.n>=15,'A.C.R.U. 期的地下室只有 '+ob.n+' 次：'+ob.seen.join('→'));
  for(const id of ['OBa','OBc','OB6','OB5','OBl','OB4','OBe','OB1'])assert.ok(ob.seen.includes(id),'固定的卡 '+id+'：'+ob.seen.join('→'));
  await pick(g,'從樓梯上四樓');assert.equal(g.run('G.node'),'O2');assert.equal(g.run('G.flags.ofempty'),1);
  g.run('G.sd=7');const of=await walkOF(g,OF_GONE);assert.ok(of.n>=15,'搬空的四樓只有 '+of.n+' 次：'+of.seen.join('→'));/* 醫院 PR 4（2026-12-25）：搬空的四樓也是完整一層 */

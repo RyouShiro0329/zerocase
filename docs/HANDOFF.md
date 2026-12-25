@@ -5,7 +5,7 @@
 ## 1. 目前版本
 - 版本：v0.92.0
 - Build：213
-- index.html SHA-256：`4969be7c1e92567dd5a3a748fd1a907f6e68b0294aa6ed9f57f73c7b6dd76fcc`
+- index.html SHA-256：`967dbb37405a31f577569427d8963775ea346cb12da33ae2919570e62cbb4795`
 - main commit：`a6ee96f`（PR #180 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
 
 ## 2. 進行中的 PR
