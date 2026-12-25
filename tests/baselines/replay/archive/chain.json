@@ -870,9 +870,9 @@
    "差異": "archive/v0.91.0-hospital-4f-diff.json",
    "差異完整版": {
     "名稱": "完整版/v0.91.0-hospital-4f-diff.json",
-    "commit": "939f4c7fd92330f2b946cad45b9b338424ce20ea",
+    "commit": "f148f8f39445c9106da2495af22faefa9a753f25",
     "路徑": "tests/baselines/replay/archive/v0.91.0-hospital-4f-diff.json",
-    "sha256": "5078f70e22281b0b26bef8e4176818551b1e79415ede63a6479c83e91f84fe80"
+    "sha256": "dfe680ce19dc0a34614a581aff76ab2e264845dafe314dc8f4516b1cc88c561a"
    },
    "新基準": "replay.json",
    "舊成品": {
@@ -883,9 +883,9 @@
    },
    "新成品": {
     "名稱": "v0.91.0/index.html",
-    "commit": "939f4c7fd92330f2b946cad45b9b338424ce20ea",
+    "commit": "f148f8f39445c9106da2495af22faefa9a753f25",
     "路徑": "index.html",
-    "sha256": "2f49e253c1d79d074a405ecbfc1391fdfc3296ccfe1a080ab2d2eb80247a8531"
+    "sha256": "468220ad70696e454ce4212597e87905db0e395f8bc62495956a33ccde38d0fa"
    },
    "函式效果舊基準": {
     "名稱": "v0.90.0/fn-effects.json",
@@ -896,9 +896,9 @@
    "函式效果差異": "archive/v0.91.0-hospital-4f-fn-diff.json",
    "函式效果差異完整版": {
     "名稱": "完整版/v0.91.0-hospital-4f-fn-diff.json",
-    "commit": "939f4c7fd92330f2b946cad45b9b338424ce20ea",
+    "commit": "f148f8f39445c9106da2495af22faefa9a753f25",
     "路徑": "tests/baselines/replay/archive/v0.91.0-hospital-4f-fn-diff.json",
-    "sha256": "63c40549cde411801967d3b97d87ab686a95fe33fb55e79c9309bdb6e3f613b0"
+    "sha256": "35e9fcb93adfb3200f99624bfd584cb0bc05edc3f6819e1ca7cfb439c439f838"
    },
    "函式效果新基準": "fn-effects.json"
   }
