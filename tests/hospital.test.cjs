@@ -26,9 +26,13 @@ async function walkOT(g){let n=0;const seen=[];for(let k=0;k<60&&g.run('G.node')
  assert.equal(g.run('G.node'),'OTS','走得到三樓的西側樓梯間：'+seen.join('→'));return {n,seen}}
 async function walkOS(g){let n=0;const seen=[];for(let k=0;k<60&&g.run('G.node')!=='OSS';k++){const id=g.run('G.node');seen.push(id);g.run('G.players[0].items={}');n+=await pick(g,OS_PICK[id]||labels(g)[0])}
  assert.equal(g.run('G.node'),'OSS','走得到二樓的主樓梯間：'+seen.join('→'));return {n,seen}}
-const FOURTH=[['O2'],'先從門上的玻璃看一陣子',['OF1'],'翻椅子底下的背包','聽走廊上的動靜','往病房走',['OF2'],'401：白板寫著「觀察第 9 日」','拿床頭櫃上的藥袋',
- ['OF2'],'403：白板是空白的','翻床頭櫃的抽屜','回走廊',['OF3'],'問他這裡發生了什麼事','解開他的約束帶',['OF4'],'翻病歷','輸入管制藥品櫃的密碼','往前走',['OF4b'],'回護理站把呼叫系統關掉',
- ['OF5'],'翻架子最上層','往前走',['OF6'],'從旁邊的病房繞過去',['OF7'],'按那顆沒有數字的按鈕',['OF8'],'躲進旁邊的病房，等她走開',['OF9']];
+/* 醫院 PR 4（2026-12-25）：四樓改成情境探索，走法同三樓；搬空的四樓（第 8 天起）用同一張表 */
+const OF_PICK={O2:'先從門上的玻璃看一陣子',OF1:'翻椅子底下的背包',OF2:'401：白板寫著「觀察第 9 日」',OF2a:'拿床頭櫃上的藥袋',OF3:'問他這裡發生了什麼事',OF3b:'解開他的約束帶',OF4:'翻病歷',OFk:'輸入管制藥品櫃的密碼',OF4b:'回護理站把呼叫系統關掉',
+ OF5:'翻架子最上層',OFw:'躲進最近的病房，關上門',OF6:'從旁邊的病房繞過去',OF7:'按那顆沒有數字的按鈕',OF8:'躲進旁邊的病房，等她走開',
+ OFD13:'退到牆邊，等它爬過去'/* 第一個選項是開打（測試裡的戰鬥是假的，不會結束），改挑不開打的 */};
+const OF_GONE={...OF_PICK,OFs:'翻床墊底下',OFt:'看床欄上刻的字',OF4:'翻那些被拉開的抽屜',OFm:'問她這裡發生了什麼事',OFv:'躲進病床底下，不出聲',OFc:'看箱蓋上的標籤'};
+async function walkOF(g,want=OF_PICK){let n=0;const seen=[];for(let k=0;k<60&&g.run('G.node')!=='OF9';k++){const id=g.run('G.node');seen.push(id);g.run('G.players[0].items={}');n+=await pick(g,want[id]||labels(g)[0])}
+ assert.equal(g.run('G.node'),'OF9','走得到四樓的樓梯間：'+seen.join('→'));return {n,seen}}
 const BASE=[['O3'],'推推看那扇門','聽走廊深處的聲音','往前走',['OBk'],'貼著另一邊的牆走過去',['OB1'],'看牆上的消防平面圖','翻工務的推車','往機房走',
  ['OB2'],'找備用發電機的備品','看發電機的運轉紀錄','重設緊急停止，把發電機開起來','往前走',['OB3'],'從管線架旁邊的窄道擠過去',['OB4'],'翻架子上的器械包','看高壓滅菌鍋裡面','往前走',['OB4b'],'繞路經過洗衣房',
  ['OB5'],'看軟木板上的紙條','摸赫克特的外套口袋','往前走',['OB6'],'看冷藏櫃門上的名牌','翻遺物袋','往前走',['OB7']];
@@ -48,7 +52,8 @@ test('一般路線：每一層至少 15 次選擇（移動、繼續仔細翻不�
  for(const id of ['OS0','OS1','OS2','OS3','OSi','OS8','OS4','OS5','OS6','OS7'])assert.ok(os.seen.includes(id),'二樓固定的卡 '+id+'：'+os.seen.join('→'));
  await pick(g,'上三樓');g.run('G.flags.hst3=1;G.flags.hsa3o=1');const ot=await walkOT(g),t3=ot.n;assert.ok(t3>=15,'三樓只有 '+t3+' 次：'+ot.seen.join('→'));
  for(const id of ['OT0','OT1','OT2','OT3','OT4','OTi','OT5','OT7','OT6'])assert.ok(ot.seen.includes(id),'三樓固定的卡 '+id+'：'+ot.seen.join('→'));
- await pick(g,'上四樓');const b=await walk(g,FOURTH);assert.ok(b>=15,'四樓只有 '+b+' 次');
+ await pick(g,'上四樓');const of=await walkOF(g),b=of.n;assert.ok(b>=15,'四樓只有 '+b+' 次：'+of.seen.join('→'));
+ for(const id of ['O2','OF1','OF2','OF2a','OF3','OF3b','OF4','OFk','OF4b','OF5','OF6','OF7','OF8'])assert.ok(of.seen.includes(id),'四樓固定的卡 '+id+'：'+of.seen.join('→'));
  await pick(g,'下地下室');const c=await walk(g,BASE);assert.ok(c>=15,'地下室只有 '+c+' 次');
  assert.equal(g.run('G.flags.gotfuse'),1);assert.equal(g.run('G.flags.arcfile'),1);assert.equal(g.run('G.flags.erlog'),1);
  await pick(g,'用赫克特的鑰匙開邊門');assert.equal(g.run('G.node'),'Z0');assert.equal(g.run('G.flags.hspout'),1);
@@ -62,7 +67,7 @@ test('回不了頭：進了地下室，防火門從這一側打不開；四樓�
  const exits=JSON.parse(g.run("JSON.stringify(N.OB7.c.map(c=>[c.l,c.go||(c.ok&&c.ok.go),c.need||'']))"));
  for(const [l,go,need] of exits)assert.ok(go==='Z0'||(go==='O2'&&need==='acru'),l+' → '+go);
  g.run("G.node='OB7';G.lv='OB'");assert.ok(!labels(g).includes('從樓梯上四樓'),'平常沒有上樓的路');
- g.run("G.node='OF9';G.lv='OF';G.route=['O','OF','OB']");assert.deepEqual(labels(g),['從另一頭的逃生梯下樓，回街區'],'去過地下室就不再出現');
+ g.run("G.node='OF9';G.lv='OF';G.route=['O','OF','OB']");assert.deepEqual(labels(g),['撤出醫院'],'去過地下室就不再出現（醫院 PR 4：四樓的樓梯間改成撤出點 OFx）');
  g.run("G.node='OE13';G.lv='O';G.route=['O'];G.flags.hpw=0;G.flags.hst1=1;G.flags.hsa1o=1");assert.deepEqual(labels(g),['上二樓','下地下室','撤出醫院'],'沒電：沒有電梯（醫院 PR 1：撤出改成撤出點 OEx，主人 Q2 選 A；PR 2：往上先到二樓）');
 });
 test('第一層的選擇留到後面：急診吵了兩次以上，被吵醒的病人起來；地下室一開發電機，它們往有光的地方走',async()=>{const g=setup();
@@ -93,10 +98,12 @@ test('地下室的廢氣：發電機開著、排風機沒修，每 30 分鐘抵�
 test('伸手可及：床尾的東西安全，床頭櫃要檢定，失敗被抓住（力量掙脫）',()=>{const g=setup();
  const c=JSON.parse(g.run("JSON.stringify(N.OF2a.c.map(c=>({l:c.l,k:c.k||'',q:!!(c.ng&&c.ng.hz&&c.ng.hz.st==='STR'&&!c.ng.qte)})))"));
  assert.deepEqual(c[0],{l:'拿床尾的病歷夾',k:'',q:false});assert.ok(c.slice(1).every(x=>x.k==='AGI'&&x.q),'床頭櫃：敏捷檢定、失敗被抓住要用力量掙脫');
- assert.equal(g.run("srMax('OF2')"),2,'病房挑兩間');
+ /* 醫院 PR 4（2026-12-25）：病房走廊改成抉擇卡，三間挑一間（或一間都不進去） */
+ assert.deepEqual(JSON.parse(g.run("JSON.stringify(N.OF2.c.map(c=>c.go||null))")),['OF2a','OF2b','OF2c',null]);assert.equal(g.run('N.OF2.sr'),undefined);
 });
-test('B-124：解開他，之後在地下室遇到他；不解開不扣善惡值，但他大喊；問話不會用掉這張卡',async()=>{const g=setup();
- g.run("G.flags.ofpre=1");await g.run("enterNode('OF3')");await pick(g,'問他這裡發生了什麼事');assert.equal(g.run('G.node'),'OF3');
+test('B-124：解開他，之後在地下室遇到他；不解開不扣善惡值，但他大喊；問話之後還能決定要不要解開他',async()=>{const g=setup();
+ g.run("G.flags.ofpre=1");await g.run("enterNode('OF3')");await pick(g,'問他這裡發生了什麼事');assert.equal(g.run('G.node'),'OF3b','醫院 PR 4：問完換到床邊那張卡，三個決定都還在');
+ assert.deepEqual(JSON.parse(g.run("JSON.stringify([1,2,3].map(i=>JSON.stringify(N.OF3.c[i].ok)===JSON.stringify(N.OF3b.c[i-1].ok)&&N.OF3.c[i].l===N.OF3b.c[i-1].l))")),[true,true,true],'先問和直接做，結果一樣');
  await pick(g,'解開他的約束帶');assert.equal(g.run('G.flags.b124free'),1);assert.equal(g.run('G.flags.ofkey'),1);assert.equal(g.run("rtSkip('OBk')"),false);
  const g2=setup();g2.run("G.flags.ofpre=1;G.lv='OF';G.zal={}");await g2.run("enterNode('OF3')");const k0=g2.run('G.players[0].karma||0');
  g2.run("globalThis.A0=0;const a=addAlarm;addAlarm=(n,p)=>{A0+=n;a(n,p)}");
@@ -125,7 +132,10 @@ test('A.C.R.U. 期：急診正門進不去，從救護車後門進地下室，�
  await pick(g,'繞到後面，從救護車後門進地下室');assert.equal(g.run('G.node'),'OBa');
  g.run("G.node='OB7';G.lv='OB'");g.run("N.OB7.onEnter()");assert.ok(labels(g).includes('從樓梯上四樓'));
  await pick(g,'從樓梯上四樓');assert.equal(g.run('G.node'),'O2');assert.equal(g.run('G.flags.ofempty'),1);
- await pick(g,'推開玻璃門進去');assert.equal(g.run('G.node'),'OF1');await pick(g,'往病房走');assert.equal(g.run('G.node'),'OFs','搬空的病房');
+ g.run('G.sd=7');const of=await walkOF(g,OF_GONE);assert.ok(of.n>=15,'搬空的四樓只有 '+of.n+' 次：'+of.seen.join('→'));/* 醫院 PR 4（2026-12-25）：搬空的四樓也是完整一層 */
+ for(const id of ['O2','OF1','OFs','OFt','OF4','OF5','OFm','OF7','OFc'])assert.ok(of.seen.includes(id),'搬空的四樓固定的卡 '+id+'：'+of.seen.join('→'));
+ for(const id of ['OF2','OF3','OFk','OF4b','OF6','OF8'])assert.ok(!of.seen.includes(id),'搬空後不該出現 '+id);
+ assert.deepEqual(labels(g),['撤出醫院'],'從地下室上來的，不能再下地下室');
 });
 test('舊存檔停在四樓或地下室：換成新的那一層',()=>{const g=setup();
  g.run("globalThis.o={node:'O3',lv:'O',flags:{},players:G.players,clock:300};o=migrateG(o)");assert.equal(g.run('o.lv'),'OB');
