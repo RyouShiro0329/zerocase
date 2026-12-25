@@ -914,7 +914,7 @@
    }
   },
   {
-   "原因": "v0.92.0 醫院 PR 5：地下室改成情境探索（停電前後、A.C.R.U. 期兩個版本，從樓梯下來、從救護車後門進來兩個方向）＋救護車道回訪多一張停車場 OBy（HANDOFF T-003；主人 2026-12-25 核准換內容快照、重播與函式效果基準；做法見 docs/BASELINES.md 第十九節）。v0.91.0 對 v0.92.0 各跑一次 30 組重播（tools/hospital-b1-diff.cjs，只適用這一版、舊的一邊綁 v0.91.0 成品的 SHA-256）：13 組逐步相同；17 組在第一個不同的步驟之前逐步相同，從那一步起到走進地下室之前，舊紀錄只把地圖紀錄裡從救護車道看到、還沒去過的出口 OBa 換成 OBy，換完逐步雜湊完全等於新紀錄：其中 3 組（第 6、15、27 組）一路相同到最後；14 組走進地下室，走進去的那一步 11 組是從樓梯口（只差情境探索紀錄 xp 和旗標 obpre、obacru），3 組（第 12、13、19 組）是在救護車道選「繞到後面，從救護車後門進地下室」（換掉結果文字一句、去處 OBa→OBy、拿掉舊旗標 hback 之後逐步雜湊完全等於新紀錄），之後因為地下室是新內容才不同。函式效果（tools/fn-effects-diff.cjs --kind hospital-b1）：156 個舊函式只有 O3.tx、OB2.tx、OB6.tx、OBa.tx 不同，而且只差在回傳的文字；OB7.tx 併進本文而拿掉，新增 7 個，其他逐字相同。差異完整版、新基準、新成品放在本 PR 較早的 commit。",
+   "原因": "v0.92.0 醫院 PR 5：地下室改成情境探索（停電前後、A.C.R.U. 期兩個版本，從樓梯下來、從救護車後門進來兩個方向）＋救護車道回訪多一張停車場 OBy（HANDOFF T-003；主人 2026-12-25 核准換內容快照、重播與函式效果基準，獨立審查修正後同日再核准一次；做法見 docs/BASELINES.md 第十九節）。v0.91.0 對 v0.92.0 各跑一次 30 組重播（tools/hospital-b1-diff.cjs，只適用這一版、舊的一邊綁 v0.91.0 成品的 SHA-256）：13 組逐步相同；17 組在第一個不同的步驟之前逐步相同，從那一步起到走進地下室之前，舊紀錄只把地圖紀錄裡從救護車道看到、還沒去過的出口 OBa 換成 OBy，換完逐步雜湊完全等於新紀錄：其中 3 組（第 6、15、27 組）一路相同到最後；14 組走進地下室，走進去的那一步 11 組是從樓梯口（只差情境探索紀錄 xp 和旗標 obpre、obacru），3 組（第 12、13、19 組）是在救護車道選「繞到後面，從救護車後門進地下室」（換掉結果文字一句、去處 OBa→OBy、拿掉舊旗標 hback 之後逐步雜湊完全等於新紀錄），之後因為地下室是新內容才不同。函式效果（tools/fn-effects-diff.cjs --kind hospital-b1）：156 個舊函式只有 O3.tx、OB2.tx、OB6.tx、OBa.tx 不同，而且只差在回傳的文字；OB7.tx 併進本文而拿掉，新增 7 個，其他逐字相同。差異完整版、新基準、新成品放在本 PR 較早的 commit。",
    "種類": "hospital-b1",
    "適用版本": "v0.92.0",
    "舊基準": {
@@ -926,9 +926,9 @@
    "差異": "archive/v0.92.0-hospital-b1-diff.json",
    "差異完整版": {
     "名稱": "完整版/v0.92.0-hospital-b1-diff.json",
-    "commit": "f13c46d7905a9ee18e54878b490dc2e2dec467fb",
+    "commit": "2367cf64fd539b375a76ebec91091f8b436e6654",
     "路徑": "tests/baselines/replay/archive/v0.92.0-hospital-b1-diff.json",
-    "sha256": "934ae94709d1c5438be465af51731ac452aa1410448a7cc5f972b7a71905479e"
+    "sha256": "5376333e598e4ed55479427895424f38c2053a5ea4b2477fbf8868437fdb5d84"
    },
    "新基準": "replay.json",
    "舊成品": {
@@ -939,9 +939,9 @@
    },
    "新成品": {
     "名稱": "v0.92.0/index.html",
-    "commit": "f13c46d7905a9ee18e54878b490dc2e2dec467fb",
+    "commit": "2367cf64fd539b375a76ebec91091f8b436e6654",
     "路徑": "index.html",
-    "sha256": "4969be7c1e92567dd5a3a748fd1a907f6e68b0294aa6ed9f57f73c7b6dd76fcc"
+    "sha256": "967dbb37405a31f577569427d8963775ea346cb12da33ae2919570e62cbb4795"
    },
    "函式效果舊基準": {
     "名稱": "v0.91.0/fn-effects.json",
@@ -952,7 +952,7 @@
    "函式效果差異": "archive/v0.92.0-hospital-b1-fn-diff.json",
    "函式效果差異完整版": {
     "名稱": "完整版/v0.92.0-hospital-b1-fn-diff.json",
-    "commit": "f13c46d7905a9ee18e54878b490dc2e2dec467fb",
+    "commit": "2367cf64fd539b375a76ebec91091f8b436e6654",
     "路徑": "tests/baselines/replay/archive/v0.92.0-hospital-b1-fn-diff.json",
     "sha256": "f2cdfb7b846e5522868c14945ccd56ceed429feaeae7f3fe9aa9eab9374b45b2"
    },
