@@ -163,14 +163,16 @@ test('街道段走單向路線：地點寫街區；整段共用一個警戒，�
  g.run("G.node='K5';G.route=['J','K','U']");assert.deepEqual(labels(g),['往封鎖線走'],'走過的地鐵站不再出現');
 });
 
+// 街區 PR 1（2026-12-25）：前街改成情境探索，公車後面最多再抽 1 張牌庫就到岔路 J5（原本固定是 J5）
+const isNext=g=>g.run("G.node==='J5'||N[G.node].deck==='J'");
 test('公車司機：用繃帶救他，廣播前就知道北口，但還不能排隊；不救沒有差別、不扣善惡值',async()=>{const g=setup();
  await g.run("enterNode('J4b')");g.run("G.players[0].items={bandage:1}");await pick(g,'幫司機包紮');
- assert.equal(g.run('G.flags.busnews'),1);assert.ok(!g.run('G.players[0].items.bandage'),'繃帶用掉了');assert.equal(g.run('G.node'),'J5');
+ assert.equal(g.run('G.flags.busnews'),1);assert.ok(!g.run('G.players[0].items.bandage'),'繃帶用掉了');assert.ok(isNext(g),'往前走到公車後面的卡：'+g.run('G.node'));
  g.run("G.node='Z0';G.lv='Z';G.ev=null");assert.equal(labels(g).filter(l=>l==='到北口檢查站').length,1);
  await pick(g,'到北口檢查站');assert.equal(g.run('G.node'),'Z3');assert.ok(!labels(g).includes('排隊等撤離車'),'廣播前不能排隊');assert.match(log(g),/時間還沒公布/);
  g.run("G.flags.evacinfo=1;G.node='Z0'");assert.equal(labels(g).filter(l=>l==='到北口檢查站').length,1,'廣播後只剩一個北口選項');
  g.run("G.node='Z3'");assert.ok(labels(g).includes('排隊等撤離車'));
- const g2=setup();await g2.run("enterNode('J4b')");const k0=g2.run('G.players[0].karma||0');await pick(g2,'不管他，繼續走');assert.equal(g2.run('G.node'),'J5');
+ const g2=setup();await g2.run("enterNode('J4b')");const k0=g2.run('G.players[0].karma||0');await pick(g2,'不管他，繼續走');assert.ok(isNext(g2),'往前走到公車後面的卡：'+g2.run('G.node'));
  assert.ok(!g2.run('G.flags.busnews'));assert.equal(g2.run('G.players[0].karma||0'),k0,'不扣善惡值');
  g2.run("G.node='Z0';G.lv='Z'");assert.ok(!labels(g2).includes('到北口檢查站'));
 });
@@ -193,11 +195,13 @@ test('地鐵站的腐殖核心：不燒掉過不去，可以退回地面改走�
 
 // v0.43.1 街道段（二）（OUTSIDE_MAP_SPEC 第 3.1、3.4 節）
 test('街道段每段都有一個搜索點，只能挑一件，挑完往前走',async()=>{const g=setup();
- for(const L of ['J','K','M','Q','U','V']){const ss=JSON.parse(g.run(`JSON.stringify(Object.keys(ROUTE.${L}.search||{}))`));assert.equal(ss.length,1,L);assert.equal(g.run(`srMax('${ss[0]}')`),1,L)}
- await g.run("enterNode('J2s')");assert.ok(labels(g).includes('不再找了，往前走'));await pick(g,'翻報攤的抽屜');
- assert.equal(g.run('G.node'),'J2s','快速翻完還可以繼續仔細翻');assert.deepEqual(labels(g).sort(),['不再找了，往前走','繼續仔細翻報攤的抽屜'].sort(),'其他搜索點收掉');
- await pick(g,'繼續仔細翻報攤的抽屜');
- assert.notEqual(g.run('G.node'),'J2s','翻完往前');assert.equal(g.run('G.players[0].items.battery'),2);
+ /* 街區 PR 1（2026-12-25，HANDOFF T-020）：前街、十字路口改成情境探索，搜一次就搜完，沒有搜索點，報攤 J2s、熱狗餐車 V1s 是牌庫的卡（檢查在 tests/street-jv.test.cjs）；其他四段照舊，走法檢查改用後巷的搜索點 K1s */
+ for(const L of ['J','V'])assert.deepEqual(JSON.parse(g.run(`JSON.stringify(ROUTE.${L}.search||{})`)),{},L);
+ for(const L of ['K','M','Q','U']){const ss=JSON.parse(g.run(`JSON.stringify(Object.keys(ROUTE.${L}.search||{}))`));assert.equal(ss.length,1,L);assert.equal(g.run(`srMax('${ss[0]}')`),1,L)}
+ await g.run("enterNode('K1s')");assert.ok(labels(g).includes('不再找了，往前走'));const n0=labels(g).length;await pick(g,'翻收銀台的抽屜');
+ assert.equal(g.run('G.node'),'K1s','快速翻完還可以繼續仔細翻');assert.deepEqual(labels(g).sort(),['不再找了，往前走','繼續仔細翻收銀台的抽屜'].sort(),'其他搜索點收掉');assert.ok(n0>=3);
+ const items0=g.run('JSON.stringify(G.players[0].items)');await pick(g,'繼續仔細翻收銀台的抽屜');
+ assert.notEqual(g.run('G.node'),'K1s','翻完往前');assert.notEqual(g.run('JSON.stringify(G.players[0].items)'),items0,'仔細翻有拿到東西');
 });
 test('街道段的隨機牌：每段有自己的牌；地鐵站抽不到戶外的牌，街區中段照樣抽得到',()=>{const g=setup();
  const ids=L=>JSON.parse(g.run(`JSON.stringify(evCands({L:'${L}'}).map(i=>evById(i).id))`));
@@ -210,6 +214,7 @@ function EVn(g,L){return g.run(`EVPOOL.filter(e=>e.ch===2&&e.at&&e.at.length===1
 
 // v0.43.2 主人：背包放不下、東西掉在地上，選項結果又直接往前走，東西就不見了
 test('地上還有東西要離開時先停下來：按了「繼續往前」才走；空地的行動結果也等閱讀',async()=>{const g=setup();
+ g.run("XPL.J.plan=()=>['J1','J2','J2s','J4','J5']");/* 街區 PR 1（2026-12-25）：前街改成情境探索，把路線表固定成藥局的下一張是報攤（和原本一樣） */
  await g.run("enterNode('J2')");g.run("G.ground.push({k:'bandage',q:2})");
  await pick(g,'不要靠近');
  assert.equal(g.run('G.node'),'J2','還沒走');assert.equal(g.run('G.phase'),'gw');

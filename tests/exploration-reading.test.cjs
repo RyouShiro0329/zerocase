@@ -9,12 +9,14 @@ const logs=g=>JSON.parse(g.run('JSON.stringify(LOG)'));
 
 test('探索結果先等閱讀：空地沿用前進確認，結果只結算一次，原地行動與立即戰鬥不另停',async()=>{
  const g=setup();
+ /* 街區 PR 1（2026-12-25）：前街改成情境探索，藥局的下一張由路線表決定；這裡把路線表固定成「藥局→公車站」，要驗的閱讀停點不變 */
+ g.run(`XPL.J.plan=()=>['J1','J2','J4','J5'];G.flags.v_J1=1;G.flags.v_J2=1`);
  await g.run(`doChoice(choices().findIndex(c=>c.id==='J2.2'),P('p1'))`);
  assert.equal(g.run('G.node'),'J2');assert.equal(g.run('G.phase'),'gw');
- assert.equal(g.run('G.ground.length'),0);assert.equal(g.run('G.gw.go'),'J2s');
+ assert.equal(g.run('G.ground.length'),0);assert.equal(g.run('G.gw.go'),'JXN','先記下要往前，下一張等按了才照路線表決定');
  assert.equal(logs(g).filter(x=>x[0].includes('藥局裡的燈閃了一下')).length,1);
  const clock=g.run('G.clock');await g.run(`groundGo(P('p1'))`);
- assert.equal(g.run('G.node'),'J2s');assert.equal(g.run('G.phase'),'node');assert.equal(g.run('G.clock'),clock);
+ assert.equal(g.run('G.node'),'J4');assert.equal(g.run('G.phase'),'node');assert.equal(g.run('G.clock'),clock);
  assert.equal(logs(g).filter(x=>x[0].includes('藥局裡的燈閃了一下')).length,1);
  assert.equal(await g.run(`groundWait(G.node,true)`),false,'留在原地不新增閱讀停點');
  g.run(`startFight=async()=>{G.fight={};G.phase='fight'}`);
