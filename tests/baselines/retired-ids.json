@@ -212,6 +212,16 @@
     "DXQ",
     "RXQ"
    ]
+  },
+  {
+   "版本": "v0.91.0",
+   "commit": "見 v0.91.0 的 commit",
+   "刪除清單": "tests/baselines/content/removals/hospital-4f.json",
+   "選項": [
+    "OF4.2"
+   ],
+   "事件": [],
+   "節點": []
   }
  ]
 }
