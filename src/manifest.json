@@ -17,6 +17,8 @@
     "story_hotel_shaft_roof.js",
     "story_events.js",
     "story_street.js",
+    "story_street_mid.js",
+    "story_street_end.js",
     "story_city_hub.js",
     "story_hospital.js",
     "story_hospital_2f.js",

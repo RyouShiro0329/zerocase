@@ -7,16 +7,17 @@
 //   機器人一路續命（見下面的 KEEP），不會半路死掉。統計時去掉在起點那張卡就離開的種子（機器人直接走去別的地點）。
 // 只讀不寫：不改任何基準、不改遊戲。機器人的走法不等於真人，數字拿來比「旅館一趟」和「醫院一趟」的相對長短。
 // 用法：
-//   node tools/run-length.cjs                     旅館（A1 起）與醫院（O0 起）各跑 10 個種子
+//   node tools/run-length.cjs                     旅館（A1 起）、醫院（O0 起）、街區（J1 起）各跑 10 個種子
 //   node tools/run-length.cjs --seeds 20          改種子數
-//   node tools/run-length.cjs --only hotel        只跑一組（hotel／hospital）
+//   node tools/run-length.cjs --only hotel        只跑一組（hotel／hospital／street）
 //   node tools/run-length.cjs --html 檔案         用指定的 index.html
 const path=require('node:path');
 const {simulate}=require('../tests/helpers/deep-sim.cjs');
 
 const GROUPS={
  hotel:{name:'旅館',start:'A1',lv:['A','B','C','D','E','F','G','H','I','P','R']},
- hospital:{name:'聖瑪莉醫院',start:'O0',lv:['O','OS','OT','OF','OB']}/* 醫院 PR 2（2026-12-15）：多了二樓 OS；PR 3（2026-12-17）：多了三樓 OT */
+ hospital:{name:'聖瑪莉醫院',start:'O0',lv:['O','OS','OT','OF','OB']}/* 醫院 PR 2（2026-12-15）：多了二樓 OS；PR 3（2026-12-17）：多了三樓 OT */,
+ street:{name:'街區',start:'J1',lv:['J','K','M','Q','U','V']}/* 街區 PR 0（2026-12-25）：前街到十字路口，走到街區中樞 Z0 算離開 */
 };
 const PARTY=[{kind:'maggie',pid:'p1',name:'甲'}];
 // 續命（同 tools/replay-compare.cjs 單數組的 KEEP）：每個完成的動作之後補滿隊伍、敵人壓到 1 血，

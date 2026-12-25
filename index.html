@@ -789,7 +789,7 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 <div id="gate"><div class="in"><div class="mark" aria-hidden="true"><img src="img/opening-zero-mark.png" width="76" height="76" alt=""></div><span class="k">ZeroCase · Chapter One</span><h1>零號病例</h1><button class="btn go" id="gateGo"><b>進入遊戲</b></button><p class="note">會切換成橫向全螢幕並開啟音效。<br>若裝置不支援全螢幕，畫面仍會自動轉成橫向。</p><button class="ghost" id="gateNo">不要全螢幕，直接進入</button><div id="gacct" hidden></div></div></div>
 </div>
 <script>
-const ZC_VER={"v": "0.92.0", "b": 213, "t": "2026-12-25T15:48:53+08:00"};
+const ZC_VER={"v": "0.92.1", "b": 214, "t": "2026-12-25T17:25:33+08:00"};
 const ITEMS={
  // 醫療
  bandage:{n:'繃帶',t:'med',d:'止住流血，感染 −3，生命 +3。',stop:1,inf:3,hp:3,snd:'heal'},
@@ -4377,7 +4377,9 @@ EVPOOL.push(
   {t:'q',l:'把看板的電池拆下來',k:'INT',d:12,s:'智力檢定',ok:{t:`你在看板背後找到電池箱。線一拔掉，路口就暗了下來。電池箱裡還塞著兩顆備用電池。`,r:{items:{battery:2}}},ng:{t:`你拔錯了線。看板沒有熄，反而響起一長串「嗶——」。`,p:{alarm:3}},id:'sv_sign.0'},
   {t:'q',l:'躲到翻倒的公車後面',ok:{t:`你躲到公車後面等了很久，看板一直沒有熄。你只好貼著陰影，繞了一大圈走過去。`,p:{fear:3}},id:'sv_sign.1'}]}
 );
-/* ================= 街區：J 前街、K 後巷、M 便利商店（含員工休息室 M2t）、Q 封鎖線、U 地鐵站、V 十字路口 =================
+/* ================= 街區（一）：J 前街（2026-12-25 街區 PR 0，HANDOFF T-003：照 N 的順序把街區切成三個連續檔，內容不變） =================
+   三個檔：story_street.js（J 前街）→ story_street_mid.js（K 後巷、M 便利商店含員工休息室 M2t）→ story_street_end.js（Q 封鎖線、U 地鐵站、V 十字路口），src/manifest.json 裡要相鄰、順序不能換。
+   路線：旅館出來 → J →（岔路 J5）K 或 M →（岔路 K5、M5）Q 或 U → V → 街區中樞 Z0；整段共用一個警戒區域 street。改寫計畫在 docs/proposals/PROPOSAL_STREET_TEXT.md。
    技術債整理第 3a 步（2026-12-01）：原本在 story3.js 的街區，加上別的檔案事後補進來的東西，全部寫回各節點裡：
    傑西的員工休息室 M2t 與過夜、紅磚公寓的過夜、檢疫站多問的一句（原 story4_hub.js）、各段的搜索點 J2s～V1s 與躲藏（原 story4_zones.js）、
    藥局鐵捲門的危險檢定（原本 story4_hub.js 加 QTE、story4_hotel_xpl.js 再改成檢定）、休息點的水龍頭（原 story4_infra_lab.js）。
@@ -4385,21 +4387,11 @@ EVPOOL.push(
 // v0.9.0 拆掉章節：CHAPTERS 改成地點分區（1 旅館、2 街區），換分區時顯示地點卡
 const CHAPTERS={1:{n:'旅館',title:'停電的那一晚',en:'THE HOTEL'},2:{n:'街區',title:'城市的中心',en:'THE BLOCK'}};
 Object.assign(LV,{
- J:{n:'前街',sub:'斑馬線',en:'LEVEL J · THE STREET',rule:'空曠的大街：每次提高警戒時多 1。',fx:{alarmPlus:1},ch:2},
- K:{n:'後巷',sub:'防火梯',en:'LEVEL K · THE ALLEYS',rule:'屋子裡的人還活著：統帥檢定 +2。',fx:{cha:2},ch:2},
- M:{n:'便利商店',sub:'叮咚',en:'LEVEL M · CONVENIENCE STORE',rule:'自動門的音樂：每走一步，警戒 +1。',fx:{alarmNode:1},ch:2,indoor:1},
- Q:{n:'封鎖線',sub:'探照燈',en:'LEVEL Q · CHECKPOINT',rule:'無人機在頭頂：每走一步，有機會被探照燈照到（警戒 +3）。',fx:{spot:.3},ch:2},
- U:{n:'地鐵站',sub:'積水',en:'LEVEL U · SUBWAY',rule:'積水裡有東西：每走一步，感染 +1；沒有裝手電筒且沒有夜貓子天賦時，有效感知 −2。',fx:{infNode:1,dark:1},ch:2,indoor:1},
- V:{n:'十字路口',sub:'三個方向',en:'LEVEL V · THE CROSSING',rule:'所有東西都聽得見你。',fx:{},ch:2}
+ J:{n:'前街',sub:'斑馬線',en:'LEVEL J · THE STREET',rule:'空曠的大街：每次提高警戒時多 1。',fx:{alarmPlus:1},ch:2}
 });
 // 各段路線（原本在 story4_zones.js 的 ROUTE）：v0.43.0 街道段搬進路線（OUTSIDE_MAP_SPEC 第 3 節），整段共用一個警戒區域 street
 Object.assign(ROUTE,{
- J:{loc:'街區',az:'street',d:1,seq:['J1','J2','J2s','J3','J4','J4b','J5'],search:{J2s:[]}},
- K:{loc:'街區',az:'street',d:1,seq:['K1','K1s','K2','K3','K4','K5'],search:{K1s:[]}},
- M:{loc:'街區',az:'street',d:1,seq:['M1','M2','M3','M3s','M4','M5'],search:{M3s:[]}},
- Q:{loc:'街區',az:'street',d:1,seq:['Q1','Q2','Q2s','Q3','Q4','Q5'],search:{Q2s:[]}},
- U:{loc:'街區',az:'street',d:1,seq:['U1','U2','U2s','U3','U4','U5'],search:{U2s:[]}},
- V:{loc:'街區',az:'street',d:1,seq:['V1','V1s','V2','V3'],search:{V1s:[]}}
+ J:{loc:'街區',az:'street',d:1,seq:['J1','J2','J2s','J3','J4','J4b','J5'],search:{J2s:[]}}
 });
 Object.assign(N,{
 /* ---------- J 前街 ---------- */
@@ -4467,6 +4459,17 @@ J2s:{L:'J',n:'街角的報攤',
   {t:'sd',l:'翻報攤的抽屜',ok:{t:`抽屜裡有一包電池、一個打火機，還有老闆藏起來的一小疊零錢。`,r:{items:{battery:2,lighter:1},usd:4}},id:'J2s.0'},
   {t:'sd',l:'搜推車上的冷藏箱',ok:{t:`冰塊早就化了，水是溫的，但瓶子都還封著。最底下壓著一根能量棒。`,r:{items:{water:2,bar:1}}},id:'J2s.1'},
   {t:'sd',l:'找報攤裡面的架子',k:'PER',d:12,sign:{t:'捲簾後面有東西在喘氣。',dc:12},ok:{t:`報攤裡面很窄，只站得下一個人。架子底層還有一罐咖啡、兩包菸和幾本雜誌。`,r:{items:{coffee:1,cigarette:2,magazine:1}}},ng:{t:`你彎腰鑽進捲簾底下，報攤裡面的人也正好轉過頭來。他一直都在裡面。`,p:{fear:8},fight:{n:1,mode:'ambush',names:['報攤裡的老闆']}},id:'J2s.2'}],next:'J3',sr:1},
+});
+/* ================= 街區（二）：K 後巷、M 便利商店（含員工休息室 M2t）（2026-12-25 街區 PR 0 從 story_street.js 切出來，內容不變；三個檔的說明在 story_street.js） ================= */
+Object.assign(LV,{
+ K:{n:'後巷',sub:'防火梯',en:'LEVEL K · THE ALLEYS',rule:'屋子裡的人還活著：統帥檢定 +2。',fx:{cha:2},ch:2},
+ M:{n:'便利商店',sub:'叮咚',en:'LEVEL M · CONVENIENCE STORE',rule:'自動門的音樂：每走一步，警戒 +1。',fx:{alarmNode:1},ch:2,indoor:1}
+});
+Object.assign(ROUTE,{
+ K:{loc:'街區',az:'street',d:1,seq:['K1','K1s','K2','K3','K4','K5'],search:{K1s:[]}},
+ M:{loc:'街區',az:'street',d:1,seq:['M1','M2','M3','M3s','M4','M5'],search:{M3s:[]}}
+});
+Object.assign(N,{
 /* ---------- K 後巷 ---------- */
 K1:{L:'K',n:'巷口',next:'K1s',
  t:`巷子很窄，擺了兩個垃圾子車就只剩一個人能過。頭頂的防火梯一層疊一層，路燈的光被切得零零碎碎。
@@ -4617,6 +4620,19 @@ M3s:{L:'M',n:'加油站',
   {t:'sd',l:'翻收銀亭的抽屜',k:'PER',d:11,ok:{t:`小窗口後面的抽屜沒有鎖。裡面有一疊零錢、兩包菸，還有一個打火機。`,r:{items:{cigarette:2,lighter:1},usd:5}},ng:{t:`你把手伸進小窗口，黑暗裡有一隻手抓住了你的手腕。`,p:{fear:8},fight:{n:1,mode:'ambush',names:['收銀亭裡的店員']}},id:'M3s.0'},
   {t:'sd',l:'搜加油機旁邊的置物櫃',ok:{t:`置物櫃裡是給客人用的東西：一小瓶燃料、幾條擦車布。`,r:{items:{fuel:1,cloth:2}}},id:'M3s.1'},
   {t:'sd',l:'翻那台轎車',ok:{t:`後座塞著一個鼓鼓的旅行袋，車主大概正準備出城。你拿走了水和一盒蘇打餅乾，衣服留在原地。`,r:{items:{water:2,cookie:1}},p:{fear:2}},id:'M3s.2'}],next:'M4',sr:1},
+});
+/* ================= 街區（三）：Q 封鎖線、U 地鐵站、V 十字路口（2026-12-25 街區 PR 0 從 story_street.js 切出來，內容不變；三個檔的說明在 story_street.js） ================= */
+Object.assign(LV,{
+ Q:{n:'封鎖線',sub:'探照燈',en:'LEVEL Q · CHECKPOINT',rule:'無人機在頭頂：每走一步，有機會被探照燈照到（警戒 +3）。',fx:{spot:.3},ch:2},
+ U:{n:'地鐵站',sub:'積水',en:'LEVEL U · SUBWAY',rule:'積水裡有東西：每走一步，感染 +1；沒有裝手電筒且沒有夜貓子天賦時，有效感知 −2。',fx:{infNode:1,dark:1},ch:2,indoor:1},
+ V:{n:'十字路口',sub:'三個方向',en:'LEVEL V · THE CROSSING',rule:'所有東西都聽得見你。',fx:{},ch:2}
+});
+Object.assign(ROUTE,{
+ Q:{loc:'街區',az:'street',d:1,seq:['Q1','Q2','Q2s','Q3','Q4','Q5'],search:{Q2s:[]}},
+ U:{loc:'街區',az:'street',d:1,seq:['U1','U2','U2s','U3','U4','U5'],search:{U2s:[]}},
+ V:{loc:'街區',az:'street',d:1,seq:['V1','V1s','V2','V3'],search:{V1s:[]}}
+});
+Object.assign(N,{
 /* ---------- Q 封鎖線 ---------- */
 Q1:{L:'Q',n:'封鎖線外',next:'Q2',
  tx:()=>G.flags.acru?'拒馬還在，牌子也還是市衛生局的，但守在後面的人換了：穿黑色制服、戴著紅色鏡片的防毒面具，胸前沒有名牌，也沒有警徽。他們不喊話，看到人就舉槍。':G.flags.shadow?'有幾面市衛生局的牌子被撕了下來，丟在路邊。地上多了幾道很寬的新輪胎痕，不是警車的胎紋。':'',

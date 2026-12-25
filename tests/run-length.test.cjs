@@ -1,5 +1,5 @@
 // 一趟的長度量測工具（露涅希亞 2026-12-12，HANDOFF T-003 醫院 PR 0；主人 Q3 選 A：長度用一趟的選擇次數與遊戲時間比）
-// 工具只讀不寫，這裡只確認：兩組都量得到數字、醫院三層都算得到、同樣的種子結果一樣（數字本身不鎖，內容改了會變）。
+// 工具只讀不寫，這裡只確認：三組都量得到數字、醫院五層與街區六段都算得到、同樣的種子結果一樣（數字本身不鎖，內容改了會變）。
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process'),path=require('node:path');
 const TOOL=path.join(__dirname,'../tools/run-length.cjs');
@@ -32,4 +32,15 @@ test('旅館：從 A1 開始，三樓 A 有被算到；同樣的種子跑兩次�
  assert.match(a,/各地點的選擇 A [1-9]/);
  assert.equal(a,b);
  core(a,['A','B','C','D','E','F','G','H','I','P','R']);
+});
+
+// 街區 PR 0（2026-12-25，HANDOFF T-003）：第三組。起點 J1，走到街區中樞 Z0 就算離開；六段（J、K、M、Q、U、V）每一段都要算得到
+test('街區：統計行有數字，六段（J、K、M、Q、U、V）都有被算到選擇次數，每一局都從前街走到十字路口才離開',()=>{
+ const out=run('--seeds','12','--only','street');
+ assert.match(out,/== 街區（起點 J1，12 個種子/);
+ assert.match(out,/選擇次數：最少 \d+、中位數 \d+、平均 [\d.]+、最多 \d+/);
+ for(const L of ['J','K','M','Q','U','V'])assert.match(out,new RegExp(`各地點的選擇 [^）]*\\b${L} [1-9]`),`街區的 ${L} 沒有被算到`);
+ assert.doesNotMatch(out,/旅館|醫院/);
+ core(out,['J','K','M','Q','U','V']);
+ for(const r of seeds(out)){assert.equal(r.lv[0],'J',JSON.stringify(r));assert.ok(r.lv.includes('V'),`沒有走到十字路口就離開：${JSON.stringify(r)}`)}
 });

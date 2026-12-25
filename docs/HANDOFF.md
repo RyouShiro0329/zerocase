@@ -3,9 +3,9 @@
 這份只寫現況，固定 5 段。每個 PR 是**改寫**這 5 段，不往後加；每版的經過寫在 `docs/VERSIONS.md` 和 `更新說明.txt`。寫法規則在 `docs/RULES.md` 第七節（`tests/handoff.test.cjs` 檢查）。2026-12-07 以前的舊內容原文在 `docs/archive/handoff/`；拿掉的編號記在 `docs/VERSIONS.md` 最後的結案紀錄。
 
 ## 1. 目前版本
-- 版本：v0.92.0
-- Build：213
-- index.html SHA-256：`967dbb37405a31f577569427d8963775ea346cb12da33ae2919570e62cbb4795`
+- 版本：v0.92.1
+- Build：214
+- index.html SHA-256：`e84b683b4e7b2209249194a4c3d5a4c0bc36da1e8ac8f7cdcc2522726ff9bcf4`
 - main commit：`b77da92`（PR #181 合併；正式站 https://ryoushiro0329.github.io/zerocase/）
 
 ## 2. 進行中的 PR
@@ -23,7 +23,7 @@
 ## 4. 待辦
 - **T-001**：公開遊戲前查清 `ng`（Retro_Error_01）與 `fumble` 的作者、來源網址、授權；查不到就換成授權明確的素材（主人 2026-12-03 指定，見 `docs/audio/LICENSES_AND_ORIGINS.md`）。
 - **T-002**：核心玩法與地圖設計討論（技術債整理結束後的第一步，新內容已恢復開發）。
-- **T-003**：情境探索推廣：主人確認旅館節奏後，逐步加深其他城市地點（長度不少於旅館）。第一個是聖瑪莉醫院，一樓到四樓加地下室五個樓層都做完了（PR 0～5，v0.87.10～v0.92.0；定案在 `docs/DESIGN.md`「醫院情境探索與撤出點」，經過在 `docs/proposals/PROPOSAL_HOSPITAL_TEXT.md`）。**第二個是街區**（前街到十字路口，主人 2026-12-25 定案，見 `docs/DESIGN.md`「街區情境探索」）：提案寫好了，在 `docs/proposals/PROPOSAL_STREET_TEXT.md`，還沒動工；等主人回答第三節三題（岔路每局不同、白目點、十字路口的三個方向），再從 PR 0（分檔）開始，共 PR 0～3。街區做完，主人再和醫院一起實機玩，之後決定下一個地點並一起看 D-007 其他項目。
+- **T-003**：情境探索推廣：主人確認旅館節奏後，逐步加深其他城市地點（長度不少於旅館）。第一個是聖瑪莉醫院，一樓到四樓加地下室五個樓層都做完了（PR 0～5，v0.87.10～v0.92.0；定案在 `docs/DESIGN.md`「醫院情境探索與撤出點」，經過在 `docs/proposals/PROPOSAL_HOSPITAL_TEXT.md`）。**第二個是街區**（前街到十字路口，主人 2026-12-25 定案，見 `docs/DESIGN.md`「街區情境探索」）：提案 `docs/proposals/PROPOSAL_STREET_TEXT.md`，三題主人都選 A，共 PR 0～3。PR 0（分檔成 `story_street.js`、`story_street_mid.js`、`story_street_end.js`，量測工具加街區）是 v0.92.1；下一個是 PR 1 前街＋十字路口（先驗證隨機事件格能不能放進情境探索的路線表），再來 PR 2 後巷＋便利商店、PR 3 封鎖線＋地鐵站。街區做完，主人再和醫院一起實機玩，之後決定下一個地點並一起看 D-007 其他項目。
 - **T-004**：輔助道具、優勢／劣勢等機制：三層角色體系實玩穩定後再和主人確認推進。
 - **T-005**：地下研究所後半＋Boss（雷摩斯・凱德中士）＋真結局（先和主人討論細節，`LV` 加 `boss:1`）。
 - **T-006**：第 12 天空襲終局（`goliath.mp3`／`goliath_loop.mp3` 蓋過所有背景音樂，重寫 `FIRE_END`）。
