@@ -19,6 +19,10 @@ const {capture}=require('./exploration-reading-diff.cjs');
 const B1_OLD='0.91.0',B1_NEW='0.92.0',B1_OLD_SHA='468220ad70696e454ce4212597e87905db0e395f8bc62495956a33ccde38d0fa';
 const B1_IN='O3',B1_OLD_BACK='OBa',B1_NEW_BACK='OBy',B1_FROM=['Orv','O0'],B1_BACK_LABEL='繞到後面，從救護車後門進地下室',B1_FLAGS=['obpre','obacru'],B1_OLD_FLAG='hback';
 const B1_BACK_TX=['你們繞過停車場，貼著醫院的外牆走到後面的卸貨區。','你們離開救護車道，貼著醫院的外牆往後面走。轉過牆角，急診的燈光照不到了，前面是一整片停得亂七八糟的車。'];
+// 函式效果只准這幾處不同（tools/fn-effects-diff.cjs --kind hospital-b1 與 tests/helpers/archive-chain.cjs 共用）
+const B1_TX=['O3.tx','OB2.tx','OB6.tx','OBa.tx'];/* 只准差在回傳的文字 */
+const B1_REMOVED=['OB7.tx'];/* 併進本文（OB7.t 依版本換文字） */
+const B1_ADDED=['O3.onEnter','OB1.tx','OB4.tx','OB5.tx','OBa.onEnter','OBl.tx','OBy.tx'];
 const sortKeys=(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(n=>[n,v[n]])):v;
 const sha=x=>crypto.createHash('sha256').update(typeof x==='string'||Buffer.isBuffer(x)?x:JSON.stringify(x,sortKeys)).digest('hex');
 const stepHash=r=>sha(JSON.stringify({i:r.i,a:r.action,node:r.node,phase:r.phase})+'\n'+r.raw).slice(0,20);
@@ -87,7 +91,7 @@ async function diff({oldHtml,newHtml,base,only}){
   rows.push(compareCase(cs,a,b));records.push(b.record);
  }
  const dif=rows.filter(r=>'第一個差異步驟' in r).map(r=>r.id),same=rows.filter(r=>!('第一個差異步驟' in r)).map(r=>r.id),into=rows.filter(r=>r.走進去的步驟).map(r=>r.id);
- return {evidence:{說明:`tools/hospital-b1-diff.cjs 產生（醫院 PR 5，待主人核准，只適用 v${B1_NEW}）：每一組在第一個不同的步驟之前逐步相同；從那一步起到測試機器人走進地下室之前，舊紀錄只把地圖紀錄裡還沒去過的出口 ${B1_OLD_BACK} 換成 ${B1_NEW_BACK}，換完逐步雜湊完全等於新紀錄；走進去的那一步，從樓梯口進去的只差情境探索紀錄 xp 和旗標 ${B1_FLAGS.join('、')}，從救護車道繞到後面的，舊紀錄換掉結果文字一句、去處 ${B1_OLD_BACK}→${B1_NEW_BACK}、拿掉舊旗標 ${B1_OLD_FLAG} 之後逐步雜湊完全等於新紀錄；之後因為地下室是新內容而不同。沒有走進地下室的組一路相同到最後。`,
+ return {evidence:{說明:`tools/hospital-b1-diff.cjs 產生（醫院 PR 5，主人 2026-12-25 核准，只適用 v${B1_NEW}）：每一組在第一個不同的步驟之前逐步相同；從那一步起到測試機器人走進地下室之前，舊紀錄只把地圖紀錄裡還沒去過的出口 ${B1_OLD_BACK} 換成 ${B1_NEW_BACK}，換完逐步雜湊完全等於新紀錄；走進去的那一步，從樓梯口進去的只差情境探索紀錄 xp 和旗標 ${B1_FLAGS.join('、')}，從救護車道繞到後面的，舊紀錄換掉結果文字一句、去處 ${B1_OLD_BACK}→${B1_NEW_BACK}、拿掉舊旗標 ${B1_OLD_FLAG} 之後逐步雜湊完全等於新紀錄；之後因為地下室是新內容而不同。沒有走進地下室的組一路相同到最後。`,
   種類:'hospital-b1',適用版本:'v'+nv,舊版本:'v'+ov,新版本:'v'+nv,舊成品SHA256:sha(fs.readFileSync(oldHtml)),新成品SHA256:sha(fs.readFileSync(newHtml)),
   換字:{地圖:[B1_OLD_BACK,B1_NEW_BACK],看到的地點:B1_FROM,結果文字:B1_BACK_TX,拿掉的舊旗標:B1_OLD_FLAG},新旗標:B1_FLAGS,不同的組:dif,相同的組:same,走進去的組:into,組:rows,沒有解釋的差異:[]},records};
 }
@@ -97,9 +101,9 @@ if(require.main===module){
   assert.ok(args.includes('--old')&&args.includes('--new')&&args.includes('--base'),'必須指定 --old、--new、--base');
   const {evidence,records}=await diff({oldHtml:path.resolve(arg('--old')),newHtml:path.resolve(arg('--new')),base:path.resolve(arg('--base')),only:args.includes('--only')?arg('--only').split(',').map(Number):undefined});
   if(args.includes('--save-new')||args.includes('--out'))assert.equal(records.length,30,'只有完整 30 組證明通過才能寫差異檔或新版基準');
-  if(args.includes('--save-new'))fs.writeFileSync(arg('--save-new'),JSON.stringify({說明:evidence.新版本+'：待主人核准逐步對照（醫院 PR 5：地下室改成情境探索，走進地下室之後不同），由 tools/hospital-b1-diff.cjs 建立。',組數:30,紀錄:records},null,1)+'\n');
+  if(args.includes('--save-new'))fs.writeFileSync(arg('--save-new'),JSON.stringify({說明:evidence.新版本+'：主人 2026-12-25 核准逐步對照（醫院 PR 5：地下室改成情境探索，走進地下室之後不同），由 tools/hospital-b1-diff.cjs 建立。',組數:30,紀錄:records},null,1)+'\n');
   if(args.includes('--out'))fs.writeFileSync(arg('--out'),JSON.stringify(evidence,null,1)+'\n');
   console.log(JSON.stringify({組數:records.length,不同的組:evidence.不同的組,相同的組:evidence.相同的組,走進去的組:evidence.走進去的組,各組:Object.fromEntries(evidence.組.filter(r=>'第一個差異步驟' in r).map(r=>[r.id,[r.第一個差異步驟,r.換字步數,r.走進去的步驟&&[r.走進去的步驟.步,r.走進去的步驟.走法]]])),沒有解釋的差異:evidence.沒有解釋的差異}));
  })().catch(e=>{console.error(e.stack.slice(0,3000));process.exitCode=1});
 }
-module.exports={compareCase,swap,swapBack,diff,checkVersions,stepHash,isB1,B1_OLD,B1_NEW,B1_OLD_SHA,B1_IN,B1_OLD_BACK,B1_NEW_BACK,B1_FROM,B1_BACK_LABEL,B1_BACK_TX,B1_FLAGS,B1_OLD_FLAG};
+module.exports={compareCase,swap,swapBack,diff,checkVersions,stepHash,isB1,B1_OLD,B1_NEW,B1_OLD_SHA,B1_IN,B1_OLD_BACK,B1_NEW_BACK,B1_FROM,B1_BACK_LABEL,B1_BACK_TX,B1_FLAGS,B1_OLD_FLAG,B1_TX,B1_REMOVED,B1_ADDED};
