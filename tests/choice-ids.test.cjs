@@ -37,8 +37,9 @@ test('畫面上的選項清單（含快速翻／繼續仔細翻、路線、依�
  assert.deepEqual(bad,[]);
 });
 
+/* 街區 PR 2（2026-12-25）：後巷改成選擇卡地點，沒有「繼續仔細翻」，下面兩項的測試節點改放在還有這套程式的購物中心 S，檢查內容不變 */
 test('快速翻、繼續仔細翻的代號：仔細翻是原代號加「+」，指回原本的選項',()=>{const g=setup();
- g.run("N.T2S={L:'K',n:'測試',t:'測試',c:[{id:'T2S.0',l:'翻測試櫃',t:'sd',ok:{t:'x',r:{items:{water:1,bandage:2}}}}]};G.node='T2S';G.lv='K'");
+ g.run("N.T2S={L:'S',n:'測試',t:'測試',c:[{id:'T2S.0',l:'翻測試櫃',t:'sd',ok:{t:'x',r:{items:{water:1,bandage:2}}}}]};G.node='T2S';G.lv='S'");
  const r=J(g,"return choices().map(c=>[c.id,c._deepId||null,c._searchMode])");
  assert.deepEqual(r,[['T2S.0',null,'quick'],['T2S.0+','T2S.0','careful']]);
 });
@@ -48,13 +49,13 @@ test('在節點中間插入新選項：做過了、快速翻、搜索點的紀�
   await g.run(`(async()=>{const c=choices()[${i}];await applyRes(c,c.ok,G.players[0],false)})()`)};
  const vis=()=>J(g,'return choices().filter(visible).map(c=>c.l)');
  // 做過了（once＋keep：做過還看得到、標成做過了）
- g.run("N.T2A={L:'K',n:'測試',t:'測試',c:[{id:'T2A.0',l:'拿桌上的水',t:'q',once:1,stay:1,ok:{t:'x',r:{items:{water:1}}}},{id:'T2A.1',l:'看看窗外',t:'q',once:1,stay:1,ok:{t:'y'}}]};G.node='T2A';G.lv='K';G.players[0].items={}");
+ g.run("N.T2A={L:'S',n:'測試',t:'測試',c:[{id:'T2A.0',l:'拿桌上的水',t:'q',once:1,stay:1,ok:{t:'x',r:{items:{water:1}}}},{id:'T2A.1',l:'看看窗外',t:'q',once:1,stay:1,ok:{t:'y'}}]};G.node='T2A';G.lv='S';G.players[0].items={}");
  await pick('拿桌上的水');g.run("G.node='T2A'");
  assert.deepEqual(vis(),['看看窗外'],'做過的消失');
  g.run("N.T2A.c=[{id:'T2A.2',l:'新加的選項',t:'q',once:1,stay:1,ok:{t:'z'}}].concat(N.T2A.c)");/* 換一個新陣列（選項清單的快取以陣列為準），等同原始碼裡多寫一個選項 */
  assert.deepEqual(vis(),['新加的選項','看看窗外'],'插在最前面之後：做過的還是同一個（以前記位置會變成新選項消失、舊的又出現）');
  // 快速翻拿了什麼：插入新選項後，繼續仔細翻仍扣掉快速翻拿走的
- g.run("N.T2B={L:'K',n:'測試',t:'測試',c:[{id:'T2B.0',l:'翻測試櫃',t:'sd',ok:{t:'x',r:{items:{water:1,bandage:2}}}}]};G.node='T2B';G.lv='K';G.players[0].items={}");
+ g.run("N.T2B={L:'S',n:'測試',t:'測試',c:[{id:'T2B.0',l:'翻測試櫃',t:'sd',ok:{t:'x',r:{items:{water:1,bandage:2}}}}]};G.node='T2B';G.lv='S';G.players[0].items={}");
  await pick('翻測試櫃');g.run("G.node='T2B'");
  const took=J(g,'return Object.keys(G.players[0].items).filter(k=>G.players[0].items[k]>0)');assert.equal(took.length,1);
  g.run("N.T2B.c=[{id:'T2B.1',l:'先看看門口',t:'q',stay:1,ok:{t:'z'}}].concat(N.T2B.c)");

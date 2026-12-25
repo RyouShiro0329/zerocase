@@ -62,7 +62,7 @@ test('搜一次就搜完（HANDOFF T-020）：前街、十字路口和這兩段�
   for(const c of cs){assert.ok(!/快速翻|仔細翻/.test(c.l),id+'：'+c.l);assert.ok(!c.dl,id+'：'+c.l)}
   assert.ok(!cs.some(c=>c.l==='不再找了，往前走'),id)}
  assert.ok(sd>=12,'有查到搜索選項：'+sd);
- g.run("G.ev=null;G.node='K1s';G.lv='K'");assert.ok(J(g,'choices().map(c=>c.l)').includes('不再找了，往前走'),'反向：還沒改的後巷照舊');
+ g.run("G.ev=null;G.node='Q2s';G.lv='Q'");assert.ok(J(g,'choices().map(c=>c.l)').includes('不再找了，往前走'),'反向：還沒改的封鎖線照舊');/* 街區 PR 2：後巷也改了，反向例子換成封鎖線 */
 });
 
 test('十字路口可以直接去三個地點，也可以先在街區落腳；前面看到的線索會接上',async()=>{
@@ -72,7 +72,7 @@ test('十字路口可以直接去三個地點，也可以先在街區落腳；�
 });
 
 // 停電那天起整座城市沒有電（pwNow）：不能再寫市電的燈、招牌、螢幕亮著
-const LIT=/日光燈白得|小燈是紅的|螢幕照得|同時閃著黃燈|紅綠燈還在運作|裡面的燈還亮著|還在跑字|招牌還亮著|幾戶的燈還亮著|還有一台烘衣機還在轉|只剩一台烘衣機還在轉|字母還亮著|裡面亮著燈|感應器就響|電視全開著|藥局裡的燈閃|看板上的字換了|「叮咚」走過去|還在數那個咚咚聲/;
+const LIT=/日光燈白得|小燈是紅的|螢幕照得|同時閃著黃燈|紅綠燈還在運作|裡面的燈還亮著|還在跑字|招牌還亮著|幾戶的燈還亮著|還有一台烘衣機還在轉|只剩一台烘衣機還在轉|字母還亮著|裡面亮著燈|感應器就響|電視全開著|藥局裡的燈閃|看板上的字換了|「叮咚」走過去|還在數那個咚咚聲|畫面跳回開頭|又乾又燙|熱氣撲在你臉上/;/* 最後三句：#183 獨立審查補的，兩個地方的結果文字原本抓不到 */
 const texts=(g,id)=>J(g,`(()=>{const nd=N['${id}'],o=[nd.t];for(const c of nd.c){for(const r of (c.tb||[c.ok,c.ng].filter(Boolean))){o.push(r.t);if(r.win)o.push(r.win.t)}}return o})()`);
 test('停電前後一致：停電之後沒有一張卡還寫市電亮著；反向：有電的版本寫得到',()=>{const g=setup();const ids=all(g);assert.equal(ids.length,19);
  const hits=f=>{g.run('G.flags='+f);return ids.flatMap(id=>texts(g,id).filter(t=>LIT.test(t)).map(()=>id))};

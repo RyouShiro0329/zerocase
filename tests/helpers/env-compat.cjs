@@ -15,7 +15,7 @@ const PLACE_IO={A:'in',B:'in',C:'in',E:'in',F:'in',G:'in',H:'in',I:'in',Y:'in',M
 // 節點和所在地點不一樣的（看節點文字）
 const NODE_IO={
  J2:'out',      // 前街：藥局鐵捲門外的人行道
- M3:'out',M4:'out',M5:'out',M3s:'cover', // 便利商店：側邊出口、後面停車場、大馬路；加油站頂棚
+ M3:'out',M4:'out',M5:'out',MD3:'out',MD4:'out',MD5:'out',M3s:'cover', // 便利商店：側邊出口、後面停車場、大馬路；加油站頂棚
  T2:'out',      // 消防局：看得到整個街區的高處
  O0:'out',Orv:'out',OBy:'out', // 醫院救護車道、後面的停車場
  L0:'out',      // 警察局門口沙包牆、停車場

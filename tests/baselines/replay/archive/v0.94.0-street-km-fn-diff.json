@@ -1,0 +1,888 @@
+{
+ "說明": "tools/fn-effects-diff.cjs --kind street-km 產生（只適用 v0.94.0 街區 PR 2，主人 2026-12-25 允許重記）：同一份旗標清單（舊基準的），v0.93.0／v0.94.0 各執行一次每個節點的 onEnter／tx。v0.93.0 的結果必須等於舊基準；只允許 V3.tx 不同，新函式只准 J5.tx、K1.tx、M1.tx，其他函式每一組狀態逐字相同。",
+ "種類": "street-km",
+ "適用版本": "v0.94.0",
+ "允許不同的函式": [
+  "V3.tx"
+ ],
+ "允許新增的函式": [
+  "J5.tx",
+  "K1.tx",
+  "M1.tx"
+ ],
+ "允許換的句子": {
+  "V3.tx": [
+   [
+    "便利商店外面那個帶頭的人也說過，往警察局那邊不要去，那邊在開槍。",
+    "你還記得便利商店外面那個帶頭的人說的：往警察局那邊不要去，那邊在開槍。"
+   ]
+  ]
+ },
+ "允許拿掉的欄位": [],
+ "函式數": 163,
+ "新函式數": 3,
+ "每個函式的狀態數": 24,
+ "相同": 3906,
+ "不同": 6,
+ "沒有解釋的差異": [],
+ "函式": {
+  "A6.onEnter": {
+   "刪除前總雜湊": "fd28090d93e9957847d498c269440131ce843ed8b68578f9b059e5ebebd3c4eb",
+   "刪除後總雜湊": "fd28090d93e9957847d498c269440131ce843ed8b68578f9b059e5ebebd3c4eb",
+   "差異": []
+  },
+  "AO2.onEnter": {
+   "刪除前總雜湊": "f403e849b947701f816d6d255355a127f1297651e12f1941e2d5a6b0fd3efc39",
+   "刪除後總雜湊": "f403e849b947701f816d6d255355a127f1297651e12f1941e2d5a6b0fd3efc39",
+   "差異": []
+  },
+  "AO3.onEnter": {
+   "刪除前總雜湊": "35deabbd499bddbfd42d9e12acf113a2f8670f3ed1a2603cf7a9f0168fc3c4f7",
+   "刪除後總雜湊": "35deabbd499bddbfd42d9e12acf113a2f8670f3ed1a2603cf7a9f0168fc3c4f7",
+   "差異": []
+  },
+  "B2b.tx": {
+   "刪除前總雜湊": "9ed9d90fd36cf102aa5e0f7016eb2a4ebd06bb9c95b702c27e0c06767e22c3a9",
+   "刪除後總雜湊": "9ed9d90fd36cf102aa5e0f7016eb2a4ebd06bb9c95b702c27e0c06767e22c3a9",
+   "差異": []
+  },
+  "B4.tx": {
+   "刪除前總雜湊": "59b096a9e4dc68985f6c64b8035cc46f36a53981f48945984fedec421d2268e1",
+   "刪除後總雜湊": "59b096a9e4dc68985f6c64b8035cc46f36a53981f48945984fedec421d2268e1",
+   "差異": []
+  },
+  "BA0.onEnter": {
+   "刪除前總雜湊": "7582ce394f2b53b92033d6240b25971686523f9a68be5d954835ace60c214bc4",
+   "刪除後總雜湊": "7582ce394f2b53b92033d6240b25971686523f9a68be5d954835ace60c214bc4",
+   "差異": []
+  },
+  "BA0.tx": {
+   "刪除前總雜湊": "8fd6232b3183fd06e31bc0d0b902fa91a14bf0eaa219ed69dae6aacb16793a9a",
+   "刪除後總雜湊": "8fd6232b3183fd06e31bc0d0b902fa91a14bf0eaa219ed69dae6aacb16793a9a",
+   "差異": []
+  },
+  "BA1.onEnter": {
+   "刪除前總雜湊": "5d96f5de5b3e372ef6475840854a238027cf49ec6cb6dbeaace59a2b21978bf8",
+   "刪除後總雜湊": "5d96f5de5b3e372ef6475840854a238027cf49ec6cb6dbeaace59a2b21978bf8",
+   "差異": []
+  },
+  "BA1.tx": {
+   "刪除前總雜湊": "3830fb94fe0b42543bb4d9e0951ea87e175f7b53302967d1b566f11d7504fb37",
+   "刪除後總雜湊": "3830fb94fe0b42543bb4d9e0951ea87e175f7b53302967d1b566f11d7504fb37",
+   "差異": []
+  },
+  "BA3.tx": {
+   "刪除前總雜湊": "20a66e2187ff2efb05da769d4c3b2d0ef1fa8c108d806c172075a6483b9fe6db",
+   "刪除後總雜湊": "20a66e2187ff2efb05da769d4c3b2d0ef1fa8c108d806c172075a6483b9fe6db",
+   "差異": []
+  },
+  "BA4.tx": {
+   "刪除前總雜湊": "462649b32e67d575bdc441ab222921fcdfb8ae2e1ab28ed6dce172f4715b378f",
+   "刪除後總雜湊": "462649b32e67d575bdc441ab222921fcdfb8ae2e1ab28ed6dce172f4715b378f",
+   "差異": []
+  },
+  "BA5.onEnter": {
+   "刪除前總雜湊": "3b8afe866ed68f177d9d672b885899aecf6d747b553da5354926113679ddde98",
+   "刪除後總雜湊": "3b8afe866ed68f177d9d672b885899aecf6d747b553da5354926113679ddde98",
+   "差異": []
+  },
+  "BA5.tx": {
+   "刪除前總雜湊": "f5adf3666fc8a8b5690e071fbc7d97a61a0b508671100bd097460921eea5506b",
+   "刪除後總雜湊": "f5adf3666fc8a8b5690e071fbc7d97a61a0b508671100bd097460921eea5506b",
+   "差異": []
+  },
+  "BM0.onEnter": {
+   "刪除前總雜湊": "fb73c30ab48f1dd180bc3f9e2a4a32b6f694dcd2e4b2ff1a3fe3d4b70ed0ce00",
+   "刪除後總雜湊": "fb73c30ab48f1dd180bc3f9e2a4a32b6f694dcd2e4b2ff1a3fe3d4b70ed0ce00",
+   "差異": []
+  },
+  "BM0.tx": {
+   "刪除前總雜湊": "2d650a4eb8472d26d1db3d107ca48535920e679bc9f3d961d6b44859a2b5803e",
+   "刪除後總雜湊": "2d650a4eb8472d26d1db3d107ca48535920e679bc9f3d961d6b44859a2b5803e",
+   "差異": []
+  },
+  "CA0.onEnter": {
+   "刪除前總雜湊": "5a807839b13c93835e6e8c37fa2565d277ebc2a97a37895491a9dd310469ebd6",
+   "刪除後總雜湊": "5a807839b13c93835e6e8c37fa2565d277ebc2a97a37895491a9dd310469ebd6",
+   "差異": []
+  },
+  "CA0.tx": {
+   "刪除前總雜湊": "d667cbf260208a373ad6bc8211fda0351871c4430e4cf1fe23e229eea95a59ac",
+   "刪除後總雜湊": "d667cbf260208a373ad6bc8211fda0351871c4430e4cf1fe23e229eea95a59ac",
+   "差異": []
+  },
+  "CA1.tx": {
+   "刪除前總雜湊": "ad63faae1ad4d655a54003b45b81526f439597cbff05683036d6826f0b8f3ef9",
+   "刪除後總雜湊": "ad63faae1ad4d655a54003b45b81526f439597cbff05683036d6826f0b8f3ef9",
+   "差異": []
+  },
+  "CA3.tx": {
+   "刪除前總雜湊": "d1660528ac8623ada6135aefc96d4752db23002e031188af4671be70fbd88259",
+   "刪除後總雜湊": "d1660528ac8623ada6135aefc96d4752db23002e031188af4671be70fbd88259",
+   "差異": []
+  },
+  "CA5.onEnter": {
+   "刪除前總雜湊": "c743eed3d0977ddbdcdb03b7730f0215abe667b98ad56c7f452e31362895c884",
+   "刪除後總雜湊": "c743eed3d0977ddbdcdb03b7730f0215abe667b98ad56c7f452e31362895c884",
+   "差異": []
+  },
+  "CA5.tx": {
+   "刪除前總雜湊": "eb46a1250b3f78ff208a1213f15be0e5de2cc706db2c4d7647a72c5379496f8d",
+   "刪除後總雜湊": "eb46a1250b3f78ff208a1213f15be0e5de2cc706db2c4d7647a72c5379496f8d",
+   "差異": []
+  },
+  "G4.onEnter": {
+   "刪除前總雜湊": "2033aa807a533951ff022fdd64fb9b2c515cea1330e3626a1ee84e2e66eead63",
+   "刪除後總雜湊": "2033aa807a533951ff022fdd64fb9b2c515cea1330e3626a1ee84e2e66eead63",
+   "差異": []
+  },
+  "G4.tx": {
+   "刪除前總雜湊": "edd2415221b7e139abd5cc01a128bd7a222f56bf937a9fbb1f99c0daef185adb",
+   "刪除後總雜湊": "edd2415221b7e139abd5cc01a128bd7a222f56bf937a9fbb1f99c0daef185adb",
+   "差異": []
+  },
+  "L0.onEnter": {
+   "刪除前總雜湊": "0d3cfc54fde67cbc0bcebf049ccb19a312063dd3bc2e79150d5c1d518bc6b600",
+   "刪除後總雜湊": "0d3cfc54fde67cbc0bcebf049ccb19a312063dd3bc2e79150d5c1d518bc6b600",
+   "差異": []
+  },
+  "L0.tx": {
+   "刪除前總雜湊": "ae0df88f51542466d03af3b426a58e353966fa9578cc9642954152125538c886",
+   "刪除後總雜湊": "ae0df88f51542466d03af3b426a58e353966fa9578cc9642954152125538c886",
+   "差異": []
+  },
+  "L1.onEnter": {
+   "刪除前總雜湊": "53cb74a4215079880b14059d6918ca8fecb5350028b4852c24a2506c9f35ea35",
+   "刪除後總雜湊": "53cb74a4215079880b14059d6918ca8fecb5350028b4852c24a2506c9f35ea35",
+   "差異": []
+  },
+  "L1.tx": {
+   "刪除前總雜湊": "76fc9ac4183e7e3535b0cffd0f3081da826b1bc6d0ca08f72d221986628bf631",
+   "刪除後總雜湊": "76fc9ac4183e7e3535b0cffd0f3081da826b1bc6d0ca08f72d221986628bf631",
+   "差異": []
+  },
+  "L2.onEnter": {
+   "刪除前總雜湊": "4f4330329358e1c9b85c805c6dbeecc08037d3c7f4275fe8ca343e6001725bdb",
+   "刪除後總雜湊": "4f4330329358e1c9b85c805c6dbeecc08037d3c7f4275fe8ca343e6001725bdb",
+   "差異": []
+  },
+  "L2.tx": {
+   "刪除前總雜湊": "d2e62cec4cad1e72dd2fdba5e16f91933f2aa5c5694cb9d844720020cb7a5c87",
+   "刪除後總雜湊": "d2e62cec4cad1e72dd2fdba5e16f91933f2aa5c5694cb9d844720020cb7a5c87",
+   "差異": []
+  },
+  "N0.onEnter": {
+   "刪除前總雜湊": "dcb299e2bc53e3c3baae3e0542403ff12acaac97bbd2c2623d241a707bf78082",
+   "刪除後總雜湊": "dcb299e2bc53e3c3baae3e0542403ff12acaac97bbd2c2623d241a707bf78082",
+   "差異": []
+  },
+  "N0.tx": {
+   "刪除前總雜湊": "59e280e83101abd0f0a695042df292050ce8cf2801e44de18d8c62d24b2004a1",
+   "刪除後總雜湊": "59e280e83101abd0f0a695042df292050ce8cf2801e44de18d8c62d24b2004a1",
+   "差異": []
+  },
+  "N1.tx": {
+   "刪除前總雜湊": "1fa9111e645b71b47a15bacaa7e4ec12fbdf7efe5a8663fcaa0de3c7364d84f5",
+   "刪除後總雜湊": "1fa9111e645b71b47a15bacaa7e4ec12fbdf7efe5a8663fcaa0de3c7364d84f5",
+   "差異": []
+  },
+  "N2.onEnter": {
+   "刪除前總雜湊": "88e33c2ebdca3f8422a8e73a07b1c97417c31e4d5df5d82da7229e82905a562d",
+   "刪除後總雜湊": "88e33c2ebdca3f8422a8e73a07b1c97417c31e4d5df5d82da7229e82905a562d",
+   "差異": []
+  },
+  "N2.tx": {
+   "刪除前總雜湊": "4ad3fc307036b800e65ee53bc1e575d369b6e810d33efbd04821bf59bc1e6b7a",
+   "刪除後總雜湊": "4ad3fc307036b800e65ee53bc1e575d369b6e810d33efbd04821bf59bc1e6b7a",
+   "差異": []
+  },
+  "O0.tx": {
+   "刪除前總雜湊": "45e5d4eea83589061ef1fefe1543dfe500696c0efb838a6b6e97ff075b2f2900",
+   "刪除後總雜湊": "45e5d4eea83589061ef1fefe1543dfe500696c0efb838a6b6e97ff075b2f2900",
+   "差異": []
+  },
+  "O1.tx": {
+   "刪除前總雜湊": "b48655b2f9fd6a88819689fcbea04a048cd2d2127a09d0f6f07a7bfa0b9c1c5a",
+   "刪除後總雜湊": "b48655b2f9fd6a88819689fcbea04a048cd2d2127a09d0f6f07a7bfa0b9c1c5a",
+   "差異": []
+  },
+  "O2.onEnter": {
+   "刪除前總雜湊": "a7cd23d43d5aa16999b8f996d5224a2289ec6b5cfc0470d928fb169dcc6243e9",
+   "刪除後總雜湊": "a7cd23d43d5aa16999b8f996d5224a2289ec6b5cfc0470d928fb169dcc6243e9",
+   "差異": []
+  },
+  "O2.tx": {
+   "刪除前總雜湊": "22be9aa12111d6d35e049421081a0c5950f79fdfb6ead2b17a6696adb75a0ebb",
+   "刪除後總雜湊": "22be9aa12111d6d35e049421081a0c5950f79fdfb6ead2b17a6696adb75a0ebb",
+   "差異": []
+  },
+  "O3.tx": {
+   "刪除前總雜湊": "46173ece72cf6b303777690118d612b9ec801cf29a0b66a84b1827419a6a4c41",
+   "刪除後總雜湊": "46173ece72cf6b303777690118d612b9ec801cf29a0b66a84b1827419a6a4c41",
+   "差異": []
+  },
+  "OB2.onEnter": {
+   "刪除前總雜湊": "81f5eff940f315876191e335d8b5a5dfae880ead0832638d5ab322bd1f945fd6",
+   "刪除後總雜湊": "81f5eff940f315876191e335d8b5a5dfae880ead0832638d5ab322bd1f945fd6",
+   "差異": []
+  },
+  "OB2.tx": {
+   "刪除前總雜湊": "04afac0f1fc634cb216519f0995b5af4b466317bb6d0ca9cb27eab0d4284604e",
+   "刪除後總雜湊": "04afac0f1fc634cb216519f0995b5af4b466317bb6d0ca9cb27eab0d4284604e",
+   "差異": []
+  },
+  "OB3.onEnter": {
+   "刪除前總雜湊": "41de36a71a2a3c90b24ae20c0d828a238d292d14c23f49f37267a53edcdae989",
+   "刪除後總雜湊": "41de36a71a2a3c90b24ae20c0d828a238d292d14c23f49f37267a53edcdae989",
+   "差異": []
+  },
+  "OB3.tx": {
+   "刪除前總雜湊": "0167e3d67eeab1a28c7af470b2706a4b3c7f29fd1e0555fccb798fbc145062e0",
+   "刪除後總雜湊": "0167e3d67eeab1a28c7af470b2706a4b3c7f29fd1e0555fccb798fbc145062e0",
+   "差異": []
+  },
+  "OB6.tx": {
+   "刪除前總雜湊": "46ad6571c658163b082991ac335baeadc7da7a107d9e986f51965a95f973e8a6",
+   "刪除後總雜湊": "46ad6571c658163b082991ac335baeadc7da7a107d9e986f51965a95f973e8a6",
+   "差異": []
+  },
+  "OB7.onEnter": {
+   "刪除前總雜湊": "386d9100de54ea1233fe9a814acd2a007be2a3738a7a8d5b671afea4cafc6d7e",
+   "刪除後總雜湊": "386d9100de54ea1233fe9a814acd2a007be2a3738a7a8d5b671afea4cafc6d7e",
+   "差異": []
+  },
+  "OBa.tx": {
+   "刪除前總雜湊": "d0a9048b38079482a1dc07d61d3810cb4af5b2c17a4d744a9b4208e55b557e7e",
+   "刪除後總雜湊": "d0a9048b38079482a1dc07d61d3810cb4af5b2c17a4d744a9b4208e55b557e7e",
+   "差異": []
+  },
+  "OE13.onEnter": {
+   "刪除前總雜湊": "ce47e98a35cdce14842dc61f406d2207c957786e209c91c13c02669d50bc83bf",
+   "刪除後總雜湊": "ce47e98a35cdce14842dc61f406d2207c957786e209c91c13c02669d50bc83bf",
+   "差異": []
+  },
+  "OE13.tx": {
+   "刪除前總雜湊": "764665ee391eb3d36ebbf4a42217b9a32ca1f3170f1f89e267bb10a1c07cabbb",
+   "刪除後總雜湊": "764665ee391eb3d36ebbf4a42217b9a32ca1f3170f1f89e267bb10a1c07cabbb",
+   "差異": []
+  },
+  "OE1b.tx": {
+   "刪除前總雜湊": "130fdc704b05d8dc331ac3d13a982db4e8daab240ee7c624ce1c8de1211a9765",
+   "刪除後總雜湊": "130fdc704b05d8dc331ac3d13a982db4e8daab240ee7c624ce1c8de1211a9765",
+   "差異": []
+  },
+  "OE4.tx": {
+   "刪除前總雜湊": "765fec9721f3b7c81c04a445d79df5a244a2dfccd393bdbdf70875935e4cb017",
+   "刪除後總雜湊": "765fec9721f3b7c81c04a445d79df5a244a2dfccd393bdbdf70875935e4cb017",
+   "差異": []
+  },
+  "OE6.tx": {
+   "刪除前總雜湊": "3ad3833be2024569587c27637d4bac750ce20264a1c73b865503d5fb03aa5f98",
+   "刪除後總雜湊": "3ad3833be2024569587c27637d4bac750ce20264a1c73b865503d5fb03aa5f98",
+   "差異": []
+  },
+  "OE7.tx": {
+   "刪除前總雜湊": "0e8189414b1e8b21688de28aca0456c082d790eae114585236b72a94c223505c",
+   "刪除後總雜湊": "0e8189414b1e8b21688de28aca0456c082d790eae114585236b72a94c223505c",
+   "差異": []
+  },
+  "OF9.tx": {
+   "刪除前總雜湊": "dd9672182400f799d820bf9517d25e6ee9086193133fa1f14a1e986e292e1ab1",
+   "刪除後總雜湊": "dd9672182400f799d820bf9517d25e6ee9086193133fa1f14a1e986e292e1ab1",
+   "差異": []
+  },
+  "Orv.onEnter": {
+   "刪除前總雜湊": "4af0f7dd3544714fd526d15577f57bc9cdad1bf9611648d6f790153d43e5d356",
+   "刪除後總雜湊": "4af0f7dd3544714fd526d15577f57bc9cdad1bf9611648d6f790153d43e5d356",
+   "差異": []
+  },
+  "Orv.tx": {
+   "刪除前總雜湊": "7b77816c334851f6a27cc3f60cdb76ecd4840a5f46fdf70f08bcce9b82767b09",
+   "刪除後總雜湊": "7b77816c334851f6a27cc3f60cdb76ecd4840a5f46fdf70f08bcce9b82767b09",
+   "差異": []
+  },
+  "P2c.tx": {
+   "刪除前總雜湊": "7126b87829099fac8b13c85e237dc35fc1fa431c61213e0f751062741cf0a1af",
+   "刪除後總雜湊": "7126b87829099fac8b13c85e237dc35fc1fa431c61213e0f751062741cf0a1af",
+   "差異": []
+  },
+  "PP0.tx": {
+   "刪除前總雜湊": "234a26fe9da3e6b4f90056649cfaf1b66e0abdffca934e002ae5aa9192e97b38",
+   "刪除後總雜湊": "234a26fe9da3e6b4f90056649cfaf1b66e0abdffca934e002ae5aa9192e97b38",
+   "差異": []
+  },
+  "PP1.onEnter": {
+   "刪除前總雜湊": "791d0a9f12547294b6cf9e016cc8db0d7bd1c9e02d56ec6b581dd68f16226c3a",
+   "刪除後總雜湊": "791d0a9f12547294b6cf9e016cc8db0d7bd1c9e02d56ec6b581dd68f16226c3a",
+   "差異": []
+  },
+  "PP1.tx": {
+   "刪除前總雜湊": "067c5226ac4c79ff135fcf42bf3be22480affda14a45f23524ca3cbad78e41b5",
+   "刪除後總雜湊": "067c5226ac4c79ff135fcf42bf3be22480affda14a45f23524ca3cbad78e41b5",
+   "差異": []
+  },
+  "PP2.onEnter": {
+   "刪除前總雜湊": "136f8aff0ba72e2b2b639b6d3e1b7f1d22b7a748dd3d229fbbd12748720a072c",
+   "刪除後總雜湊": "136f8aff0ba72e2b2b639b6d3e1b7f1d22b7a748dd3d229fbbd12748720a072c",
+   "差異": []
+  },
+  "PP2.tx": {
+   "刪除前總雜湊": "666209d667822af1f71921bffa02822ab16f5b95519e34b36f14ec21dad55469",
+   "刪除後總雜湊": "666209d667822af1f71921bffa02822ab16f5b95519e34b36f14ec21dad55469",
+   "差異": []
+  },
+  "PP3.onEnter": {
+   "刪除前總雜湊": "33191f6c978fd2b02261c9e0d111b1d9b1f083ee653fff919f45ef7da5da8462",
+   "刪除後總雜湊": "33191f6c978fd2b02261c9e0d111b1d9b1f083ee653fff919f45ef7da5da8462",
+   "差異": []
+  },
+  "PP3.tx": {
+   "刪除前總雜湊": "9e4f772cb125de484a807e7c73bb118532659fa9deae39efdf112bf848b34387",
+   "刪除後總雜湊": "9e4f772cb125de484a807e7c73bb118532659fa9deae39efdf112bf848b34387",
+   "差異": []
+  },
+  "PP4.tx": {
+   "刪除前總雜湊": "aa61ab9fb099eedb47bdd08aad3e24e5f6a60467d4b4df34eae09451d05a51f1",
+   "刪除後總雜湊": "aa61ab9fb099eedb47bdd08aad3e24e5f6a60467d4b4df34eae09451d05a51f1",
+   "差異": []
+  },
+  "PP4a.onEnter": {
+   "刪除前總雜湊": "4d1501accfd0111706927008fbc3a7c738286866ab27320483a46bce25f14c9b",
+   "刪除後總雜湊": "4d1501accfd0111706927008fbc3a7c738286866ab27320483a46bce25f14c9b",
+   "差異": []
+  },
+  "PP4a.tx": {
+   "刪除前總雜湊": "5a0f1f7438113d5c5eae1af390ecdb9dc116a27473282855d8309028007f55ef",
+   "刪除後總雜湊": "5a0f1f7438113d5c5eae1af390ecdb9dc116a27473282855d8309028007f55ef",
+   "差異": []
+  },
+  "PP4b.onEnter": {
+   "刪除前總雜湊": "59f5f0161e051b7b462072b8ede5a3ffbf79e54065fa37d8226e4c5566d65b42",
+   "刪除後總雜湊": "59f5f0161e051b7b462072b8ede5a3ffbf79e54065fa37d8226e4c5566d65b42",
+   "差異": []
+  },
+  "PP4b.tx": {
+   "刪除前總雜湊": "7fa4ae12095f9847a40d3dc61f04a8f5b929abf0a47ff689c24049bc867b9905",
+   "刪除後總雜湊": "7fa4ae12095f9847a40d3dc61f04a8f5b929abf0a47ff689c24049bc867b9905",
+   "差異": []
+  },
+  "PP4c.onEnter": {
+   "刪除前總雜湊": "ce7cae4eada8d13253c098f370418006902200f2c13c5f0eabed9984ce2c2250",
+   "刪除後總雜湊": "ce7cae4eada8d13253c098f370418006902200f2c13c5f0eabed9984ce2c2250",
+   "差異": []
+  },
+  "PP4c.tx": {
+   "刪除前總雜湊": "5a783f432fa391b56797990d5cfef756719760f2cf34caff088956ef1a213642",
+   "刪除後總雜湊": "5a783f432fa391b56797990d5cfef756719760f2cf34caff088956ef1a213642",
+   "差異": []
+  },
+  "PP5.tx": {
+   "刪除前總雜湊": "90219de73901998436a0461da47934f82264609c24377435c4ec789afc2f896c",
+   "刪除後總雜湊": "90219de73901998436a0461da47934f82264609c24377435c4ec789afc2f896c",
+   "差異": []
+  },
+  "PP5t.onEnter": {
+   "刪除前總雜湊": "ecf4ca33571980f5820ff5406a8cc2bfa249789122ecf46cfaae0a10b8c282de",
+   "刪除後總雜湊": "ecf4ca33571980f5820ff5406a8cc2bfa249789122ecf46cfaae0a10b8c282de",
+   "差異": []
+  },
+  "PP5w.onEnter": {
+   "刪除前總雜湊": "0b545200b7a8474333580d915c65bf611bf513e4d913077133dfe926062ce888",
+   "刪除後總雜湊": "0b545200b7a8474333580d915c65bf611bf513e4d913077133dfe926062ce888",
+   "差異": []
+  },
+  "PP6.tx": {
+   "刪除前總雜湊": "509826d60ba88e8d4f3185b21fbc6b6ffed735663b74afa84bb6ebc4843cdd65",
+   "刪除後總雜湊": "509826d60ba88e8d4f3185b21fbc6b6ffed735663b74afa84bb6ebc4843cdd65",
+   "差異": []
+  },
+  "Q1.tx": {
+   "刪除前總雜湊": "53144c5de9291c251b326882d6966bdd8ceaa57e815bd9cb5199c0e3b9b2407b",
+   "刪除後總雜湊": "53144c5de9291c251b326882d6966bdd8ceaa57e815bd9cb5199c0e3b9b2407b",
+   "差異": []
+  },
+  "Q4.tx": {
+   "刪除前總雜湊": "5d37b5291ad472eba5fab01af5a820e54048034b367e499f592e288f59ebc1d4",
+   "刪除後總雜湊": "5d37b5291ad472eba5fab01af5a820e54048034b367e499f592e288f59ebc1d4",
+   "差異": []
+  },
+  "S0.onEnter": {
+   "刪除前總雜湊": "c5452c44958f3d8f7b2cfdfff60d0daa171be63e952d915a0094b14f4bc7244c",
+   "刪除後總雜湊": "c5452c44958f3d8f7b2cfdfff60d0daa171be63e952d915a0094b14f4bc7244c",
+   "差異": []
+  },
+  "S0.tx": {
+   "刪除前總雜湊": "12340ce1ec28931b8671368e222be4bd96735201af594d624b2d7e4f503d25c5",
+   "刪除後總雜湊": "12340ce1ec28931b8671368e222be4bd96735201af594d624b2d7e4f503d25c5",
+   "差異": []
+  },
+  "S1.tx": {
+   "刪除前總雜湊": "f6b47797ed7e2fa17d74bc7afc0d88268cf2771a78bd0897c1399d63dacb5dd4",
+   "刪除後總雜湊": "f6b47797ed7e2fa17d74bc7afc0d88268cf2771a78bd0897c1399d63dacb5dd4",
+   "差異": []
+  },
+  "S2.onEnter": {
+   "刪除前總雜湊": "7e746059f24dbc78f1c38b0218c3cc2ccd0c9e99da15cf3b5594f6068ca3bdff",
+   "刪除後總雜湊": "7e746059f24dbc78f1c38b0218c3cc2ccd0c9e99da15cf3b5594f6068ca3bdff",
+   "差異": []
+  },
+  "S2.tx": {
+   "刪除前總雜湊": "22e9149724e82bbf510bf255ab6076fb20d8d81ef8fa1dfc4f9d668161b76f02",
+   "刪除後總雜湊": "22e9149724e82bbf510bf255ab6076fb20d8d81ef8fa1dfc4f9d668161b76f02",
+   "差異": []
+  },
+  "S3.tx": {
+   "刪除前總雜湊": "815e365252a06d5bbd6fbd951948020e9b8e1e2f7aa49dd79b67da361b99aabe",
+   "刪除後總雜湊": "815e365252a06d5bbd6fbd951948020e9b8e1e2f7aa49dd79b67da361b99aabe",
+   "差異": []
+  },
+  "SA0d.onEnter": {
+   "刪除前總雜湊": "6de3019c5a782c6abbb40e42a7e9ef9803cf15adf03ef0180818c4165526f3b3",
+   "刪除後總雜湊": "6de3019c5a782c6abbb40e42a7e9ef9803cf15adf03ef0180818c4165526f3b3",
+   "差異": []
+  },
+  "SA1.tx": {
+   "刪除前總雜湊": "7647b4f95a1d1149ca395192d71bd0134f214e1f838f1f85fc64f8697eb46c9e",
+   "刪除後總雜湊": "7647b4f95a1d1149ca395192d71bd0134f214e1f838f1f85fc64f8697eb46c9e",
+   "差異": []
+  },
+  "SB0.onEnter": {
+   "刪除前總雜湊": "3bdcddf1fbc3466d75f310cbccce96561b8ed25cc043de9ebf4c1ae3ac6392ad",
+   "刪除後總雜湊": "3bdcddf1fbc3466d75f310cbccce96561b8ed25cc043de9ebf4c1ae3ac6392ad",
+   "差異": []
+  },
+  "SB0.tx": {
+   "刪除前總雜湊": "6f9198a5da0ee28635e300f084ec9aeb7e04b86c741e9466e5cd0fabc8455f77",
+   "刪除後總雜湊": "6f9198a5da0ee28635e300f084ec9aeb7e04b86c741e9466e5cd0fabc8455f77",
+   "差異": []
+  },
+  "SC1.tx": {
+   "刪除前總雜湊": "2e6c593d45156545bbd9ff3c2c9d32e53fc93bfc5950987d7baf12f37ac57635",
+   "刪除後總雜湊": "2e6c593d45156545bbd9ff3c2c9d32e53fc93bfc5950987d7baf12f37ac57635",
+   "差異": []
+  },
+  "SC2.tx": {
+   "刪除前總雜湊": "4db288263a0e3f850e780f1b1c03deff92acd5aec808b34423fc980019b1a878",
+   "刪除後總雜湊": "4db288263a0e3f850e780f1b1c03deff92acd5aec808b34423fc980019b1a878",
+   "差異": []
+  },
+  "T0.onEnter": {
+   "刪除前總雜湊": "133bca50f3199e1d859e303861ca80fb2db08a346c63e4d02939815b4bcb08e0",
+   "刪除後總雜湊": "133bca50f3199e1d859e303861ca80fb2db08a346c63e4d02939815b4bcb08e0",
+   "差異": []
+  },
+  "T0.tx": {
+   "刪除前總雜湊": "4bbba61e2c3b856e295cf3da2ecdc3689ca554d68b1677509ecc829bca83360e",
+   "刪除後總雜湊": "4bbba61e2c3b856e295cf3da2ecdc3689ca554d68b1677509ecc829bca83360e",
+   "差異": []
+  },
+  "T2.tx": {
+   "刪除前總雜湊": "2de90b6bbc00570a7e25b815fea95ebe78d1f66e7a8a009d24484d24a0a5d278",
+   "刪除後總雜湊": "2de90b6bbc00570a7e25b815fea95ebe78d1f66e7a8a009d24484d24a0a5d278",
+   "差異": []
+  },
+  "W1.tx": {
+   "刪除前總雜湊": "27e7628159ac121dc465ae9127e9fd3007b1d649512525de018343b96896e89f",
+   "刪除後總雜湊": "27e7628159ac121dc465ae9127e9fd3007b1d649512525de018343b96896e89f",
+   "差異": []
+  },
+  "W2.onEnter": {
+   "刪除前總雜湊": "11ba70daef95f091f91fb914b6b8c94ff9471b366d9a19f13c373e00188f43ab",
+   "刪除後總雜湊": "11ba70daef95f091f91fb914b6b8c94ff9471b366d9a19f13c373e00188f43ab",
+   "差異": []
+  },
+  "WP0.onEnter": {
+   "刪除前總雜湊": "cc1438b19681ac1c464f8dc14ce2061e857e0f34bb414cc5ddb63636c40c0b09",
+   "刪除後總雜湊": "cc1438b19681ac1c464f8dc14ce2061e857e0f34bb414cc5ddb63636c40c0b09",
+   "差異": []
+  },
+  "WP0.tx": {
+   "刪除前總雜湊": "a6cda8f060d8647e612cc513c08ccbae58df9cdec6d777808ae622834323c38c",
+   "刪除後總雜湊": "a6cda8f060d8647e612cc513c08ccbae58df9cdec6d777808ae622834323c38c",
+   "差異": []
+  },
+  "WP1.onEnter": {
+   "刪除前總雜湊": "df37ec694590bcc6b69cd3aa2443af05035bc82a0747f23dba8e238651e880fc",
+   "刪除後總雜湊": "df37ec694590bcc6b69cd3aa2443af05035bc82a0747f23dba8e238651e880fc",
+   "差異": []
+  },
+  "WP1.tx": {
+   "刪除前總雜湊": "8cb3447e824bff48d78465744b57773adce8d392adea908fedbfdc2b88f898db",
+   "刪除後總雜湊": "8cb3447e824bff48d78465744b57773adce8d392adea908fedbfdc2b88f898db",
+   "差異": []
+  },
+  "WP2.tx": {
+   "刪除前總雜湊": "e9141f1fea4eacfe80db2e76be36462bf9f0325fc28aa53019bff3db5c968d61",
+   "刪除後總雜湊": "e9141f1fea4eacfe80db2e76be36462bf9f0325fc28aa53019bff3db5c968d61",
+   "差異": []
+  },
+  "WP3.onEnter": {
+   "刪除前總雜湊": "6260c6626e42abd117073cdbc76ed4395197b49319727424eb7e8643fd879dfc",
+   "刪除後總雜湊": "6260c6626e42abd117073cdbc76ed4395197b49319727424eb7e8643fd879dfc",
+   "差異": []
+  },
+  "WP3.tx": {
+   "刪除前總雜湊": "775d62558af476cdb5e3af6ee9a07eba0fcdd27a10672e55db81e1cf991e68c6",
+   "刪除後總雜湊": "775d62558af476cdb5e3af6ee9a07eba0fcdd27a10672e55db81e1cf991e68c6",
+   "差異": []
+  },
+  "WP4.onEnter": {
+   "刪除前總雜湊": "86ae964568fb440f9db52ba8d314f0bfff3a831e4c6eb42df2642d1176295f42",
+   "刪除後總雜湊": "86ae964568fb440f9db52ba8d314f0bfff3a831e4c6eb42df2642d1176295f42",
+   "差異": []
+  },
+  "WP4.tx": {
+   "刪除前總雜湊": "1f0f47333139d102ec5c3c80bf1580f0d4bfdb907865bdc5e0d1952a54e801c3",
+   "刪除後總雜湊": "1f0f47333139d102ec5c3c80bf1580f0d4bfdb907865bdc5e0d1952a54e801c3",
+   "差異": []
+  },
+  "WP5.onEnter": {
+   "刪除前總雜湊": "4796c441a6ce9521782200c84079a1012677d9fe44257ccb6f5a1c842c176dc1",
+   "刪除後總雜湊": "4796c441a6ce9521782200c84079a1012677d9fe44257ccb6f5a1c842c176dc1",
+   "差異": []
+  },
+  "WP5.tx": {
+   "刪除前總雜湊": "be955aa9f92b7c21f3dafef6c6e1611c685354befa079eb9cc99e8a146aa98a9",
+   "刪除後總雜湊": "be955aa9f92b7c21f3dafef6c6e1611c685354befa079eb9cc99e8a146aa98a9",
+   "差異": []
+  },
+  "WP5b.onEnter": {
+   "刪除前總雜湊": "e74916ec1b7b7ea4b3ab90636a73d1733079804b0a252c6fe98e44ec9d0ed5bd",
+   "刪除後總雜湊": "e74916ec1b7b7ea4b3ab90636a73d1733079804b0a252c6fe98e44ec9d0ed5bd",
+   "差異": []
+  },
+  "WP5b.tx": {
+   "刪除前總雜湊": "98b9b6d3b4dfaea45e9ace9554909b1dc7620fe58bdcc508b06cae4c362398f0",
+   "刪除後總雜湊": "98b9b6d3b4dfaea45e9ace9554909b1dc7620fe58bdcc508b06cae4c362398f0",
+   "差異": []
+  },
+  "Y0.onEnter": {
+   "刪除前總雜湊": "c8e059516abfce1af492750e73a622f72905b527ca013353a142b417512d42bb",
+   "刪除後總雜湊": "c8e059516abfce1af492750e73a622f72905b527ca013353a142b417512d42bb",
+   "差異": []
+  },
+  "Y0.tx": {
+   "刪除前總雜湊": "d95145481dc18a802ef699210a8fe3a28e5210741fcaebe706548d1093b10ab7",
+   "刪除後總雜湊": "d95145481dc18a802ef699210a8fe3a28e5210741fcaebe706548d1093b10ab7",
+   "差異": []
+  },
+  "Y2.onEnter": {
+   "刪除前總雜湊": "2e8dab407b899b444b1c190cb16a7916b16e169fd7c4588f83bab0baa8b5116c",
+   "刪除後總雜湊": "2e8dab407b899b444b1c190cb16a7916b16e169fd7c4588f83bab0baa8b5116c",
+   "差異": []
+  },
+  "Y2.tx": {
+   "刪除前總雜湊": "3a938b6913aef85f09f7eedc65d8825aeab9f999354db557be1da89104933616",
+   "刪除後總雜湊": "3a938b6913aef85f09f7eedc65d8825aeab9f999354db557be1da89104933616",
+   "差異": []
+  },
+  "YD3.tx": {
+   "刪除前總雜湊": "e9d093d146f4316080ca5b0434ed14705b16f07e747438c641336a931c87588a",
+   "刪除後總雜湊": "e9d093d146f4316080ca5b0434ed14705b16f07e747438c641336a931c87588a",
+   "差異": []
+  },
+  "Z0.onEnter": {
+   "刪除前總雜湊": "203ae3ae501e4d53778c7f3d4f6cf5fd5838327f88bf20a78bf4a8ba51285319",
+   "刪除後總雜湊": "203ae3ae501e4d53778c7f3d4f6cf5fd5838327f88bf20a78bf4a8ba51285319",
+   "差異": []
+  },
+  "Z0.tx": {
+   "刪除前總雜湊": "5e0e8596e766a6416c6ffbf886e1b7acf5a2deed59977bbd878889b799cf7d20",
+   "刪除後總雜湊": "5e0e8596e766a6416c6ffbf886e1b7acf5a2deed59977bbd878889b799cf7d20",
+   "差異": []
+  },
+  "Z2.tx": {
+   "刪除前總雜湊": "90a3adc321ccaa0e65454bd8bd3837c72cb5fc1eefd28498f6c7e36bf3ba9d49",
+   "刪除後總雜湊": "90a3adc321ccaa0e65454bd8bd3837c72cb5fc1eefd28498f6c7e36bf3ba9d49",
+   "差異": []
+  },
+  "Z3.tx": {
+   "刪除前總雜湊": "6c633b3e5560f5e26108b2b0376f2da1a963308ecaf608b3a183baaf1500df5d",
+   "刪除後總雜湊": "6c633b3e5560f5e26108b2b0376f2da1a963308ecaf608b3a183baaf1500df5d",
+   "差異": []
+  },
+  "Z3b.onEnter": {
+   "刪除前總雜湊": "4ead7d9988943ffd61a79543772f5f4ce0e644f5207321d38f6667440d083c3f",
+   "刪除後總雜湊": "4ead7d9988943ffd61a79543772f5f4ce0e644f5207321d38f6667440d083c3f",
+   "差異": []
+  },
+  "Z3b.tx": {
+   "刪除前總雜湊": "57e174352da3942f1aea6c0ba3c244e3ba2f26f6927f347eb2de3ae0b8abf813",
+   "刪除後總雜湊": "57e174352da3942f1aea6c0ba3c244e3ba2f26f6927f347eb2de3ae0b8abf813",
+   "差異": []
+  },
+  "OD4.tx": {
+   "刪除前總雜湊": "9b287b006f0e6756c1c1653ff392b2d18a567da60031e4c6b44925fd8d04b68b",
+   "刪除後總雜湊": "9b287b006f0e6756c1c1653ff392b2d18a567da60031e4c6b44925fd8d04b68b",
+   "差異": []
+  },
+  "OE14.onEnter": {
+   "刪除前總雜湊": "d42797e9ee6f0551f34f7b59f01e494f960411c6824b3805a739ff104be19474",
+   "刪除後總雜湊": "d42797e9ee6f0551f34f7b59f01e494f960411c6824b3805a739ff104be19474",
+   "差異": []
+  },
+  "OE14.tx": {
+   "刪除前總雜湊": "3e75d5b633dcde2497df9e1ca56c9908d6811ec6e740f06efc8afe4f7a4dc0d7",
+   "刪除後總雜湊": "3e75d5b633dcde2497df9e1ca56c9908d6811ec6e740f06efc8afe4f7a4dc0d7",
+   "差異": []
+  },
+  "OEx.tx": {
+   "刪除前總雜湊": "f15c73677e2dce55e3e7057cfc5c8c8226298a92da64f0bf9c2f4c9c20c9fd8a",
+   "刪除後總雜湊": "f15c73677e2dce55e3e7057cfc5c8c8226298a92da64f0bf9c2f4c9c20c9fd8a",
+   "差異": []
+  },
+  "Ort.onEnter": {
+   "刪除前總雜湊": "b85a8e0d94a7312f4eaa58d93010a6e55eb79d401a4256251278f03fcb995e39",
+   "刪除後總雜湊": "b85a8e0d94a7312f4eaa58d93010a6e55eb79d401a4256251278f03fcb995e39",
+   "差異": []
+  },
+  "Ort.tx": {
+   "刪除前總雜湊": "d9bded2f275fbe2dbe3dcbf7c34bd38d12ab1bdf55f0b5d6d25b438837ad7186",
+   "刪除後總雜湊": "d9bded2f275fbe2dbe3dcbf7c34bd38d12ab1bdf55f0b5d6d25b438837ad7186",
+   "差異": []
+  },
+  "OS0.tx": {
+   "刪除前總雜湊": "9a7b4b807d1aba343a8d99cce7b4018e3dac8eecae3a1fac92a47f0dd9db27d4",
+   "刪除後總雜湊": "9a7b4b807d1aba343a8d99cce7b4018e3dac8eecae3a1fac92a47f0dd9db27d4",
+   "差異": []
+  },
+  "OS1.tx": {
+   "刪除前總雜湊": "63f0e78ffd18aad25e7708903818abc5fbce77623b14bec8232a59d0f526534f",
+   "刪除後總雜湊": "63f0e78ffd18aad25e7708903818abc5fbce77623b14bec8232a59d0f526534f",
+   "差異": []
+  },
+  "OS3.tx": {
+   "刪除前總雜湊": "4e34b04528f851c17c8ca23e9e79b83a921ebbcbe46addca60306add540320d1",
+   "刪除後總雜湊": "4e34b04528f851c17c8ca23e9e79b83a921ebbcbe46addca60306add540320d1",
+   "差異": []
+  },
+  "OS4.tx": {
+   "刪除前總雜湊": "051d50cb5c8d63ae65da71dd6fea504d57ee3836b36aa02d7ee351f2cee0a0f7",
+   "刪除後總雜湊": "051d50cb5c8d63ae65da71dd6fea504d57ee3836b36aa02d7ee351f2cee0a0f7",
+   "差異": []
+  },
+  "OS5.tx": {
+   "刪除前總雜湊": "0434b0db2fe5fc0677c7ecaa595826d6b3c7290c603008a08dc44ce7f2bf5a51",
+   "刪除後總雜湊": "0434b0db2fe5fc0677c7ecaa595826d6b3c7290c603008a08dc44ce7f2bf5a51",
+   "差異": []
+  },
+  "OS6.tx": {
+   "刪除前總雜湊": "2d196badd9d0c9b4480684c0cc0bca031fc93454c469ab0dd9117b7862a4fa72",
+   "刪除後總雜湊": "2d196badd9d0c9b4480684c0cc0bca031fc93454c469ab0dd9117b7862a4fa72",
+   "差異": []
+  },
+  "OSC.onEnter": {
+   "刪除前總雜湊": "f69d781a473c319f23c72f335d27b3df649609b0bc36bbc96ec8f070bea2e9c4",
+   "刪除後總雜湊": "f69d781a473c319f23c72f335d27b3df649609b0bc36bbc96ec8f070bea2e9c4",
+   "差異": []
+  },
+  "OSC.tx": {
+   "刪除前總雜湊": "f63b17ace1afc1a5b8dbcbee51a24982d49cf1ab91a5f2e488a984cbdc0b54c7",
+   "刪除後總雜湊": "f63b17ace1afc1a5b8dbcbee51a24982d49cf1ab91a5f2e488a984cbdc0b54c7",
+   "差異": []
+  },
+  "OSD6.tx": {
+   "刪除前總雜湊": "33599d2f41e919a203f3731a7e9d91ebf1502cde9ab4745f1ea0f5820f03758c",
+   "刪除後總雜湊": "33599d2f41e919a203f3731a7e9d91ebf1502cde9ab4745f1ea0f5820f03758c",
+   "差異": []
+  },
+  "OSS.onEnter": {
+   "刪除前總雜湊": "3189c7faadbe9aed8777fa3fbcbc6d4902c39fbd44f08c00e94e5a9734dd4a0b",
+   "刪除後總雜湊": "3189c7faadbe9aed8777fa3fbcbc6d4902c39fbd44f08c00e94e5a9734dd4a0b",
+   "差異": []
+  },
+  "OSS.tx": {
+   "刪除前總雜湊": "352fe304f6292b27d9a982f914f9b5d1b0cf72432ca9a5765bf39650247bfc86",
+   "刪除後總雜湊": "352fe304f6292b27d9a982f914f9b5d1b0cf72432ca9a5765bf39650247bfc86",
+   "差異": []
+  },
+  "OSrt.onEnter": {
+   "刪除前總雜湊": "f83dca60f0beaf3852b48251a05b511a434a1da464e6d46494e9ee91be9a31f6",
+   "刪除後總雜湊": "f83dca60f0beaf3852b48251a05b511a434a1da464e6d46494e9ee91be9a31f6",
+   "差異": []
+  },
+  "OSrt.tx": {
+   "刪除前總雜湊": "15f08be99ea73a3d41ff4804d325c582946fd0ddf28eb12a1fd7616e2be0a613",
+   "刪除後總雜湊": "15f08be99ea73a3d41ff4804d325c582946fd0ddf28eb12a1fd7616e2be0a613",
+   "差異": []
+  },
+  "OSx.tx": {
+   "刪除前總雜湊": "896c5b12459cb9fe449512b8aaddc6811b09cce5d096014efc2a048da6249464",
+   "刪除後總雜湊": "896c5b12459cb9fe449512b8aaddc6811b09cce5d096014efc2a048da6249464",
+   "差異": []
+  },
+  "OT0.tx": {
+   "刪除前總雜湊": "cc7c209e7fe5de5bc40ed782d9f89d771d3fc5bdb6cb48151d1db761a93c0ed6",
+   "刪除後總雜湊": "cc7c209e7fe5de5bc40ed782d9f89d771d3fc5bdb6cb48151d1db761a93c0ed6",
+   "差異": []
+  },
+  "OT1.tx": {
+   "刪除前總雜湊": "0f6359fa7234582e1492bcd3c9fd0c3002ef1fc828574aa7c091c1866b41e194",
+   "刪除後總雜湊": "0f6359fa7234582e1492bcd3c9fd0c3002ef1fc828574aa7c091c1866b41e194",
+   "差異": []
+  },
+  "OT2.tx": {
+   "刪除前總雜湊": "5a8a99d28ac1eb19cc48e3e7adebe3e563705dc9e25ab0d7cc0c6257d17a789e",
+   "刪除後總雜湊": "5a8a99d28ac1eb19cc48e3e7adebe3e563705dc9e25ab0d7cc0c6257d17a789e",
+   "差異": []
+  },
+  "OT5.tx": {
+   "刪除前總雜湊": "7c75060a3fd462b927610444becf4f00224613d68f13720ea89ea9cb7499cc37",
+   "刪除後總雜湊": "7c75060a3fd462b927610444becf4f00224613d68f13720ea89ea9cb7499cc37",
+   "差異": []
+  },
+  "OTC.onEnter": {
+   "刪除前總雜湊": "735ae5ebcb1d2e0084f74fe71d62dc784a6877811025a50103b411a5a9d81391",
+   "刪除後總雜湊": "735ae5ebcb1d2e0084f74fe71d62dc784a6877811025a50103b411a5a9d81391",
+   "差異": []
+  },
+  "OTC.tx": {
+   "刪除前總雜湊": "0a9b44b12b7cfb6696864507b10697dee0c77c2ba106a64e943eaaaa650bc374",
+   "刪除後總雜湊": "0a9b44b12b7cfb6696864507b10697dee0c77c2ba106a64e943eaaaa650bc374",
+   "差異": []
+  },
+  "OTD1.tx": {
+   "刪除前總雜湊": "d70cb0bacc2f5d607f73865253ce62c8595cd0c0796943447b9f1876ab55e690",
+   "刪除後總雜湊": "d70cb0bacc2f5d607f73865253ce62c8595cd0c0796943447b9f1876ab55e690",
+   "差異": []
+  },
+  "OTD10.tx": {
+   "刪除前總雜湊": "93f239707c5d8a899589ae64d53849262bc03f38a326b804d9e196a26ba03132",
+   "刪除後總雜湊": "93f239707c5d8a899589ae64d53849262bc03f38a326b804d9e196a26ba03132",
+   "差異": []
+  },
+  "OTD5.tx": {
+   "刪除前總雜湊": "123efec62bfa07ef6d448632200aa67054b3ca4afb5600760713423c1b71eabf",
+   "刪除後總雜湊": "123efec62bfa07ef6d448632200aa67054b3ca4afb5600760713423c1b71eabf",
+   "差異": []
+  },
+  "OTD8.tx": {
+   "刪除前總雜湊": "bde3f6cc815aff0e757c22a625ddf6a93902b38a2283eb7ee40475fb9d7cbb2e",
+   "刪除後總雜湊": "bde3f6cc815aff0e757c22a625ddf6a93902b38a2283eb7ee40475fb9d7cbb2e",
+   "差異": []
+  },
+  "OTS.onEnter": {
+   "刪除前總雜湊": "b2c12540873a5fdb7264909f94bcc4049cb93842d37a4638190900b0ecc468d2",
+   "刪除後總雜湊": "b2c12540873a5fdb7264909f94bcc4049cb93842d37a4638190900b0ecc468d2",
+   "差異": []
+  },
+  "OTS.tx": {
+   "刪除前總雜湊": "f63dc07ca7d65ae0848a14d12b1d526b8284e6ac71513bed5d4c609c06fa520a",
+   "刪除後總雜湊": "f63dc07ca7d65ae0848a14d12b1d526b8284e6ac71513bed5d4c609c06fa520a",
+   "差異": []
+  },
+  "OTrt.onEnter": {
+   "刪除前總雜湊": "d8171a95110218880887b4e6ad4f123339e556b44d79a9b265841428d48cbeb4",
+   "刪除後總雜湊": "d8171a95110218880887b4e6ad4f123339e556b44d79a9b265841428d48cbeb4",
+   "差異": []
+  },
+  "OTrt.tx": {
+   "刪除前總雜湊": "f2e0ae22e0f76b027809ddc6f74e4da6a56c7c1b68337fe004118aadc93847e1",
+   "刪除後總雜湊": "f2e0ae22e0f76b027809ddc6f74e4da6a56c7c1b68337fe004118aadc93847e1",
+   "差異": []
+  },
+  "OTx.tx": {
+   "刪除前總雜湊": "bb8c70dcffa4d5e33706571a181d783bdc5afd84fbc44111772dcc2dd4251643",
+   "刪除後總雜湊": "bb8c70dcffa4d5e33706571a181d783bdc5afd84fbc44111772dcc2dd4251643",
+   "差異": []
+  },
+  "OF1.tx": {
+   "刪除前總雜湊": "f5ebfe9d9bfb96ea2414f5b6f24647c1db52c6ca2bad05f3b97c57f229b4b3bd",
+   "刪除後總雜湊": "f5ebfe9d9bfb96ea2414f5b6f24647c1db52c6ca2bad05f3b97c57f229b4b3bd",
+   "差異": []
+  },
+  "OFx.onEnter": {
+   "刪除前總雜湊": "2295de4ac18144e9c9c75cc91b2b48c7a85bf30c9e3c57883eae509ed5ac599c",
+   "刪除後總雜湊": "2295de4ac18144e9c9c75cc91b2b48c7a85bf30c9e3c57883eae509ed5ac599c",
+   "差異": []
+  },
+  "OFx.tx": {
+   "刪除前總雜湊": "a48f3deed98931fd9b8512f3a209c4f91cabff9be34a350ed39518bd4f9f398c",
+   "刪除後總雜湊": "a48f3deed98931fd9b8512f3a209c4f91cabff9be34a350ed39518bd4f9f398c",
+   "差異": []
+  },
+  "O3.onEnter": {
+   "刪除前總雜湊": "fd3f745b328a13c5ba91fb94b96d30d6bd72b62fc49d2116da6dc55dad625bd6",
+   "刪除後總雜湊": "fd3f745b328a13c5ba91fb94b96d30d6bd72b62fc49d2116da6dc55dad625bd6",
+   "差異": []
+  },
+  "OB1.tx": {
+   "刪除前總雜湊": "59358d2a89a8b6f8731ec1b90fb9adfd8a4de9713745b1195057dc12cee83c59",
+   "刪除後總雜湊": "59358d2a89a8b6f8731ec1b90fb9adfd8a4de9713745b1195057dc12cee83c59",
+   "差異": []
+  },
+  "OB4.tx": {
+   "刪除前總雜湊": "dec4116dc44c3ebac1de70b017752591cec6d5e30f46644acca405b826d4dc20",
+   "刪除後總雜湊": "dec4116dc44c3ebac1de70b017752591cec6d5e30f46644acca405b826d4dc20",
+   "差異": []
+  },
+  "OB5.tx": {
+   "刪除前總雜湊": "d3211cde8502b644d5b839f973d6eda2fa1ba095f9e32e8149f0f33b0ee7ffbd",
+   "刪除後總雜湊": "d3211cde8502b644d5b839f973d6eda2fa1ba095f9e32e8149f0f33b0ee7ffbd",
+   "差異": []
+  },
+  "OBa.onEnter": {
+   "刪除前總雜湊": "b3d8bdcd8479979650bac733dccc325bf827ec67da29dbdad068843409871e91",
+   "刪除後總雜湊": "b3d8bdcd8479979650bac733dccc325bf827ec67da29dbdad068843409871e91",
+   "差異": []
+  },
+  "OBl.tx": {
+   "刪除前總雜湊": "089f4fa5955acb7b3b7b7cc13f6e2f661b90f5236cb7260fb0f21ba60d417eae",
+   "刪除後總雜湊": "089f4fa5955acb7b3b7b7cc13f6e2f661b90f5236cb7260fb0f21ba60d417eae",
+   "差異": []
+  },
+  "OBy.tx": {
+   "刪除前總雜湊": "2f8da882023bd04e34655016d5236e75fd1297160416e4bd74bb31ba8e672817",
+   "刪除後總雜湊": "2f8da882023bd04e34655016d5236e75fd1297160416e4bd74bb31ba8e672817",
+   "差異": []
+  },
+  "V3.tx": {
+   "刪除前總雜湊": "2b57b7a93ad569e9368f17de0d7783703d52fd2a6140c049b06b68f6417143b6",
+   "刪除後總雜湊": "bf5c0244549e48f77583384b3557f7c81b57befb9676eee1b0d3b2ece864098c",
+   "差異": [
+    {
+     "組": 11,
+     "允許不同": true
+    },
+    {
+     "組": 14,
+     "允許不同": true
+    },
+    {
+     "組": 17,
+     "允許不同": true
+    },
+    {
+     "組": 19,
+     "允許不同": true
+    },
+    {
+     "組": 21,
+     "允許不同": true
+    },
+    {
+     "組": 22,
+     "允許不同": true
+    }
+   ]
+  },
+  "J5.tx": {
+   "刪除前總雜湊": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+   "刪除後總雜湊": "1b7f5716ce30b8e2a3ad718785509a533e8bd274d103aeb3c5762ba036d52768",
+   "新增": true,
+   "差異": []
+  },
+  "K1.tx": {
+   "刪除前總雜湊": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+   "刪除後總雜湊": "2cb5a72df2a6267a07013bc99cdb1b5ffe759704b7a48f34e4301da6587158b0",
+   "新增": true,
+   "差異": []
+  },
+  "M1.tx": {
+   "刪除前總雜湊": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+   "刪除後總雜湊": "3850acdbe31d33b7ba8cb316dd0d97c554da1484c801819cd3df1d07dcc22144",
+   "新增": true,
+   "差異": []
+  }
+ }
+}

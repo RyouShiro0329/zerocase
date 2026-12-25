@@ -45,7 +45,7 @@ test('三樓不變：引擎拆開之後，同一個種子、同一套走法遇�
   lift4:["A1","AO2","A1d","A1z","A3","A3c","A4","AD2","A4d","AW4","AW3","A6d","AM4","AU","A4e","A4f","AT5","AT2","A6"]};
  for(const [k,seq] of Object.entries(want)){const m=k.replace(/\d+$/,''),s=+k.match(/\d+$/)[0];
   assert.deepEqual(await walk3(s*7919,m,{rd_rwin:s&1,rd_rlift:s>>1&1,rd_r302:s>>2&1,rd_rbar:s>>3&1}),seq,k)}
- const g=setup();assert.deepEqual(JSON.parse(g.run('JSON.stringify(Object.keys(XPL))')).sort(),['A','B','C','D','E','G','J','O','OB','OF','OS','OT','R','V'],/* 街區 PR 1（2026-12-25）：多了前街 J、十字路口 V */'每一層一份設定，共用同一套引擎');
+ const g=setup();assert.deepEqual(JSON.parse(g.run('JSON.stringify(Object.keys(XPL))')).sort(),['A','B','C','D','E','G','J','K','M','O','OB','OF','OS','OT','R','V'],/* 街區 PR 1（2026-12-25）：多了前街 J、十字路口 V；街區 PR 2：多了後巷 K、便利商店 M */'每一層一份設定，共用同一套引擎');
  assert.equal(g.run("typeof XPL.A.plan+typeof XPL.B.plan+typeof xpGen"),'functionfunctionfunction');
 });
 
