@@ -10,7 +10,7 @@
 | `PROPOSAL_HOTEL_TEXT.md` | 已做完（T-021：PR 1 三樓 v0.85.0、PR 2 二樓＋一樓 v0.86.1、PR 3 地下＋捷徑 v0.87.1）；定案在 `docs/DESIGN.md`「旅館文字」 |
 | `PROPOSAL_CORE_DIRECTION.md` | 討論中、未定案（HANDOFF D-007） |
 | `PROPOSAL_HOSPITAL_TEXT.md` | 方向已定（醫院改情境探索、層與層之間有撤出點；定案在 `docs/DESIGN.md`「醫院情境探索與撤出點」），第三節已回答；PR 0（v0.87.10）、PR 1（v0.88.0，一樓・急診）、PR 2（v0.89.0，二樓・手術部與加護病房）、PR 3（v0.90.0，三樓・一般內科病房）、PR 4（v0.91.0，四樓・4 West）、PR 5（v0.92.0，地下室＋救護車道回訪）都做完了，經過在第七～十一節（HANDOFF T-003） |
-| `PROPOSAL_STREET_TEXT.md` | 已定案（醫院之後做街區，主人 2026-12-25；定案在 `docs/DESIGN.md`「街區情境探索」，第三節三題都選 A）；PR 0 分檔 v0.92.1、PR 1 前街＋十字路口 v0.93.0，PR 2、3 還沒做（HANDOFF T-003） |
+| `PROPOSAL_STREET_TEXT.md` | 已定案（醫院之後做街區，主人 2026-12-25；定案在 `docs/DESIGN.md`「街區情境探索」，第三節三題都選 A）；PR 0 分檔 v0.92.1、PR 1 前街＋十字路口 v0.93.0、PR 2 後巷＋便利商店 v0.94.0，PR 3 還沒做（HANDOFF T-003） |
 | `REVIEW_CORE_GAMEPLAY.md` | 討論中、未定案（核心玩法審查報告） |
 | `PROPOSAL_EXPEDITION.md` | 討論中、未定案（出門搜刮與城市循環） |
 

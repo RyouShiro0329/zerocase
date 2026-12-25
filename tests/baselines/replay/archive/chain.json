@@ -30,7 +30,8 @@
   "v0.91.0/index.html",
   "v0.92.0/index.html",
   "v0.92.1/index.html",
-  "v0.93.0/index.html"
+  "v0.93.0/index.html",
+  "v0.94.0/index.html"
  ],
  "紀錄": [
   {
@@ -987,7 +988,12 @@
     "路徑": "tests/baselines/replay/archive/v0.93.0-street-jv-diff.json",
     "sha256": "3ee0fbd4c0ffa9aba29a66cd1298da37105268a942a55016cb1a79969b35d987"
    },
-   "新基準": "replay.json",
+   "新基準": {
+    "名稱": "v0.93.0/replay.json",
+    "commit": "18226621052ead11e6be97ee4027100bbd5ad20e",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "f3f8e3888abc7a5a2b2865ac242c4bc7f88f127e5305d145244c675a004d07d4"
+   },
    "舊成品": {
     "名稱": "v0.92.1/index.html",
     "commit": "acb08e68e18ea8b7d6976f2d1e4ffe5192215452",
@@ -1012,6 +1018,56 @@
     "commit": "8f12aad29cf6101b586d38db6bf5fc76e9bf5ea4",
     "路徑": "tests/baselines/replay/archive/v0.93.0-street-jv-fn-diff.json",
     "sha256": "bdcaaa45bf4f156e8987c26d1bf3b072e560f941176ff915261fb0cc2b4d5db9"
+   },
+   "函式效果新基準": {
+    "名稱": "v0.93.0/fn-effects.json",
+    "commit": "18226621052ead11e6be97ee4027100bbd5ad20e",
+    "路徑": "tests/baselines/replay/fn-effects.json",
+    "sha256": "4639965c880f71536f669f47558054d7bc533b4f0e3582c850cae08213c2842f"
+   }
+  },
+  {
+   "原因": "v0.94.0 街區 PR 2：後巷 K、便利商店 M 改成情境探索，前街岔路 J5 多一段線索，#183 獨立審查的幾句文字修正（HANDOFF T-003；主人 2026-12-25 核准換內容快照、重播、函式效果與固定戰鬥 full-maggie-s3；做法見 docs/BASELINES.md 第二十一節）。v0.93.0 對 v0.94.0 各跑一次 30 組重播（tools/street-km-diff.cjs，只適用這一版、舊的一邊綁 v0.93.0 成品的 SHA-256）：16 組逐步相同；6 組（第 6、7、8、26、27、28 組）沒有走進這兩段，把十字路口換掉的三句話換回去、拿掉地圖上十字路口多登記的三個方向之後，一路到最後逐步相同；4 組（第 3、23 組後巷，第 1、21 組便利商店）在走進去之前只多岔路 J5 的一段線索，走進去的那一步亂數相同，遊戲狀態只差情境探索紀錄 xp，敘事只差本文，畫面只多一個看不到的停電選項 M1.3；4 組（第 4、5、24、25 組）起點就在 K1、M1，第一步就是新內容。之後因為這兩段是新內容才不同。函式效果（tools/fn-effects-diff.cjs --kind street-km）：舊函式只有 V3.tx 不同，而且只差一句話，新增 J5.tx、K1.tx、M1.tx，其他逐字相同。差異完整版、新成品放在本 PR 較早的 commit。",
+   "種類": "street-km",
+   "適用版本": "v0.94.0",
+   "舊基準": {
+    "名稱": "v0.93.0/replay.json",
+    "commit": "18226621052ead11e6be97ee4027100bbd5ad20e",
+    "路徑": "tests/baselines/replay/replay.json",
+    "sha256": "f3f8e3888abc7a5a2b2865ac242c4bc7f88f127e5305d145244c675a004d07d4"
+   },
+   "差異": "archive/v0.94.0-street-km-diff.json",
+   "差異完整版": {
+    "名稱": "完整版/v0.94.0-street-km-diff.json",
+    "commit": "4ba4650b383390910e55b3311348b28c91eb15f3",
+    "路徑": "tests/baselines/replay/archive/v0.94.0-street-km-diff.json",
+    "sha256": "674fe09fee1f4a64c11104b19d763fadeaf6c693f23598e5d5a045d850ddd429"
+   },
+   "新基準": "replay.json",
+   "舊成品": {
+    "名稱": "v0.93.0/index.html",
+    "commit": "8f12aad29cf6101b586d38db6bf5fc76e9bf5ea4",
+    "路徑": "index.html",
+    "sha256": "d053d6bfd0d31015b903bee6c1eaa57c946c29905e8f62366f3276e56705cb23"
+   },
+   "新成品": {
+    "名稱": "v0.94.0/index.html",
+    "commit": "4ba4650b383390910e55b3311348b28c91eb15f3",
+    "路徑": "index.html",
+    "sha256": "3a903bc6c3669064a7003f93d9dcd0e6dbb679e9157cbf634f66126a2f93bb65"
+   },
+   "函式效果舊基準": {
+    "名稱": "v0.93.0/fn-effects.json",
+    "commit": "18226621052ead11e6be97ee4027100bbd5ad20e",
+    "路徑": "tests/baselines/replay/fn-effects.json",
+    "sha256": "4639965c880f71536f669f47558054d7bc533b4f0e3582c850cae08213c2842f"
+   },
+   "函式效果差異": "archive/v0.94.0-street-km-fn-diff.json",
+   "函式效果差異完整版": {
+    "名稱": "完整版/v0.94.0-street-km-fn-diff.json",
+    "commit": "4ba4650b383390910e55b3311348b28c91eb15f3",
+    "路徑": "tests/baselines/replay/archive/v0.94.0-street-km-fn-diff.json",
+    "sha256": "71287101e4b101505df46a2352571ce1024c54f19abc54d59c5cd21a5ed2b223"
    },
    "函式效果新基準": "fn-effects.json"
   }
