@@ -112,6 +112,14 @@ test('搜一次就搜完（HANDOFF T-020）：封鎖線、地鐵站和這兩段�
  assert.ok(sd>=20,'有查到搜索選項：'+sd);for(const L of 'JKMQUV')assert.equal(g.run(`isV2('${L}')`),true,L);
 });
 
+// v0.95.1（#185 獨立複查）：六台無人機都停了，之後還會抽到隨機事件「無人機」，前後對不上
+test('把封鎖線的無人機弄停之後，每一個會出現的地方都不再抽到隨機事件「無人機」；只是知道死角的照樣會遇到；兩種弄停的方法都算',async()=>{const g=setup();
+ const at=J(g,"evById('drone').at"),has=(h,L)=>J(h,`evCands({L:'${L}'})`).includes('drone');assert.ok(at.length>=6&&at.includes('Q'),at.join());
+ for(const L of at){for(const f of ['{}','{dronegap:1}']){g.run('G.flags='+f);assert.ok(has(g,L),L+f)}
+  g.run('G.flags={dronegap:1}');const n=J(g,`evCands({L:'${L}'})`);g.run('G.flags={dronegap:1,dronedown:1}');assert.deepEqual(J(g,`evCands({L:'${L}'})`),n.filter(x=>x!=='drone'),L+'：只少無人機，其他事件和順序不變');assert.ok(n.length>=2,L+' 還有別的事件可以抽')}
+ for(const id of ['QD3.0','QD3.1']){const h=setup();await h.run("enterNode('QD3')");assert.ok(has(h,'Q'),id);await pick(h,J(h,`N.QD3.c.find(c=>c.id==='${id}').l`));assert.ok(!has(h,'Q')&&!has(h,'Z'),id)}
+});
+
 // 有電、沒電各一個版本的文字：逐一列出來。漏改一處（兩版變成一樣）或多一處都會失敗。封鎖線全部接自己的發電機，城裡停電照樣亮。
 const PW=['U1','UD2','UD2.3#0','UD4'];/* 「#0」＝這個選項的第幾個結果 */
 test('停電前後兩個版本：每一處逐一列出；供電軌有電才危險、停電才可以跳下去；停電後沒有一句還寫著市電亮著',()=>{const g=setup();
@@ -126,6 +134,7 @@ test('停電前後兩個版本：每一處逐一列出；供電軌有電才危�
 test('停電時地鐵站每一句：寫到檯燈、燈管、螢幕，同一張卡的本文就要寫明是裝電池的',()=>{const g=setup();g.run('G.flags={blackout:1,uroam:1}');
  const o=J(g,`${ALL}.filter(k=>N[k].L==='U').map(k=>({k,t:N[k].t,s:[N[k].t,N[k].tx?N[k].tx():''].concat(N[k].c.filter(c=>c.hide!=='blackout').flatMap(c=>(c.tb||[c.ok,c.ng]).filter(Boolean).map(r=>r.t)))}))`);let n=0;
  for(const {k,t,s} of o)for(const x of s)if(/檯燈|燈管|日光燈|天花板的燈|螢幕(?!全黑)/.test(x)){n++;assert.match(t,/裝電池的|備用電池/,k+'：'+x)}
+ assert.match(o.find(x=>x.k==='U1').t,/你等眼睛適應了一陣子，也只看得清楚前面幾公尺的水面。/,'全城停電的深夜，樓梯口沒有光會照進來（#185 獨立複查）');
  assert.ok(n>=3,'有查到會亮的東西：'+n);assert.match(o.find(x=>x.k==='UD6').t,/裝電池的小檯燈/);
 });
 // 拿到的東西要和文字講的一樣（#185 獨立審查：三處對不上、五處原本只有內容快照在擋）

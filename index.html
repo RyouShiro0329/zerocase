@@ -789,7 +789,7 @@ kbd.kn2{display:inline-block;min-width:1.25em;margin-right:7px;padding:0 4px;bor
 <div id="gate"><div class="in"><div class="mark" aria-hidden="true"><img src="img/opening-zero-mark.png" width="76" height="76" alt=""></div><span class="k">ZeroCase · Chapter One</span><h1>零號病例</h1><button class="btn go" id="gateGo"><b>進入遊戲</b></button><p class="note">會切換成橫向全螢幕並開啟音效。<br>若裝置不支援全螢幕，畫面仍會自動轉成橫向。</p><button class="ghost" id="gateNo">不要全螢幕，直接進入</button><div id="gacct" hidden></div></div></div>
 </div>
 <script>
-const ZC_VER={"v": "0.95.0", "b": 217, "t": "2026-12-25T21:05:00+08:00"};
+const ZC_VER={"v": "0.95.1", "b": 218, "t": "2026-12-25T22:54:43+08:00"};
 const ITEMS={
  // 醫療
  bandage:{n:'繃帶',t:'med',d:'止住流血，感染 −3，生命 +3。',stop:1,inf:3,hp:3,snd:'heal'},
@@ -1345,7 +1345,6 @@ const XPMRG=(o,a)=>Object.defineProperties(Object.defineProperties({},Object.get
 // v0.39.0 旅館改成單向路線（下面的 ROUTE）；停用的區域系統在技術債第 4 步刪除 PR（三）刪掉了
 /* ================= v0.39.0 單向路線（docs/HOTEL_ROUTE_SPEC.md，主人 2026-11-19 同意先做離線版） =================
    每個地點是一串卡：seq 是卡的先後，走完一張自動接下一張；最後一張是分岔（出口），已經走過的地點不會再出現在出口。
-   search：搜索點 {節點:[房間]}。房間看完回到搜索點；次數＝max(2,人數)，選過的整個消失，用完或選「不再找了」就往前。
    lock：條件不夠時不藏起來，變灰、點了說明缺什麼。節點的 cond：旗標條件，不符合就跳過這張卡（例：凱文死了才會在坡道遇到他）。
    d：深度（警戒用，同原本的區域）。其他地圖之後照這個格式加。 */
 const LV={},N={},ROUTE={},XPL={};
@@ -4206,7 +4205,7 @@ EVPOOL.push(
  {id:'scooter',ch:2,t:`一台重型機車倒在路中間，車燈還亮著，引擎還在怠速。騎士不見了，安全帽滾在一旁，裡面有東西。`,c:[
   {t:'q',l:'看安全帽裡面',k:'CON',d:12,ok:{t:`是一支手機，螢幕上停在一則沒有送出的訊息：「我快到家了」。你把手機放回去。旁邊的側箱裡有一瓶水和一包菸。你把安全帽倒過來抖了抖，戴上剛好。`,r:{items:{water:1,cigarette:1,motohelmet:1}},p:{fear:4}},ng:{t:`是一顆頭。你知道你不該看的。`,p:{fear:12}},id:'scooter.0'},
   {t:'q',l:'把引擎熄火',k:'AGI',d:10,ok:{t:`你轉動鑰匙，引擎停了。街上安靜得可怕。後座綁著一個網袋，裡面是騎士的護肘和護膝。`,r:{items:{motoarm:1,motoleg:1}}},ng:{t:`你一碰，車身就滑向另一邊，喇叭響了很長一聲。`,p:{alarm:3}},id:'scooter.1'}],at:['J','M','Q','V','Z']},
- {id:'drone',ch:2,t:`頭頂傳來嗡嗡聲。一架無人機低低地飛過來，探照燈在地上畫出一個白色的圓，一路朝你掃過來。`,c:[
+ {id:'drone',ch:2,hide:'dronedown',t:`頭頂傳來嗡嗡聲。一架無人機低低地飛過來，探照燈在地上畫出一個白色的圓，一路朝你掃過來。`,c:[
   {t:'q',l:'躲進公寓門廊',k:'AGI',d:11,ok:{t:`你閃進一棟公寓門廊的陰影裡。白色的圓從你腳邊掃過去，停了一下，又繼續往前。`},ng:{t:`你慢了半步。白色的圓停在你身上。無人機的擴音器響了：「發現未登記人員。」`,p:{alarm:4,fear:6}},id:'drone.0'},
   {t:'q',l:'站著不動',k:'INT',d:12,ok:{t:`你賭它是用動作偵測。你賭對了。無人機在你頭頂盤旋了一圈，飛走了。`},ng:{t:`你賭錯了。`,p:{alarm:4},fight:{n:1,mode:'normal'}},id:'drone.1'}],at:['J','K','M','Q','V','Z']},
  {id:'pack',ch:2,t:`遠處傳來很多人的喘氣聲，還有光著腳踩在柏油路上的啪嗒聲。聲音越來越近。`,c:[
@@ -5001,7 +5000,7 @@ Q1:{L:'Q',n:'封鎖線外',next:'QXN',
  t:`拒馬拉了整整一條街，紅黑兩色，每隔幾公尺就掛著一面牌子：「市衛生局　醫療隔離區　禁止進入　違者依法究辦」。牌子下方印著市警局的徽章。
 
 拒馬後面停著兩台警方特勤隊的裝甲車，車頂上架著探照燈，旁邊的發電機還在轉。車上沒有人下來。只有無人機在頭頂上嗡嗡地繞圈子。`,
- tm:`你是律師。你知道「依法究辦」這四個字平常是什麼意思。你也知道，今天晚上它大概什麼意思都沒有。`,
+ tm:`你是律師。你知道「依法究辦」這四個字平常是什麼意思。你也知道，現在它大概什麼意思都沒有。`,
  c:[
   {t:'q',l:'觀察無人機的巡邏路線',k:'PER',d:12,s:'感知檢定',ok:{t:`你看了五分鐘。無人機每四十秒繞一圈，西邊那段拒馬有一個死角，燈和鏡頭都掃不到。你算準時間，從死角鑽了過去。`,r:{flag:'dronegap'}},ng:{t:`你看得太專心，忘了自己也在燈光範圍裡。探照燈一下子打在你身上。擴音器響了：「隔離區外人員，請立即離開。重複，請立即離開。」`,p:{alarm:3,fear:6}},id:'Q1.0'},
   {t:'q',l:'翻過拒馬',k:'AGI',d:12,s:'敏捷檢定',ok:{t:`你趁探照燈轉開的瞬間翻了過去。拒馬上的鐵絲勾破了你的外套，沒有勾到你。落地的時候你蹲著不動，等白光從頭上再過一次。`},ng:{t:`鐵絲劃開了你的手臂。你還是翻過去了，血滴了一路，一滴一滴都在白色的分隔線上。遠處有東西停了下來，抬起頭聞了聞。`,p:{hp:-2,bleed:1},hs:'hurt'},id:'Q1.1'},
@@ -5186,7 +5185,7 @@ QXN:{L:'Q',n:'封鎖線',t:'',c:[],xpm:1,next:'Q5'},
 U1:{L:'U',n:'地鐵站大廳',next:'UXN',
  get t(){return `樓梯底下積了水，淹到小腿。水很冷，混著油汙，表面浮著一層彩色的膜。
 
-${pwNow()?'售票機的螢幕還亮著：「本站暫停營運，請改搭其他交通工具」。十字轉門全被拆開了，天花板的燈只剩最裡面那一根，照著水面一閃一閃。':'售票機的螢幕全黑了，十字轉門全被拆開了，樓梯口漏下來的一點光，只照得到前面十幾公尺。'}
+${pwNow()?'售票機的螢幕還亮著：「本站暫停營運，請改搭其他交通工具」。十字轉門全被拆開了，天花板的燈只剩最裡面那一根，照著水面一閃一閃。':'售票機的螢幕全黑了，十字轉門全被拆開了。你等眼睛適應了一陣子，也只看得清楚前面幾公尺的水面。'}
 
 月台的方向一片漆黑。水面上有東西在漂，有時候是一個紙杯，有時候是一隻手。`},
  tx:()=>stWorse('QU')==='U'?'樓梯上的濕鞋印在水邊就不見了，全部是往下走的。大廳中間亮著好幾盞露營燈，燈的周圍站著一圈人，水淹到大腿，全都面對著牆壁。':'',
@@ -5331,7 +5330,7 @@ UD4:{L:'U',n:'沒掛好的對講機',deck:'U',seg:'h',
 
 話筒底下的水面漂著一頂站務員的帽子。旁邊的牆上嵌著一個紅色鐵櫃，玻璃已經被人敲破了，櫃門半開著。`},
  c:[
-  {t:'q',l:'拿起話筒回答',hide:'blackout',k:'CHA',d:11,s:'統帥檢定',ok:{t:`對方愣了很久。「你在哪一站？聽好，月台那條靠牆的步道是乾的，水位計在我這裡。」她把每個轉彎唸了一遍，要你寫下來，才讓你走。`,r:{flag:'metromap'},p:{fear:-5}},ng:{t:`你一開口，話筒裡就尖叫起來，是兩支對講機的聲音繞在一起，整座大廳都聽得見。你把話筒塞進水裡，它在水底又響了幾聲。`,p:{alarm:2,fear:2}},id:'UD4.0'},
+  {t:'q',l:'拿起話筒回答',hide:'blackout',k:'CHA',d:11,s:'統帥檢定',ok:{t:`對方愣了很久。「你在哪一站？」你把牆上的站名唸給她聽。「聽好，月台那條靠牆的步道是乾的，水位計在我這裡。」她把每個轉彎唸了一遍，要你寫下來，才讓你走。`,r:{flag:'metromap'},p:{fear:-5}},ng:{t:`你一開口，話筒裡就尖叫起來，是兩支對講機的聲音繞在一起，整座大廳都聽得見。你把話筒塞進水裡，它在水底又響了幾聲。`,p:{alarm:2,fear:2}},id:'UD4.0'},
   {t:'q',l:'把話筒貼緊耳朵，聽久一點',need:'blackout',k:'PER',d:11,s:'感知檢定',ok:{t:`沙沙聲的後面有人，很遠，很慢地唸著同一段話：「月台靠牆的步道是乾的，不要走軌道邊。」她唸了三次，你把每個轉彎都記下來。`,r:{flag:'metromap'},p:{fear:-3}},ng:{t:`你聽了很久，聽出那不是雜訊。另一頭有人拿著話筒，嘴巴貼得很近，一吸，一吐，喉嚨裡有水。你說了一聲喂，它停住了。`,p:{fear:5}},id:'UD4.1'},
   {t:'sd',l:'翻紅色鐵櫃',
    tb:[
@@ -5366,7 +5365,7 @@ UD6:{L:'U',n:'不肯開門的售票亭',deck:'U',seg:'h',
   {t:'q',l:'從票口塞一份吃的給她',req:['bar','cookie','noodle','chips','nuts','mre'],reqAny:1,s:'需要任何一種食物',ok:{t:`她用兩隻手接過去，沒有馬上吃，先分了一半，塞進制服口袋。然後她推出一張描好的路線圖和一支鎮定劑，用嘴型說：「靠牆走。」`,r:{use:'$req',flag:'metromap',items:{sedative:1}},p:{fear:-6}},id:'UD6.1'},
   {t:'sd',l:'翻售票亭外面的垃圾桶',
    tb:[
-    {g:'good',w:2,t:`垃圾桶裡是她從票口丟出來的東西：空的瓶子、餅乾袋，一樣一樣排得很整齊。最上面有一包止痛藥，沒有拆，貼著「給需要的人」。`,r:{items:{painkiller:1,bottle:1}},p:{fear:-1}},
+    {g:'good',w:2,t:`垃圾桶裡是她從票口丟出來的東西：空的瓶子，還有摺得很小的餅乾袋。最上面有一包止痛藥，沒有拆，貼著「給需要的人」。`,r:{items:{painkiller:1,bottle:1}},p:{fear:-1}},
     {g:'bad',w:1,t:`桶子是空心的鐵皮，你一碰就倒，在積水裡滾出很大的聲音。玻璃後面的女人閉上眼睛，把檯燈關了，整個人縮到桌子底下。`,p:{alarm:2,fear:1}}],id:'UD6.2'},
   {t:'mv',l:'不打擾她，走過去',
    tb:[
@@ -9193,7 +9192,7 @@ function newRun(builds,opts,mode){
     lv:null,ch:1,bank:{},node:null,ev:null,alarm:0,flags:{},evSeen:[],known:[...START_KNOWN],players:[],phase:'busy',votes:{},rv:{},pc:null,cd:null,
     fight:null,after:null,uid:0,levels:0,kills:0,over:null,busy:1,pendingBurn:0,seq:0,ground:[],know:{},tactUsed:{},used:{},hint:{},hazCd:2,clock:0};
   builds.slice(0,MAXP).forEach((b,i)=>makePlayer(b,i));
-  G.t0=T0N;G.sch=makeSched();G.fired={};G.xpDay=1;G.lvSeen=[];G.zal={};G.route=[];G.rs={};
+  G.t0=T0N;G.sch=makeSched();G.fired={};G.xpDay=1;G.lvSeen=[];G.zal={};G.route=[];G.rs={};/* G.rs：舊搜索點的紀錄，v0.95.1 起遊戲不再用它，只剩讀檔的 migrateG（engine_d_combat.js）會清舊格式、補空的；等 HANDOFF T-020 拆「繼續仔細翻」時，這裡和 migrateG 兩處連同 G.sq 一起拿掉（現在拿掉，重播 30 組每一步的存檔都會不同） */
   G.sd=newSeed();G.stp=0;reseed(0,'start');G.dk={on:{},seen:[],cc:{},ret:null};
   LOG=[];
 }
@@ -10123,7 +10122,7 @@ function searchChoices(n){
   const result=cs.concat(extra);SEARCH_CACHE.set(n.c,result);return result;
 }
 // 快速翻：拿一樣明顯的東西，記下拿了什麼，繼續仔細翻的時候扣掉
-/* 技術債整理第 2 步（主人 2026-12-01 定案）：「做過了」、快速翻拿了什麼、搜索點選過的，一律記選項代號（id），不再記選項排第幾個。
+/* 技術債整理第 2 步（主人 2026-12-01 定案）：「做過了」、快速翻拿了什麼，一律記選項代號（id），不再記選項排第幾個。
    隨機事件記事件代號（EVPOOL 的 id）。舊格式（結尾是數字）的紀錄由 migrateG 直接清掉。 */
 const chId=c=>c.id!=null?String(c.id):'?'+c.l;
 const evTag=()=>G.ev!=null?'~'+G.ev:'';
@@ -10143,7 +10142,7 @@ function deepSearchRes(res,c){
   return {...res,r:loot};
 }
 // 這個搜索點快速翻過了沒（繼續仔細翻要在快速翻之後才出現）
-function sqDone(c){const b=c._deepId;const st=G.ev==null&&N[G.node]&&N[G.node].sr&&G.rs&&G.rs[G.node];if(st&&st.u[b])return true;return !!(G.used&&G.used[sqKey(b)])}
+function sqDone(c){const b=c._deepId;return !!(G.used&&G.used[sqKey(b)])}
 function reqList(c){return c.req?(Array.isArray(c.req)?c.req:[c.req]):[]}
 // v0.29.0（主人 2026-11-17）：劇情選項要的道具要在同一個人身上（兩樣的也是），由身上有的人來做；可以先用互給物品拿過來
 function reqHolders(c){const rs=reqList(c);return able().filter(p=>c.reqAny?rs.some(k=>hasI(p,k)):rs.every(k=>hasI(p,k)))}
@@ -10175,7 +10174,7 @@ async function enterNode(id){
   // 路況：第一次進這個地點時照種子決定（v0.59.0 的抽牌格在技術債第 4 步刪掉了）
   dkPrep(N[id]&&N[id].L);
   if(N[id]&&N[id].xpm)id=xpGen(N[id].L);/* v0.63.0 起：真的走進去才決定下一個情境（v0.64.0 每一層各有一個記號節點） */
-  for(let n=0;n<16;n++){if(!rtSkip(id))break;if(N[id].sr&&srLeft(id))out('時間不多了，沒辦法每一間都翻。該往前走了。','rule');id=N[id].next}
+  for(let n=0;n<16;n++){if(!rtSkip(id))break;id=N[id].next}
   AUDIO_MOVING=true;syncAmbience();/* 2026-12-07：移動中雨聲不停、綁定節點的聲音照停、遠雷播完（ambientSpec） */
   if(END[id])return ending(id);
   const from=G.node;
@@ -10183,7 +10182,6 @@ async function enterNode(id){
   const afterScene=[];
   // 主人：上一段先收尾，移動聲音與抵達敘述分開；同層的停頓接在腳步聲之後。
   await flush();
-  const seen=!!G.flags['v_'+id];
   if(ROUTE[nd.L]){G.route=G.route||[];if(!G.route.includes(nd.L))G.route.push(nd.L);else if(nd.L!==G.lv)console.warn('單向路線：回到走過的地點',nd.L,'←',from)}
   if(nd.L!==G.lv){
     const first=G.lv==null;const prevLv=G.lv;G.lv=nd.L;G.lvSeen=G.lvSeen||[];const fresh=!G.lvSeen.includes(nd.L);if(fresh){G.lvSeen.push(nd.L);G.levels++}if(!first)zSwap(prevLv,nd.L);push();draw();await flush();
@@ -10204,7 +10202,6 @@ async function enterNode(id){
   if(from&&from!==id){for(const p of able()){woundUse(p,['leg']);await woundDeteriorate(p)}}
   G.node=id;G.gwOk=null;G.ev=null;G.audioVisit=(G.audioVisit||0)+1;G.audioEnteredAt=Date.now();G.votes={};G.rv={};G.pc=null;/* v0.21.0：地上的東西留在原地，回來還撿得到 */G.grounds=G.grounds||{};if(G.gnode&&G.gnode!==id)G.grounds[G.gnode]=G.ground.length?G.ground:undefined;if(G.gnode!==id)G.ground=G.grounds[id]||[];G.gnode=id;G.flags['v_'+id]=1;xpSync(id);if(nd.onEnter)await nd.onEnter();
   if(nd.ev){const ch=LV[nd.L].ch||1;const mine=evCands(nd);const pool=mine.filter(i=>!G.evSeen.includes(i));const i=pool.length?pick(pool):pick(mine);G.evSeen.push(i);G.ev=i;const E=evById(i);if(i==='rain')beginRainAudio();sceneHeading(nd);out(E.t,'lore');if(E.audio)snd(E.audio)}
-  else if(seen&&nd.sr){sceneHeading(nd);if(from!==id)out(`你回到${/^\w/.test(nd.n)?' ':''}${nd.n}。`,'lore')}
   else{sceneHeading(nd);out(nd.t,'lore');if(nd.tx){const x=nd.tx();if(x)out(x,'lore')}if(nd.tm)outMe(G.players.filter(p=>p.kind==='maggie'&&teamHere(p)),nd.tm,'lore');if(nd.audio)resultAudio({audio:nd.audio})/* v0.67.0 場景描寫裡已經發生的聲音（槍聲、無線電） */}
   for(const f of afterScene)f();
   if(id==='WP5')G.flags.wpfail=0;AUDIO_MOVING=false;syncAmbience();if(id==='A2')snd('woodimpact',1,2400);
@@ -10378,10 +10375,7 @@ async function applyRes(c,res,actor,bad){CURC=c;if(c.darGo)G.guided=1;
   let nextId=c.go||N[G.node].next;
   if(N[G.node].op&&G.ev==null&&!c.go&&!(res&&res.go))nextId=opNext(c);/* v0.60.0 301 房間、開場事件 */
   if(xpOn()&&!c.go&&!(res&&res.go))nextId=xpNext(c,res);/* v0.63.0 三樓情境探索：原卡關閉，進下一個情境 */
-  // v0.39.0 搜索點：記下選過的（之後消失）；就地翻找的選項做完留在原地，次數用完才往前
-  const sr=G.ev==null&&N[G.node].sr&&!c.srOut?G.node:null,srIn=!!sr&&!c.go&&!(res&&res.go);
-  if(sr){const st=srSt(sr);st.u[chId(c)]=1;if(c._deepOf==null&&!c.quiet)st.n++;if(srIn)nextId=sr}
-  if(!res){if(srIn&&srMore(sr))return zStayHere(c);if(await groundWait(nextId))return;if(await alarmCheck(nextId))return;return enterNode(nextId)}
+  if(!res){if(await groundWait(nextId))return;if(await alarmCheck(nextId))return;return enterNode(nextId)}
   resultAudio(res);
   if(res.t)out(res.t,bad?'bad':'');recordCodexChoice(c,res,bad);
   await outcome(res,actor);
@@ -10398,7 +10392,7 @@ async function applyRes(c,res,actor,bad){CURC=c;if(c.darGo)G.guided=1;
   if(c.once){G.used=G.used||{};G.used[usedKey(c)]=1}
   if(res.r&&res.r.shop){await openShop(res.r.shop,res.stay||c.stay?null:(res.go||nextId));return}
   // 留在原地的選項如果打起來，打完回到這個節點（v0.11.0 修正：之前會直接略過戰鬥）
-  const stayHere=((!isV2(G.lv)||N[G.node].hold)&&(res.stay||c.stay))||(srIn&&srMore(sr))||(!sr&&c._searchMode==='quick'&&!bad&&!res.go&&!c.go);/* v0.55.0 快速翻完留在原地，才能決定要不要繼續仔細翻 *//* 節點標 hold:1（傑西的休息室、倉庫、紅磚公寓）：選擇卡地點裡也可以留在原地，交易或睡完再走 */
+  const stayHere=((!isV2(G.lv)||N[G.node].hold)&&(res.stay||c.stay))||(c._searchMode==='quick'&&!bad&&!res.go&&!c.go);/* v0.55.0 快速翻完留在原地，才能決定要不要繼續仔細翻 *//* 節點標 hold:1（傑西的休息室、倉庫、紅磚公寓）：選擇卡地點裡也可以留在原地，交易或睡完再走 */
   if(stayHere&&!res.fight)return zStayHere(c);
   const target=res.go||(stayHere?G.node:nextId);
   // v0.14.0 win：打贏（不是逃跑）才給的獎勵，在 endFight 結算
@@ -10412,7 +10406,7 @@ async function applyRes(c,res,actor,bad){CURC=c;if(c.darGo)G.guided=1;
 function moreFoes(f){if(!f||!f.more)return f;for(const m of [].concat(f.more)){if(!m||!flagOk(m.need))continue;out(m.t,'bad');f={...f,n:(f.n||1)+m.names.length,names:[...(f.names||[]),...m.names]}}return f}
 // 留在原地：v0.24.0 起在區域裡的任何動作之後都檢查警戒（原本只在換地方時檢查）
 // v0.43.2 主人：要離開時地上還有東西，先停下來；全隊都按「繼續往前」才走（單人自己按），免得東西留在原地就不見了
-/* v0.43.3 主人：搜索點翻完被自動跳過也算離開；enterNode 一開始就檢查，所有換場景的路都會停 */
+/* v0.43.3 主人：卡被自動跳過（條件不符合）也算離開；enterNode 一開始就檢查，所有換場景的路都會停 */
 async function groundWait(go,reading=false){if(!G||G.over||G.fight||!go||END[go]||(go===G.node&&!rtSkip(go))||(!reading&&(!G.ground||!G.ground.length))||G.gwOk===go||!ctl().length)return false;
   await flush();
   const resume=reading&&(!G.ground||!G.ground.length)?{votes:G.votes,rv:G.rv,pc:G.pc,gwOk:G.gwOk}:null;
@@ -10431,7 +10425,7 @@ async function fightStart(spec,o){const F=Object.assign({spec},o);
   if(!G||G.over||G.fight||!ctl().length)return fightBegin(F);
   await flush();
   G.gw={fight:F,ready:{},reading:1,resume:{votes:G.votes,rv:G.rv,pc:G.pc}};G.votes={};G.rv={};G.pc=null;G.phase='gw';stopCd();push();draw()}
-// 這是搜索點、選項結果留在原地用的，不是已刪除的區域系統，名稱是歷史遺留
+// 這是快速翻、選項結果留在原地用的，不是已刪除的區域系統，名稱是歷史遺留
 async function zStayHere(c){G.votes={};G.rv={};G.pc=null;if(await alarmCheck(null,true))return;makeHints();G.phase='node';startCd();autoSave()}
 async function alarmCheck(target,here){
   if(here)target=null;
@@ -10550,40 +10544,29 @@ async function shopReady(p){const S=G.shop;if(!S)return;S.ready[p.pid]=1;push();
 
 /* ================= 單向路線的檢視、上鎖提示、警戒 =================
    停用的區域系統（v0.24.0～v0.38，區域畫面＋點位）在技術債第 4 步刪除 PR（三）刪掉了（主人 2026-12-02 定案）。
-   這個檔裡還有一些 z 開頭的名稱（上鎖提示、警戒、搜索點留在原地），都是現在在用的，名稱是歷史遺留，不要誤刪；清單見 docs/HANDOFF.md。 */
+   這個檔裡還有一些 z 開頭的名稱（上鎖提示、警戒、做完留在原地），都是現在在用的，名稱是歷史遺留，不要誤刪；清單見 docs/HANDOFF.md。 */
 /* 路線對照表 RN[節點]＝路線的地點代號（rtView、ui.js 用來判斷這張卡在不在單向路線上）。
    技術債整理第 3c-2 步（2026-12-01）起，路線接線都直接寫在各地點檔的節點裡，這裡不改任何節點：
    - ROUTE.seq 的先後＝每個節點自己的 next（最後一張沒有）；
-   - ROUTE.search 的搜索點寫 sr:1，搜索點的房間寫 next:搜索點，搜索點的 c 最後面有往各房間的選項（代號 '>房間'）；
    - 上鎖的選項直接寫 lock（說明）、lockT（備忘錄標題）、door:1、nomemo（不記進備忘錄）。
    原本只留紀錄的 ROUTE.lock 在技術債第 4 步拿掉了（主人 2026-12-01 定案）；鎖只寫在選項上。
-   seq／search 和各節點的 next、sr、房間選項是否一致，以及每個上鎖選項都有 lockT、door:1，由 tests/route-wiring.test.cjs 檢查。 */
+   原本的搜索點（ROUTE.search、節點的 sr，走廊只能挑一件、「不再找了」）全部改成搜一次就搜完，引擎在 v0.95.1 拆掉了（主人 2026-12-25 定案）。
+   seq 和各節點的 next 是否一致、有沒有人又寫 search／sr，以及每個上鎖選項都有 lockT、door:1，由 tests/route-wiring.test.cjs 檢查。 */
 const RN={};
 function buildRoute(){
   for(const [L,R] of Object.entries(ROUTE)){
     for(const id of R.seq)RN[id]=L;
-    for(const rooms of Object.values(R.search||{}))for(const r of rooms)RN[r]=L;
   }
 }
 buildRoute();
-// 旅館走廊只能挑一件事做（主人 2026-11-20：拿了消防斧就不能再進房間）
-const srMax=id=>((ROUTE[(N[id]||{}).L]||{}).sn)||1;
-const srSt=id=>{G.rs=G.rs||{};return G.rs[id]||(G.rs[id]={n:0,u:{}})};
-// 搜索點還有沒有能做的事（次數還沒用完，而且有沒選過、現在選得了的選項）
-function srLeft(id){const st=(G.rs||{})[id]||{n:0,u:{}};return searchChoices(N[id]).some(c=>c._deepOf==null&&!st.u[chId(c)]&&visible(c)&&choiceOk(c))}
-const srDeep=id=>{const st=(G.rs||{})[id];if(!st)return false;return searchChoices(N[id]).some(c=>c._deepOf!=null&&st.u[c._deepId]&&!st.u[chId(c)]&&choiceOk(c))};
-const srMore=id=>((G.rs||{})[id]||{n:0}).n<srMax(id)&&srLeft(id)||srDeep(id);
-// 這張卡要不要跳過：沒有合適隨機事件的地方、條件不符合的卡、已經翻完的搜索點
-function rtSkip(id){const nd=N[id];if(!nd||!nd.next)return false;if(nd.ev)return !evCands(nd).length;if(nd.cond&&!flagOk(nd.cond))return true;return !!(nd.sr&&G.flags['v_'+id]&&!srMore(id))}
-// 單向路線的選項：走過的地點從出口消失；搜索點選過的消失，最後加「不再找了」
+// 這張卡要不要跳過：沒有合適隨機事件的地方、條件不符合的卡
+function rtSkip(id){const nd=N[id];if(!nd||!nd.next)return false;if(nd.ev)return !evCands(nd).length;return !!(nd.cond&&!flagOk(nd.cond))}
+// 單向路線的選項：走過的地點從出口消失
 // 醫院 PR 2（2026-12-15）：選項標 back:1（撤出後再回來，例：救護車道 Orv.4 回二樓）是刻意回到走過的地點，不從出口消失
 function rtView(cs){if(!G||G.ev!=null)return cs;const nd=N[G.node];if(!nd||!(RN[G.node]||XPL[nd.L]))return cs;/* v0.64.0 情境探索的地點：每一張卡都算在路線上 */
   const gone=new Set((G.route||[]).filter(L=>L!==nd.L)),dest=c=>c.go||(c.ok&&c.ok.go);
-  const st=nd.sr?(G.rs||{})[G.node]||{n:0,u:{}}:null;
-  if(!st&&!cs.some(c=>{const d=dest(c);return d&&N[d]&&gone.has(N[d].L)&&!c.back}))return cs;
-  const full=st&&st.n>=srMax(G.node);
-  const o=cs.map((c,i)=>{const b=c._searchBase!=null?c._searchBase:i,d=dest(c),x={...c,_searchBase:b};if((d&&N[d]&&gone.has(N[d].L)&&!c.back)||(st&&st.u[chId(c)])||(full&&c._deepOf==null))x._hid=1;return x});
-  if(st&&nd.next)o.push({l:'不再找了，往前走',go:nd.next,t:'mv',kind:'移動',_searchBase:900,srOut:1,id:'$out'});
+  if(!cs.some(c=>{const d=dest(c);return d&&N[d]&&gone.has(N[d].L)&&!c.back}))return cs;
+  const o=cs.map((c,i)=>{const b=c._searchBase!=null?c._searchBase:i,d=dest(c),x={...c,_searchBase:b};if(d&&N[d]&&gone.has(N[d].L)&&!c.back)x._hid=1;return x});
   return o}
 // 這是單向路線的上鎖提示，不是已刪除的區域系統，名稱是歷史遺留（zWhy、zLockClick、choiceOk 會用到；現在沒有選項同時有 once 和 keep，實際一律是 false）
 const zUsed=c=>!!(c.once&&c.keep&&G.used&&G.used[usedKey(c)]);

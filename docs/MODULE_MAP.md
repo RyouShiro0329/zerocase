@@ -45,7 +45,7 @@
 ## 三、劇情與地圖模組（`N` 節點、`EVPOOL` 事件、`XPL` 情境探索）
 
 > **一個地點的完整定義只在一個檔案**（技術債整理第 3a 步：城市、設施、中樞、醫院、事件、地點規則；第 3b 步：旅館。2026-12-01）。旅館三樓太大，照 `N` 順序的連續段落切成三個檔（`story_hotel_3f.js` 骨架、`story_hotel_3f_deck.js` 牌庫、`story_hotel_3f_scenes.js` 開場事件與情境探索；2026-12-02 重切，`N` 的先後和切檔前完全相同）。
-> 改節點前先跑 `node tools/show-node.cjs <代號>`，看完整定義與出處；跨檔案修改第 3c-2 步起已歸零（棘輪 0；`node tools/content-snapshot.cjs --layers` 會列出新增的，新增一處測試就失敗）。單向路線的接線（`next`、搜索點 `sr`、搜索點的房間選項、上鎖選項的 `lock`／`lockT`／`door`／`nomemo`）都直接寫在各地點檔的節點裡，和 `ROUTE` 一致由 `tests/route-wiring.test.cjs` 檢查。
+> 改節點前先跑 `node tools/show-node.cjs <代號>`，看完整定義與出處；跨檔案修改第 3c-2 步起已歸零（棘輪 0；`node tools/content-snapshot.cjs --layers` 會列出新增的，新增一處測試就失敗）。單向路線的接線（`next`、上鎖選項的 `lock`／`lockT`／`door`／`nomemo`）都直接寫在各地點檔的節點裡，和 `ROUTE` 一致由 `tests/route-wiring.test.cjs` 檢查。
 > 第 3c-1 步起，劇情的音效與結果標記（`audio`、`audioFlag`、`audioStop`、`hs`、`resist`）直接寫在各地點檔的節點、選項、結果裡（欄位說明在 `engine_a.js` 開頭「劇情音效與結果標記」那段註解）；睡覺、小睡選項也直接寫好（寫法見 `rules_sleep.js`，`tests/rules-sleep.test.cjs` 檢查）。
 > **manifest 的順序有意義**：`rules_sleep.js` 在所有地點檔之前（`napC` 載入時就要用）；`story_hotel.js` 是第一個地點檔（宣告 `LV`、`N`、`ROUTE`、`XPL`、`EVPOOL`、`END`）；`story_events.js` 照原本的事件順序（影響抽事件）；同一個地點的節點在 `N` 裡的前後順序不能變（休息點、選擇卡牌庫 `dkList`、地圖紀錄照順序走）。
 > 旅館各檔：每個節點寫成一整個定義。原本事後用 `Object.defineProperty` 加上的 getter（原文是 `get(){…}`）用 `hGet(節點,{欄位:{get(){…}}})` 直接寫在定義裡；`$` 開頭的常數是原本就在好幾處共用的同一個物件；節點的 getter、函式要用的常數寫在檔案開頭的區塊裡（只有那個節點用、值不同的，寫在節點自己的小區塊）。

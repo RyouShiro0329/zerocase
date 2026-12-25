@@ -93,7 +93,7 @@ function staticRefs(){
    if(Array.isArray(cs))cs.forEach(c=>{if(!c)return;const ci=c.id||'?';if(c.go)add(c.go,ci,'go');res(raw(c,'ok'),ci,'ok');res(raw(c,'ng'),ci,'ng');(Array.isArray(c.tb)?c.tb:[]).forEach((r,j)=>res(r,ci,'tb'+j));if(c.opgo)add(c.opgo,ci,'opgo')});
    nodes[id]={L:nd.L,n:nd.n,deck:nd.deck||null,slot:!!nd.slot,fork:!!nd.fork,hub:!!nd.hub,ev:!!nd.ev,op:!!nd.op,opev:!!nd.opev,getC,
     cids:Array.isArray(cs)?cs.map(c=>c&&c.id):[],hid:Array.isArray(cs)?cs.filter(c=>c&&c._hid).map(c=>c.id):[]}}
-  for(const [L,R] of Object.entries(ROUTE)){for(const id of R.seq||[])add(id,'ROUTE.'+L,'seq');for(const id of [].concat(R.search||[]))if(typeof id==='string')add(id,'ROUTE.'+L,'search')}
+  for(const [L,R] of Object.entries(ROUTE)){for(const id of R.seq||[])add(id,'ROUTE.'+L,'seq');}
   for(const [i,e] of EVPOOL.entries())(e.c||[]).forEach(c=>{if(c.go)add(c.go,'~'+e.id,'go');res(raw(c,'ok'),'~'+e.id,'ok');res(raw(c,'ng'),'~'+e.id,'ng')});
   const decks={};for(const [L,X] of Object.entries(XPL)){if(X.deck)(decks[X.deck]=decks[X.deck]||[]).push('XPL.'+L+'.deck');for(const k of ['mark','aq','last','run'])if(X[k])add(X[k],'XPL.'+L,k);for(const id of X.ex||[])add(id,'XPL.'+L,'ex')}
   for(const [L,R] of Object.entries(ROUTE))if(R.deck)(decks[R.deck]=decks[R.deck]||[]).push('ROUTE.'+L+'.deck');
